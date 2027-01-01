@@ -40,6 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCREEN_OFF_PERCENT		14
 #define GAME_GLASS_BLUE			12		//A game cabinet's screen is this much bluer than it's red or green, and
 #define GAME_GLASS_DARK			80		//no brighter than this.
+#define GAME_GLASS_FEWEST		40		//Pixels of it, for it to be glass and not a speck of paint that's as blue.
 #define SCENE_BLOCK				5		//Pixels: how big the lighter and darker parts of a scene are.
 #define NEON_DIM_PERCENT		72		//Of a sign's or a tube's own light.
 #define NEON_FAINT_PERCENT		50
@@ -58,7 +59,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (MOSS_FRAMES <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (NEON_FRAMES <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES + 1 <= CHANGING_FRAMES_MOST) && (2 + PROGRAMME_SCENES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
-	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST) && (EMBER_OUT + 1 <= CHANGING_FRAMES_MOST) && (WA_Max <= CHANGING_FRAMES_MOST) && (1 + AVG_Max * GAME_FRAMES <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
+	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST) && (EMBER_OUT + 1 <= CHANGING_FRAMES_MOST) && (WA_Max <= CHANGING_FRAMES_MOST) && (1 + AVG_Max * GAME_FRAMES <= CHANGING_FRAMES_MOST) && (1 + PINBALL_FRAMES <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
 static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "SChangingPixel holds how far down a prop's picture a pixel is in 8 bits.");
 
 
@@ -384,6 +385,8 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_WeldingBench:
 	case PR_WeldingScreen:	psPicture->eChange = PC_Weld;			psPicture->iFrames = WA_Max;				break;
 	case PR_GameCabinet:	psPicture->eChange = PC_Game;			psPicture->iFrames = 1 + AVG_Max * GAME_FRAMES;	break;
+	case PR_TableGame:		psPicture->eChange = PC_TableGame;		psPicture->iFrames = 1 + GAME_FRAMES;		break;
+	case PR_Pinball:		psPicture->eChange = PC_Pinball;		psPicture->iFrames = 1 + PINBALL_FRAMES;	break;
 	default:
 		if (IsBigScreen(psProp->uiProp))
 		{
@@ -432,6 +435,8 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Ember:			MakeEmber(acFrames);			break;
 	case PC_Weld:			MakeWeld(acFrames);				break;
 	case PC_Game:			MakeGames(acFrames);			break;
+	case PC_TableGame:		MakeTableGame(acFrames, psProp);	break;
+	case PC_Pinball:		MakePinball(acFrames, psProp);	break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
@@ -771,70 +776,217 @@ bool IsGameGlass(ARGB32 sColour)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each of the games, on the glass of a cabinet that's seen from the front.  It's along a wall, so each column of it's half a pixel higher or
-// lower than the one before.
+// The dark green of a pinball machine's bed before anything's drawn on it, which nothing else on one is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsPinballBed(ARGB32 sColour)
+{
+	return (sColour != COLOUR_CLEAR) && (Get8BitGreenColour(sColour) <= GAME_GLASS_DARK) && (Get8BitGreenColour(sColour) >= Get8BitRedColour(sColour) + GAME_GLASS_BLUE) && (Get8BitGreenColour(sColour) >= Get8BitBlueColour(sColour) + GAME_GLASS_BLUE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The glass of a machine that's seen from the front.  It's along a wall, so each column of it's half a pixel higher or lower than the
+// one before.  Returns false for one that's seen from behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindGlass(SGameGlass* psGlass, CColourPicture* pcPicture)
+{
+	int32	iPixels;
+	int32	iLeft;		//The lowest row of glass in the first column, and
+	int32	iRight;		//in the last.
+	int32	x;
+	int32	y;
+
+	psGlass->cGlass.Init(pcPicture->GetWidth(), pcPicture->GetHeight(), 0, 0);
+	iPixels = 0;
+	for (y = 0; y < pcPicture->GetHeight(); y++)
+	{
+		for (x = 0; x < pcPicture->GetWidth(); x++)
+		{
+			if (IsGameGlass(pcPicture->Get(x, y)))
+			{
+				psGlass->cGlass.GrowToContain(x, y);
+				iPixels++;
+			}
+		}
+	}
+	if (iPixels < GAME_GLASS_FEWEST)
+	{
+		return false;
+	}
+	iLeft = 0;
+	iRight = 0;
+	for (y = psGlass->cGlass.GetTop(); y < psGlass->cGlass.GetBottom(); y++)
+	{
+		iLeft += IsGameGlass(pcPicture->Get(psGlass->cGlass.GetLeft(), y)) ? y - psGlass->cGlass.GetTop() : 0;
+		iRight += IsGameGlass(pcPicture->Get(psGlass->cGlass.GetRight() - 1, y)) ? y - psGlass->cGlass.GetTop() : 0;
+	}
+	psGlass->iSlope = (iRight > iLeft) ? 1 : -1;
+	psGlass->iTop = INT32_MAX;
+	for (y = psGlass->cGlass.GetTop(); y < psGlass->cGlass.GetBottom(); y++)
+	{
+		for (x = psGlass->cGlass.GetLeft(); x < psGlass->cGlass.GetRight(); x++)
+		{
+			psGlass->iTop = IsGameGlass(pcPicture->Get(x, y)) ? Lesser(psGlass->iTop, y * 2 - psGlass->iSlope * (x - psGlass->cGlass.GetLeft())) : psGlass->iTop;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on a machine's screen, GAME_WIDTH by GAME_HEIGHT, on the glass of one frame of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutOnGlass(CColourPicture* pcFrame, CColourPicture* pcPlain, SGameGlass* psGlass, CColourPicture* pcScreen)
+{
+	int32	iAcross;
+	int32	iDown;
+	int32	x;
+	int32	y;
+
+	for (y = psGlass->cGlass.GetTop(); y < psGlass->cGlass.GetBottom(); y++)
+	{
+		for (x = psGlass->cGlass.GetLeft(); x < psGlass->cGlass.GetRight(); x++)
+		{
+			if (IsGameGlass(pcPlain->Get(x, y)))
+			{
+				iAcross = Lesser(x - psGlass->cGlass.GetLeft(), GAME_WIDTH - 1);
+				iDown = Lesser((y * 2 - psGlass->iSlope * (x - psGlass->cGlass.GetLeft()) - psGlass->iTop) / 2, GAME_HEIGHT - 1);
+				pcFrame->Set(x, y, pcScreen->Get(iAcross, iDown));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of the games, on the glass of a cabinet that's seen from the front.
 //
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::MakeGames(CColourPicture* pacFrames)
 {
 	CColourPicture	cScreen;
-	CInt32Rect		cGlass;
+	SGameGlass		sGlass;
 	int32			iFrame;
-	int32			iSlope;		//How many half pixels lower each column is.
-	int32			iTop;		//The first column's top, in half pixels.
-	int32			iLeft;		//The lowest row of glass in the first column, and
-	int32			iRight;		//in the last.
-	int32			iAcross;
-	int32			iDown;
-	int32			x;
-	int32			y;
 
-	cGlass.Init(pacFrames[0].GetWidth(), pacFrames[0].GetHeight(), 0, 0);
-	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	if (!FindGlass(&sGlass, &pacFrames[0]))
 	{
-		for (x = 0; x < pacFrames[0].GetWidth(); x++)
-		{
-			if (IsGameGlass(pacFrames[0].Get(x, y)))
-			{
-				cGlass.GrowToContain(x, y);
-			}
-		}
+		return;
 	}
-	iLeft = 0;
-	iRight = 0;
-	for (y = cGlass.GetTop(); y < cGlass.GetBottom(); y++)
-	{
-		iLeft += IsGameGlass(pacFrames[0].Get(cGlass.GetLeft(), y)) ? y - cGlass.GetTop() : 0;
-		iRight += IsGameGlass(pacFrames[0].Get(cGlass.GetRight() - 1, y)) ? y - cGlass.GetTop() : 0;
-	}
-	iSlope = (iRight > iLeft) ? 1 : -1;
-	iTop = INT32_MAX;
-	for (y = cGlass.GetTop(); y < cGlass.GetBottom(); y++)
-	{
-		for (x = cGlass.GetLeft(); x < cGlass.GetRight(); x++)
-		{
-			iTop = IsGameGlass(pacFrames[0].Get(x, y)) ? Lesser(iTop, y * 2 - iSlope * (x - cGlass.GetLeft())) : iTop;
-		}
-	}
-
 	cScreen.Init(GAME_WIDTH, GAME_HEIGHT);
 	for (iFrame = 0; iFrame < AVG_Max * GAME_FRAMES; iFrame++)
 	{
 		DrawGame(&cScreen, iFrame / GAME_FRAMES, iFrame % GAME_FRAMES);
-		for (y = cGlass.GetTop(); y < cGlass.GetBottom(); y++)
+		PutOnGlass(&pacFrames[1 + iFrame], &pacFrames[0], &sGlass, &cScreen);
+	}
+	cScreen.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's drawn on a prop's flat part, on one frame of it: each pixel of the part, which is plain, is the block of pcDrawn that it's
+// over.  The part's as the model has it, so this finds where that is in the picture of the prop as it's turned.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::PutOnFlat(CColourPicture* pcFrame, CColourPicture* pcPlain, SPropPicture* psProp, const SFlatPart* psPart, IsPlainColour IsPlain, CColourPicture* pcDrawn)
+{
+	const SPropShape*	psShape;
+	SFloat32Vec3		asFine[3];		//Its corner, and the two that are across and along from it.
+	SFloat32Vec2		asScreen[3];
+	SFloat32Vec2		sAcross;
+	SFloat32Vec2		sAlong;
+	SFloat32Vec2		sFrom;			//Its corner to the middle of a pixel.
+	float32				fBoth;
+	int32				iAcross;
+	int32				iAlong;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	psShape = mpcProps->Get(psProp->uiProp);
+	asFine[0] = psPart->sCorner;
+	asFine[1].Init(psPart->sCorner.x + psPart->sAcross.x, psPart->sCorner.y + psPart->sAcross.y, psPart->sCorner.z + psPart->sAcross.z);
+	asFine[2].Init(psPart->sCorner.x + psPart->sAlong.x, psPart->sCorner.y + psPart->sAlong.y, psPart->sCorner.z + psPart->sAlong.z);
+	for (i = 0; i < 3; i++)
+	{
+		asFine[i] = GetTurnedPlace(asFine[i], psShape, psProp->uiTurn);
+		asScreen[i].Init((asFine[i].x - asFine[i].y) * CELL_HALF_WIDTH / PATTERN_SIZE, (asFine[i].x + asFine[i].y) * CELL_HALF_HEIGHT / PATTERN_SIZE - asFine[i].z * FINE_HEIGHT);
+	}
+	sAcross.Init(asScreen[1].x - asScreen[0].x, asScreen[1].y - asScreen[0].y);
+	sAlong.Init(asScreen[2].x - asScreen[0].x, asScreen[2].y - asScreen[0].y);
+	fBoth = sAcross.x * sAlong.y - sAlong.x * sAcross.y;
+	for (y = 0; y < pcPlain->GetHeight(); y++)
+	{
+		for (x = 0; x < pcPlain->GetWidth(); x++)
 		{
-			for (x = cGlass.GetLeft(); x < cGlass.GetRight(); x++)
+			if (IsPlain(pcPlain->Get(x, y)))
 			{
-				if (IsGameGlass(pacFrames[0].Get(x, y)))
-				{
-					iAcross = Lesser(x - cGlass.GetLeft(), GAME_WIDTH - 1);
-					iDown = Lesser((y * 2 - iSlope * (x - cGlass.GetLeft()) - iTop) / 2, GAME_HEIGHT - 1);
-					pacFrames[1 + iFrame].Set(x, y, cScreen.Get(iAcross, iDown));
-				}
+				sFrom.Init((float32)(x + psProp->sCorner.x) + 0.5f - asScreen[0].x, (float32)(y + psProp->sCorner.y) + 0.5f - asScreen[0].y);
+				iAcross = (int32)floorf((sFrom.x * sAlong.y - sAlong.x * sFrom.y) / fBoth * (float32)pcDrawn->GetWidth());
+				iAlong = (int32)floorf((sAcross.x * sFrom.y - sFrom.x * sAcross.y) / fBoth * (float32)pcDrawn->GetHeight());
+				pcFrame->Set(x, y, pcDrawn->Get(Greater(0, Lesser(iAcross, pcDrawn->GetWidth() - 1)), Greater(0, Lesser(iAlong, pcDrawn->GetHeight() - 1))));
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The table's game on its screen, which is its top, whichever way round it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeTableGame(CColourPicture* pacFrames, SPropPicture* psProp)
+{
+	static const SFlatPart	sScreen = {SFloat32Vec3(1.0f, 0.8f, 2.74f), SFloat32Vec3(2.6f, 0.0f, 0.0f), SFloat32Vec3(0.0f, 2.2f, 0.0f)};
+	CColourPicture			cScreen;
+	int32					iFrame;
+
+	cScreen.Init(TABLE_GAME_WIDTH, TABLE_GAME_HEIGHT);
+	for (iFrame = 0; iFrame < GAME_FRAMES; iFrame++)
+	{
+		DrawTableGame(&cScreen, iFrame);
+		PutOnFlat(&pacFrames[1 + iFrame], &pacFrames[0], psProp, &sScreen, IsGameGlass, &cScreen);
+	}
 	cScreen.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pinball machine's bed, which slopes up to its back, and the glass of its back where that's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakePinball(CColourPicture* pacFrames, SPropPicture* psProp)
+{
+	static const SFlatPart	sBed = {SFloat32Vec3(0.2f, 1.4f, 4.3f), SFloat32Vec3(2.8f, 0.0f, 0.0f), SFloat32Vec3(0.0f, 5.0f, -0.46f)};
+	CColourPicture			cBed;
+	CColourPicture			cScreen;
+	SGameGlass				sGlass;
+	int32					iFrame;
+	bool					bGlass;
+
+	bGlass = FindGlass(&sGlass, &pacFrames[0]);
+	cBed.Init(PINBALL_BED_WIDTH, PINBALL_BED_HEIGHT);
+	cScreen.Init(GAME_WIDTH, GAME_HEIGHT);
+	for (iFrame = 0; iFrame < PINBALL_FRAMES; iFrame++)
+	{
+		DrawPinballBed(&cBed, iFrame);
+		PutOnFlat(&pacFrames[1 + iFrame], &pacFrames[0], psProp, &sBed, IsPinballBed, &cBed);
+		if (bGlass)
+		{
+			DrawPinballGlass(&cScreen, iFrame);
+			PutOnGlass(&pacFrames[1 + iFrame], &pacFrames[0], &sGlass, &cScreen);
+		}
+	}
+	cScreen.Kill();
+	cBed.Kill();
 }
 
 

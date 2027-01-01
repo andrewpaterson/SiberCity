@@ -810,6 +810,28 @@ bool IsFloodlight(uint16 uiProp) { return (uiProp == PR_LightMast) || (uiProp ==
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a place on a prop is once it's turned: both in fine cells from its corner, the first as it stands when it faces south.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec3 GetTurnedPlace(SFloat32Vec3 sPlace, const SPropShape* psShape, uint8 uiTurn)
+{
+	float32	fWide;
+	float32	fDeep;
+
+	fWide = (float32)psShape->asSizes[0].x;
+	fDeep = (float32)psShape->asSizes[0].y;
+	switch (uiTurn)
+	{
+	case CS_East:	return SFloat32Vec3(fDeep - sPlace.y, sPlace.x, sPlace.z);
+	case CS_South:	return SFloat32Vec3(fWide - sPlace.x, fDeep - sPlace.y, sPlace.z);
+	case CS_West:	return SFloat32Vec3(sPlace.y, fWide - sPlace.x, sPlace.z);
+	default:		return sPlace;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One that's broken has nothing on it.
 //
 //////////////////////////////////////////////////////////////////////////

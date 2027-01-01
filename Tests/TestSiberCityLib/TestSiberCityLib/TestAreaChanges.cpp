@@ -32,6 +32,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_MOSS_PICTURES	"Output" _FS_ "MossPictures"
+#define TEST_GAME_DARK		110		//What's no brighter on a table game's screen is black or the dark blue of its threads.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -891,6 +892,374 @@ static void TestGames(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddColours(CArrayInt* paiColours, CColourPicture* pcPicture)
+{
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pcPicture->GetHeight(); y++)
+	{
+		for (x = 0; x < pcPicture->GetWidth(); x++)
+		{
+			if (paiColours->Find((int32)pcPicture->Get(x, y)) == ARRAY_ELEMENT_NOT_FOUND)
+			{
+				paiColours->Add((int32)pcPicture->Get(x, y));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of a picture's pixels are of a colour that isn't one of those, how many aren't as another picture has them, and how bright
+// all of it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOtherColours(CColourPicture* pcPicture, CArrayInt* paiColours, CColourPicture* pcBefore, int32* piChanged, int32* piBright)
+{
+	int32	iOthers;
+	int32	x;
+	int32	y;
+
+	iOthers = 0;
+	*piChanged = 0;
+	*piBright = 0;
+	for (y = 0; y < pcPicture->GetHeight(); y++)
+	{
+		for (x = 0; x < pcPicture->GetWidth(); x++)
+		{
+			iOthers += (paiColours->Find((int32)pcPicture->Get(x, y)) == ARRAY_ELEMENT_NOT_FOUND) ? 1 : 0;
+			*piChanged += (pcPicture->Get(x, y) != pcBefore->Get(x, y)) ? 1 : 0;
+			*piBright += GetBrightest(pcPicture->Get(x, y));
+		}
+	}
+	return iOthers;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The table's game is as the cabinets' are: a few flat colours on a screen that's mostly dark, and no picture of it like the one before.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTableGame(void)
+{
+	CColourPicture	cScreen;
+	CColourPicture	cBefore;
+	CArrayInt		aiColours;
+	int32			iStep;
+	int32			iDark;
+	int32			iChanged;
+	int32			x;
+	int32			y;
+
+	cScreen.Init(TABLE_GAME_WIDTH, TABLE_GAME_HEIGHT);
+	cBefore.Init(TABLE_GAME_WIDTH, TABLE_GAME_HEIGHT);
+	DrawTableGame(&cBefore, GAME_STEPS - 1);
+	aiColours.Init();
+	for (iStep = 0; iStep < GAME_FRAMES; iStep++)
+	{
+		DrawTableGame(&cScreen, iStep);
+		iDark = 0;
+		iChanged = 0;
+		for (y = 0; y < TABLE_GAME_HEIGHT; y++)
+		{
+			for (x = 0; x < TABLE_GAME_WIDTH; x++)
+			{
+				iDark += (GetBrightest(cScreen.Get(x, y)) < TEST_GAME_DARK) ? 1 : 0;
+				iChanged += (cScreen.Get(x, y) != cBefore.Get(x, y)) ? 1 : 0;
+			}
+		}
+		AssertTrue(iDark * 5 > TABLE_GAME_WIDTH * TABLE_GAME_HEIGHT * 2);
+		AssertTrue(iChanged >= 2);
+		AddColours(&aiColours, &cScreen);
+		cBefore.Copy(&cScreen);
+	}
+	AssertTrue((aiColours.NumElements() >= 3) && (aiColours.NumElements() <= 6));
+	aiColours.Kill();
+	cBefore.Kill();
+	cScreen.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pinball machine has no screen.  Nothing on one that's off is lit.  Some of its lamps are while nobody plays, others in each of those
+// pictures, and there's no ball.  A ball goes round while somebody does, the reels of its back never go down, and they end as much higher
+// as the ball scores.  Somebody who plays never sees the lamps go round by themselves.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPinball(void)
+{
+	CColourPicture	cBed;
+	CColourPicture	cBedBefore;
+	CColourPicture	cGlass;
+	CColourPicture	cGlassBefore;
+	CArrayInt		aiOff;
+	CArrayInt		aiIdle;
+	CArrayInt		aiFrames;
+	int32			iFrame;
+	int32			iChanged;
+	int32			iBright;
+	int32			iOff;		//How bright the glass of one that's off is.
+	int32			i;
+
+	cBed.Init(PINBALL_BED_WIDTH, PINBALL_BED_HEIGHT);
+	cBedBefore.Init(PINBALL_BED_WIDTH, PINBALL_BED_HEIGHT);
+	cGlass.Init(GAME_WIDTH, GAME_HEIGHT);
+	cGlassBefore.Init(GAME_WIDTH, GAME_HEIGHT);
+	aiOff.Init();
+	aiIdle.Init();
+	DrawPinballBed(&cBed, PINBALL_OFF);
+	AddColours(&aiOff, &cBed);
+	for (iFrame = 0; iFrame <= PINBALL_LURES; iFrame++)
+	{
+		DrawPinballBed(&cBed, iFrame);
+		AddColours(&aiIdle, &cBed);
+	}
+	DrawPinballGlass(&cGlassBefore, PINBALL_OFF);
+	CountOtherColours(&cGlassBefore, &aiOff, &cGlassBefore, &iChanged, &iOff);
+
+	DrawPinballBed(&cBedBefore, PINBALL_LURES);
+	for (iFrame = 1; iFrame <= PINBALL_LURES; iFrame++)
+	{
+		DrawPinballBed(&cBed, iFrame);
+		AssertTrue(CountOtherColours(&cBed, &aiOff, &cBedBefore, &iChanged, &iBright) >= 8);
+		AssertTrue(iChanged >= 8);
+		AssertInt(0, CountOtherColours(&cBed, &aiIdle, &cBedBefore, &iChanged, &iBright));
+		DrawPinballGlass(&cGlass, iFrame);
+		CountOtherColours(&cGlass, &aiOff, &cGlassBefore, &iChanged, &iBright);
+		AssertTrue((iChanged >= 4) && (iBright > iOff));
+		AssertInt(GetPinballScore(PINBALL_FRAMES - 1), GetPinballScore(iFrame));
+		cBedBefore.Copy(&cBed);
+		cGlassBefore.Copy(&cGlass);
+	}
+
+	DrawPinballBed(&cBedBefore, PINBALL_FRAMES - 1);
+	DrawPinballGlass(&cGlassBefore, PINBALL_FRAMES - 1);
+	for (iFrame = 1 + PINBALL_LURES; iFrame < PINBALL_FRAMES; iFrame++)
+	{
+		DrawPinballBed(&cBed, iFrame);
+		AssertInt(4, CountOtherColours(&cBed, &aiIdle, &cBedBefore, &iChanged, &iBright));		//The ball.
+		AssertTrue(iChanged >= 4);
+		DrawPinballGlass(&cGlass, iFrame);
+		CountOtherColours(&cGlass, &aiOff, &cGlassBefore, &iChanged, &iBright);
+		AssertTrue((iChanged >= 4) && (iBright > iOff));
+		AssertTrue((iFrame == 1 + PINBALL_LURES) || (GetPinballScore(iFrame) >= GetPinballScore(iFrame - 1)));
+		cBedBefore.Copy(&cBed);
+		cGlassBefore.Copy(&cGlass);
+	}
+	AssertInt(GetPinballScore(1 + PINBALL_LURES) + PINBALL_HITS * 10, GetPinballScore(PINBALL_FRAMES - 1));
+	aiIdle.Kill();
+	aiOff.Kill();
+	cGlassBefore.Kill();
+	cGlass.Kill();
+	cBedBefore.Kill();
+	cBed.Kill();
+
+	aiFrames.Init();
+	for (i = 0; i < 1000; i++)
+	{
+		iFrame = GetPinballFrame(7, i, true);
+		AssertTrue((iFrame > PINBALL_LURES) && (iFrame < PINBALL_FRAMES));
+		aiFrames.AddIfUnique(iFrame);
+		iFrame = GetPinballFrame(7, i, false);
+		AssertTrue((iFrame >= 1) && (iFrame <= PINBALL_LURES));
+		aiFrames.AddIfUnique(iFrame);
+	}
+	AssertSize(PINBALL_FRAMES - 1, aiFrames.NumElements());
+	aiFrames.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many colours one frame of a changing picture has, and how many of its pixels are of a colour that none of its frames from iFrom to
+// iTo has.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountFrameColours(SChangingPicture* psPicture, int32 iFrame, int32 iFrom, int32 iTo, int32* piOthers)
+{
+	CArrayInt	aiColours;
+	CArrayInt	aiThose;
+	size		uiPixels;
+	size		ui;
+	int32		iColours;
+	int32		i;
+
+	uiPixels = psPicture->asPixels.NumElements();
+	aiColours.Init();
+	aiThose.Init();
+	for (ui = 0; ui < uiPixels; ui++)
+	{
+		aiColours.AddIfUnique((int32)*psPicture->asColours.Get(iFrame * uiPixels + ui));
+		for (i = iFrom; i <= iTo; i++)
+		{
+			aiThose.AddIfUnique((int32)*psPicture->asColours.Get(i * uiPixels + ui));
+		}
+	}
+	*piOthers = 0;
+	for (ui = 0; ui < uiPixels; ui++)
+	{
+		*piOthers += (aiThose.Find((int32)*psPicture->asColours.Get(iFrame * uiPixels + ui)) == ARRAY_ELEMENT_NOT_FOUND) ? 1 : 0;
+	}
+	iColours = (int32)aiColours.NumElements();
+	aiThose.Kill();
+	aiColours.Kill();
+	return iColours;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A table game's screen is its top, and a pinball machine's bed slopes: whichever way round either is, what's drawn is on all of it.
+// Every colour of each picture of the table's game is seen.  The ball's seen in each of a pinball machine's pictures from the two sides
+// that its back doesn't hide some of its bed from, and in most of them from the others.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckArcadePictures(CCity* pcCity, CPictureStore* pcStore)
+{
+	CChangingPictures	cPictures;
+	SChangingPicture*	psPicture;
+	CColourPicture		cScreen;
+	CArrayInt			aiDrawn;
+	uint8				uiTurn;
+	int32				iStep;
+	int32				iOthers;
+	int32				iBalls;
+	int32				iWhole;
+
+	cPictures.Init(pcStore, pcCity->GetGrid()->GetPropTable());
+	cScreen.Init(TABLE_GAME_WIDTH, TABLE_GAME_HEIGHT);
+	iWhole = 0;
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		psPicture = cPictures.Get(pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(PR_TableGame, uiTurn));
+		AssertTrue(psPicture != NULL);
+		AssertInt(PC_TableGame, psPicture->eChange);
+		AssertInt(1 + GAME_FRAMES, psPicture->iFrames);
+		AssertTrue(psPicture->asPixels.NumElements() > TABLE_GAME_WIDTH * TABLE_GAME_HEIGHT * 3 / 4);
+		for (iStep = 0; iStep < GAME_FRAMES; iStep++)
+		{
+			DrawTableGame(&cScreen, iStep);
+			aiDrawn.Init();
+			AddColours(&aiDrawn, &cScreen);
+			AssertInt((int32)aiDrawn.NumElements(), CountFrameColours(psPicture, 1 + iStep, 0, 0, &iOthers));
+			aiDrawn.Kill();
+		}
+
+		psPicture = cPictures.Get(pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(PR_Pinball, uiTurn));
+		AssertTrue(psPicture != NULL);
+		AssertInt(PC_Pinball, psPicture->eChange);
+		AssertInt(1 + PINBALL_FRAMES, psPicture->iFrames);
+		AssertTrue(psPicture->asPixels.NumElements() > PINBALL_BED_WIDTH * PINBALL_BED_HEIGHT / 2);
+		iBalls = 0;
+		for (iStep = 0; iStep < PINBALL_STEPS; iStep++)
+		{
+			CountFrameColours(psPicture, 2 + PINBALL_LURES + iStep, 1, 1 + PINBALL_LURES, &iOthers);
+			iBalls += (iOthers > 0) ? 1 : 0;
+		}
+		if (psPicture->asPixels.NumElements() > PINBALL_BED_WIDTH * PINBALL_BED_HEIGHT + GAME_WIDTH * GAME_HEIGHT)
+		{
+			AssertInt(PINBALL_STEPS, iBalls);
+			iWhole++;
+		}
+		else
+		{
+			AssertTrue(iBalls >= PINBALL_STEPS / 2);
+		}
+	}
+	AssertInt(PATTERN_TURNS / 2, iWhole);
+	cScreen.Kill();
+	cPictures.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The table games or the pinball machines of an arcade: each has somewhere of its own to play it from.  One's off while the room's dark,
+// and shows what's played on it, or what it does while it waits, by whether somebody's there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckMachines(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, uint16 uiProp, EPictureChange eChange)
+{
+	CAreaChanges	cChanges;
+	Ptr<CCityArea>	pArea;
+	SAreaChange*	psChange;
+	SCityProp*		psProps;
+	SInt32Vec3		sCell;
+	size			uiProps;
+	size			ui;
+	size			uiOther;
+	int32			iMachines;
+	int32			iShared;
+	int32			x;
+	int32			y;
+	bool			bPlayed;
+
+	sCell.Init(-1, -1, 0);
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; (x < pcCity->GetGrid()->GetWidth()) && (sCell.x == -1); x++)
+		{
+			uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				if (psProps[ui].uiProp == uiProp)
+				{
+					sCell.Init(x, y, psProps[ui].uiLevel - pcCity->GetGrid()->GetGroundLevel(x, y));
+				}
+			}
+		}
+	}
+	AssertTrue(sCell.x != -1);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, 856, 480);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
+	pArea->Show(SInt32Vec2(sCell.x, sCell.y), sCell.z + LEVELS_IN_STOREY);
+	cChanges.Find(pArea);
+	cChanges.Choose(pArea, pcSimulation, 100);
+	iMachines = 0;
+	iShared = 0;
+	for (ui = 0; ui < cChanges.NumChanges(); ui++)
+	{
+		psChange = cChanges.GetChange(ui);
+		if (cChanges.GetPicture(psChange)->eChange != eChange)
+		{
+			continue;
+		}
+		iMachines++;
+		AssertInt(uiProp, psChange->uiProp);
+		AssertTrue(psChange->uiSpot != HOME_SPOTS_NONE);
+		bPlayed = pcSimulation->GetBehaviour()->GetWhoIsAt(psChange->uiSpot) != STANDING_NOBODY;
+		if (!pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom))
+		{
+			AssertInt((eChange == PC_Pinball) ? 1 + PINBALL_OFF : 0, psChange->iFrame);
+		}
+		else if (eChange == PC_Pinball)
+		{
+			AssertInt(1 + GetPinballFrame(psChange->uiOwn, 100, bPlayed), psChange->iFrame);
+		}
+		else
+		{
+			AssertInt(1 + GetGameStep(psChange->uiOwn, 100, bPlayed), psChange->iFrame);
+		}
+		for (uiOther = 0; uiOther < ui; uiOther++)
+		{
+			iShared += ((cChanges.GetChange(uiOther)->uiProp == uiProp) && (cChanges.GetChange(uiOther)->uiSpot == psChange->uiSpot)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iMachines > 0);
+	AssertInt(0, iShared);
+	cChanges.Kill();
+	pArea = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each cabinet in an arcade has a game of its own on all of its glass if that's seen, one unlike the next one's, and somewhere to play it
 // from.  It's off while the room's dark.
 //
@@ -976,6 +1345,9 @@ static void TestArcade(CCity* pcCity)
 	AssertInt(0, iAlike);
 	cChanges.Kill();
 	pArea = NULL;
+	CheckArcadePictures(pcCity, &cStore);
+	CheckMachines(pcCity, &cStore, &pSimulation, PR_TableGame, PC_TableGame);
+	CheckMachines(pcCity, &cStore, &pSimulation, PR_Pinball, PC_Pinball);
 	pSimulation = NULL;
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
@@ -1004,6 +1376,8 @@ void TestAreaChanges(void)
 	TestAreaChangesLight(&cCity);
 	TestEmbers(&cCity);
 	TestGames();
+	TestTableGame();
+	TestPinball();
 	TestArcade(&cCity);
 	TestAreaDoors(false);
 	TestAreaDoors(true);

@@ -29,8 +29,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GAME_WAITING	GAME_STEPS	//the one of a machine that waits for a coin.
 #define GAME_FRAMES		(GAME_STEPS + 1)
 
+#define PINBALL_BED_WIDTH	14		//A pinball machine's bed, in fifths of a fine cell, its first row the one by its back.  What's on it
+#define PINBALL_BED_HEIGHT	25		//is two of them wide or a thin line, so that it's seen however the machine's turned.
+#define PINBALL_OFF			0		//Its pictures: unlit,
+#define PINBALL_LURES		4		//then these with its lamps going round while nobody's at it,
+#define PINBALL_STEPS		16		//and these of a ball that's played.
+#define PINBALL_FRAMES		(1 + PINBALL_LURES + PINBALL_STEPS)
+#define PINBALL_HITS		4		//How many times the ball scores on its way round.
 
-//What the machines in an arcade play.  They're the city's own, and as simple as its computers are: a few blocks or thin lines
+#define TABLE_GAME_WIDTH	13		//A table game's screen, seen from above, as fine as a pinball machine's bed.  Whoever plays is at
+#define TABLE_GAME_HEIGHT	11		//an end of its rows.
+
+
+//What the cabinets in an arcade play.  They're the city's own, and as simple as its computers are: a few blocks or thin lines
 //of flat colour on black.
 enum EArcadeGame
 {
@@ -47,6 +58,10 @@ enum EArcadeGame
 
 
 void	DrawGame(CColourPicture* pcScreen, int32 iGame, int32 iStep);
+void	DrawTableGame(CColourPicture* pcScreen, int32 iStep);
+void	DrawPinballBed(CColourPicture* pcBed, int32 iFrame);
+void	DrawPinballGlass(CColourPicture* pcGlass, int32 iFrame);
+int32	GetPinballScore(int32 iFrame);
 
 
 #endif // __GAME_SCREENS_H__

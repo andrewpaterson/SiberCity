@@ -57,7 +57,31 @@ enum EPictureChange
 	PC_Ember,			//As it is, duller in each of EMBER_FRAMES, and out.
 	PC_Weld,			//One for each EWeldArc.
 	PC_Game,			//As it is, off, and then GAME_FRAMES for each EArcadeGame.
+	PC_TableGame,		//As it is, off, and then GAME_FRAMES of the table's own game.
+	PC_Pinball,			//As it is, which is never shown, and then PINBALL_FRAMES.
 };
+
+
+//A flat part of a prop that something's drawn on, in fine cells from the prop's corner as PaintCity models it: its own corner, and how far
+//it goes across and along from there.
+struct SFlatPart
+{
+	SFloat32Vec3	sCorner;
+	SFloat32Vec3	sAcross;
+	SFloat32Vec3	sAlong;
+};
+
+
+//Where a machine's glass is in its picture, for one that's along a wall.
+struct SGameGlass
+{
+	CInt32Rect	cGlass;
+	int32		iSlope;		//How many half pixels lower each column is.
+	int32		iTop;		//The first column's top, in half pixels.
+};
+
+
+typedef bool (*IsPlainColour)(ARGB32 sColour);
 
 
 struct SChangingPixel
@@ -111,12 +135,16 @@ protected:
 	void				MakeEmber(CColourPicture* pacFrames);
 	void				MakeWeld(CColourPicture* pacFrames);
 	void				MakeGames(CColourPicture* pacFrames);
+	void				MakeTableGame(CColourPicture* pacFrames, SPropPicture* psProp);
+	void				MakePinball(CColourPicture* pacFrames, SPropPicture* psProp);
+	void				PutOnFlat(CColourPicture* pcFrame, CColourPicture* pcPlain, SPropPicture* psProp, const SFlatPart* psPart, IsPlainColour IsPlain, CColourPicture* pcDrawn);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };
 
 
 bool	HasEmbers(uint16 uiProp);
 bool	IsGameGlass(ARGB32 sColour);
+bool	IsPinballBed(ARGB32 sColour);
 void	FindScreen(CArrayTemplate<uint8>* pauiOn, CColourPicture* pcColours);
 
 

@@ -25,6 +25,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DIGIT_WIDTH		3
 #define DIGIT_HEIGHT	5
+#define REEL_HEIGHT		7		//As much of a pinball machine's score reel as is seen: a digit, and a row over and under it.
+#define REEL_TOP		1		//Where the reels are on its glass.
+#define REEL_TURNED		4		//Rows that one's gone up when it's half way to the next digit.
+#define REELS			3
+#define WEAVER_ROWS		3		//How many each weaver has to weave.
 
 
 static const ARGB32	gsBlack = Set32BitColour(5u, 6u, 10u);
@@ -37,6 +42,17 @@ static const ARGB32	gsBlue = Set32BitColour(70u, 130u, 240u);
 static const ARGB32	gsDarkBlue = Set32BitColour(26u, 44u, 104u);
 static const ARGB32	gsCyan = Set32BitColour(96u, 224u, 236u);
 static const ARGB32	gsRed = Set32BitColour(240u, 78u, 70u);
+static const ARGB32	gsBaize = Set32BitColour(54u, 130u, 140u);			//A pinball machine's bed,
+static const ARGB32	gsRail = Set32BitColour(24u, 44u, 52u);				//what's round it,
+static const ARGB32	gsLamp = Set32BitColour(255u, 224u, 140u);			//a lamp in it that's lit, and
+static const ARGB32	gsDullLamp = Set32BitColour(150u, 122u, 70u);		//one that isn't,
+static const ARGB32	gsBumper = Set32BitColour(250u, 110u, 150u);		//and the same of what the ball's thrown back by.
+static const ARGB32	gsDullBumper = Set32BitColour(150u, 56u, 90u);
+static const ARGB32	gsBall = Set32BitColour(240u, 242u, 236u);
+static const ARGB32	gsGlass = Set32BitColour(60u, 90u, 150u);			//The glass of its back, lit from behind, and
+static const ARGB32	gsDullGlass = Set32BitColour(24u, 32u, 62u);		//not.
+static const ARGB32	gsReel = Set32BitColour(226u, 222u, 200u);
+static const ARGB32	gsDullReel = Set32BitColour(112u, 112u, 104u);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -49,9 +65,9 @@ static void Block(CColourPicture* pcScreen, int32 x, int32 y, int32 iWidth, int3
 	int32	iAcross;
 	int32	iDown;
 
-	for (iDown = Greater(y, 0); iDown < Lesser(y + iHeight, GAME_HEIGHT); iDown++)
+	for (iDown = Greater(y, 0); iDown < Lesser(y + iHeight, pcScreen->GetHeight()); iDown++)
 	{
-		for (iAcross = Greater(x, 0); iAcross < Lesser(x + iWidth, GAME_WIDTH); iAcross++)
+		for (iAcross = Greater(x, 0); iAcross < Lesser(x + iWidth, pcScreen->GetWidth()); iAcross++)
 		{
 			pcScreen->Set(iAcross, iDown, sColour);
 		}
@@ -77,6 +93,9 @@ static void Line(CColourPicture* pcScreen, SInt32Vec2 sFrom, SInt32Vec2 sTo, ARG
 }
 
 
+static const uint16	auiDigits[] = {075557, 026227, 071747, 071717, 055711, 074717, 074757, 071111, 075757, 075717};		//A row of three in each octal digit.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The score, two digits at the top on the right.
@@ -84,7 +103,6 @@ static void Line(CColourPicture* pcScreen, SInt32Vec2 sFrom, SInt32Vec2 sTo, ARG
 //////////////////////////////////////////////////////////////////////////
 static void Digits(CColourPicture* pcScreen, int32 iNumber, ARGB32 sColour)
 {
-	static const uint16	auiDigits[] = {075557, 026227, 071747, 071717, 055711, 074717, 074757, 071111, 075757, 075717};		//A row of three in each octal digit.
 	uint16				uiDigit;
 	int32				i;
 	int32				x;
@@ -366,3 +384,239 @@ void DrawGame(CColourPicture* pcScreen, int32 iGame, int32 iStep)
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The table game, Weavers, seen from above: a loom's threads go from one player to the other, and each throws a shuttle across them and
+// back, which leaves a row of their own colour.  Amber never drops the shuttle and cyan does once, so amber's cloth is done first.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawWeaver(CColourPicture* pcScreen, int32 iHalves, int32 iFirst, int32 iNext, ARGB32 sColour, ARGB32 sShuttle)
+{
+	int32	iRow;
+	int32	x;
+	int32	iFrom;		//Where the shuttle's thrown from, and
+	int32	iTo;		//how far it's gone.
+	bool	bDown;
+
+	for (iRow = 0; (iRow < WEAVER_ROWS) && (iRow * 2 < iHalves); iRow++)
+	{
+		x = iFirst + iRow * iNext;
+		bDown = (iRow & 1) == 0;
+		iFrom = bDown ? 0 : TABLE_GAME_HEIGHT - 1;
+		iTo = bDown ? TABLE_GAME_HEIGHT - 1 : 0;
+		if (iRow * 2 + 1 == iHalves)
+		{
+			iTo = TABLE_GAME_HEIGHT / 2;
+		}
+		Line(pcScreen, SInt32Vec2(x, iFrom), SInt32Vec2(x, iTo), sColour);
+		if (iRow * 2 + 2 >= iHalves)
+		{
+			Block(pcScreen, (iNext > 0) ? x : x - 1, Lesser(iTo, TABLE_GAME_HEIGHT - 2), 2, 2, sShuttle);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of its GAME_STEPS, or GAME_WAITING: the loom's frame, bare, and a coin.  The screen is TABLE_GAME_WIDTH by TABLE_GAME_HEIGHT.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawTableGame(CColourPicture* pcScreen, int32 iStep)
+{
+	static const int32	aiAmber[GAME_STEPS] = {1, 2, 3, 4, 5, 6, 6, 6};		//Half rows that each has woven.
+	static const int32	aiCyan[GAME_STEPS] = {0, 1, 2, 2, 3, 4, 4, 5};
+	int32				y;
+	bool				bWon;
+
+	Block(pcScreen, 0, 0, TABLE_GAME_WIDTH, TABLE_GAME_HEIGHT, gsBlack);
+	if (iStep == GAME_WAITING)
+	{
+		Block(pcScreen, 0, 0, TABLE_GAME_WIDTH, TABLE_GAME_HEIGHT, gsAmber);
+		Block(pcScreen, 1, 1, TABLE_GAME_WIDTH - 2, TABLE_GAME_HEIGHT - 2, gsBlack);
+		Block(pcScreen, TABLE_GAME_WIDTH / 2 - 1, TABLE_GAME_HEIGHT / 2 - 1, 2, 2, gsAmber);
+		return;
+	}
+	for (y = 1; y < TABLE_GAME_HEIGHT; y += 2)
+	{
+		Block(pcScreen, 0, y, TABLE_GAME_WIDTH, 1, gsDarkBlue);
+	}
+	//Its cloth's bright once it's done.
+	bWon = (iStep >= GAME_STEPS - 2) && ((iStep & 1) == 0);
+	DrawWeaver(pcScreen, aiAmber[iStep], 1, 2, bWon ? gsWhite : gsAmber, bWon ? gsAmber : gsWhite);
+	DrawWeaver(pcScreen, aiCyan[iStep], TABLE_GAME_WIDTH - 2, -2, gsCyan, gsWhite);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many times the ball's scored by one of a pinball machine's pictures, and whether it does in that one.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetPinballHits(int32 iFrame, bool* pbHit)
+{
+	static const int32	aiHits[PINBALL_HITS] = {3, 6, 8, 10};		//The steps that it's at something in.
+	int32				iStep;
+	int32				iHits;
+	int32				i;
+
+	*pbHit = false;
+	if (iFrame <= PINBALL_LURES)
+	{
+		return PINBALL_HITS;		//What the last to play left on it.
+	}
+	iStep = iFrame - 1 - PINBALL_LURES;
+	iHits = 0;
+	for (i = 0; i < PINBALL_HITS; i++)
+	{
+		iHits += (iStep >= aiHits[i]) ? 1 : 0;
+		*pbHit = *pbHit || (iStep == aiHits[i]);
+	}
+	return iHits;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What its reels say, once they've stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPinballScore(int32 iFrame)
+{
+	bool	bHit;
+
+	return 120 + GetPinballHits(iFrame, &bHit) * 10;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of its lamps is lit: each when the ball's at it, and one after another, iLamp of iLamps, while nobody plays.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsPinballLampLit(int32 iFrame, int32 iLamp, int32 iLamps, int32 iStep)
+{
+	if (iFrame == PINBALL_OFF)
+	{
+		return false;
+	}
+	if (iFrame <= PINBALL_LURES)
+	{
+		return (iFrame - 1) % iLamps == iLamp;
+	}
+	return iFrame - 1 - PINBALL_LURES == iStep;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pinball machine's bed from above, PINBALL_BED_WIDTH by PINBALL_BED_HEIGHT: three lanes under its arch, three bumpers, a target at each
+// side, two lamps and the flippers.  The ball goes round all of it in PINBALL_STEPS, and each thing is lit while the ball's at it.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawPinballBed(CColourPicture* pcBed, int32 iFrame)
+{
+	static const SInt32Vec2	asBall[PINBALL_STEPS] = {{6, 19}, {8, 16}, {10, 12}, {10, 7}, {8, 3}, {4, 3}, {2, 7}, {4, 8}, {6, 10}, {4, 12}, {2, 12}, {4, 15}, {6, 17}, {9, 19}, {5, 16}, {3, 19}};
+	int32					iStep;
+	bool					bLeft;		//Whether that flipper's up.
+	bool					bRight;
+
+	iStep = (iFrame > PINBALL_LURES) ? iFrame - 1 - PINBALL_LURES : -1;
+	Block(pcBed, 0, 0, PINBALL_BED_WIDTH, PINBALL_BED_HEIGHT, gsBaize);
+	Block(pcBed, 0, 0, PINBALL_BED_WIDTH, 1, gsRail);
+	Block(pcBed, 0, PINBALL_BED_HEIGHT - 1, PINBALL_BED_WIDTH, 1, gsRail);
+	Block(pcBed, 2, 1, 2, 2, IsPinballLampLit(iFrame, 0, 3, 5) ? gsLamp : gsDullLamp);
+	Block(pcBed, 6, 1, 2, 2, IsPinballLampLit(iFrame, 1, 3, 4) ? gsLamp : gsDullLamp);
+	Block(pcBed, 10, 1, 2, 2, IsPinballLampLit(iFrame, 2, 3, 4) ? gsLamp : gsDullLamp);
+	Block(pcBed, 2, 5, 2, 2, IsPinballLampLit(iFrame, 0, 3, 6) ? gsBumper : gsDullBumper);
+	Block(pcBed, 10, 5, 2, 2, IsPinballLampLit(iFrame, 2, 3, 3) ? gsBumper : gsDullBumper);
+	Block(pcBed, 6, 8, 2, 2, IsPinballLampLit(iFrame, 1, 3, 8) ? gsBumper : gsDullBumper);
+	Block(pcBed, 0, 12, 2, 2, IsPinballLampLit(iFrame, 0, 2, 10) ? gsLamp : gsDullLamp);
+	Block(pcBed, 12, 12, 2, 2, IsPinballLampLit(iFrame, 1, 2, 2) ? gsLamp : gsDullLamp);
+	Block(pcBed, 4, 15, 2, 2, IsPinballLampLit(iFrame, 1, 2, 11) ? gsLamp : gsDullLamp);
+	Block(pcBed, 8, 15, 2, 2, IsPinballLampLit(iFrame, 0, 2, 1) ? gsLamp : gsDullLamp);
+	Line(pcBed, SInt32Vec2(0, 18), SInt32Vec2(2, 21), gsRail);
+	Line(pcBed, SInt32Vec2(PINBALL_BED_WIDTH - 1, 18), SInt32Vec2(PINBALL_BED_WIDTH - 3, 21), gsRail);
+	bLeft = (iStep == PINBALL_STEPS - 1);
+	bRight = (iStep == PINBALL_STEPS - 3);
+	Line(pcBed, SInt32Vec2(2, 21), SInt32Vec2(5, bLeft ? 20 : 22), gsRed);
+	Line(pcBed, SInt32Vec2(PINBALL_BED_WIDTH - 3, 21), SInt32Vec2(PINBALL_BED_WIDTH - 6, bRight ? 20 : 22), gsRed);
+	if (iStep >= 0)
+	{
+		Block(pcBed, asBall[iStep].x, asBall[iStep].y, 2, 2, gsBall);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of its score reels: a digit, dark on pale, or the lower part of it and the top of the next one as it turns.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawReel(CColourPicture* pcGlass, int32 x, int32 iDigit, bool bTurning, ARGB32 sColour)
+{
+	int32	iPart;
+	int32	iTop;		//Of that digit, in the glass's rows.
+	int32	iAcross;
+	int32	iDown;
+	int32	y;
+
+	Block(pcGlass, x, REEL_TOP, DIGIT_WIDTH, REEL_HEIGHT, sColour);
+	for (iPart = 0; iPart < (bTurning ? 2 : 1); iPart++)
+	{
+		iTop = REEL_TOP + 1 + (bTurning ? REEL_HEIGHT * iPart - REEL_TURNED : 0);
+		for (iDown = 0; iDown < DIGIT_HEIGHT; iDown++)
+		{
+			y = iTop + iDown;
+			for (iAcross = 0; (iAcross < DIGIT_WIDTH) && (y >= REEL_TOP) && (y < REEL_TOP + REEL_HEIGHT); iAcross++)
+			{
+				if (((auiDigits[(iDigit + iPart) % 10] >> ((DIGIT_HEIGHT - 1 - iDown) * 3 + (DIGIT_WIDTH - 1 - iAcross))) & 1) != 0)
+				{
+					Block(pcGlass, x + iAcross, y, 1, 1, gsBlack);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The glass of a pinball machine's back, GAME_WIDTH by GAME_HEIGHT: a row of lamps that go along, three score reels, a disc that's lit
+// when the ball scores, and under it a lamp for each time it has.  It's as the city's day has them: reels that a coil turns, and lamps.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawPinballGlass(CColourPicture* pcGlass, int32 iFrame)
+{
+	int32	iHits;
+	int32	iScore;
+	int32	iDigit;
+	int32	i;
+	bool	bHit;
+	bool	bLit;
+
+	iHits = GetPinballHits(iFrame, &bHit);
+	iScore = GetPinballScore(iFrame);
+	Block(pcGlass, 0, 0, GAME_WIDTH, GAME_HEIGHT, (iFrame == PINBALL_OFF) ? gsDullGlass : gsGlass);
+	for (i = 0; i < GAME_WIDTH; i++)
+	{
+		bLit = (iFrame != PINBALL_OFF) && (((i + iFrame) & 1) == 0);
+		Block(pcGlass, i, 0, 1, 1, bLit ? gsAmber : gsDarkAmber);
+	}
+	Block(pcGlass, 0, REEL_TOP, GAME_WIDTH, REEL_HEIGHT, gsBlack);
+	for (i = 0; i < REELS; i++)
+	{
+		//The tens are on their way to what they'll say while the ball's at something.
+		iDigit = (i == 0) ? iScore / 100 % 10 : ((i == 1) ? iScore / 10 % 10 : iScore % 10);
+		DrawReel(pcGlass, i * (DIGIT_WIDTH + 1), (bHit && (i == 1)) ? (iDigit + 9) % 10 : iDigit, bHit && (i == 1), (iFrame == PINBALL_OFF) ? gsDullReel : gsReel);
+	}
+	bLit = bHit || ((iFrame != PINBALL_OFF) && (iFrame <= PINBALL_LURES) && ((iFrame & 1) == 0));
+	Block(pcGlass, 4, 9, 4, 4, bLit ? gsBumper : gsDullBumper);
+	Block(pcGlass, 3, 10, 6, 2, bLit ? gsBumper : gsDullBumper);
+	for (i = 0; i < PINBALL_HITS; i++)
+	{
+		bLit = (iFrame > PINBALL_LURES) ? (i < iHits) : IsPinballLampLit(iFrame, i, PINBALL_HITS, -1);
+		Block(pcGlass, 1 + i * 3, GAME_HEIGHT - 2, 1, 1, bLit ? gsLamp : gsDullLamp);		//The glass is a little higher than its rows, and the last of them is stretched.
+	}
+}

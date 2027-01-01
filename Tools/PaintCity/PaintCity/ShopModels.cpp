@@ -1535,23 +1535,11 @@ static void MakePinball(CModels* pcModels)
 		}
 	}
 	pcModel->Box(0, .4, 2.6, 3.2, 6.6, 3.8, [](const SPoint& p, const SPoint& n) { return (PyMod(p.y, 1.6) < .5) ? Rgb(176, 60, 62) : gsSlate; }, FK_PinballTable);
-	pcModel->Picture(SPoint(.2, 6.4, 3.84), SPoint(3, 6.4, 3.84), SPoint(.2, 1.4, 4.3), [](float64 u, float64 v)
-	{
-		if (PyRemainder((int32)(u * 2.2) * 5 + (int32)(v * 1.6) * 3, 7) == 0)
-		{
-			return Rgb(255, 224, 140);
-		}
-		return (PyRemainder((int32)(u * 2.2) * 5 + (int32)(v * 1.6) * 3, 7) == 3) ? Rgb(240, 90, 130) : Rgb(54, 130, 140);
-	}, FK_PinballTable)->Keep();
+	//Its bed and the glass of its back are plain, the one greener and the other bluer than anything else on it: its lamps, its ball and its score
+	//are drawn on them (GameScreens.h).
+	pcModel->Picture(SPoint(.2, 6.4, 3.84), SPoint(3, 6.4, 3.84), SPoint(.2, 1.4, 4.3), [](float64 u, float64 v) { return Rgb(20, 54, 30); }, FK_PinballTable)->Keep();
 	pcModel->Box(0, .2, 3.8, 3.2, 1.2, 7.6, gsSlate, FK_PinballTable);
-	pcModel->Box(.2, 1.2, 4.6, 3, 1.28, 7.4, [](const SPoint& p, const SPoint& n)
-	{
-		if ((p.z > 6.6) && (PyMod(p.x, .5) < .34))
-		{
-			return Rgb(255, 200, 100);
-		}
-		return (PySquare(p.x - 1.6) + PySquare(p.z - 5.6) < .9) ? Rgb(196, 70, 120) : Rgb(60, 90, 150);
-	}, FK_PinballTable)->Keep();
+	pcModel->Box(.45, 1.2, 4.6, 2.75, 1.28, 7.3, Rgb(24, 28, 60), FK_PinballTable)->Keep();
 }
 
 
@@ -1570,10 +1558,7 @@ static void MakeTableGame(CModels* pcModels)
 	pcModel->Room(0, 0, 0, 5, 4, 3, FK_ArcadeCabinet);
 	pcModel->Box(.2, .2, 2.2, 4.4, 3.6, 2.7, gsShopsGun, FK_ArcadeCabinet);
 	pcModel->Box(1, .8, 0, 3.6, 3, 2.2, gsSlate, FK_ArcadeCabinet);
-	pcModel->Box(1, .8, 2.7, 3.6, 3, 2.74, [](const SPoint& p, const SPoint& n)
-	{
-		return (PyRemainder((int32)(p.x * 3) * 5 + (int32)(p.y * 3) * 3, 8) < 2) ? Rgb(120, 240, 150) : Rgb(22, 38, 52);
-	}, FK_ArcadeCabinet)->Keep();
+	pcModel->Box(1, .8, 2.7, 3.6, 3, 2.74, Rgb(24, 28, 60), FK_ArcadeCabinet)->Keep();		//Plain, as a game cabinet's: its game is drawn on it.
 	for (i = 0; i < 2; i++)
 	{
 		x = afX[i];

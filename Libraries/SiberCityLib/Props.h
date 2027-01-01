@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PROPS_H__
 #define __PROPS_H__
 #include "BaseLib/Int32Vec3.h"
+#include "BaseLib/Float32Vec3.h"
 #include "FinePattern.h"
 #include "VehicleKinds.h"
 
@@ -1490,6 +1491,7 @@ bool	IsTail(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
 void	FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind);
 uint16	GetLevelsKind(const SFinePattern* pasLevels, int32 x, int32 y, int32 z);
+SFloat32Vec3	GetTurnedPlace(SFloat32Vec3 sPlace, const SPropShape* psShape, uint8 uiTurn);
 
 
 #endif // __PROPS_H__

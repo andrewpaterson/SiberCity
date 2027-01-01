@@ -30,8 +30,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GAME_TICKS			4		//How long each picture of a game is there while somebody plays it.
 #define GAME_WAITS			6		//How many of its pictures' time a machine waits for a coin.
 #define GAME_ROW_STEP		4		//Fine cells from a cabinet to the next.
-#define GAME_CABINET_WIDE	3
-#define GAME_FAR			12		//Half fine cells from a cabinet's middle to whoever plays.
+#define GAME_FAR			9		//Half fine cells from a machine's middle to whoever plays, and as many more as its longer side is fine cells.
+#define PINBALL_TICKS		3		//How long each picture of a pinball machine is there while somebody plays it, and
+#define PINBALL_LURE_TICKS	10		//while nobody does.
 #define WINDOW_ROUND		1200	//The least time between a window that's used going on and going on again.
 #define NEON_ROUND			300		//Between bouts of flickering.
 #define NEON_BOUT			44
@@ -151,12 +152,13 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.uiY = psShown->uiY;
 		sChange.uiLevel = psShown->uiLevel;
 		sChange.uiProp = (uint16)(mpcStore->IsProp(psShown->uiPicture) ? mpcStore->GetProp(psShown->uiPicture)->uiProp : (uint16)PR_Max);
-		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme) || (psPicture->eChange == PC_Game)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
+		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme) || IsPlayed(psPicture->eChange)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		sChange.iFrame = -1;
 		sChange.uiSpot = HOME_SPOTS_NONE;
-		if (psPicture->eChange == PC_Game)
+		sChange.sSize.Init(0, 0);
+		if (IsPlayed(psPicture->eChange))
 		{
 			FindGame(&sChange, psShown);
 			mbPlayers = false;
@@ -238,6 +240,14 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One of an arcade's machines: a cabinet, a table game or a pinball machine.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsPlayed(EPictureChange eChange) { return (eChange == PC_Game) || (eChange == PC_TableGame) || (eChange == PC_Pinball); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Two of them may be in a game cell, so what's its own goes by its fine cell: the next one along a row has another game.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -249,6 +259,7 @@ void CAreaChanges::FindGame(SAreaChange* psChange, SAreaPicture* psShown)
 	size		ui;
 
 	psChange->sFine.Init(psShown->uiX * PATTERN_SIZE, psShown->uiY * PATTERN_SIZE);
+	psChange->sSize = mpcGrid->GetPropTable()->Get(psChange->uiProp)->asSizes[mpcStore->GetProp(psShown->uiPicture)->uiTurn];
 	uiProps = mpcGrid->GetProps(psShown->uiX, psShown->uiY, &psProps);
 	for (ui = 0; ui < uiProps; ui++)
 	{
@@ -264,7 +275,7 @@ void CAreaChanges::FindGame(SAreaChange* psChange, SAreaPicture* psShown)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest place to each cabinet that one's played from, once somebody's there to ask.
+// The nearest place to each machine that one's played from, once somebody's there to ask.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::FindPlayers(CCitySimulation* pcSimulation)
@@ -287,11 +298,11 @@ void CAreaChanges::FindPlayers(CCitySimulation* pcSimulation)
 	for (ui = 0; ui < masChanges.NumElements(); ui++)
 	{
 		psChange = masChanges.Get(ui);
-		if (GetPicture(psChange)->eChange != PC_Game)
+		if (!IsPlayed(GetPicture(psChange)->eChange))
 		{
 			continue;
 		}
-		iNearest = GAME_FAR;
+		iNearest = GAME_FAR + Greater(psChange->sSize.x, psChange->sSize.y);
 		for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
 		{
 			psSpot = pcHomes->GetSpot(uiSpot);
@@ -300,7 +311,7 @@ void CAreaChanges::FindPlayers(CCitySimulation* pcSimulation)
 				continue;
 			}
 			sFine = GetPlaceFine(psSpot->sPlace);
-			iFar = abs(sFine.x * 2 + 1 - psChange->sFine.x * 2 - GAME_CABINET_WIDE) + abs(sFine.y * 2 + 1 - psChange->sFine.y * 2 - GAME_CABINET_WIDE);
+			iFar = abs(sFine.x * 2 + 1 - psChange->sFine.x * 2 - psChange->sSize.x) + abs(sFine.y * 2 + 1 - psChange->sFine.y * 2 - psChange->sSize.y);
 			if (iFar < iNearest)
 			{
 				iNearest = iFar;
@@ -548,21 +559,52 @@ int32 GetGameStep(uint32 uiOwn, int32 iTick, bool bPlayed)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its screen's off while the room's dark.
+// Which of a pinball machine's PINBALL_FRAMES one that's on shows.  The ball goes round while somebody plays, and the lamps go round,
+// slowly, while nobody does: it has no screen to show how it's played on.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPinballFrame(uint32 uiOwn, int32 iTick, bool bPlayed)
+{
+	int32	iAt;
+
+	iAt = iTick + GetLate(MixNumber(uiOwn));
+	if (bPlayed)
+	{
+		return 1 + PINBALL_LURES + iAt / PINBALL_TICKS % PINBALL_STEPS;
+	}
+	return 1 + iAt / PINBALL_LURE_TICKS % PINBALL_LURES;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A machine's off while the room's dark.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaChanges::GetGameFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick)
 {
 	CCityBehaviour*	pcPeople;
+	EPictureChange	eChange;
 	bool			bPlayed;
 
 	pcPeople = pcSimulation->GetBehaviour();
+	eChange = GetPicture(psChange)->eChange;
 	if ((psChange->uiRoom != CITY_NONE) && !pcPeople->GetRoomsNow()->IsLit(psChange->uiRoom))
 	{
-		return 0;
+		return (eChange == PC_Pinball) ? 1 + PINBALL_OFF : 0;
 	}
 	bPlayed = (psChange->uiSpot != HOME_SPOTS_NONE) && (pcPeople->GetWhoIsAt(psChange->uiSpot) != STANDING_NOBODY);
-	return 1 + (int32)(psChange->uiOwn % AVG_Max) * GAME_FRAMES + GetGameStep(psChange->uiOwn, iTick, bPlayed);
+	switch (eChange)
+	{
+	case PC_Pinball:
+		return 1 + GetPinballFrame(psChange->uiOwn, iTick, bPlayed);
+
+	case PC_TableGame:
+		return 1 + GetGameStep(psChange->uiOwn, iTick, bPlayed);
+
+	default:
+		return 1 + (int32)(psChange->uiOwn % AVG_Max) * GAME_FRAMES + GetGameStep(psChange->uiOwn, iTick, bPlayed);
+	}
 }
 
 
@@ -634,6 +676,8 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return GetWeldArc(uiWelder, pcSimulation->GetBehaviour()->GetTicks());
 
 	case PC_Game:
+	case PC_TableGame:
+	case PC_Pinball:
 		return GetGameFrame(psChange, pcSimulation, iTick);
 
 	case PC_Beacon:

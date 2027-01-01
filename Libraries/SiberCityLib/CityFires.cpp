@@ -106,18 +106,7 @@ int32 GetFires(uint16 uiProp, const SPropFire** ppsFires)
 //////////////////////////////////////////////////////////////////////////
 SFloat32Vec3 GetFirePlace(const SPropFire* psFire, const SPropShape* psShape, uint8 uiTurn)
 {
-	float32	fWide;
-	float32	fDeep;
-
-	fWide = (float32)psShape->asSizes[0].x;
-	fDeep = (float32)psShape->asSizes[0].y;
-	switch (uiTurn)
-	{
-	case CS_East:	return SFloat32Vec3(fDeep - psFire->fY, psFire->fX, psFire->fZ);
-	case CS_South:	return SFloat32Vec3(fWide - psFire->fX, fDeep - psFire->fY, psFire->fZ);
-	case CS_West:	return SFloat32Vec3(psFire->fY, fWide - psFire->fX, psFire->fZ);
-	default:		return SFloat32Vec3(psFire->fX, psFire->fY, psFire->fZ);
-	}
+	return GetTurnedPlace(SFloat32Vec3(psFire->fX, psFire->fY, psFire->fZ), psShape, uiTurn);
 }
 
 

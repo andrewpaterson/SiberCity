@@ -39,7 +39,8 @@ struct SAreaChange
 	uint32				uiOwn;		//A number of its own, so that no two that are alike change together.
 	int32				iFrame;		//Which it shows.
 	uint32				uiSpot;		//Where whoever plays at it stands, or HOME_SPOTS_NONE for anything else.
-	SInt32Vec2			sFine;		//Its corner, if it's played at.
+	SInt32Vec2			sFine;		//Its corner, if it's played at, and
+	SInt32Vec2			sSize;		//how many fine cells it's across and deep as it stands.
 };
 
 
@@ -54,7 +55,7 @@ protected:
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
 	CArrayTemplate<SAreaChange>	masLights;		//The signs and screens that light it, those that aren't shown among them.
-	bool						mbPlayers;		//Whether it's known who plays at each of the game cabinets.
+	bool						mbPlayers;		//Whether it's known who plays at each of an arcade's machines.
 
 public:
 	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms);
@@ -84,6 +85,8 @@ uint32	GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
 int32	GetWindowFrame(uint32 uiOwn, int32 iTick);
 int32	GetShopFrame(uint32 uiOwn, int32 iTick);
 int32	GetGameStep(uint32 uiOwn, int32 iTick, bool bPlayed);
+int32	GetPinballFrame(uint32 uiOwn, int32 iTick, bool bPlayed);
+bool	IsPlayed(EPictureChange eChange);
 
 
 #endif // __AREA_CHANGES_H__
