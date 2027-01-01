@@ -186,6 +186,14 @@ int32 GetPassAside(int32 iLane, int32 iLeft, int32 iRight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The lanes that those who wait at a kerb stand in, from the one that's furthest to the right.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPassQueueLane(int32 iLane) { return (2 * iLane - (PASS_QUEUE_WIDE - 1)) * PASS_QUEUE_LANE / 2; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How far aside they go in a tick.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -559,7 +567,7 @@ void CCityPassing::FindPlaces(SPassed* psPassed, int32 iLane, int32 iEase, SInt3
 // but not stopping for, as it may have gone by then: piLater is made as much as that if it was less.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityPassing::GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClose, int32 iSoon, int32* piLater)
+int32 CCityPassing::GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClose, bool bQueue, int32 iSoon, int32* piLater)
 {
 	int32	iBody;
 	int32	iBrush;
@@ -577,7 +585,7 @@ int32 CCityPassing::GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClos
 	int32	iWorst;
 	int32	i;
 
-	iBody = bClose ? PASS_BODY_CLOSE : PASS_BODY;
+	iBody = bClose ? PASS_BODY_CLOSE : (bQueue ? PASS_QUEUE : PASS_BODY);
 	iBrush = bClose ? PASS_BRUSH_CLOSE : PASS_BRUSH;
 	iNearest = (bClose ? PASS_NEAREST_CLOSE : PASS_NEAREST) + PASS_SLACK;
 	iWorst = 0;
@@ -642,7 +650,7 @@ int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassNear* 
 	for (ui = 0; ui < psNear->uiNear; ui++)
 	{
 		iWasLater = iLater;
-		iMeeting = GetMeeting(asMe, psNear->aasPlaces[ui], IsEitherClose(psMe, psNear->apsNear[ui]) || psMe->bOnStair || psNear->apsNear[ui]->bOnStair, GetSoon(psMe, psNear->apsNear[ui]), &iLater);
+		iMeeting = GetMeeting(asMe, psNear->aasPlaces[ui], IsEitherClose(psMe, psNear->apsNear[ui]) || psMe->bOnStair || psNear->apsNear[ui]->bOnStair, IsSameKerb(psMe, psNear->apsNear[ui]), GetSoon(psMe, psNear->apsNear[ui]), &iLater);
 		iCost += iMeeting;
 		iMeeting = ((iMeeting == 0) && (iLater > iWasLater)) ? iLater : iMeeting;
 		if (iMeeting > iWorst)
@@ -689,6 +697,7 @@ void CCityPassing::LookFrom(SPassed* psMe)
 	size				ui;
 	int32				iKeep;
 	int32				iLane;
+	int32				iMost;
 	int32				iEaseCost;
 	int32				iCost;
 	int32				iBest;
@@ -699,7 +708,9 @@ void CCityPassing::LookFrom(SPassed* psMe)
 	FindNear(psMe, &sNear);
 	psPassing->uiNear = (uint8)sNear.uiNear;
 	psPassing->bCrowd = (sNear.uiNear >= PASS_CROWD) && (GetPassFar(psMe->sPlace, sNear.apsNear[PASS_CROWD - 1]->sPlace) < PASS_CROWD_FAR);
-	iKeep = psPassing->bCrowd ? PASS_LANE_KEPT : psPassing->iKeep;		//In a crowd nobody strays.
+	iKeep = psPassing->bCrowd ? PASS_LANE_KEPT : psPassing->iKeep;		//In a crowd nobody strays,
+	iKeep = psMe->bToKerb ? GetPassQueueLane(psMe->uiWho % PASS_QUEUE_WIDE) : iKeep;		//but they spread out to wait.
+	iMost = psMe->bToKerb ? GetPassQueueLane(PASS_QUEUE_WIDE - 1) : PASS_LANE_MOST;
 	for (ui = 0; ui < sNear.uiNear; ui++)
 	{
 		psPassing->auiNear[ui] = sNear.apsNear[ui]->uiWho;
@@ -723,7 +734,7 @@ void CCityPassing::LookFrom(SPassed* psMe)
 	for (ui = 0; ui < NUM_ROWS(aiEases); ui++)
 	{
 		iEaseCost = (PASS_EASE_WHOLE - aiEases[ui]) * PASS_COST_EASE;
-		for (iLane = -PASS_LANE_MOST; (iLane <= PASS_LANE_MOST) && (iEaseCost < iBest); iLane += PASS_LANE_STEP)
+		for (iLane = -iMost; (iLane <= iMost) && (iEaseCost < iBest); iLane += PASS_LANE_STEP)
 		{
 			if ((psPassing->uiRoadside == RO_Out) && (iLane != 0))
 			{

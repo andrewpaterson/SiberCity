@@ -33,7 +33,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PASS_BODY_CLOSE		128					//The same three in a crowd, or for someone who's turned sideways.
 #define PASS_BRUSH_CLOSE	80
 #define PASS_NEAREST_CLOSE	72
-#define PASS_QUEUE			152					//Nor nearer than this behind or beside whoever waits at the same kerb.
+#define PASS_QUEUE			208					//Nor nearer than this behind or beside whoever waits at the same kerb,
+#define PASS_QUEUE_WIDE		4					//where they stand so many beside one another,
+#define PASS_QUEUE_LANE		213					//so far apart.
 #define PASS_CROWD			4					//It's one if so many others are about someone,
 #define PASS_CROWD_FAR		512					//so near.
 #define PASS_LANE_KEPT		96					//How far to the left of the middle most people keep,
@@ -204,7 +206,7 @@ protected:
 	bool		IsMinded(SPassed* psMe, SPassed* psOther);
 	void		FindPlaces(SPassed* psPassed, int32 iLane, int32 iEase, SInt32Vec3* asDest);
 	int32		GetSoon(SPassed* psMe, SPassed* psOther);
-	int32		GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClose, int32 iSoon, int32* piLater);
+	int32		GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClose, bool bQueue, int32 iSoon, int32* piLater);
 	int32		GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassNear* psNear, uint16* puiWorst);
 };
 
@@ -216,6 +218,7 @@ SInt32Vec2	GetPassOffset(SInt32Vec2 sLeft, int32 iLane);
 SInt32Vec3	GetPassBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iLane);
 int32		GetPassLane(SInt32Vec2 sAside, SInt32Vec2 sLeft);
 int32		GetPassAside(int32 iLane, int32 iLeft, int32 iRight);
+int32		GetPassQueueLane(int32 iLane);
 int32		GetPassOver(int32 iPace, bool bStands);
 int32		GetPassTo(SPassing* psPassing, int32 iLane, int32 iLeft, int32 iRight, int32 iRoad);
 

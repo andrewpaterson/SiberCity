@@ -29,8 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SIDEWAYS_TICKS	40	//and how long they go like that.
 #define STAIR_MEET		224	//On a stair they turn as soon as somebody who comes the other way is as near as that,
 #define STAIR_TURNED	6	//and turn back so many ticks after they're by.
-#define QUEUE_ROWS		4	//Those who wait at a kerb when it comes into sight stand in so many rows,
-#define QUEUE_WIDE		3	//of so many each.
+#define QUEUE_ROWS		5	//Those who wait at a kerb when it comes into sight stand in so many rows at most.
 #define BLOCKED_AFTER	20	//Ticks until two who are in each other's way have it out,
 #define BLOCKED_TICKS	60	//and how long that takes if nobody says who gives way.
 #define HELD_UP_TICKS	10
@@ -128,11 +127,11 @@ void CWalkerMeetings::StandInQueue(SCityWalker* psWalker)
 	sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWalker, mpcWalkers->GetWayRooms()->GetNow(psWalker));
 	for (iRow = 0; iRow < QUEUE_ROWS; iRow++)
 	{
-		for (i = 0; i < QUEUE_WIDE; i++)
+		for (i = 0; i < PASS_QUEUE_WIDE; i++)
 		{
-			iLane = ((i % 2 == 0) ? 1 : -1) * ((i + 1) / 2) * PASS_LANE_MOST;		//0, and then to either side.
+			iLane = GetPassQueueLane((mpcWalkers->GetWho(psWalker) + i) % PASS_QUEUE_WIDE);		//Their own, and then the others.
 			sAt = GetPassBeside(sLine, sLeft, iLane);
-			sAt = GetPassBeside(sAt, SInt32Vec2(-sLeft.y, sLeft.x), -iRow * PASS_LANE_MOST);
+			sAt = GetPassBeside(sAt, SInt32Vec2(-sLeft.y, sLeft.x), -iRow * PASS_QUEUE_LANE);
 			if (mpcWalkers->GetWayRooms()->IsRoomAt(psWalker, sAt, 0) && mpcWalkers->GetPassing()->IsRoomAt(sAt, PASS_QUEUE))
 			{
 				psWalker->sPassing.sAside.Init(sAt.x - sLine.x, sAt.y - sLine.y);
