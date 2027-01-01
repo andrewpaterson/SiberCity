@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBurglaries.h"
 #include "CityBusinesses.h"
 #include "CityCars.h"
+#include "CityAccidents.h"
 #include "CityCarThefts.h"
 #include "CityCases.h"
 #include "CityChildren.h"
@@ -227,6 +228,7 @@ protected:
 	CCitySpots						mcSpots;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
+	CCityAccidents					mcAccidents;
 	CCityFamilies					mcFamilies;
 	CCityProtection					mcProtection;
 	CCityShots						mcShots;
@@ -309,6 +311,7 @@ public:
 	CVendingMachines*	GetMachines(void);
 	CCarPools*			GetPools(void);
 	CStolenCars*		GetStolenCars(void);
+	CCityAccidents*		GetAccidents(void);
 	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);
 	CCityDrives*		GetDrives(void);

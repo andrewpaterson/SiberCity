@@ -86,6 +86,7 @@ struct SCityVehicle
 	uint16		uiCallOnly;		//Where an empty one stands all the same, or CITY_NONE.
 	uint16		uiTrip;			//Its own trip, or CITY_NONE if it just drives about.
 	uint8		uiWeaves;		//EWeaving.
+	uint16		uiShaken;		//Ticks more that it stands by where it has hit somebody, once it has stopped there.
 	uint8		uiLetBefore;	//How many scooters have come into the line right before it as it stood, since it came onto the lane.
 };
 

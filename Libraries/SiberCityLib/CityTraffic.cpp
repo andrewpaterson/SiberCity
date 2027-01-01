@@ -1157,7 +1157,7 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	iWayMade = ((iWayMade < 0) && mcWeaving.IsBy(psVehicle, iWayMade)) ? psVehicle->iAside : iWayMade;
 	iMost = mcNetwork.GetLaneSpeed(psLane) * psVehicle->iPace / 100;
 	bTurns = IsTurning(psVehicle);
-	if (!psVehicle->bCrossing && !psVehicle->bLetIn && (psVehicle->uiAhead == CITY_NONE) && (psLane->uiTo != CITY_NONE) && (psCall == NULL) && (iWayMade <= 0))
+	if (!psVehicle->bCrossing && !psVehicle->bLetIn && (psVehicle->uiShaken == 0) && (psVehicle->uiAhead == CITY_NONE) && (psLane->uiTo != CITY_NONE) && (psCall == NULL) && (iWayMade <= 0))
 	{
 		iRoom = GetRoom(psVehicle);
 		if ((iRoom < GetBrakingFar(psVehicle->iSpeed) + TRAFFIC_ASK_EARLY) && AskToCross(psVehicle))
@@ -1196,6 +1196,11 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	iRoom = mcWeaving.IsAny() ? Greater(Lesser(iRoom, mcWeaving.GetRoomTo(psVehicle, mcTrips.IsGoingToKerb(psVehicle) ? psVehicle->iAside : iWayMade)), 0) : iRoom;
 	iRoom = mcOvertaking.IsAny() ? Lesser(iRoom, mcOvertaking.GetRoomTo(psVehicle)) : iRoom;
 	iMost = Lesser(iMost, GetSpeedFor(0, iRoom));
+	if (psVehicle->uiShaken > 0)
+	{
+		iMost = Lesser(iMost, Greater(psVehicle->iSpeed - TRAFFIC_BRAKE, (psVehicle->bLetIn || psVehicle->bCrossing || (psVehicle->uiLeaving != CITY_NONE)) ? TRAFFIC_TURN_SPEED : 0));		//Not in the junction.
+		psVehicle->uiShaken -= (psVehicle->iSpeed == 0) ? 1 : 0;
+	}
 	iMost = (iWayMade > 0) ? Lesser(iMost, mcUrgent.GetSpeedMakingWay(psVehicle, iWayMade)) : iMost;
 	iSpeed = Lesser(psVehicle->iSpeed + GetQuicken(psVehicle), iMost);
 	iSpeed = Lesser(iSpeed, iRoom);

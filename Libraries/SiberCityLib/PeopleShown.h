@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityBehaviour;
+struct SFall;
 struct SHurt;
 struct SRoomSpot;
 
@@ -151,6 +152,9 @@ protected:
 	SRoomSpot*	FindPlayedOn(uint16 uiWho);
 	void		ShowPlay(uint16 uiWho, SPersonShown* psDest);
 	void		ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
+	bool		IsThrown(SFall* psFall);
+	int32		GetThrown(uint16 uiWho);
+	void		ShowThrown(SFall* psFall, SPersonShown* psDest);
 	bool		ShowFallen(uint16 uiWho, SPersonShown* psDest);
 	void		ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
 };

@@ -33,6 +33,7 @@ class CCityHurt : public CPersonHurt
 protected:
 	CCityBehaviour*			mpcPeople;	//The same as mpcWorld.
 	CArrayTemplate<SFall>	masFalls;	//Of whoever's down.  They aren't saved.
+	uint16					muiKnocked;	//Who a vehicle's knocking down now, or BEHAVIOUR_NONE.
 
 public:
 	void	Init(CPersonWorld* pcWorld) override;
@@ -40,10 +41,12 @@ public:
 
 	void	AddFall(uint16 uiWho);
 	void	PassFalls(void);
+	bool	KnockDown(uint16 uiWho, SInt32Vec2 sLanding, uint8 uiFacing);
 	SFall*	FindFall(uint16 uiWho);
 	bool	IsForHurt(uint16 uiVehicle);
 	void	CallHelp(uint16 uiWho) override;
 	bool	CanGoDown(uint16 uiWho) override;
+	bool	CanBeKnockedDown(uint16 uiWho);		//Even in the middle of a road, where they're thrown out of it.
 	bool	IsCovered(uint16 uiWho);
 	bool	PickUp(uint16 uiWho, uint16 uiDriver);
 	void	PutDown(uint16 uiWho, const SWant* psWant);
@@ -52,7 +55,6 @@ public:
 protected:
 	uint32	GetOneIn(uint16 uiWho) override;
 	uint32	GetOldAgeOneIn(uint16 uiWho) override;
-	uint8	GetCause(uint16 uiWho) override;
 	bool	MayHelp(uint16 uiWho) override;
 	uint16	FindOneNear(uint16 uiWho) override;
 	void	Fetch(SHurt* psHurt) override;

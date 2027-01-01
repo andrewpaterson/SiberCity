@@ -1704,7 +1704,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
 	}
-	psTold->bInRoad = (mcRoadside.IsUrgent(psWalker) && mpcTraffic->GetNetwork()->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->GetTrips()->IsDriven(psTold->sCell);
+	psTold->bInRoad = !psWalker->sPassing.bMisjudges && ((mcRoadside.IsUrgent(psWalker) && mpcTraffic->GetNetwork()->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->GetTrips()->IsDriven(psTold->sCell));
 }
 
 

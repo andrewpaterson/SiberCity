@@ -71,6 +71,8 @@ public:
 	bool		CanDash(SCityWalker* psWalker, int32 iAfter);
 	bool		IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
 	bool		IsNearKerb(SCityWalker* psWalker);
+	bool		IsWaitingToJaywalk(SCityWalker* psWalker);
+	void		FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo);
 
 protected:
 	bool		IsLetAcross(SCityWalker* psWalker);
@@ -84,7 +86,6 @@ protected:
 	void		Shove(SCityWalker* psWalker, uint16 uiOther);
 	EWayKerb	FindKerb(SCityWalker* psWalker);
 	int32		FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECitySide eSide, size* puiTo);
-	void		FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo);
 };
 
 

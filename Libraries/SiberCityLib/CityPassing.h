@@ -105,6 +105,7 @@ struct SPassing
 	uint8		uiRoadFor;		//and how many looks they've been at it, or have found the pavement too full.
 	uint8		uiRoadBy;		//EVehicleKind: what they get out of the way of, VK_Max for nothing.
 	bool		bRoadRuns;		//It's close by.
+	bool		bMisjudges;		//They run out in front of something that can't stop.
 	uint8		uiShoved;		//Ticks more that they stumble to one side,
 	SInt32Vec2	sShove;			//so far in each.
 	int16		iDown;			//How far under their line they are, in the road.

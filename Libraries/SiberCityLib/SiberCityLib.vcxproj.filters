@@ -897,6 +897,9 @@
     <ClCompile Include="CityCarOrders.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
+    <ClCompile Include="CityAccidents.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
     <ClCompile Include="CityCarThefts.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
@@ -1933,6 +1936,9 @@
     </ClInclude>
     <ClInclude Include="CityBurglaries.h">
       <Filter>Source\Behaviour\Crime</Filter>
+    </ClInclude>
+    <ClInclude Include="CityAccidents.h">
+      <Filter>Source\Behaviour</Filter>
     </ClInclude>
     <ClInclude Include="CityCarThefts.h">
       <Filter>Source\Behaviour\Crime</Filter>

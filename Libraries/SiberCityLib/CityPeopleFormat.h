@@ -190,6 +190,10 @@ struct SFall
 	uint32	uiTick;		//CCityBehaviour::GetTicks as it was then.
 	uint16	uiWho;
 	uint8	uiFacing;	//The ECitySide that they fell to.
+	bool	bThrown;	//A vehicle knocked them there
+	int32	iFromX;		//from here, in WALK_UNITS.
+	int32	iFromY;
+	int32	iFromZ;
 };
 
 

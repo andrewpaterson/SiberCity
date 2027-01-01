@@ -187,6 +187,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcSpots.Init(this);
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
+	mcAccidents.Init(this);
 	mcFamilies.Init(this);
 	mcProtection.Init(this);
 	mcShots.Init(this);
@@ -255,6 +256,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCitySpots, mcSpots);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
+	U_Unknown(CCityAccidents, mcAccidents);
 	U_Unknown(CCityFamilies, mcFamilies);
 	U_Unknown(CCityProtection, mcProtection);
 	U_Unknown(CCityShots, mcShots);
@@ -296,6 +298,7 @@ void CCityBehaviour::Free(void)
 	mcRounds.Kill();
 	mcShops.Kill();
 	mcStolenCars.Kill();
+	mcAccidents.Kill();
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	mcShots.Kill();
@@ -544,6 +547,7 @@ CCityBins* CCityBehaviour::GetBins(void) { return &mcBins; }
 CVendingMachines* CCityBehaviour::GetMachines(void) { return &mcMachines; }
 CCarPools* CCityBehaviour::GetPools(void) { return &mcPools; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
+CCityAccidents* CCityBehaviour::GetAccidents(void) { return &mcAccidents; }
 CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return &masRecords.Get(uiWho)->sWear; }
@@ -982,6 +986,7 @@ void CCityBehaviour::Tick(void)
 	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	mcStolenCars.Tick();
+	mcAccidents.Tick();
 	mcRoomAir.Tick();
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)

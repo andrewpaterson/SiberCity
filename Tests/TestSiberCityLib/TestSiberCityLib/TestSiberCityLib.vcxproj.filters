@@ -354,6 +354,9 @@
     <ClCompile Include="TestCityHabits.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityAccidents.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityCarThefts.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

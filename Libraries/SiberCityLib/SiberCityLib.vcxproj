@@ -56,6 +56,7 @@
     <ClCompile Include="StationBuskers.cpp" />
     <ClCompile Include="CityBurglaries.cpp" />
     <ClCompile Include="CityWindowThefts.cpp" />
+    <ClCompile Include="CityAccidents.cpp" />
     <ClCompile Include="CityCarThefts.cpp" />
     <ClCompile Include="CityVisitors.cpp" />
     <ClCompile Include="CityWeapons.cpp" />
@@ -514,6 +515,7 @@
     <ClInclude Include="CityBreaking.h" />
     <ClInclude Include="CityBurglaries.h" />
     <ClInclude Include="CityBusinesses.h" />
+    <ClInclude Include="CityAccidents.h" />
     <ClInclude Include="CityCarThefts.h" />
     <ClInclude Include="CityCars.h" />
     <ClInclude Include="CityCases.h" />

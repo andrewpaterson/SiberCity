@@ -327,6 +327,7 @@ void CWalkerRoadside::End(SCityWalker* psWalker)
 	psWalker->sPassing.uiRoadFor = 0;
 	psWalker->sPassing.uiRoadBy = VK_Max;
 	psWalker->sPassing.bRoadRuns = false;
+	psWalker->sPassing.bMisjudges = false;
 }
 
 
@@ -622,6 +623,10 @@ bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
 	{
 		return false;
 	}
+	if (psWalker->sPassing.bMisjudges)
+	{
+		return false;
+	}
 	if (psWalker->bRunning || IsAtCut(psWalker))
 	{
 		return !CanDash(psWalker, 0);
@@ -633,10 +638,11 @@ bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether the lights and what's on the junction let them walk over the crossing that's next, and whether they'd go without that on this
-// trip, which is only for whoever's by themselves.
+// trip, which is only for whoever's by themselves.  In between, whether that's what somebody at a kerb waits to do.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWalkerRoadside::IsLetAcross(SCityWalker* psWalker) { return mpcWalkers->GetTraffic()->GetPeople()->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1)); }
+bool CWalkerRoadside::IsWaitingToJaywalk(SCityWalker* psWalker) { return !psWalker->bRunning && Jaywalks(psWalker) && IsAtKerb(psWalker); }
 bool CWalkerRoadside::Jaywalks(SCityWalker* psWalker) { return (psWalker->uiCutsFrom != 0) && (psWalker->uiPaceMost == 0) && (psWalker->uiBeside == PASS_NONE); }
 
 

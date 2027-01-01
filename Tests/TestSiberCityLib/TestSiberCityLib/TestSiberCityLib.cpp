@@ -182,6 +182,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityOnlookers) \
 	SUITE(TestCityHabits) \
 	SUITE(TestCityHurt) \
+	SUITE(TestCityAccidents) \
 	SUITE(TestCityCarThefts) \
 	SUITE(TestCityWeapons) \
 	SUITE(TestCityEnforcers) \

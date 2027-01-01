@@ -50,6 +50,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HELD_FAR			112		//unless they're further off than this.
 #define ARGUE_TURN			10		//Ticks that one has their arms up for before the other does.
 #define FALL_TICKS			4		//How long each picture of somebody going down is there for.
+#define THROWN_TICKS		12		//How long somebody a vehicle has knocked down is in the air,
+#define THROWN_HIGH			(6 * WALK_UNITS)	//and how high they go.
 #define FLASH_TICKS			2		//How long a gun flashes for,
 #define FLASH_AGAIN			4		//and how long after that began an automatic does again,
 #define FLASHES_TICKS		10		//for so long.
@@ -296,7 +298,7 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 	uint32		uiSpot;
 	uint16		uiCarrier;
 
-	if ((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead))
+	if (((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead)) || (GetThrown(psHurt->uiWho) > 0))
 	{
 		return;
 	}
@@ -1037,6 +1039,35 @@ void CPeopleShown::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it was a vehicle that knocked them down, how many ticks more they're on the way from there to where they lie, and where they are
+// meanwhile.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::IsThrown(SFall* psFall) { return (psFall != NULL) && psFall->bThrown; }
+int32 CPeopleShown::GetThrown(uint16 uiWho)
+{
+	SFall*	psFall;
+
+	psFall = mpcPeople->GetHurt()->FindFall(uiWho);
+	return IsThrown(psFall) ? (THROWN_TICKS - (int32)Lesser(mpcPeople->GetTicks() - psFall->uiTick, (uint32)THROWN_TICKS)) : 0;
+}
+void CPeopleShown::ShowThrown(SFall* psFall, SPersonShown* psDest)
+{
+	int32	iLeft;
+
+	iLeft = GetThrown(psFall->uiWho);
+	if (iLeft == 0)
+	{
+		return;
+	}
+	psDest->sPlace.x += (psFall->iFromX - psDest->sPlace.x) * iLeft / THROWN_TICKS;
+	psDest->sPlace.y += (psFall->iFromY - psDest->sPlace.y) * iLeft / THROWN_TICKS;
+	psDest->sPlace.z += (psFall->iFromZ - psDest->sPlace.z) * iLeft / THROWN_TICKS + 4 * THROWN_HIGH * (THROWN_TICKS - iLeft) * iLeft / (THROWN_TICKS * THROWN_TICKS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody who's hurt or dead goes down onto their front and stays as they fell, until a medic sees to them: then they've been turned
 // over, with their head where it was.  False if they're only asleep.
 //
@@ -1054,6 +1085,10 @@ bool CPeopleShown::ShowFallen(uint16 uiWho, SPersonShown* psDest)
 	}
 	psFall = mpcPeople->GetHurt()->FindFall(uiWho);
 	psDest->uiFacing = (psFall != NULL) ? psFall->uiFacing : psDest->uiFacing;
+	if (psFall != NULL)
+	{
+		ShowThrown(psFall, psDest);
+	}
 	if (psHurt->uiState == HS_Kept)
 	{
 		psDest->uiFacing = (uint8)GetOppositeSide((ECitySide)psDest->uiFacing);
@@ -1529,7 +1564,7 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 	{
 		return ShowAboard(uiWho, psDest) || ShowInLift(uiWho, psDest);
 	}
-	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho) || (mpcPeople->GetFightsSeen()->FindOf(uiWho) != NULL), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
+	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho) || (mpcPeople->GetFightsSeen()->FindOf(uiWho) != NULL) || IsThrown(mpcPeople->GetHurt()->FindFall(uiWho)), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{
 		psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
 		psDest->iTwist = 0;

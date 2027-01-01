@@ -55,6 +55,9 @@ public:
 	bool		IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere, bool bStandingWait = false);
 	int32		GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKind);
 	int32		GetRoomTo(SCityVehicle* psVehicle);
+	uint16		FindToHit(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace);
+	bool		IsOver(SCityVehicle* psVehicle, SInt32Vec2 sPlace);
+	bool		IsRunInto(SCityVehicle* psVehicle, int32 iFar, SInt32Vec2 sPlace);
 	void		AddWaited(STrafficJunction* psJunction, ECitySide eSide);
 	bool		IsAnybodyInRoad(void);
 	bool		IsAnybodyNear(SInt32Vec2 sPlace, int32 iFar);

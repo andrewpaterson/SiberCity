@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HURT_YOUNG			2		//So many times as long for whoever isn't grown yet,
 #define HURT_UNWELL			8		//and one part in so many of it for whoever's ill.
 #define OLD_AGE_ONE_IN		2000	//Days until somebody old dies of that, more or less.
-#define HURT_ROAD_ONE_IN	3		//Of those who are hurt walking along a street, how many are run into.
 #define HURT_SEEN_FAR		10		//Game cells that somebody's seen to go down from, in the open,
 #define HURT_AMBULANCE_FAR	1200	//and that an ambulance comes to them from: across any city.
 #define HURT_BED_KEPT		30		//Minutes that what heals them is kept for them, each time.
@@ -46,6 +45,7 @@ void CCityHurt::Init(CPersonWorld* pcWorld)
 	CPersonHurt::Init(pcWorld);
 	mpcPeople = (CCityBehaviour*)pcWorld;
 	masFalls.Init();
+	muiKnocked = BEHAVIOUR_NONE;
 }
 
 
@@ -92,25 +92,11 @@ uint32 CCityHurt::GetOldAgeOneIn(uint16) { return mpcPeople->IsRunningUp() ? 0 :
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody walking beside a road may be run into.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 CCityHurt::GetCause(uint16 uiWho)
-{
-	if (mpcPeople->IsInStreet(uiWho) && (mpcPeople->GetParts()->pcTraffic != NULL) && (HashMix32(mpcPeople->GetSeed() * 263 + (uint32)mpcPeople->GetDay() * 0x10000 + uiWho) % HURT_ROAD_ONE_IN == 0))
-	{
-		return HB_Vehicle;
-	}
-	return CPersonHurt::GetCause(uiWho);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Not whoever brings a stretcher either, as somebody else may be on that, nor whoever's only visiting: what they'd leave has nowhere to go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityHurt::CanGoDown(uint16 uiWho) { return CPersonHurt::CanGoDown(uiWho) && mpcPeople->HasHome(uiWho) && !mpcPeople->IsOutOfReach(uiWho) && !mpcPeople->GetGivenLifts()->HasStretcher(uiWho); }
+bool CCityHurt::CanGoDown(uint16 uiWho) { return CanBeKnockedDown(uiWho) && ((uiWho == muiKnocked) || !mpcPeople->IsOutOfReach(uiWho)); }
+bool CCityHurt::CanBeKnockedDown(uint16 uiWho) { return CPersonHurt::CanGoDown(uiWho) && mpcPeople->IsWell(uiWho) && mpcPeople->HasHome(uiWho) && !mpcPeople->GetGivenLifts()->HasStretcher(uiWho); }
 bool CCityHurt::MayHelp(uint16 uiWho) { return CPersonHurt::MayHelp(uiWho) && mpcPeople->HasHome(uiWho) && !mpcPeople->IsOutOfReach(uiWho) && !mpcPeople->GetGivenLifts()->HasStretcher(uiWho); }
 
 
@@ -135,7 +121,47 @@ void CCityHurt::AddFall(uint16 uiWho)
 	sFall.uiTick = mpcPeople->GetTicks();
 	sFall.uiWho = uiWho;
 	sFall.uiFacing = sShown.uiFacing;
+	sFall.bThrown = false;
 	masFalls.Add(&sFall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A vehicle throws somebody to sLanding from wherever they are, even the middle of a road.  False if they can't go down.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityHurt::KnockDown(uint16 uiWho, SInt32Vec2 sLanding, uint8 uiFacing)
+{
+	SInt32Vec3	sFrom;
+	SFall		sFall;
+	SFall*		psFall;
+	bool		bDown;
+
+	sFrom = mpcPeople->GetWalkers()->Get(uiWho)->sPlace;
+	muiKnocked = uiWho;
+	bDown = GoDown(uiWho, HB_Vehicle);
+	muiKnocked = BEHAVIOUR_NONE;
+	if (!bDown)
+	{
+		return false;
+	}
+	mpcPeople->SetPlace(uiWho, GetStreetPlace(sLanding));
+	psFall = FindFall(uiWho);
+	if (psFall == NULL)
+	{
+		memset(&sFall, 0, sizeof(SFall));
+		masFalls.Add(&sFall);
+		psFall = masFalls.Tail();
+	}
+	psFall->uiTick = mpcPeople->GetTicks();
+	psFall->uiWho = uiWho;
+	psFall->uiFacing = uiFacing;
+	psFall->bThrown = true;
+	psFall->iFromX = sFrom.x;
+	psFall->iFromY = sFrom.y;
+	psFall->iFromZ = sFrom.z;
+	return true;
 }
 
 

@@ -31,6 +31,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PEOPLE_LOOK_FAR			(24 * TRAFFIC_CELL)		//Vehicles further off than this don't matter to them.
 #define PEOPLE_LOOK_TICKS		4
 #define PEOPLE_LOOK_STEP		384
+#define PEOPLE_HIT_FAR			(12 * TRAFFIC_CELL)		//Only what's nearer can hit somebody who runs out,
+#define PEOPLE_HIT_TICKS		60						//in as many ticks, as its driver doesn't see them,
+#define PEOPLE_HIT_SPEED		50						//if it goes as fast.
+#define PEOPLE_HIT_FRONT		(TRAFFIC_CELL / 2)		//How much of its length is its front.
 #define PEOPLE_NEAR_LANE		200		//Whoever's nearer than this to what drives by would sooner be out of its way.
 #define COVERING_FAR			(3 * TRAFFIC_CELL)	//Whoever's further from a vehicle's middle than this isn't under any of them.
 
@@ -549,6 +553,58 @@ int32 CTrafficPeople::GetRoomTo(SCityVehicle* psVehicle)
 		}
 	}
 	return iRoom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's over somebody, and whether it'll have run into them with its front when it has gone so much further.  Whoever walks into its side
+// isn't run over.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficPeople::IsOver(SCityVehicle* psVehicle, SInt32Vec2 sPlace) { return IsCovering(psVehicle, 0, GetWayAhead(psVehicle), sPlace, 0); }
+bool CTrafficPeople::IsRunInto(SCityVehicle* psVehicle, int32 iFar, SInt32Vec2 sPlace) { return IsCovering(psVehicle, iFar, GetWayAhead(psVehicle), sPlace, 0) && !IsCovering(psVehicle, iFar - PEOPLE_HIT_FRONT, GetWayAhead(psVehicle), sPlace, 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What would hit someone who ran from one place to another now and wasn't seen, if it goes on as fast as it does.  Not a scooter,
+// nor what has its lights on.  CITY_NONE if nothing would.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CTrafficPeople::FindToHit(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace)
+{
+	SCityVehicle*	psVehicle;
+	SInt32Vec2		sPlace;
+	int32			iFar;
+	int32			iGone;
+	int32			iTick;
+	size			ui;
+
+	iFar = Greater(GetLongerWay(sTo, sFrom), 1);
+	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
+	{
+		psVehicle = mpcTraffic->GetVehicle(ui);
+		if (!mpcTraffic->IsAbout(psVehicle) || (abs(psVehicle->sPlace.x - sFrom.x) > PEOPLE_HIT_FAR) || (abs(psVehicle->sPlace.y - sFrom.y) > PEOPLE_HIT_FAR) || (psVehicle->iSpeed < PEOPLE_HIT_SPEED) || psVehicle->bOffRoad ||
+			psVehicle->bMakesWay || psVehicle->bFlees || (psVehicle->uiWeaves != PW_None) || (psVehicle->uiKind == VK_Scooter) || mpcTraffic->IsOnMotorway(psVehicle))
+		{
+			continue;
+		}
+		for (iTick = 1; iTick <= PEOPLE_HIT_TICKS; iTick++)
+		{
+			iGone = Lesser(iTick * iPace, iFar);
+			sPlace.Init(sFrom.x + (sTo.x - sFrom.x) * iGone / iFar, sFrom.y + (sTo.y - sFrom.y) * iGone / iFar);
+			if (IsCovering(psVehicle, iTick * psVehicle->iSpeed, GetWayAhead(psVehicle), sPlace, 0))
+			{
+				if (IsRunInto(psVehicle, iTick * psVehicle->iSpeed, sPlace))
+				{
+					return (uint16)ui;
+				}
+				break;
+			}
+		}
+	}
+	return CITY_NONE;
 }
 
 

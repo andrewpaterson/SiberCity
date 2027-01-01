@@ -82,6 +82,7 @@ void SPassing::Clear(void)
 	uiRoadFor = 0;
 	uiRoadBy = VK_Max;
 	bRoadRuns = false;
+	bMisjudges = false;
 	uiShoved = 0;
 	sShove.Init(0, 0);
 	iDown = 0;
