@@ -708,6 +708,37 @@ void TestWallTints(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where the ground drops beside a yard, its side is seen: concrete under what's hard, and earth under what isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestYardSides(void)
+{
+	static const uint8	auiHard[] = {YK_Path, YK_Slab, YK_Tarmac};
+	static const uint8	auiSoft[] = {YK_Earth, YK_Grass, YK_Gravel, YK_Water, YK_PatchyGrass, YK_DryGrass};
+	SBuildingFeatures	sFeatures;
+	SFinePattern		sPattern;
+	size				ui;
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Yard;
+	for (ui = 0; ui < sizeof(auiHard); ui++)
+	{
+		sFeatures.uiYard = auiHard[ui];
+		MakeBuildingPattern(&sFeatures, &sPattern);
+		AssertInt(FK_Concrete, sPattern.auiKinds[GetFineIndex(0, 0, 0)]);
+		AssertInt(FK_Concrete, sPattern.auiKinds[GetFineIndex(PATTERN_SIZE - 1, PATTERN_SIZE - 1, 0)]);
+	}
+	for (ui = 0; ui < sizeof(auiSoft); ui++)
+	{
+		sFeatures.uiYard = auiSoft[ui];
+		MakeBuildingPattern(&sFeatures, &sPattern);
+		AssertInt(FK_Earth, sPattern.auiKinds[GetFineIndex(0, 0, 0)]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestFacades(void)
@@ -726,6 +757,7 @@ void TestFacades(void)
 	TestFenceSeenThrough();
 	TestFacadeSheets();
 	TestWallTints();
+	TestYardSides();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

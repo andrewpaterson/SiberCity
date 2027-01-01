@@ -821,21 +821,24 @@ static void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's under it is seen where the ground drops beside it: concrete if it's hard, down to the wall that holds it up, or else earth.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water, FK_PatchyGrass, FK_DryGrass};
 	static_assert(NUM_ROWS(auiGrounds) == YK_Max, "A ground for each kind of yard.");
+	uint16				uiGround;
 	int32				iSide;
 
-	FillPattern(psPattern, 0, 0, 0, 8, 8, 1, FK_Earth);
-	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, auiGrounds[psFeatures->uiYard]);
+	uiGround = auiGrounds[psFeatures->uiYard];
+	FillPattern(psPattern, 0, 0, 0, 8, 8, 1, IsHardGround(uiGround) ? FK_Concrete : FK_Earth);
+	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, uiGround);
 	if (psFeatures->uiThing == YT_Post)
 	{
 		FillPattern(psPattern, 3, 3, 2, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
 	}
-	else if ((psFeatures->uiThing == YT_Weeds) && !IsHardGround(auiGrounds[psFeatures->uiYard]))
+	else if ((psFeatures->uiThing == YT_Weeds) && !IsHardGround(uiGround))
 	{
 		FillPattern(psPattern, 4, 1, 1, 7, 3, 2, FK_Moss);
 	}
