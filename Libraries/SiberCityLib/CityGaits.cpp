@@ -44,8 +44,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define JOG_TRIES			24
 #define KEEP_STRAYS_OF		8			//One in as many of those who'd keep to the left doesn't.
 #define CUTS_FROM_RUNNING	4			//How many game cells nearer it has to be until somebody crosses a road where there's no crossing: whoever runs,
-#define CUTS_FROM_HURRIED	6			//the late,
-#define CUTS_FROM_BOLD		8			//and the bold.
+#define CUTS_FROM_HURRIED	3			//the late and the bold,
+#define CUTS_FROM_OTHERS	5			//and the rest.
+#define JAYWALK_BOLD		90			//How many trips in a hundred that they do it on, and cross on red: the bold,
+#define JAYWALK_HURRIED		80			//the late,
+#define JAYWALK_OTHERS		55			//and the rest.
 #define ROAD_FROM_BOLD		3			//How many there have to be in front of somebody until they'd sooner walk in the road: the bold,
 #define ROAD_FROM_EVEN		5			//most,
 #define ROAD_FROM_TIMID		8			//and the timid.
@@ -289,21 +292,29 @@ bool CCityGaits::IsKeptOffRoad(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many game cells nearer it has to be until somebody goes straight over a road where there's no crossing, or 0 if they never
-// would: those in a chase or running from something, the late and the bold.  It's not asked of those who are kept off it.
+// How many game cells nearer it has to be until somebody goes straight over a road where there's no crossing, or 0 if they don't on
+// this trip.  Those in a chase or running from something always would, and the late and the bold more often than the rest.  Whoever
+// would crosses on red too.  It's not asked of those who are kept off the road.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityGaits::FindCutsFrom(uint16 uiWho)
 {
+	int32	iChance;
+
 	if (mpcPeople->GetWalkers()->Get(uiWho)->bRunning)
 	{
 		return CUTS_FROM_RUNNING;
 	}
+	iChance = (int32)(HashMix32(HashMix32(mpcPeople->GetSeed() * 977 + uiWho) + (uint32)mpcPeople->GetNow()) % 100);
+	if (GetScaleSide(mpcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First)
+	{
+		return (uint8)((iChance < JAYWALK_BOLD) ? CUTS_FROM_HURRIED : 0);
+	}
 	if (IsHurried(uiWho))
 	{
-		return CUTS_FROM_HURRIED;
+		return (uint8)((iChance < JAYWALK_HURRIED) ? CUTS_FROM_HURRIED : 0);
 	}
-	return (uint8)((GetScaleSide(mpcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? CUTS_FROM_BOLD : 0);
+	return (uint8)((iChance < JAYWALK_OTHERS) ? CUTS_FROM_OTHERS : 0);
 }
 
 

@@ -142,7 +142,7 @@ struct SCityWalker
 	bool						bGoods;		//They're carrying something.
 	bool						bNoRides;	//They walk where others would go by bus or train.
 	uint8						uiRoadFrom;	//How many there have to be in front of them until they'd sooner walk in the road.  0 if they never would.
-	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they never would.
+	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they don't, and then they wait for the lights too.
 	bool						bStill;		//They stand where they are, to look at something.
 	uint8						uiSeat;		//1 more than which of a bus stop's they wait on, or 0 if they stand.
 	uint8						uiBack;		//EBackUse, of what they're going in.

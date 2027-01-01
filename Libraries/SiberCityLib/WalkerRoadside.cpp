@@ -47,6 +47,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ROAD_STANDS_OUT		(6 * TRAFFIC_CELL)	//Nobody steps off the kerb so near to something that stands in the road, and
 #define ROAD_STANDS_BACK	(2 * TRAFFIC_CELL)	//whoever's walking in it gets up again before this, and
 #define ROAD_STANDS_NEAR	(TRAFFIC_CELL / 4)	//goes no nearer if they can't.
+#define KERB_LOOKS		4		//Every so many ticks somebody at a crossing looks whether there's a gap.
 #define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,
 #define ROAD_WIDE	(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
 #define MIDDLE_LONG		200					//Ticks that they stand there, and then only what moves is waited for.
@@ -97,9 +98,10 @@ SBlocked* CWalkerRoadside::GetShove(size uiShove) { return masShoves.Get(uiShove
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they've stepped off the pavement themselves, which isn't so on a crossing.
+// Whether they're on a crossing that they weren't let onto, or have stepped off the pavement themselves where there's none.
 //
 //////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsOnRed(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_Street) && !psWalker->bRunning && psWalker->sPassing.bRoadRuns && mpcWalkers->GetWayRooms()->IsInTraffic(GetWalkCell(psWalker->GetLine())) && !IsOffKerb(psWalker); }
 bool CWalkerRoadside::IsOffKerb(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->GetRoom()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL); }
 
 
@@ -609,7 +611,9 @@ void CWalkerRoadside::Forget(void) { masShoves.ReInit(); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they're at a kerb and can't cross the road yet.  Whoever's running doesn't mind the lights, but only what's coming.
+// Whether they're at a kerb and can't cross the road yet.  Whoever's running doesn't mind the lights, but only what's coming.  Nor does
+// whoever cuts across where there's no crossing, if they're by themselves, but they look for a gap before anything gets there, and only
+// every few ticks.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
@@ -618,7 +622,46 @@ bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	return (psWalker->bRunning || IsAtCut(psWalker)) ? !CanDash(psWalker, 0) : !mpcWalkers->GetTraffic()->GetPeople()->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1));
+	if (psWalker->bRunning || IsAtCut(psWalker))
+	{
+		return !CanDash(psWalker, 0);
+	}
+	return !IsLetAcross(psWalker) && (!Jaywalks(psWalker) || ((psWalker->uiStood % KERB_LOOKS) != 0) || !CanDash(psWalker, 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the lights and what's on the junction let them walk over the crossing that's next, and whether they'd go without that on this
+// trip, which is only for whoever's by themselves.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsLetAcross(SCityWalker* psWalker) { return mpcWalkers->GetTraffic()->GetPeople()->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1)); }
+bool CWalkerRoadside::Jaywalks(SCityWalker* psWalker) { return (psWalker->uiCutsFrom != 0) && (psWalker->uiPaceMost == 0) && (psWalker->uiBeside == PASS_NONE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For whoever steps from one place on their way to the next.  Whoever crosses where there's no crossing runs until they're over, and so
+// does whoever sets out on a crossing before the lights let them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::RunsOver(SCityWalker* psWalker)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+
+	sFrom = *psWalker->asWay.Get(psWalker->uiStep - 1);
+	sTo = *psWalker->asWay.Get(psWalker->uiStep);
+	if (mpcWalkers->GetPaths()->GetRoom()->IsRoad(sTo.x, sTo.y) || mpcWalkers->GetPaths()->GetRoom()->IsRoad(sFrom.x, sFrom.y))
+	{
+		return true;
+	}
+	if (mpcWalkers->GetWayRooms()->IsInTraffic(sFrom))
+	{
+		return psWalker->sPassing.bRoadRuns;
+	}
+	return (mpcWalkers->GetTraffic() != NULL) && mpcWalkers->GetWayRooms()->IsInTraffic(sTo) && Jaywalks(psWalker) && !mpcWalkers->GetTraffic()->GetPeople()->CanCross(sFrom, sTo);
 }
 
 
@@ -752,7 +795,7 @@ bool CWalkerRoadside::CanDash(SCityWalker* psWalker, int32 iAfter)
 	}
 	FindKerbs(psWalker, &sFrom, &sTo);
 	iPace = psWalker->uiPace * RUN_FASTER;
-	bCut = IsAtCut(psWalker);
+	bCut = !psWalker->bRunning || IsAtCut(psWalker);
 	if (bCut && mpcWalkers->GetTraffic()->GetPeople()->IsStandingBetween(sFrom, sTo))
 	{
 		return false;

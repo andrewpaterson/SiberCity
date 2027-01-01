@@ -49,6 +49,7 @@ public:
 	bool		IsInRoad(uint16 uiWho);
 	size		NumShoves(void) const;
 	SBlocked*	GetShove(size uiShove);
+	bool		IsOnRed(SCityWalker* psWalker);
 	bool		IsOffKerb(SCityWalker* psWalker);
 	void		LookAtRoad(SCityWalker* psWalker);
 	void		End(SCityWalker* psWalker);
@@ -62,6 +63,7 @@ public:
 	void		GoByCrossing(SCityWalker* psWalker);
 	void		Forget(void);
 	bool		MustWait(SCityWalker* psWalker);
+	bool		RunsOver(SCityWalker* psWalker);
 	bool		WaitAtKerb(SCityWalker* psWalker);
 	bool		IsAtKerb(SCityWalker* psWalker);
 	bool		IsBeforeVehicle(SCityWalker* psWalker);
@@ -71,6 +73,8 @@ public:
 	bool		IsNearKerb(SCityWalker* psWalker);
 
 protected:
+	bool		IsLetAcross(SCityWalker* psWalker);
+	bool		Jaywalks(SCityWalker* psWalker);
 	int16		GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSide);
 	int16		FindRoad(SCityWalker* psWalker, size uiRoom);
 	void		LearnRoadAhead(SCityWalker* psWalker);

@@ -1156,9 +1156,6 @@ void CCityWalkers::TakeIndoorStep(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::TakeStep(SCityWalker* psWalker)
 {
-	SInt32Vec2	sFrom;
-	SInt32Vec2	sTo;
-
 	psWalker->uiStep++;
 	psWalker->uiRoom = mcWayRooms.GetLastOf(psWalker, psWalker->uiStep);
 	if (psWalker->uiStep >= mcWayRooms.NumSteps(psWalker))
@@ -1174,10 +1171,7 @@ void CCityWalkers::TakeStep(SCityWalker* psWalker)
 		psWalker->sNext = mcWayRooms.GetStepSpot(psWalker, psWalker->uiStep);
 		if ((psWalker->uiLeg == WK_Street) && (psWalker->sPassing.uiRoadside == RO_None))
 		{
-			//Whoever crosses where there's no crossing runs, until they're over.
-			sFrom = *psWalker->asWay.Get(psWalker->uiStep - 1);
-			sTo = *psWalker->asWay.Get(psWalker->uiStep);
-			psWalker->sPassing.bRoadRuns = mpcPaths->GetRoom()->IsRoad(sTo.x, sTo.y) || mpcPaths->GetRoom()->IsRoad(sFrom.x, sFrom.y);
+			psWalker->sPassing.bRoadRuns = mcRoadside.RunsOver(psWalker);
 		}
 		Face(psWalker);
 	}
@@ -1709,7 +1703,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
 	}
-	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->GetNetwork()->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->GetTrips()->IsDriven(psTold->sCell);
+	psTold->bInRoad = (mcRoadside.IsUrgent(psWalker) && mpcTraffic->GetNetwork()->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->GetTrips()->IsDriven(psTold->sCell);
 }
 
 

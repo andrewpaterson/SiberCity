@@ -571,11 +571,19 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	int32					iBunched;
 	int32					iIndoors;
 	int32					iInWall;
+	int32					iRed;
+	int32					iRedUnder;
+	int32					iRedWrong;
+	int32					iRedUntold;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, 100000);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	iOut = 0;
+	iRed = 0;
+	iRedUnder = 0;
+	iRedWrong = 0;
+	iRedUntold = 0;
 	iUnder = 0;
 	iWrong = 0;
 	iUntold = 0;
@@ -614,6 +622,16 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 				iIndoors++;
 				iInWall += IsMiddleInWall(pcCity->GetGrid(), psWalker->sPlace) ? 1 : 0;
 			}
+			if (pcWalkers->GetRoadside()->IsOnRed(psWalker))
+			{
+				iRed++;
+				iRedUnder += IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) ? 1 : 0;
+				iRedWrong += ((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old) || !pcWalkers->GetRoadside()->DoesRun(psWalker)) ? 1 : 0;
+				cCard.Init();
+				cCard.Make(pcPeople, uiWho);
+				iRedUntold += cCard.cReason.szText.Contains("unning across against the lights") ? 0 : 1;
+				cCard.Kill();
+			}
 			if (!pcWalkers->GetRoadside()->IsInRoad(uiWho))
 			{
 				continue;
@@ -632,6 +650,11 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	}
 	gcLogger.Info2(IntToString(iKerbs), " times somebody walks towards a kerb, and ", IntToString(iWaits), " that they wait at one, ", IntToString(iTurnedAway), " of them turned away and ", IntToString(iBunched), " bunched", NULL);
 	gcLogger.Info2("Of ", IntToString(iIndoors), " who walk indoors ", IntToString(iInWall), " are in a wall", NULL);
+	gcLogger.Info2("People ran across against the lights for ", IntToString(iRed), " ticks", NULL);
+	AssertTrue(iRed > 100);
+	AssertInt(0, iRedUnder);
+	AssertInt(0, iRedWrong);
+	AssertInt(0, iRedUntold);
 	AssertInt(0, iUnder);
 	AssertInt(0, iWrong);
 	AssertInt(0, iUntold);

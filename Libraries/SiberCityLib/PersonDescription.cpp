@@ -220,6 +220,10 @@ static void AppendRoadside(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiW
 
 	if (!pcPeople->GetWalkers()->GetRoadside()->IsInRoad(uiWho))
 	{
+		if (pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->GetWalkers()->GetRoadside()->IsOnRed(pcPeople->GetWalkers()->Get(uiWho)))
+		{
+			pszDest->Append(", running across against the lights");
+		}
 		return;
 	}
 	if (pcPeople->GetWalkers()->GetRoadside()->GetRoadside(uiWho) == RO_None)
