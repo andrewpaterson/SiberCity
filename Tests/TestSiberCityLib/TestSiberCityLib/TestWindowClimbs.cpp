@@ -105,6 +105,7 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 	SCrime					sCrime;
 	SCrime*					psCrime;
 	CArrayTemplate<bool>	abUp;
+	SInt32Vec2				sFine;
 	SInt32Vec3				sWas;
 	SInt32Vec3				sNow;
 	uint32					uiWindow;
@@ -179,6 +180,12 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 				pcPeople->SetShown(bWatched ? GetPlaceCell(pcWalkers->IsWalking(sCrime.uiWho) ? pcWalkers->GetPlace(sCrime.uiWho) : pcPeople->GetPlace(sCrime.uiWho)) : SInt32Vec2(0, 0), bWatched ? CLIMB_SEEN : 0);
 			}
 			sWas = pcWalkers->Get(sCrime.uiWho)->sPlace;
+			if (!pcWalkers->IsWalking(sCrime.uiWho))
+			{
+				//Whoever stands is where their place is.  Their last way may have ended out of sight, a little before it.
+				sFine = GetPlaceFine(pcPeople->GetPlace(sCrime.uiWho));
+				sWas.Init(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, sWas.z);
+			}
 			pSimulation->Tick();
 			sNow = pcWalkers->Get(sCrime.uiWho)->sPlace;
 			if (pcWalkers->IsClimbing(sCrime.uiWho))
