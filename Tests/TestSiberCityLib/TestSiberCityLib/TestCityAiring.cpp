@@ -227,7 +227,8 @@ static void TestStreetFansOn(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody switches on the extractor of a galley that's full of smoke, that comes out of its vent on the roof, and it clears the room.
+// Somebody switches on the extractor of a galley that's full of smoke, that comes out of its vent on the roof, and it clears the room.  All the
+// town's galleys that have one are filled, as it isn't settled which of them somebody comes to.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
@@ -244,18 +245,28 @@ static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
 	int32			i;
 
 	pcPeople = pcSimulation->GetBehaviour();
-	for (uiFan = 0; (uiFan < pcCity->GetFans()->NumFans()) && (pcCity->GetFans()->Get(uiFan)->uiKind != FN_Duct); uiFan++)
+	uiFan = CITY_NONE;
+	for (iMinute = 0; (iMinute < 4 * AIRING_MINUTES) && (uiFan == CITY_NONE); iMinute++)
 	{
-	}
-	AssertTrue(uiFan < pcCity->GetFans()->NumFans());
-	psFan = pcCity->GetFans()->Get(uiFan);
-	AssertInt(FS_Hand, psFan->uiSwitch);
-	for (iMinute = 0; (iMinute < 4 * AIRING_MINUTES) && !pcPeople->GetFans()->IsOn(uiFan); iMinute++)
-	{
-		SetAir(pcPeople, psFan->uiRoom, 30.0f, 0.8f);
+		for (ui = 0; ui < pcCity->GetFans()->NumFans(); ui++)
+		{
+			if (pcCity->GetFans()->Get((uint32)ui)->uiKind == FN_Duct)
+			{
+				AssertInt(FS_Hand, pcCity->GetFans()->Get((uint32)ui)->uiSwitch);
+				SetAir(pcPeople, pcCity->GetFans()->Get((uint32)ui)->uiRoom, 30.0f, 0.8f);
+			}
+		}
 		TickMinutes(pcSimulation, 1);
+		for (ui = 0; (ui < pcCity->GetFans()->NumFans()) && (uiFan == CITY_NONE); ui++)
+		{
+			if ((pcCity->GetFans()->Get((uint32)ui)->uiKind == FN_Duct) && pcPeople->GetFans()->IsOn((uint32)ui))
+			{
+				uiFan = (uint32)ui;
+			}
+		}
 	}
-	AssertTrue(pcPeople->GetFans()->IsOn(uiFan));
+	AssertTrue(uiFan != CITY_NONE);
+	psFan = pcCity->GetFans()->Get(uiFan);
 
 	cSources.Init(pcCity->GetGrid());
 	cSources.AddRooms(pcPeople);
