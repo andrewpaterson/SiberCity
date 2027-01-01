@@ -31,11 +31,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WIND_FIRST_STEPS	100		//That it has blown for when a city begins.
 #define WIND_MOST_AT_ONCE	10		//Steps.  If it's further behind than that the rest never blow.
 
-#define WIND_ANGLE			-0.15f	//Where it goes, from east and clockwise, in radians.
-#define WIND_WANDERS		0.35f	//How far to either side of that.
-#define WIND_SPEED			5.0f	//Metres a second,
-#define WIND_GUST			1.8f	//and what's more or less than that in a gust, and
-#define WIND_LITTLE_GUST	1.2f	//in the shorter ones between them.
+#define WIND_WANDERS		0.35f	//How far to either side of where the weather has it go, in radians.
+#define WIND_GUST			0.36f	//How much more or less than the weather's speed it is in a gust, and
+#define WIND_LITTLE_GUST	0.24f	//in the shorter ones between them.
 #define WIND_ROLLS			6.0f	//How fast gusts go over the city.
 #define WIND_LULL			0.3f	//How much less there is in a lull, and how much more between them.
 
@@ -75,11 +73,11 @@ static SFloat32Vec2 MixWinds(SFloat32Vec2 sFirst, SFloat32Vec2 sSecond, float32 
 // The open wind's, one metre long.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec2 GetWindDirection(int64 iMilliseconds)
+SFloat32Vec2 GetWindDirection(int64 iMilliseconds, SWindNow sNow)
 {
 	float32	fAngle;
 
-	fAngle = WIND_ANGLE + WIND_WANDERS * (Swing(iMilliseconds, 57.0f, 0.0f) + 0.5f * Swing(iMilliseconds, 23.0f, 2.0f)) / 1.5f;
+	fAngle = sNow.fAngle + WIND_WANDERS * (Swing(iMilliseconds, 57.0f, 0.0f) + 0.5f * Swing(iMilliseconds, 23.0f, 2.0f)) / 1.5f;
 	return SFloat32Vec2(cosf(fAngle), sinf(fAngle));
 }
 
@@ -89,12 +87,12 @@ SFloat32Vec2 GetWindDirection(int64 iMilliseconds)
 // How hard the open wind blows, so many metres downwind of the city's north west corner: what's there now was upwind before.
 //
 //////////////////////////////////////////////////////////////////////////
-float32 GetGust(float32 fDownwind, int64 iMilliseconds)
+float32 GetGust(float32 fDownwind, int64 iMilliseconds, SWindNow sNow)
 {
 	int64	iThere;
 
 	iThere = iMilliseconds - (int64)(fDownwind * 1000.0f / WIND_ROLLS);
-	return (WIND_SPEED + WIND_GUST * Swing(iThere, 12.6f, 0.0f) + WIND_LITTLE_GUST * Swing(iThere, 5.5f, 1.0f)) * (1.0f + WIND_LULL * Swing(iThere, 83.0f, 0.5f));
+	return sNow.fSpeed * (1.0f + WIND_GUST * Swing(iThere, 12.6f, 0.0f) + WIND_LITTLE_GUST * Swing(iThere, 5.5f, 1.0f)) * (1.0f + WIND_LULL * Swing(iThere, 83.0f, 0.5f));
 }
 
 
@@ -103,12 +101,12 @@ float32 GetGust(float32 fDownwind, int64 iMilliseconds)
 // Over the roofs, at a place in metres.  Gusts roll along where the wind mostly goes, so that they don't swing about with it.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec2 GetOpenWind(float32 x, float32 y, int64 iMilliseconds)
+SFloat32Vec2 GetOpenWind(float32 x, float32 y, int64 iMilliseconds, SWindNow sNow)
 {
 	SFloat32Vec2	sWind;
 
-	sWind = GetWindDirection(iMilliseconds);
-	sWind *= GetGust(x * cosf(WIND_ANGLE) + y * sinf(WIND_ANGLE), iMilliseconds);
+	sWind = GetWindDirection(iMilliseconds, sNow);
+	sWind *= GetGust(x * cosf(sNow.fAngle) + y * sinf(sNow.fAngle), iMilliseconds, sNow);
 	return sWind;
 }
 
@@ -122,6 +120,7 @@ void CCityWind::Init(CCityGrid* pcGrid)
 	int32	i;
 
 	mpcGrid = pcGrid;
+	msNow = GetUsualWind();
 	mcSheet.Init((pcGrid->GetWidth() + WIND_SQUARE - 1) / WIND_SQUARE, (pcGrid->GetDepth() + WIND_SQUARE - 1) / WIND_SQUARE, &gsWindAir);
 	mafKept.Init();
 	mafKept.Resize(mcSheet.NumSides() * 2 * WIND_KEPT);
@@ -243,6 +242,8 @@ bool CCityWind::IsRimClear(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWind::IsStreet(int32 x, int32 y) { return !mpcGrid->IsInside(x, y) || *mabStreets.Get((size)y * mpcGrid->GetWidth() + x); }
 CAirSheet* CCityWind::GetSheet(void) { return &mcSheet; }
+void CCityWind::SetWeather(SWindNow sNow) { msNow = sNow; }
+SWindNow CCityWind::GetWeather(void) { return msNow; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -314,12 +315,12 @@ void CCityWind::BlowAround(int64 iMilliseconds)
 	int32			y;
 	int32			i;
 
-	sDirection = GetWindDirection(iMilliseconds);
-	sAlong.Init(cosf(WIND_ANGLE), sinf(WIND_ANGLE));
+	sDirection = GetWindDirection(iMilliseconds, msNow);
+	sAlong.Init(cosf(msNow.fAngle), sinf(msNow.fAngle));
 	iMiddle = (int32)mafGusts.NumElements() / 2;
 	for (i = 0; i < (int32)mafGusts.NumElements(); i++)
 	{
-		*mafGusts.Get(i) = GetGust((float32)(i - iMiddle) * gsWindAir.fSquare, iMilliseconds);
+		*mafGusts.Get(i) = GetGust((float32)(i - iMiddle) * gsWindAir.fSquare, iMilliseconds, msNow);
 	}
 	for (y = 0; y <= mcSheet.GetDepth(); y++)
 	{
@@ -458,7 +459,7 @@ SFloat32Vec2 CCityWind::GetWind(SInt32Vec3 sPlace, int64 iMilliseconds)
 
 	x = sPlace.x / PATTERN_SIZE;
 	y = sPlace.y / PATTERN_SIZE;
-	sOpen = GetOpenWind((float32)sPlace.x * FINE_CELL_METRES, (float32)sPlace.y * FINE_CELL_METRES, iMilliseconds - miLate);
+	sOpen = GetOpenWind((float32)sPlace.x * FINE_CELL_METRES, (float32)sPlace.y * FINE_CELL_METRES, iMilliseconds - miLate, msNow);
 	if (!mpcGrid->IsInside(x, y))
 	{
 		return sOpen;

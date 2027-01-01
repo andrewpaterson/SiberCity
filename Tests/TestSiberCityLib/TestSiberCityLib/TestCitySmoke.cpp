@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_SMOKE_TICK		50		//Milliseconds.
 #define TEST_SMOKE_TICKS	240
 #define TEST_SMOKE_LAST		((TEST_SMOKE_TICKS - 1) * TEST_SMOKE_TICK)
+#define TEST_SMOKE_WINDS	3
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -117,7 +118,7 @@ static bool IsInBuilding(CCityAir* pcAir, CCityGrid* pcGrid, SFloat32Vec3 sPlace
 // Puffs only go up, mostly go the way that the wind does, never jump, and never go into a building.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea, CCitySimulation* pcSimulation, CCityGrid* pcGrid)
+static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea, CCitySimulation* pcSimulation, CCityGrid* pcGrid, SWindNow sNow)
 {
 	CArrayTemplate<SSmokePlume>	asWere;
 	SSmokePlume*				psPlume;
@@ -154,7 +155,7 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 		pcSimulation->Tick();
 		pcAir->MoveTo(i * TEST_SMOKE_TICK, pcArea->GetMiddle(), pcSimulation->GetTraffic());
 		pcSmoke->Find(pcArea, pcAir, i * TEST_SMOKE_TICK, NULL);
-		sWind = GetOpenWind(0.0f, 0.0f, i * TEST_SMOKE_TICK);
+		sWind = GetOpenWind(0.0f, 0.0f, i * TEST_SMOKE_TICK, sNow);
 		AssertTrue((i == 0) || (asWere.NumElements() == pcSmoke->GetPlumes()->NumPlumes()));
 		for (ui = 0; ui < pcSmoke->GetPlumes()->NumPlumes(); ui++)
 		{
@@ -187,7 +188,7 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 	AssertTrue(iInside * 1000 < iPuffs);		//One may clip a corner.
 	AssertTrue(iAlong * 10 > iOld * 7);		//Streets and yards have air that goes other ways.
 	AssertTrue(fMost > 0.05f);
-	AssertTrue(fMost < 1.0f);				//At 20 metres a second.
+	AssertTrue(fMost < 1.0f * fmaxf(1.0f, sNow.fSpeed / WEATHER_WIND_SPEED));		//At 20 metres a second, in the usual wind.
 }
 
 
@@ -196,7 +197,7 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 // Smoke that has just come to be seen is about where it would be if it had been seen all along.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckSmokeFromNothing(CSmokeSources* pcSources, CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea)
+static void CheckSmokeFromNothing(CSmokeSources* pcSources, CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea, SWindNow sNow)
 {
 	CCitySmoke		cNew;
 	SSmokePuff*		psKept;
@@ -228,7 +229,7 @@ static void CheckSmokeFromNothing(CSmokeSources* pcSources, CCitySmoke* pcSmoke,
 	gcLogger.Info2("Worked out from nothing, ", IntToString(iPuffs), " puffs are ", IntToString((int32)(fFar * 1000.0f / iPuffs)), " mm away in the mean", NULL);
 	AssertInt(0, iUnlike);
 	AssertTrue(iPuffs > 50);
-	AssertTrue(fFar / iPuffs < 2.1f);		//Most of it is that only the last moment of the street's air is known, and a flame leans by it as well.
+	AssertTrue(fFar / iPuffs < 2.1f * fmaxf(1.0f, sNow.fSpeed / WEATHER_WIND_SPEED));		//Most of it is that only the last moment of the street's air is known, and a flame leans by it as well.
 }
 
 
@@ -321,7 +322,9 @@ void TestCitySmokeOverArea(void)
 	SSmokeSource*			psSource;
 	SInt32Vec2				sMiddle;
 	SInt32Vec2				sOffset;		//It's in the middle of the picture, however high it is.
+	SWindNow				sNow;
 	int32					iKind;
+	int32					iWind;
 
 	cCity.Init();
 	MakeCity(&cCity, 1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
@@ -331,20 +334,28 @@ void TestCitySmokeOverArea(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 600);
 	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
 	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
-	for (iKind = 0; iKind < SO_Wisp; iKind++)		//All that are out of doors.
+	for (iKind = 0; iKind < SO_Wisp * TEST_SMOKE_WINDS; iKind++)		//All that are out of doors, in the usual wind, the lightest and the strongest.
 	{
+		iWind = iKind / SO_Wisp;
+		sNow = GetUsualWind();
+		if (iWind > 0)
+		{
+			sNow.fAngle = WEATHER_WIND_ANGLE + ((iWind == 1) ? -WEATHER_WIND_TURNS : WEATHER_WIND_TURNS);
+			sNow.fSpeed = (iWind == 1) ? WEATHER_WIND_LEAST * (1.0f - WEATHER_WIND_RISES) : WEATHER_WIND_MOST * (1.0f + WEATHER_WIND_RISES);
+		}
 		cAir.Init(cCity.GetGrid());
+		cAir.SetWeather(sNow);
 		cSources.Init(cCity.GetGrid(), true);
 		cSmoke.Init(&cSources);
-		psSource = FindSmoky(&cSources, (uint8)iKind);
+		psSource = FindSmoky(&cSources, (uint8)(iKind % SO_Wisp));
 		sMiddle.Init(psSource->uiX, psSource->uiY);
 		sOffset.Init(0, -((int32)(psSource->sPlace.z / FINE_CELL_METRES) - cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y)) * FINE_HEIGHT);
 		pOne->Show(sMiddle, CITY_AREA_ALL_LEVELS, sOffset);
 		pMany->Show(sMiddle, CITY_AREA_ALL_LEVELS, sOffset);
-		CheckSmokeMoves(&cSmoke, &cAir, &pOne, &pSimulation, cCity.GetGrid());
-		CheckSmokeFromNothing(&cSources, &cSmoke, &cAir, &pOne);
+		CheckSmokeMoves(&cSmoke, &cAir, &pOne, &pSimulation, cCity.GetGrid(), sNow);
+		CheckSmokeFromNothing(&cSources, &cSmoke, &cAir, &pOne, sNow);
 		CheckSmokeDrawn(&cSmoke, &cAir, &pOne, &pMany);
-		if (iKind == SO_White)
+		if (iKind % SO_Wisp == SO_White)
 		{
 			CheckSmokeCut(&cSmoke, &cAir, &pOne, sMiddle);
 		}

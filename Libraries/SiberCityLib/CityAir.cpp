@@ -47,6 +47,7 @@ void CCityAir::Init(CCityGrid* pcGrid, bool bThreaded)
 {
 	mpcGrid = pcGrid;
 	mcWind.Init(pcGrid);
+	msWeather = mcWind.GetWeather();
 	mcStreet.Init(pcGrid, &mcWind);
 	mcCalm.Init(pcGrid, &mcWind);
 	mbCalm = false;
@@ -113,6 +114,7 @@ void CCityAir::MoveTo(int64 iMilliseconds, SInt32Vec2 sMiddle, CCityTraffic* pcT
 	}
 
 	Wait();
+	mcWind.SetWeather(msWeather);
 	if (mbStepped)
 	{
 		mcStreet.Keep();
@@ -277,6 +279,7 @@ void CCityAir::Work(void)
 //
 //////////////////////////////////////////////////////////////////////////
 CCityWind* CCityAir::GetCityWind(void) { return &mcWind; }
+void CCityAir::SetWeather(SWindNow sNow) { msWeather = sNow; }
 SFloat32Vec2 CCityAir::GetAir(SInt32Vec3 sPlace, int64 iMilliseconds) { return GetOver(&mcStreet, sPlace, iMilliseconds); }
 SFloat32Vec2 CCityAir::GetCalm(SInt32Vec3 sPlace, int64 iMilliseconds) { return GetOver(&mcCalm, sPlace, iMilliseconds); }
 CStreetAir* CCityAir::GetStreetAir(void) { return &mcStreet; }

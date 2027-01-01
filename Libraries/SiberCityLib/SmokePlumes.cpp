@@ -397,9 +397,10 @@ void CSmokePlumes::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* 
 
 	fSeconds = (psPuff->iAsks - psPuff->iAge) * 0.001f;
 	fCeiling = GetCeiling(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) - SMOKE_UNDER_CEILING;
-	if (psPuff->sPlace.z <= fCeiling)
+	if (psPuff->sPlace.z < fCeiling + SMOKE_UNDER_CEILING)
 	{
-		psPuff->sSpeed.z = fminf(psPuff->sSpeed.z, (fCeiling - psPuff->sPlace.z) / fSeconds);
+		//One that the wind has brought in right under it stays where it is.
+		psPuff->sSpeed.z = fminf(psPuff->sSpeed.z, fmaxf(0.0f, (fCeiling - psPuff->sPlace.z) / fSeconds));
 	}
 	for (i = 1; i <= SMOKE_LOOKS; i++)
 	{

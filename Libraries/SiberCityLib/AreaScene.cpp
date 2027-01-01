@@ -113,6 +113,7 @@ void CAreaScene::FindMovers(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 	iStep = (int32)(iMilliseconds / SCENE_STEP);
 	mcChanges.Choose(pArea, pcSimulation, iStep);
 	mcDoors.Choose(pArea, pcSimulation, pcSimulation->GetTicks());
+	mcAir.SetWeather(GetWindOfDay(pcSimulation->GetBehaviour()->GetSeed(), pcSimulation->GetBehaviour()->GetDay(), pcSimulation->GetBehaviour()->GetMinuteOfDay()));
 	mcAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pcSimulation->GetTraffic());
 	mcMovers.Find(pArea, pcSimulation, iStep, &mcAir, iMilliseconds);
 }
@@ -135,6 +136,7 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 	mcDoors.Choose(pArea, pcSimulation, pcSimulation->GetTicks());
 	mcFans.Choose(pArea, pcPeople->GetFans(), pcPeople->GetTicks());
 	pArea->GetGlow()->SetLamps(pcPeople->IsDark());
+	mcAir.SetWeather(GetWindOfDay(pcPeople->GetSeed(), pcPeople->GetDay(), pcPeople->GetMinuteOfDay()));
 	mcAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pcSimulation->GetTraffic());
 	mcSways.Choose(pArea, &mcAir, iMilliseconds, pcSimulation->GetThreads());
 	pArea->GetGrass()->Lean(&mcAir, iMilliseconds, pcSimulation->GetThreads());

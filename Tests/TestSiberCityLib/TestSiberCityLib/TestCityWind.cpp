@@ -149,9 +149,9 @@ void TestCityWindPlaces(void)
 		fDeck += GetWindSpeed(&cWind, &cGrid, 74, 32, 8, iTime);
 		AssertFloat(0.0f, GetWindSpeed(&cWind, &cGrid, 40, 32, 12, iTime), 6);
 
-		sOpen = GetOpenWind((40 * PATTERN_SIZE + 4) * FINE_CELL_METRES, (32 * PATTERN_SIZE + 4) * FINE_CELL_METRES, iTime);
+		sOpen = GetOpenWind((40 * PATTERN_SIZE + 4) * FINE_CELL_METRES, (32 * PATTERN_SIZE + 4) * FINE_CELL_METRES, iTime, GetUsualWind());
 		AssertFloat(sqrtf(sOpen.x * sOpen.x + sOpen.y * sOpen.y), GetWindSpeed(&cWind, &cGrid, 40, 32, TEST_WIND_BUILDING * PATTERN_SIZE, iTime), 4);
-		sOpen = GetOpenWind((12 * PATTERN_SIZE + 4) * FINE_CELL_METRES, (32 * PATTERN_SIZE + 4) * FINE_CELL_METRES, iTime);
+		sOpen = GetOpenWind((12 * PATTERN_SIZE + 4) * FINE_CELL_METRES, (32 * PATTERN_SIZE + 4) * FINE_CELL_METRES, iTime, GetUsualWind());
 		AssertFloat(sqrtf(sOpen.x * sOpen.x + sOpen.y * sOpen.y), GetWindSpeed(&cWind, &cGrid, 12, 32, 200, iTime), 4);
 	}
 	AssertTrue(fBeside > fBefore);
@@ -190,7 +190,7 @@ void TestCityWindGusts(void)
 	{
 		cWind.MoveTo(iTime);
 		sWind = cWind.GetStreetWind(48.0f, 32.0f, iTime);
-		sOpen = GetOpenWind(48.0f * CELL_METRES, 32.0f * CELL_METRES, iTime);
+		sOpen = GetOpenWind(48.0f * CELL_METRES, 32.0f * CELL_METRES, iTime, GetUsualWind());
 		AssertTrue(fabsf(sWind.x - sOpen.x) < 1.5f);
 		AssertTrue(fabsf(sWind.y - sOpen.y) < 1.5f);
 		fSpeed = sqrtf(sWind.x * sWind.x + sWind.y * sWind.y);
@@ -318,6 +318,103 @@ void TestCityWindRooms(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A minute of the street's wind in open ground, with the weather as it's given: how fast it is on average, and the least and the most,
+// and which way it goes on average.
+//
+//////////////////////////////////////////////////////////////////////////
+static void BlowFor(CCityWind* pcWind, int64* piTime, SWindNow sNow, float32* pfMean, float32* pfLeast, float32* pfMost, float32* pfAngle)
+{
+	SFloat32Vec2	sWind;
+	SFloat32Vec2	sSum;
+	SFloat32Vec2	sOpen;
+	float32			fSpeed;
+	int64			iEnd;
+
+	pcWind->SetWeather(sNow);
+	for (iEnd = *piTime + 20000; *piTime < iEnd; *piTime += 250)
+	{
+		pcWind->MoveTo(*piTime);		//What it was before has blown over.
+	}
+	sSum.Init(0.0f, 0.0f);
+	*pfMean = 0.0f;
+	*pfLeast = 100.0f;
+	*pfMost = 0.0f;
+	for (iEnd = *piTime + 60000; *piTime < iEnd; *piTime += 250)
+	{
+		pcWind->MoveTo(*piTime);
+		sWind = pcWind->GetStreetWind(48.0f, 32.0f, *piTime);
+		sOpen = GetOpenWind(48.0f * CELL_METRES, 32.0f * CELL_METRES, *piTime, sNow);
+		AssertTrue(fabsf(sWind.x - sOpen.x) < 0.3f * sNow.fSpeed);
+		AssertTrue(fabsf(sWind.y - sOpen.y) < 0.3f * sNow.fSpeed);
+		sSum += sWind;
+		fSpeed = sqrtf(sWind.x * sWind.x + sWind.y * sWind.y);
+		*pfMean += fSpeed / 240;
+		*pfLeast = fminf(*pfLeast, fSpeed);
+		*pfMost = fmaxf(*pfMost, fSpeed);
+	}
+	*pfAngle = atan2f(sSum.y, sSum.x);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The weather says where it goes and how hard it blows.  A light day's gusts are as much lighter as its wind is, so that it never blows
+// backwards, and a strong day's as much stronger; the street's wind follows when the weather turns.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityWindWeather(void)
+{
+	CPatternTable	cTable;
+	CCityGrid		cGrid;
+	CCityWind		cWind;
+	SWindNow		sLight;
+	SWindNow		sStrong;
+	float32			fMean;
+	float32			fLeast;
+	float32			fMost;
+	float32			fAngle;
+	float32			fLightMean;
+	int64			iTime;
+
+	cTable.Init();
+	cGrid.Init(TEST_WIND_WIDTH, TEST_WIND_DEPTH, &cTable);
+	FillTestGround(&cGrid);
+	cWind.Init(&cGrid);
+	AssertFloat(WEATHER_WIND_SPEED, cWind.GetWeather().fSpeed, 3);
+	AssertFloat(WEATHER_WIND_ANGLE, cWind.GetWeather().fAngle, 3);
+
+	sLight.fAngle = WEATHER_WIND_ANGLE - WEATHER_WIND_TURNS;
+	sLight.fSpeed = WEATHER_WIND_LEAST * (1.0f - WEATHER_WIND_RISES);
+	sStrong.fAngle = WEATHER_WIND_ANGLE + WEATHER_WIND_TURNS;
+	sStrong.fSpeed = WEATHER_WIND_MOST * (1.0f + WEATHER_WIND_RISES);
+	iTime = 0;
+	BlowFor(&cWind, &iTime, sLight, &fLightMean, &fLeast, &fMost, &fAngle);
+	AssertTrue(fabsf(fLightMean - sLight.fSpeed) < 0.25f * sLight.fSpeed);
+	AssertTrue(fLeast > 0.25f * sLight.fSpeed);
+	AssertTrue(fMost < 2.2f * sLight.fSpeed);
+	AssertTrue(fabsf(fAngle - sLight.fAngle) < 0.2f);
+	AssertFloat(sLight.fSpeed, cWind.GetWeather().fSpeed, 3);
+
+	BlowFor(&cWind, &iTime, sStrong, &fMean, &fLeast, &fMost, &fAngle);
+	AssertTrue(fabsf(fMean - sStrong.fSpeed) < 0.25f * sStrong.fSpeed);
+	AssertTrue(fLeast > 0.25f * sStrong.fSpeed);
+	AssertTrue(fMost < 2.2f * sStrong.fSpeed);
+	AssertTrue(fMost > 1.3f * sStrong.fSpeed);
+	AssertTrue(fabsf(fAngle - sStrong.fAngle) < 0.2f);
+	AssertTrue(fMean > fLightMean * 3.0f);
+
+	BlowFor(&cWind, &iTime, GetUsualWind(), &fMean, &fLeast, &fMost, &fAngle);
+	AssertTrue(fLeast < 3.0f);
+	AssertTrue(fMost > 7.0f);
+	AssertTrue(fabsf(fAngle - WEATHER_WIND_ANGLE) < 0.2f);
+	cWind.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityWind(void)
@@ -327,6 +424,7 @@ void TestCityWind(void)
 	ObjectsInit();
 	TestCityWindPlaces();
 	TestCityWindGusts();
+	TestCityWindWeather();
 	TestCityWindTimes();
 	TestCityWindLate();
 	TestCityWindRooms();

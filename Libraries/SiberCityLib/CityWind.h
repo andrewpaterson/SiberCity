@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Int32Vec3.h"
 #include "AirSheet.h"
 #include "CityGrid.h"
+#include "CityWeather.h"
 
 
 #define FINE_CELL_METRES	0.21875f	//A game cell is 1.75 m.
@@ -37,10 +38,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //It goes by a clock that whoever has it gives, in steps of one length, so that it's the same however often it's asked.  It's
 //always worked out up to a step after that, so that it can be asked about any moment up to now.
+//
+//Where it goes and how hard it blows without its gusts is the weather's, which changes slowly and is the usual until it's said.
 class CCityWind
 {
 protected:
 	CCityGrid*				mpcGrid;		//Not held.
+	SWindNow				msNow;
 	CAirSheet				mcSheet;
 	CArrayTemplate<bool>	mabStreets;		//Game cells that aren't in a building.
 	CArrayTemplate<float32>	mafKept;		//The last WIND_KEPT steps' air, both ways' sides.
@@ -52,6 +56,8 @@ public:
 	void			Init(CCityGrid* pcGrid);
 	void			Kill(void);
 
+	void			SetWeather(SWindNow sNow);		//Not while a step's being worked out.
+	SWindNow		GetWeather(void);
 	void			MoveTo(int64 iMilliseconds);
 	int32			GetDue(int64 iMilliseconds);
 	void			Step(void);				//Works the next one out, without touching what may be asked for.  For a thread of its own.
@@ -73,9 +79,9 @@ protected:
 };
 
 
-SFloat32Vec2	GetWindDirection(int64 iMilliseconds);
-float32			GetGust(float32 fDownwind, int64 iMilliseconds);
-SFloat32Vec2	GetOpenWind(float32 x, float32 y, int64 iMilliseconds);
+SFloat32Vec2	GetWindDirection(int64 iMilliseconds, SWindNow sNow);
+float32			GetGust(float32 fDownwind, int64 iMilliseconds, SWindNow sNow);
+SFloat32Vec2	GetOpenWind(float32 x, float32 y, int64 iMilliseconds, SWindNow sNow);
 
 
 #endif // __CITY_WIND_H__

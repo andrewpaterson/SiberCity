@@ -42,6 +42,7 @@ protected:
 	int64						miStep;			//The street's, that's being worked out or has been.
 	bool						mbStepped;		//Whether there is one yet.
 	bool						mbWindStepped;	//The wind's next step is being worked out, or has been.
+	SWindNow					msWeather;		//What the wind has from the next time that it's moved on.
 
 	int32						miSteps;		//What the thread's asked for: so many of the street's steps, up to miStep,
 	bool						mbWindStep;		//and whether to do one of the wind's.
@@ -59,6 +60,7 @@ public:
 	void			Init(CCityGrid* pcGrid, bool bThreaded = true);
 	void			Kill(void);
 
+	void			SetWeather(SWindNow sNow);		//Where the open wind goes and how hard it blows, from the next MoveTo on.
 	void			MoveTo(int64 iMilliseconds, SInt32Vec2 sMiddle, CCityTraffic* pcTraffic);
 
 	SFloat32Vec2	GetWind(SInt32Vec3 sPlace, int64 iMilliseconds);	//What the traffic stirs isn't in it.  At up to 10 seconds ago.

@@ -784,7 +784,7 @@ void CCityWindow::ShowStatus(void)
 
 	pcPeople = mpSimulation->GetBehaviour();
 	szStatus.Init();
-	AppendWeather(&szStatus, mpSimulation->GetMinute(), mcClock.GetAnimated());
+	AppendWeather(&szStatus, mpSimulation->GetMinute(), GetWindOfDay(pcPeople->GetSeed(), pcPeople->GetDay(), pcPeople->GetMinuteOfDay()), mcClock.GetAnimated());
 	szStatus.Append("\n");
 	sMiddle = mcView.GetMiddle();
 	szStatus.Append("At ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
