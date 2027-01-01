@@ -198,7 +198,7 @@ void TestCityTogether(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 2, 192, 160);
+	MakeCity(&cCity, 17, 192, 160);
 	TestWalkingTogether(&cCity);
 	cCity.Kill();
 

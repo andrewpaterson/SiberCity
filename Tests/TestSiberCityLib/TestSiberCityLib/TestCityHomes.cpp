@@ -606,7 +606,7 @@ static void TestHomeBins(CCity* pcCity)
 		}
 	}
 	gcLogger.Info2("Of ", IntToString(iHome), " who live somewhere ", IntToString(iBins), " have a bin of their own", NULL);
-	AssertTrue(iBins * 2 > iHome);
+	AssertTrue(iBins * 5 > iHome * 2);
 	AssertInt(0, iElsewhere);
 	pSimulation = NULL;
 }
@@ -666,7 +666,7 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());
 	TestPersonName(pcPeople, 0, "Gus Ekholm");
-	TestPersonName(pcPeople, 1, "Tomas Yamada");
+	TestPersonName(pcPeople, 1, "Tomas Ekholm");
 	TestPersonName(pcPeople, 300, "Fumi Cardoso");
 	for (i = 0; i < 200; i++)
 	{

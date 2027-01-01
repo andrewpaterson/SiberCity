@@ -287,7 +287,7 @@ static void TestHiredEnough(void)
 	STestCity				sCity;
 	size					uiPosts;
 
-	InitTestCity(&sCity, 5, 192, 192);
+	InitTestCity(&sCity, 22, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)HIRING_PEOPLE);
 	uiPosts = pSimulation->GetBehaviour()->GetWork()->Num();
 	AssertInt(0, pSimulation->GetBehaviour()->GetWork()->PassHiring());
@@ -309,7 +309,7 @@ void TestCityHiring(void)
 
 	BeginTests();
 	ObjectsInit();
-	InitTestCity(&sCity, 8, 192, 192);
+	InitTestCity(&sCity, 25, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)HIRING_PEOPLE);
 	TestHiredNear(pSimulation->GetBehaviour());
 	TestFilledFromAfar(pSimulation->GetBehaviour());

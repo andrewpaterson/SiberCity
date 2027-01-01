@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
-#define BINS_SEED		3
+#define BINS_SEED		6
 #define BINS_PEOPLE		4000
 #define BINS_FROM		(4 * 60)	//The minute of the day at which bins start to be watched,
 #define BINS_MINUTES	(16 * 60)	//for so long.

@@ -437,7 +437,7 @@ void TestGrassInCity(void)
 	uint8			uiTurn;
 
 	cCity.Init();
-	MakeCity(&cCity, 1, GRASS_CITY, GRASS_CITY, 0);
+	MakeCity(&cCity, 6, GRASS_CITY, GRASS_CITY, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	TestPropBlades(&cStore);
 	TestGrassEdge(cCity.GetGrid(), &cStore);

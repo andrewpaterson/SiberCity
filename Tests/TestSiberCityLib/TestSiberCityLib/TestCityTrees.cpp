@@ -272,9 +272,9 @@ static void TestCityTreesCity(void)
 	CCity		cGauteng;
 
 	cAnywhere.Init();
-	MakeCity(&cAnywhere, 10, 192, 160);
+	MakeCity(&cAnywhere, 15, 256, 256);
 	cGauteng.Init();
-	MakeCity(&cGauteng, 10, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
+	MakeCity(&cGauteng, 15, 256, 256, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
 	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush, 6 * TREE_PROPS) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
 	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush, 6 * TREE_PROPS) + CountTreesOf(&cGauteng, PR_WillowLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_OakLush, 6 * TREE_PROPS) > 0);

@@ -1077,7 +1077,7 @@ void TestCarriers(void)
 	TestCarrierSeats();
 	TestOutsiders();
 	cCity.Init();
-	MakeCity(&cCity, 6, 320, 320);
+	MakeCity(&cCity, 13, 320, 320);
 	TestCarrierPictures(&cCity);
 	TestOpenCarriers(&cCity);
 	TestTrainPictures(&cCity);

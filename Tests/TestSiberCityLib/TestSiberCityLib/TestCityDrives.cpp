@@ -507,7 +507,7 @@ void TestCityDrives(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 3, 256, 256);
+	MakeCity(&cCity, 9, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 4 * 60, (size)TEST_DRIVES_PEOPLE, (size)TEST_DRIVES_OTHERS);
 	StopDriving(&pSimulation);
 	pSimulation->GetBehaviour()->GetDrives()->SetAllowed(true);

@@ -718,7 +718,7 @@ static void TestAreaSways(void)
 	int32					iTime;
 
 	cCity.Init();
-	MakeCity(&cCity, 1, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
+	MakeCity(&cCity, 4, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 840);
 	sMiddle = FindTrees(cCity.GetGrid());
@@ -825,7 +825,7 @@ static void TestSwaysPastEdge(void)
 	int32					iUnlike;
 
 	cCity.Init();
-	MakeCity(&cCity, 1, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
+	MakeCity(&cCity, 4, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	sMiddle = FindTrees(cCity.GetGrid());
 	uiFrom = (size)SWAYS_AREA_WIDE * (SWAYS_AREA_HIGH - SWAYS_LOW) / 2;

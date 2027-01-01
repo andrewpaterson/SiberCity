@@ -144,7 +144,7 @@ static void TestPathsJoined(void)
 	int32		i;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	cPaths.Init();
 	cPaths.Make(cCity.GetLayout(), cCity.GetGrid());
 	iBefore = CountWalkable(&cPaths);
@@ -356,7 +356,7 @@ void TestFootPathsWays(void)
 	int32						iCell;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	InitTestPaths(&cPaths, &cCity);
 	AssertInt(0, CountStepsOff(&cPaths));
 	cPaths.DropCutOff();
@@ -442,7 +442,7 @@ void TestFootPathsSpots(void)
 	int32		iFeet;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	InitTestPaths(&cPaths, &cCity);
 	iOutside = 0;
 	iIn = 0;
@@ -533,7 +533,7 @@ void TestSimulationDay(void)
 	int32						iAges;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 0, TEST_CITY_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
@@ -631,7 +631,7 @@ void TestSimulationSame(void)
 	int32					iDifferent;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	for (i = 0; i < 2; i++)
 	{
 		apSimulations[i] = OPMalloc<CCitySimulation>(&cCity, 8 * 60 + 5, TEST_CITY_PEOPLE, TRAFFIC_VEHICLES_MOST, 1 + i * 3);
@@ -1132,7 +1132,7 @@ static void TestPreviewsOn(void)
 	Ptr<CCityArea>		pArea;
 
 	cCity.Init();
-	MakeCity(&cCity, 2, 160, 160);
+	MakeCity(&cCity, 9, 160, 160);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cPictures.Init(NULL);
 	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
@@ -1186,7 +1186,7 @@ void TestAreaMovers(void)
 	size					uiOthers;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	InitTestPaths(&cPaths, &cCity);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 0, 40, 0);

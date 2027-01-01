@@ -358,7 +358,7 @@ static void TestSmoothMoversCity(void)
 	size					ui;
 
 	cCity.Init();
-	MakeCity(&cCity, 1, 192, 160);
+	MakeCity(&cCity, 5, 192, 160);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 13 * 60);
 	gcObjects.DisableValidation();

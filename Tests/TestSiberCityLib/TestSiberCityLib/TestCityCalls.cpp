@@ -1140,6 +1140,10 @@ void TestCityCalls(void)
 	TestStandingInRoad(&cCity);
 	TestBetween(&cCity, auiCall, aiBeforeCall);
 	TestBetween(&cCity, auiTruck, aiBeforeTruck);
+	cCity.Kill();
+
+	cCity.Init();
+	MakeCity(&cCity, TEST_CALLS_SEED + 1, 256, 256);		//It has a hospital.
 	TestLeftInRoad(&cCity);
 	TestPoliceCar(&cCity);
 	cCity.Kill();

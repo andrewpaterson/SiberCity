@@ -689,7 +689,7 @@ void TestCityPassing(void)
 	BeginTests();
 	ObjectsInit();
 	psCity = new STestPassing;
-	InitTestCity(psCity, 4, TEST_WIDTH, TEST_DEPTH);
+	InitTestCity(psCity, 7, TEST_WIDTH, TEST_DEPTH);
 	psCity->cWalkers.Init();
 
 	TestPlaceSums();

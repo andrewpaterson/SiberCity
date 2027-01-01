@@ -366,7 +366,7 @@ void TestBusCrews(void)
 
 	TestDutiesKept();
 	cCity.Init();
-	MakeCity(&cCity, 5, 320, 320);
+	MakeCity(&cCity, 8, 320, 320);
 	TestChangeOver(&cCity);
 	TestBusesAtNight(&cCity);
 	TestDriversPaid(&cCity);

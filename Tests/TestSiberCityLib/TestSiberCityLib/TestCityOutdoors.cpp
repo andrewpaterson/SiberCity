@@ -349,7 +349,7 @@ void TestCityOutdoors(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 2, 192, 160);
+	MakeCity(&cCity, 5, 192, 160);
 	TestBenches(&cCity);
 	TestPicnicTables(&cCity);
 	TestOut(&cCity);

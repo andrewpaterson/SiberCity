@@ -318,7 +318,7 @@ void TestCityHabits(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 2, 192, 160);
+	MakeCity(&cCity, 6, 192, 160);
 	TestHabitsOfOne(7, false, false, false);
 	TestHabitsOfOne(1234, true, false, true);
 	TestHabitsOfOne(99, false, true, true);

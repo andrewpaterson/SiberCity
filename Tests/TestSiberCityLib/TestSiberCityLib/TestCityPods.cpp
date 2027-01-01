@@ -274,12 +274,12 @@ void TestCityPods(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 2, 160, 160);
+	MakeCity(&cCity, 8, 160, 160);
 	TestPodsInTheEvening(&cCity);
 	cCity.Kill();
 
 	cCity.Init();
-	MakeCity(&cCity, 8, PODS_SIDE, PODS_SIDE);		//Where hundreds sleep in them.
+	MakeCity(&cCity, 14, PODS_SIDE, PODS_SIDE);		//Where hundreds sleep in them.
 	TestPodRooms(&cCity);
 	cCity.Kill();
 

@@ -207,7 +207,7 @@ void TestCityLaw(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 5, 192, 192);
+	MakeCity(&cCity, 8, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 9 * 60, LAW_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestFrightened(pSimulation->GetBehaviour());

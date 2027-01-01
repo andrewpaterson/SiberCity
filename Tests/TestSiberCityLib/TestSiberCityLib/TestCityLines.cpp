@@ -814,7 +814,7 @@ void TestMergeEnds(CCity* pcCity)
 			for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				iTubes += ((psProp->uiProp >= PR_NeonBowlPink + NE_Tube * NEON_COLOURS) && (psProp->uiProp < PR_NeonBowlPink + (NE_Tube + 1) * NEON_COLOURS) &&
-					(pcGrid->GetPropPlace(sCell.x, sCell.y, psProp).z >= GetLineHeight(LK_Motorway) - PATTERN_SIZE)) ? 1 : 0;
+					(GetPropTurn(psProp) % 2 == GetSideOver(psLine->bAlongX, false) % 2) && (pcGrid->GetPropPlace(sCell.x, sCell.y, psProp).z >= GetLineHeight(LK_Motorway) - PATTERN_SIZE)) ? 1 : 0;	//Those over a pavement are across it.
 			}
 		}
 		for (iSide = 0; iSide < 2; iSide++)

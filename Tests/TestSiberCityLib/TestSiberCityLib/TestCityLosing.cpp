@@ -267,7 +267,7 @@ void TestCityLosing(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 2, 256, 256);
+	MakeCity(&cCity, 5, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, LOSING_FROM, LOSING_PEOPLE);
 	TestShutOut(pSimulation->GetBehaviour());
 	TestThingLost(pSimulation->GetBehaviour());

@@ -496,7 +496,7 @@ void TestCityMoney(void)
 
 	BeginTests();
 	ObjectsInit();
-	InitTestCity(&sCity, 4, 192, 192);
+	InitTestCity(&sCity, 8, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)TEST_MONEY_PEOPLE);
 
 	TestMoneyMoved(pSimulation->GetBehaviour());

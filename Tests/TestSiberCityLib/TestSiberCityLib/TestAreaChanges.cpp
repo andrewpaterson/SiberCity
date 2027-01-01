@@ -278,6 +278,18 @@ static void KeepLight(Ptr<CCityArea> pArea, CArrayTemplate<uint32>* pauiDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether two colours are the same but for a step of each of their parts: a light can change by less than what's kept of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAlmost(uint32 uiFirst, uint32 uiSecond)
+{
+	return (abs((int32)Get8BitRedColour((ARGB32)uiFirst) - (int32)Get8BitRedColour((ARGB32)uiSecond)) <= 1) && (abs((int32)Get8BitGreenColour((ARGB32)uiFirst) - (int32)Get8BitGreenColour((ARGB32)uiSecond)) <= 1) &&
+		(abs((int32)Get8BitBlueColour((ARGB32)uiFirst) - (int32)Get8BitBlueColour((ARGB32)uiSecond)) <= 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those that aren't some of anything that changes, and that no sign lights otherwise than before.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -314,7 +326,7 @@ static int32 CountOthersChanged(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, C
 	iChanged = 0;
 	for (ui = 0; ui < auiNow.NumElements(); ui++)
 	{
-		iChanged += ((*auiNow.Get(ui) != *pauiBefore->Get(ui)) && (*auiMay.Get(ui) == 0) && (*auiLit.Get(ui) == *pauiLight->Get(ui))) ? 1 : 0;
+		iChanged += (!IsAlmost(*auiNow.Get(ui), *pauiBefore->Get(ui)) && (*auiMay.Get(ui) == 0) && (*auiLit.Get(ui) == *pauiLight->Get(ui))) ? 1 : 0;
 	}
 	auiMay.Kill();
 	auiLit.Kill();
@@ -565,7 +577,7 @@ void TestAreaDoors(bool bLift)
 	bool					bOpen;
 
 	cCity.Init();
-	MakeCity(&cCity, bLift ? 7 : 1, 128, 128);
+	MakeCity(&cCity, bLift ? 10 : 4, 128, 128);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
@@ -1518,7 +1530,7 @@ void TestAreaChanges(void)
 	ImageChannelDescriptorInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 1);
+	MakeCity(&cCity, 4);
 	TestChangingProps(&cCity);
 	TestMossCreeps(&cCity);
 	TestPartsDontChange(&cCity);

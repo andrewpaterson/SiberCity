@@ -53,7 +53,7 @@ void TestCityAreaDrawn(void)
 	size				ui;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 128, 96, 40);
+	MakeCity(&cCity, 9, 128, 96, 40);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
@@ -102,7 +102,7 @@ void TestCityAreaMoved(void)
 	int32				i;
 
 	cCity.Init();
-	MakeCity(&cCity, 6, 128, 96, 60);
+	MakeCity(&cCity, 11, 128, 96, 60);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 320, 240);
@@ -169,7 +169,7 @@ void TestPropPieces(void)
 	int32			y;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 64, 64, 0);
+	MakeCity(&cCity, 9, 64, 64, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	pcProps = cStore.GetPropPictures();
 	cDepths.Init();
@@ -237,7 +237,7 @@ void TestTallProps(void)
 	int32			y;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 128, 96, 0);
+	MakeCity(&cCity, 9, 128, 96, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
@@ -361,7 +361,7 @@ void TestPropsInOrder(void)
 	int32			y;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 128, 96, 0);
+	MakeCity(&cCity, 9, 128, 96, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	iPairs = 0;
 	iHidden = 0;
@@ -418,7 +418,7 @@ void TestCityAreaDrop(void)
 	int32				y;
 
 	cCity.Init();
-	MakeCity(&cCity, 6, 192, 192, 60);
+	MakeCity(&cCity, 11, 192, 192, 60);
 	iHighest = 0;
 	sMiddle.Init(0, 0);
 	for (y = 24; y < 168; y++)
@@ -521,7 +521,7 @@ void TestCityAreaHeights(void)
 	int32			y;
 
 	cCity.Init();
-	MakeCity(&cCity, 3, 256, 192);
+	MakeCity(&cCity, 8, 256, 192);
 	pcGrid = cCity.GetGrid();
 	cStore.Init(pcGrid, cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
@@ -624,7 +624,7 @@ static void TestAreaFireEscapes(void)
 	int32			y;
 
 	cCity.Init();
-	MakeCity(&cCity, 3, 256, 192);
+	MakeCity(&cCity, 8, 256, 192);
 	pcGrid = cCity.GetGrid();
 	cStore.Init(pcGrid, cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
@@ -705,7 +705,7 @@ static void TestAreaDropLadders(void)
 	bool			bLevel;
 
 	cCity.Init();
-	MakeCity(&cCity, 3, 256, 192);
+	MakeCity(&cCity, 8, 256, 192);
 	pcGrid = cCity.GetGrid();
 	cStore.Init(pcGrid, cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
@@ -786,7 +786,7 @@ void TestAreaGlow(void)
 	AssertFalse(IsNeon(PR_LampPost));
 
 	cCity.Init();
-	MakeCity(&cCity, 5, 128, 96, 0);
+	MakeCity(&cCity, 10, 128, 96, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
@@ -961,7 +961,7 @@ void TestAreaGlowOfHidden(void)
 
 	iLit = 0;
 	iUnlike = 0;
-	for (uiSeed = 5; uiSeed < 9; uiSeed++)		//Some have few signs near the ground.
+	for (uiSeed = 10; uiSeed < 14; uiSeed++)		//Some have few signs near the ground.
 	{
 		CountGlowOfHidden(uiSeed, &iLit, &iUnlike);
 	}

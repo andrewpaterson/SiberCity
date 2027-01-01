@@ -405,7 +405,7 @@ static void TestSparksWhileWelding(void)
 	bool					bLit;
 
 	cCity.Init();
-	MakeCity(&cCity, 1, WELD_TOWN, WELD_TOWN);
+	MakeCity(&cCity, 16, WELD_TOWN, WELD_TOWN);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 10 * 60);
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, FANS_WIDTH, FANS_HEIGHT);

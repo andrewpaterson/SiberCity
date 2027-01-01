@@ -285,7 +285,7 @@ void TestHeadlights(void)
 
 	BeginTests();
 	cCity.Init();
-	MakeCity(&cCity, 4, 128, 128);
+	MakeCity(&cCity, 7, 128, 128);
 	TestHeadlightsOpen(&cCity);
 	TestHeadlightsStop(&cCity);
 	cCity.Kill();

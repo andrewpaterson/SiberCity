@@ -776,7 +776,7 @@ static void TestBlindsMove(void)
 	uint16					uiRoom;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 128, 96, 40);
+	MakeCity(&cCity, 9, 128, 96, 40);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 22 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	InitFilled(&aiWas, cCity.GetRooms()->NumRooms(), 0);
@@ -876,7 +876,7 @@ void TestWindowsDrawn(void)
 	bool					bLit;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 128, 96, 40);
+	MakeCity(&cCity, 9, 128, 96, 40);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 20 * 60);
 	TickMinutes(&pSimulation, 2);
@@ -1097,7 +1097,7 @@ void TestWindowsClear(void)
 	int32			y;
 
 	cCity.Init();
-	MakeCity(&cCity, 4, 192, 192, 40);
+	MakeCity(&cCity, 9, 192, 192, 40);
 	cFacades.Init(TEST_PICTURES);
 	iHung = 0;
 	iSigns = 0;

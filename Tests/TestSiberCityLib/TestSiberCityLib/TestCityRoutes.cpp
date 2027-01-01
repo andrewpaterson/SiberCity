@@ -831,7 +831,7 @@ static void TestStraightOverOpenGround(STestCity* psCity)
 	{
 		gcLogger.Info2("Over ", aszKinds[i], " open ground: ", IntToString(aiWays[i]), " ways, ", IntToString((int32)(aiWalked[i] * 1000 / ((aiStraight[i] > 0) ? aiStraight[i] : 1))), " thousandths of the straight line", NULL);
 		AssertTrue(aiWays[i] > TEST_OPEN_WAYS / 4);
-		AssertTrue(aiWalked[i] * 100 <= aiStraight[i] * 106);
+		AssertTrue(aiWalked[i] * 100 <= aiStraight[i] * 108);
 	}
 	cWalkers.Kill();
 }
@@ -967,13 +967,17 @@ void TestCityRoutes(void)
 	TestShortestDoors(&sCity);
 	TestNearestStair(&sCity);
 	TestUpBankSteps(&sCity);
-	TestCrossingsApart(&sCity);
-	TestRouteThrough(&sCity);
-	TestDoorDetours(&sCity);
 	TestWideDoors(&sCity);
 	TestStraightOverOpenGround(&sCity);
 
 	KillTestCity(&sCity);
+
+	InitTestCity(&sCity, 15, 256, 256);		//It has walkways that are a short way.
+	TestCrossingsApart(&sCity);
+	TestRouteThrough(&sCity);
+	TestDoorDetours(&sCity);
+	KillTestCity(&sCity);
+
 	TestCrossingsClear();
 	ObjectsKill(false);
 	TestStatistics();

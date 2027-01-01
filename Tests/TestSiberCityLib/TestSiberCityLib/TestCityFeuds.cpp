@@ -200,7 +200,7 @@ void TestCityFeuds(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 5, 192, 192);
+	MakeCity(&cCity, 8, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60, FEUD_TEST_PEOPLE);
 	TestRivals(pSimulation->GetBehaviour());
 	TickMinutes(&pSimulation, 30);
