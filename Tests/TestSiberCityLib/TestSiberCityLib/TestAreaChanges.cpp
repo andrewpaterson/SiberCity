@@ -252,9 +252,82 @@ static int32 CountWrongFrames(CAreaChanges* pcChanges, Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How the light that signs shed would have a grey, at each pixel.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KeepLight(Ptr<CCityArea> pArea, CArrayTemplate<uint32>* pauiDest)
+{
+	ARGB32	sGrey;
+	uint32	uiLit;
+	int32	x;
+	int32	y;
+
+	pauiDest->Init();
+	for (y = 0; y < pArea->GetHeight(); y++)
+	{
+		for (x = 0; x < pArea->GetWidth(); x++)
+		{
+			sGrey = 0xff808080;
+			pArea->GetGlow()->Light(x, y, &sGrey);
+			uiLit = (uint32)sGrey;
+			pauiDest->Add(&uiLit);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that aren't some of anything that changes, and that no sign lights otherwise than before.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOthersChanged(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, CArrayTemplate<uint32>* pauiBefore, CArrayTemplate<uint32>* pauiLight)
+{
+	CArrayTemplate<uint32>	auiNow;
+	CArrayTemplate<uint32>	auiLit;
+	CArrayTemplate<uint8>	auiMay;
+	SChangingPicture*		psPicture;
+	SAreaPicture*			psShown;
+	SInt32Vec2				sAt;
+	size					ui;
+	size					uiPixel;
+	int32					iChanged;
+
+	KeepColours(pArea->GetImage(), &auiNow);
+	KeepLight(pArea, &auiLit);
+	auiMay.Init();
+	auiMay.Resize(auiNow.NumElements());
+	auiMay.Zero();
+	for (ui = 0; ui < pcChanges->NumChanges(); ui++)
+	{
+		psPicture = pcChanges->GetPicture(pcChanges->GetChange(ui));
+		psShown = pArea->GetShown(pcChanges->GetChange(ui)->uiShown);
+		for (uiPixel = 0; uiPixel < psPicture->asPixels.NumElements(); uiPixel++)
+		{
+			sAt.Init(psShown->sPlace.x + psPicture->asPixels.Get(uiPixel)->uiX, psShown->sPlace.y + psPicture->asPixels.Get(uiPixel)->uiY);
+			if ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < pArea->GetWidth()) && (sAt.y < pArea->GetHeight()))
+			{
+				*auiMay.Get((size)sAt.y * pArea->GetWidth() + sAt.x) = 1;
+			}
+		}
+	}
+	iChanged = 0;
+	for (ui = 0; ui < auiNow.NumElements(); ui++)
+	{
+		iChanged += ((*auiNow.Get(ui) != *pauiBefore->Get(ui)) && (*auiMay.Get(ui) == 0) && (*auiLit.Get(ui) == *pauiLight->Get(ui))) ? 1 : 0;
+	}
+	auiMay.Kill();
+	auiLit.Kill();
+	auiNow.Kill();
+	return iChanged;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Drawn on every tick, an area is the same as when it's drawn on only the
-// last of them; only the pixels of what changes ever do; and what hasn't
-// changed isn't drawn again.
+// last of them; only the pixels of what changes ever do, and
+// what it lights; and what hasn't changed isn't drawn again.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChangesDraw(CCity* pcCity)
@@ -263,12 +336,11 @@ void TestAreaChangesDraw(CCity* pcCity)
 	Ptr<CCitySimulation>	pSimulation;
 	CAreaChanges			cChanges;
 	CArrayTemplate<uint32>	auiBefore;
+	CArrayTemplate<uint32>	auiLight;
 	CArrayTemplate<uint32>	auiEach;
 	Ptr<CCityArea>			pArea;
 	SInt32Vec2				sMiddle;
-	size					ui;
 	size					uiMost;
-	int32					iPixels;
 	int32					iTick;
 	int32					iTotal;
 	int32					iX;
@@ -302,13 +374,9 @@ void TestAreaChangesDraw(CCity* pcCity)
 
 	pArea->Show(sMiddle, CITY_LEVELS_MAX);
 	KeepColours(pArea->GetImage(), &auiBefore);
+	KeepLight(pArea, &auiLight);
 	cChanges.Find(pArea);
 	AssertSize(uiMost, cChanges.NumChanges());
-	iPixels = 0;
-	for (ui = 0; ui < cChanges.NumChanges(); ui++)
-	{
-		iPixels += (int32)cChanges.GetPicture(cChanges.GetChange(ui))->asPixels.NumElements();
-	}
 
 	iTotal = 0;
 	for (iTick = 0; iTick < 1000; iTick++)
@@ -318,7 +386,8 @@ void TestAreaChangesDraw(CCity* pcCity)
 	AssertTrue(iTotal > 10);
 	AssertInt(0, cChanges.Choose(pArea, &pSimulation, 999));
 	pArea->Draw();
-	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) <= iPixels);
+	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) > 0);
+	AssertInt(0, CountOthersChanged(&cChanges, pArea, &auiBefore, &auiLight));
 	KeepColours(pArea->GetImage(), &auiEach);
 	AssertInt(0, CountWrongFrames(&cChanges, pArea));
 
@@ -330,6 +399,7 @@ void TestAreaChangesDraw(CCity* pcCity)
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiEach));
 
 	auiEach.Kill();
+	auiLight.Kill();
 	auiBefore.Kill();
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
