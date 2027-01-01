@@ -329,6 +329,10 @@ const SFineKind	gasFineKinds[] =
 	{FK_Banister,						"steel banister",					110,	132,	130,	FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
 	{FK_NewelPost,						"steel newel post",					96,		116,	116,	FC_Barrier,		KIND_SOLID, 0},
 	{FK_LandingRailing,					"steel landing railing",			110,	132,	130,	FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
+	{FK_ShackSheet,						"shack wall of odd corrugated sheets",	72,		94,		98,		FC_Wall,		KIND_SOLID, 0},
+	{FK_RustedShackSheet,				"shack wall of rusted corrugated sheets",	112,	70,		50,		FC_Wall,		KIND_SOLID, 0},
+	{FK_ShackRoof,						"shack roof of corrugated sheets",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
+	{FK_ShackRoofAcross,				"shack roof of corrugated sheets across",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 

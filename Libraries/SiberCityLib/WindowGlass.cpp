@@ -39,6 +39,8 @@ static const SGlassBox	gasStyleBoxes[BS_Max] =
 	{7,		33,		33,		56},	//Container wall.
 	{7,		33,		34,		56},	//Welded plate.
 	{7,		33,		33,		56},	//Old capsule.
+	{10,	36,		30,		54},	//Shack sheet, where its fine cells are, as it's drawn from them.
+	{10,	36,		30,		54},	//Rusted shack sheet.
 };
 
 

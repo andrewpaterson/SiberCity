@@ -527,7 +527,6 @@ static void MakeBalcony(SFinePattern* psCells)
 static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 {
 	SFinePattern*	psCells;
-	int32			i;
 
 	psCells = &pasLevels[0];
 	if (uiProp >= PR_BigScreen)
@@ -784,6 +783,9 @@ int32 GetLampReach(uint16 uiProp)
 	case PR_LampString + 1:
 	case PR_WallLamp:
 		return 18;
+
+	case PR_ShackLamps:
+		return 12;
 
 	default:
 		return 0;

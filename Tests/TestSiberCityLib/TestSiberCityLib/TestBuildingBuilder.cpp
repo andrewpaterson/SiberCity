@@ -646,27 +646,21 @@ void TestBuildingKinds(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a building has more than one sort of wall, as one with a shack on its roof does.
+// Whether a building has a shack on its roof.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool HasRoofShack(CBuildingPlan* pcPlan, CInt32Rect* pcRect)
 {
-	int32	iStyle;
 	int32	x;
 	int32	y;
 
-	iStyle = -1;
 	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
 	{
 		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
 		{
-			if (pcPlan->GetStoreys(x, y) > 0)
+			if (pcPlan->GetCell(x, y)->uiShack != 0)
 			{
-				if ((iStyle >= 0) && (pcPlan->GetCell(x, y)->uiStyle != iStyle))
-				{
-					return true;
-				}
-				iStyle = pcPlan->GetCell(x, y)->uiStyle;
+				return true;
 			}
 		}
 	}
@@ -1361,7 +1355,7 @@ void TestBuildingLooks(void)
 				}
 				if ((sFeatures.uiWalls & ~sFeatures.uiBlank & ((1 << CS_East) | (1 << CS_South))) == 0)
 				{
-					iUnseen += (sFeatures.uiFront == WF_Dark) ? 0 : 1;
+					iUnseen += ((sFeatures.uiFront == WF_Dark) || IsShackStyle(sFeatures.uiStyle)) ? 0 : 1;	//A shack's only room is seen with its roof off.
 				}
 				else if (sFeatures.uiFront < WF_Max)
 				{

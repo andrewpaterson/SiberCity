@@ -58,7 +58,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What a shack's made of.
-static const uint8	gauiShackStyles[] = {BS_PatchedSheet, BS_RustedSheet, BS_CapsuleShell, BS_PatchedSheet, BS_RivetedPanels};
+static const uint8	gauiShackStyles[] = {BS_ShackSheet, BS_RustedShack};
 
 
 const SBuildingKind	gasBuildingKinds[BK_Max] =

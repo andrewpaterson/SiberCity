@@ -349,6 +349,12 @@ enum EFineKind
 	FK_NewelPost,			//Where a banister ends, or meets a railing.
 	FK_LandingRailing,		//Round the hole that a flight comes up in.
 
+	//A shack's (IsShackRoof), of whatever sheets there were: its walls, and its roof with its ribs along y or along x.
+	FK_ShackSheet,
+	FK_RustedShackSheet,
+	FK_ShackRoof,
+	FK_ShackRoofAcross,
+
 	FK_Max,
 };
 
@@ -364,6 +370,10 @@ struct SFineKind
 	uint8			uiFlags;	//KIND_... flags.
 	uint8			uiJoints;	//It's laid in pieces this many fine cells long, or is all one if 0.
 };
+
+
+inline bool	IsShackSheet(uint16 uiKind) { return (uiKind == FK_ShackSheet) || (uiKind == FK_RustedShackSheet); }
+inline bool	IsShackRoof(uint16 uiKind) { return (uiKind == FK_ShackRoof) || (uiKind == FK_ShackRoofAcross); }
 
 
 const SFineKind*	GetFineKind(uint16 uiKind);

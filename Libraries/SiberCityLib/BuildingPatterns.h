@@ -56,6 +56,8 @@ enum EBuildingStyle
 	BS_Container,	//The slum's, a storey of one on a storey of another.
 	BS_WeldedPlate,
 	BS_OldCapsule,
+	BS_ShackSheet,	//A shack's (IsShackStyle), mostly grey and blue,
+	BS_RustedShack,	//or mostly rust.
 
 	BS_Max,
 };
@@ -188,13 +190,16 @@ enum ERoofThing
 	RT_Sheet,		//Going up from its edges for a game cell and flat from there, in sheet steel,
 	RT_Glass,		//in glass,
 	RT_LitGlass,	//or in glass that's lit from inside.
+	RT_Shack,		//All of it going down to its side, in sheets,
+	RT_WideShack,	//or only half as steeply.
 
 	RT_Max,
 };
 
 
-//Whether the roof slopes, from its edges up.
+//Whether the roof slopes, from its edges up or all one way.
 inline bool	IsPitchedRoof(int32 iThing) { return iThing >= RT_Sheet; }
+inline bool	IsShackStyle(int32 iStyle) { return (iStyle == BS_ShackSheet) || (iStyle == BS_RustedShack); }
 
 
 enum EIndoorThing
@@ -265,7 +270,7 @@ struct SBuildingFeatures
 	uint8	uiSide;
 	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one, and LIFT_GOODS for such a lift.
 	uint8	uiThing;		//ERoofThing, EIndoorThing, EYardThing or EStairKind by the part.
-	uint8	uiYard;			//EYardKind.
+	uint8	uiYard;			//EYardKind.  A shack's roof's: how many game cells it's in from its low side.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
 	uint8	uiInside;		//A roof's corners where only the game cell across from it is lower, each after its side; or the sides with an inside wall, north and west, and up BUILDING_WAY_SHIFT those of them with a way through.
 	uint8	uiInsideDoor;	//Those with a door in the way.
@@ -278,9 +283,14 @@ struct SBuildingFeatures
 #define BUILDING_WAY_SHIFT	4
 #define ROOF_TERRACE		1	//With a fence round it.
 #define LIFT_GOODS			1	//With wide doors in a yellow frame.
+#define SHACK_ROOF_LOW		2	//Fine cells from a shack's ceiling to over the lowest of its roof,
+#define SHACK_ROOF_RUN		4	//and how far in from there each step up of one is,
+#define SHACK_ROOF_WIDE		8	//or of a wide one.
 
 
 bool	IsLitFront(uint8 uiFront);
+bool	IsShackRoofThing(int32 iThing);
+int32	GetShackRoofTop(const SBuildingFeatures* psFeatures, int32 iFineIn);		//Over its ceiling.
 bool		CanHaveFan(const SBuildingStyle* psStyle);
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);
 bool	GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);

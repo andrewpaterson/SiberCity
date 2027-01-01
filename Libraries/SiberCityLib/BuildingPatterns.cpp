@@ -70,6 +70,8 @@ const SBuildingStyle	gasBuildingStyles[BS_Max] =
 	{"container wall",	FK_ContainerWall,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_TinRoof,			FK_SteelGirder,	FK_InsideSheet},
 	{"welded plate",	FK_WeldedPlate,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_TinRoof,			FK_SteelGirder,	FK_InsideSheet},
 	{"old capsule",		FK_OldCapsule,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_Lino,			FK_TinRoof,			FK_OldCapsule,	FK_InsidePanel},
+	{"shack sheet",		FK_ShackSheet,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_ShackRoof,		FK_ShackSheet,	FK_InsideSheet},
+	{"rusted shack sheet",	FK_RustedShackSheet,	FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_ShackRoof,		FK_RustedShackSheet,	FK_InsideSheet},
 };
 
 
@@ -228,7 +230,7 @@ bool IsDoorOpening(uint8 uiOpening) { return (uiOpening == WO_Door) || (uiOpenin
 // The ground storey's way in, or its front, over the wall that's there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide, bool bUpper, EWallFront eFront)
+static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide, bool bUpper, EWallFront eFront, bool bShack)
 {
 	int32	iBottom;
 
@@ -239,6 +241,10 @@ static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySid
 	case WO_GlassDoor:
 		FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z + 1 : PATTERN_SIZE, FK_SteelGirder);
 		FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, (eOpening == WO_GlassDoor) ? FK_GlassDoor : FK_Door);
+		if (bShack)
+		{
+			break;		//It has no lamp over it, nor any lock but a bolt.
+		}
 		if (bUpper)
 		{
 			FillSide(psPattern, eSide, 2, 6, 0, 1, 5, 6, FK_FluorescentTube);
@@ -323,7 +329,7 @@ static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		{
 			//One that's all glass isn't where another building's against it.
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, ((psStyle->uiWall == psStyle->uiGlass) && ((psFeatures->uiBlank & (1 << iSide)) != 0)) ? (uint16)FK_Concrete : psStyle->uiWall);
-			if (!bUpper)
+			if (!bUpper && !IsShackStyle(psFeatures->uiStyle))
 			{
 				//The edge of the floor, a steel band round the building at every storey.
 				FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, FLOOR_SURFACE_Z, FK_SteelGirder);
@@ -340,7 +346,7 @@ static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		}
 		if ((psFeatures->uiOpening != WO_Window) && (iSide == psFeatures->uiSide))
 		{
-			MakeOpening(psPattern, (EWallOpening)psFeatures->uiOpening, eSide, bUpper, (EWallFront)psFeatures->uiFront);
+			MakeOpening(psPattern, (EWallOpening)psFeatures->uiOpening, eSide, bUpper, (EWallFront)psFeatures->uiFront, IsShackStyle(psFeatures->uiStyle));
 		}
 		else
 		{
@@ -522,6 +528,51 @@ static void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How high a shack's roof is there, which goes up by the same all the way from its low side.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetShackRoofTop(const SBuildingFeatures* psFeatures, int32 iFineIn)
+{
+	return Lesser(SHACK_ROOF_LOW + (psFeatures->uiYard * PATTERN_SIZE + iFineIn) / ((psFeatures->uiThing == RT_WideShack) ? SHACK_ROOF_WIDE : SHACK_ROOF_RUN), PATTERN_SIZE);
+}
+bool IsShackRoofThing(int32 iThing) { return (iThing == RT_Shack) || (iThing == RT_WideShack); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its ribs go down the slope.  The walls go up to it, and what sticks out past them is PR_ShackEaves and the two that slope.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeShackRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
+{
+	uint16	uiCover;
+	int32	iSide;
+	int32	iTop;
+	int32	x;
+	int32	y;
+
+	uiCover = (uint16)(IsAlongX((ECitySide)psFeatures->uiSide) ? FK_ShackRoofAcross : FK_ShackRoof);
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
+		{
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, 1, psStyle->uiWall);
+		}
+	}
+	for (y = 0; y < PATTERN_SIZE; y++)
+	{
+		for (x = 0; x < PATTERN_SIZE; x++)
+		{
+			iTop = GetShackRoofTop(psFeatures, GetFromSide(x, y, (ECitySide)psFeatures->uiSide));
+			FillPattern(psPattern, x, y, 1, x + 1, y + 1, iTop, psStyle->uiWall);
+			FillPattern(psPattern, x, y, iTop - 1, x + 1, y + 1, iTop, uiCover);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -535,6 +586,11 @@ static void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	if ((psFeatures->uiThing == RT_SawLow) || (psFeatures->uiThing == RT_SawHigh))
 	{
 		MakeSawTooth(psFeatures, psPattern, psStyle);
+		return;
+	}
+	if (IsShackRoofThing(psFeatures->uiThing))
+	{
+		MakeShackRoof(psFeatures, psPattern, psStyle);
 		return;
 	}
 	if (IsPitchedRoof(psFeatures->uiThing))
@@ -845,7 +901,7 @@ bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiT
 {
 	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
 	static_assert(NUM_ROWS(auiIndoors) == IT_Max, "A prop, or none, for each thing indoors.");
-	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
+	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
 	static_assert(NUM_ROWS(auiRoofs) == RT_Max, "A prop, or none, for each thing on a roof.");
 	static const uint16	auiYards[] = {PR_Max, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
 	static_assert(NUM_ROWS(auiYards) == YT_Max, "A prop, or none, for each thing in a yard.");

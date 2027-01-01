@@ -400,8 +400,20 @@ static bool DrawSlum(int iArguments, char** aszArguments)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawShacks(int iArguments, char** aszArguments)
+{
+	return DrawShackWalls();
+}
+
+
 static const SCommand	gasWallCommands[] =
 {
+	{"shacks",	0,	DrawShacks,	"",							"Pictures/Facades, the sheets of a shack's walls, drawn"},
 	{"slum",	0,	DrawSlum,	"",							"what the slum's walls are painted over, scripts/wallsheets/before"},
 	{"guides",	0,	DrawInputs,	"",							"the sheets to paint, scripts/wallsheets/in, from the walls as they were and MakeCity's guides"},
 	{"doors",	1,	DrawDoorInputs,	"<styles...>",				"doors to paint on their finished walls, into scripts/wallsheets/in: for a style whose doors are to be painted again"},

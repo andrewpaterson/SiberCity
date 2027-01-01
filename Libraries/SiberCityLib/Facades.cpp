@@ -1193,11 +1193,15 @@ void SFacadeLook::Init(uint8 uiBuildingLook)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A wall's pixel as the look has it.
+// A wall's pixel as the look has it.  Nobody's painted a shack, so its sheets are the colours they were.
 //
 //////////////////////////////////////////////////////////////////////////
 ARGB32 CFacades::GetWallColour(const SFacade* psFacade, int32 iAcross, int32 iDown, const SFacadeLook* psLook)
 {
+	if (IsShackSheet(psFacade->auiKinds[PATTERN_SIZE - 1]))
+	{
+		return GetPixel(psFacade, GetLookSheet(psLook->uiLook), iAcross, iDown, psLook);
+	}
 	return TintWall(GetPixel(psFacade, GetLookSheet(psLook->uiLook), iAcross, iDown, psLook), psLook->uiLook);
 }
 

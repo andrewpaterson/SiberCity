@@ -20,6 +20,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
+#include "SiberCityLib/BuildingLooks.h"
+#include "SiberCityLib/Facades.h"
+#include "SiberCityLib/FineKind.h"
+#include "SiberCityLib/Guide.h"
 #include "ModelPaints.h"
 #include "PythonMath.h"
 #include "SlumWalls.h"
@@ -38,6 +42,14 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TIN_STRIP			4		//How wide a sheet of tin is, and how many of them there are one after another in a strip.
 #define TIN_LONG			3
 #define TIN_PATCHES			5
+#define SHACK_STRIP			6		//The same of a shack's, and how far apart its ribs are.
+#define SHACK_LONG			12
+#define SHACK_RIB			1
+
+#define SHACK_SHEETS		4		//Sheets across a game cell of a shack's wall, and how many pixels one and its ribs are.
+#define SHACK_SHEET_WIDE	(WALL_CELL_WIDE / SHACK_SHEETS)
+#define SHACK_WALL_RIB		5
+#define SHACK_LOOKS			3		//Of each style, as every style has.
 
 
 struct SWeldedPlate
@@ -363,11 +375,43 @@ static SPaint PaintTinRoof(float64 x, float64 y, int32 iSeed)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A shack's: long sheets side by side, each from somewhere else, with their ribs down the slope, which is along y.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintShackRoof(float64 x, float64 y, int32 iSeed)
+{
+	const SPaint	asSheets[] = {{84, 100, 98, false}, {70, 90, 92, false}, {108, 62, 46, false}, {96, 108, 102, false}, {78, 98, 98, false}, {98, 58, 44, false}, {66, 82, 86, false}, {104, 68, 50, false}};
+	SPaint			sSheet;
+	float64			fAcross;
+	float64			fDown;
+	float64			fRib;
+	int32			iStrip;
+
+	iStrip = (int32)(x / SHACK_STRIP);
+	fAcross = x - iStrip * SHACK_STRIP;
+	fDown = GetTinCell(y - SHACK_LONG * GetSlumChance(iStrip + iSeed, 5));
+	sSheet = asSheets[(iStrip * 3 + (int32)(fDown / SHACK_LONG) * 5 + iSeed) % (sizeof(asSheets) / sizeof(SPaint))];
+	fDown = PyMod(fDown, SHACK_LONG);
+	if (GetRust(x, y, iSeed) > .86)
+	{
+		sSheet = Rgb(92, 62, 48);
+	}
+	if ((fAcross < .2) || (fDown > SHACK_LONG - .3))
+	{
+		return Times(sSheet, .55);
+	}
+	fRib = PyMod(fAcross, SHACK_RIB);
+	return Times(sSheet, (fRib < .3) ? .68 : ((fRib < .6) ? 1.16 : 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool DrawTinRoofs(void)
 {
-	const char*	aszNames[] = {"tin roof slab.png", "mended tin roof slab.png"};
+	const char*	aszNames[] = {"tin roof slab.png", "mended tin roof slab.png", "shack roof slab.png", "rusted shack roof slab.png"};
 	CSheet		cSlab;
 	CChars		szFile;
 	float64		fAcross;
@@ -378,7 +422,7 @@ bool DrawTinRoofs(void)
 	int32		i;
 
 	bResult = true;
-	for (i = 0; bResult && (i < 2); i++)
+	for (i = 0; bResult && (i < 4); i++)
 	{
 		cSlab.Init(TIN_ACROSS, TIN_DOWN);
 		for (y = 0; y < TIN_DOWN; y++)
@@ -387,7 +431,14 @@ bool DrawTinRoofs(void)
 			{
 				fAcross = (x + .5 - TIN_ACROSS / 2) / 5;
 				fDown = (y + .5) / 2.5;
-				cSlab.SetPaint(x, y, PaintTinRoof(GetTinCell((fDown + fAcross) / 2), GetTinCell((fDown - fAcross) / 2), i * 50));
+				if (i < 2)
+				{
+					cSlab.SetPaint(x, y, PaintTinRoof(GetTinCell((fDown + fAcross) / 2), GetTinCell((fDown - fAcross) / 2), i * 50));
+				}
+				else
+				{
+					cSlab.SetPaint(x, y, PaintShackRoof(GetTinCell((fDown + fAcross) / 2), GetTinCell((fDown - fAcross) / 2), i - 2));
+				}
 			}
 		}
 		szFile.Init(PICTURES_FOLDER "Grounds/");
@@ -395,6 +446,154 @@ bool DrawTinRoofs(void)
 		bResult = cSlab.SaveChanged(szFile.Text());
 		szFile.Kill();
 		cSlab.Kill();
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Sheets that stand on their ends, of grey and blue steel or rusted through, and the rust on the others is creeping up them.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintShackWall(int32 x, int32 y, bool bRusted, int32 iLook)
+{
+	const SPaint	asGreys[] = {{72, 92, 94, false}, {58, 76, 80, false}, {84, 100, 96, false}, {64, 86, 90, false}};
+	const SPaint	asRusts[] = {{104, 62, 44, false}, {82, 50, 38, false}, {112, 72, 48, false}, {92, 58, 42, false}};
+	const float64	afRib[SHACK_WALL_RIB] = {.62, 1.16, 1.04, .94, .82};
+	SPaint			sSheet;
+	int32			iSheet;
+	int32			iOdd;
+	int32			iIn;
+
+	iSheet = x / SHACK_SHEET_WIDE;
+	iIn = x % SHACK_SHEET_WIDE;
+	iOdd = (iLook + 2) % SHACK_SHEETS;
+	sSheet = ((iSheet == iOdd) != bRusted) ? asRusts[(iSheet + iLook) % SHACK_SHEETS] : asGreys[(iSheet + iLook) % SHACK_SHEETS];
+	if (WALL_CELL_HIGH - y < GetSlumChance(x / 2 + iLook * 31, 17) * 26 - 4)
+	{
+		sSheet = Rgb(86, 54, 40);
+	}
+	if (iIn == 0)
+	{
+		return Times(sSheet, .45);
+	}
+	if ((iIn % SHACK_WALL_RIB == 1) && ((y == 8) || (y == 50) || (y == 88)))
+	{
+		return Times(sSheet, .4);		//Its nails.
+	}
+	return Times(sSheet, afRib[iIn % SHACK_WALL_RIB]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A door of two sheets on a frame, with a bolt.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintShackDoor(int32 x, int32 y)
+{
+	const SPaint	sDoor = {62, 82, 88, false};
+
+	if ((y > 60) && (y < 64) && (x > 25) && (x < 29))
+	{
+		return Rgb(150, 156, 142);
+	}
+	if ((y == 40) || (y == 84))
+	{
+		return Times(sDoor, 1.3);
+	}
+	return Times(sDoor, (x % 5 == 0) ? .6 : ((x % 5 == 1) ? 1.15 : .95));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over its guide, by what each place of that is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PaintShackSheet(CSheet* pcSheet, uint16 uiWall, int32 iLook)
+{
+	ARGB32	sGuide;
+	int32	xCell;
+	int32	yCell;
+	int32	iCell;
+	int32	x;
+	int32	y;
+
+	for (iCell = 0; iCell < WALL_CELLS; iCell++)
+	{
+		FindWallCell(&xCell, &yCell, iCell);
+		for (y = 0; y < WALL_CELL_HIGH; y++)
+		{
+			for (x = 0; x < WALL_CELL_WIDE; x++)
+			{
+				sGuide = pcSheet->Get(xCell + x, yCell + y);
+				if (sGuide == GetSideColour(uiWall, CS_South))
+				{
+					pcSheet->SetPaint(xCell + x, yCell + y, PaintShackWall(x, y, uiWall == FK_RustedShackSheet, iLook));
+				}
+				else if (sGuide == GetSideColour(FK_Door, CS_South))
+				{
+					pcSheet->SetPaint(xCell + x, yCell + y, PaintShackDoor(x, y));
+				}
+				else if ((sGuide == GetSideColour(FK_SteelGirder, CS_South)) || (sGuide == GetSideColour(FK_WindowFrame, CS_South)))
+				{
+					pcSheet->SetPaint(xCell + x, yCell + y, ((x % 5 == 0) || (y % 6 == 0)) ? Rgb(44, 54, 56) : Rgb(34, 42, 44));
+				}
+				else if (sGuide == GetSideColour(FK_GlassPane, CS_South))
+				{
+					pcSheet->SetPaint(xCell + x, yCell + y, ((x + y) % 9 < 2) ? Rgb(34, 50, 56) : Rgb(20, 30, 36));
+				}
+				else if ((sGuide == GetSideColour(FK_LitGlassPane, CS_South)) || (sGuide == GetSideColour(FK_BlindLitGlassPane, CS_South)))
+				{
+					pcSheet->SetPaint(xCell + x, yCell + y, Rgb(240, 176, 96));
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool DrawShackWalls(void)
+{
+	const uint8		auiStyles[] = {BS_ShackSheet, BS_RustedShack};
+	const char*		aszEnds[] = {"", " more"};
+	CSheet			cSheet;
+	CChars			szFile;
+	bool			bResult;
+	size			ui;
+	int32			iSheet;
+	int32			iLook;
+
+	static_assert(SHACK_LOOKS == LOOK_SHEETS, "A sheet for each.");
+	bResult = true;
+	for (ui = 0; ui < sizeof(auiStyles); ui++)
+	{
+		for (iSheet = 0; iSheet < 2; iSheet++)
+		{
+			for (iLook = 0; bResult && (iLook < SHACK_LOOKS); iLook++)
+			{
+				cSheet.Init();
+				DrawFacadeSheet(&cSheet, auiStyles[ui], (iSheet == 0) ? FS_First : FS_More);
+				PaintShackSheet(&cSheet, gasBuildingStyles[auiStyles[ui]].uiWall, iLook);
+				szFile.Init(PICTURES_FOLDER "Facades/");
+				szFile.Append(gasBuildingStyles[auiStyles[ui]].szName)->Append(aszEnds[iSheet]);
+				if (iLook > 0)
+				{
+					szFile.Append(" ")->Append(iLook + 1);
+				}
+				szFile.Append(".png");
+				bResult = cSheet.SaveChanged(szFile.Text());
+				szFile.Kill();
+				cSheet.Kill();
+			}
+		}
 	}
 	return bResult;
 }

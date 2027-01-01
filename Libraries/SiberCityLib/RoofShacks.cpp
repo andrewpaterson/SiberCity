@@ -138,7 +138,7 @@ void CRoofShacks::AddTo(size uiLot)
 bool CRoofShacks::Add(void)
 {
 	static const SInt32Vec2	asSizes[] = {SInt32Vec2(3, 2), SInt32Vec2(2, 3), SInt32Vec2(2, 2)};
-	static const uint8		auiStyles[] = {BS_PatchedSheet, BS_RustedSheet, BS_PatchedSheet, BS_CapsuleShell};
+	static const uint8		auiStyles[] = {BS_ShackSheet, BS_RustedShack};
 	SInt32Vec2				sBest;
 	uint8					uiStyle;
 	int32					iBest;
@@ -186,7 +186,7 @@ bool CRoofShacks::Add(void)
 		for (x = sBest.x; x < sBest.x + asSizes[iSize].x; x++)
 		{
 			Raise(x, y);
-			mpcPlan->GetCell(x, y)->uiStyle = uiStyle;
+			mpcPlan->GetCell(x, y)->uiShack = (uint8)(uiStyle + 1);
 		}
 	}
 	if (mbHead)

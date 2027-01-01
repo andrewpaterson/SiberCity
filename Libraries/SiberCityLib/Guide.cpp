@@ -592,9 +592,41 @@ static bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFi
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far to move a place on a shack's stepped roof along the line of sight to where it'd be on an even slope, so that its ribs are drawn straight.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetShackSlopeMove(const SFinePattern* psPattern, const SGuideHit* psHit)
+{
+	int32	aiTops[2];		//Over its two steps, from the north or the west.
+	int32	iDown;			//1 if it goes up to the south or the east, or else -1.
+	int32	iAlong;
+	int32	iOver;
+	int32	i;
+	int32	z;
+
+	for (i = 0; i < 2; i++)
+	{
+		aiTops[i] = 0;
+		for (z = 0; z < PATTERN_SIZE; z++)
+		{
+			if (psPattern->auiKinds[(psHit->uiKind == FK_ShackRoofAcross) ? GetFineIndex(i * SHACK_ROOF_RUN, 0, z) : GetFineIndex(0, i * SHACK_ROOF_RUN, z)] == psHit->uiKind)
+			{
+				aiTops[i] = z + 1;
+			}
+		}
+	}
+	iDown = (aiTops[1] > aiTops[0]) ? 1 : -1;
+	iAlong = ((psHit->uiKind == FK_ShackRoofAcross) ? psHit->iX : psHit->iY) - SHACK_ROOF_RUN * GUIDE_ACROSS / 2;		//From the middle of the first.
+	iOver = psHit->iHigh - 2 * GUIDE_HEIGHT_STEPS * (aiTops[0] * SHACK_ROOF_RUN * GUIDE_ACROSS + iDown * iAlong) / (SHACK_ROOF_RUN * GUIDE_ACROSS);
+	return -iOver * SHACK_ROOF_RUN * GUIDE_ACROSS / (SHACK_ROOF_RUN * GUIDE_ACROSS - iDown * 2 * GUIDE_HEIGHT_STEPS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The painted colour of a place on the outside of a pattern or on top of
-// anything in it, darker on the side away from the light.  False if it
-// isn't painted.
+// anything in it, darker on the side away from the light.  The sides of a
+// shack's steps are some of its sloping sheets.  False if it isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, const SGuideHit* psHit, ARGB32* psDest)
@@ -610,10 +642,15 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 	{
 		return false;
 	}
-	if (psHit->eFace == GF_Top)
+	if ((psHit->eFace == GF_Top) || IsShackRoof(psHit->uiKind))
 	{
 		iX = psHit->iX;
 		iY = psHit->iY;
+		if (IsShackRoof(psHit->uiKind))
+		{
+			iX += GetShackSlopeMove(psPattern, psHit);
+			iY += iX - psHit->iX;
+		}
 		if (IsIndoorTread(psHit->uiKind) && (psPattern->auiKinds[GetFineIndex(PATTERN_SIZE / 2, psHit->y, psHit->z)] != psHit->uiKind))
 		{
 			iX = psHit->iY;		//It's painted as a step that goes along x, and this one goes along y.

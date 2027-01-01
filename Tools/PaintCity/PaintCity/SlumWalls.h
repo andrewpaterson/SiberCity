@@ -24,7 +24,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 bool	DrawSlumWalls(void);		//What the slum's walls are painted over: they were never in the city as the others were.
-bool	DrawTinRoofs(void);			//Pictures/Grounds' slabs of its roofs.
+bool	DrawTinRoofs(void);			//Pictures/Grounds' slabs of its roofs, and of shacks'.
+bool	DrawShackWalls(void);		//Pictures/Facades' sheets of a shack's two styles.
 
 
 #endif // __SLUM_WALLS_H__

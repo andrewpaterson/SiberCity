@@ -272,6 +272,9 @@ enum EChance
 	CH_RoofShackStyle,
 	CH_ShackTop,
 	CH_ShackThing,
+	CH_ShackRoof,
+	CH_ShackLamps,
+	CH_ShackWindow,
 };
 
 

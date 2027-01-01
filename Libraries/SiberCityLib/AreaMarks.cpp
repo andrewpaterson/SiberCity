@@ -156,6 +156,10 @@ EMarkedWall GetMarkedWall(uint16 uiFineKind)
 	case FK_WeldedPlate:
 	case FK_OldCapsule:
 	case FK_TinRoof:
+	case FK_ShackSheet:
+	case FK_RustedShackSheet:
+	case FK_ShackRoof:
+	case FK_ShackRoofAcross:
 	case FK_GoodsLiftFrame:
 	case FK_SteelStair:
 		return MW_Steel;

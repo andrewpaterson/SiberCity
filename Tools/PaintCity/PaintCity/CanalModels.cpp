@@ -442,12 +442,10 @@ static void MakeShackPipe(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("shack stove pipe");
-	pcModel->Box(2, 2, 0, 6, 5, .6, [](const SPoint& p, const SPoint& n) { return Times(gsRust, (PyMod(p.x, 1.2) < .4) ? .7 : 1); }, FK_PatchedSheet);
-	pcModel->Cylinder(2, 4.6, 3, .8, .6, 5.6, Rgb(56, 64, 66), FK_SteamPipe);
-	pcModel->Cylinder(2, 4.6, 3, 1.2, 6.2, 6.8, gsDark, FK_SteamPipe);
-	pcModel->Cylinder(2, 4.6, 3, .4, 5.6, 6.2, gsDark);
-	pcModel->Box(2, 5, 0, 3.4, 6, 1, Rgb(60, 70, 72), FK_CinderBlock);
-	pcModel->Box(4.6, 5, 0, 6, 6, 1, Rgb(92, 60, 50), FK_CinderBlock);
+	pcModel->Box(3, .8, 0, 6, 3.4, .5, [](const SPoint& p, const SPoint& n) { return Times(gsRust, (PyMod(p.x, 1.2) < .4) ? .7 : 1); }, FK_PatchedSheet);
+	pcModel->Cylinder(2, 4.5, 2, .8, .5, 5.6, Rgb(56, 64, 66), FK_SteamPipe);
+	pcModel->Cylinder(2, 4.5, 2, 1.2, 6.2, 6.8, gsDark, FK_SteamPipe);
+	pcModel->Cylinder(2, 4.5, 2, .4, 5.6, 6.2, gsDark);
 }
 
 

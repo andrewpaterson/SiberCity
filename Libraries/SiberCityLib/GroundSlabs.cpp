@@ -71,6 +71,10 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_PatchedSheet,	"mended sheet roof slab",		25},
 	{FK_CapsuleShell,	"plain shell roof slab",		80},
 	{FK_CapsuleShell,	"shell roof slab",				20},
+	{FK_ShackRoof,			"shack roof slab",			50},	//Made by "PaintCity grounds tin", with its ribs along y.
+	{FK_ShackRoof,			"rusted shack roof slab",	50},
+	{FK_ShackRoofAcross,	"shack roof slab",			50},	//The same, mirrored.
+	{FK_ShackRoofAcross,	"rusted shack roof slab",	50},
 	{FK_TinRoof,		"tin roof slab",				60},	//The slum's, made by "PaintCity grounds tin".
 	{FK_TinRoof,		"mended tin roof slab",			40},
 };
@@ -190,7 +194,7 @@ bool CGroundSlabs::HasSlabs(uint16 uiKind)
 bool CGroundSlabs::IsRoof(uint16 uiKind)
 {
 	return (uiKind == FK_RoofingFelt) || (uiKind == FK_RoofGravel) || (uiKind == FK_CorrugatedSteel) || (uiKind == FK_CapsuleShell) || (uiKind == FK_TinRoof)
-		|| (uiKind == FK_WiredGlass) || (uiKind == FK_LitGlassPane) || (uiKind == FK_PatchedSheet);
+		|| (uiKind == FK_WiredGlass) || (uiKind == FK_LitGlassPane) || (uiKind == FK_PatchedSheet) || IsShackRoof(uiKind);
 }
 
 
@@ -208,7 +212,14 @@ size CGroundSlabs::Find(uint16 uiKind, int32 x, int32 y)
 	if (HasSlabs(uiKind))
 	{
 		iPart = (y % SLAB_CELLS) * SLAB_CELLS + x % SLAB_CELLS;
-		iPart += (GetChance(x / SLAB_CELLS, y / SLAB_CELLS, CH_SlabMirrored) < 50) ? SLAB_PARTS : 0;
+		if (IsShackRoof(uiKind))
+		{
+			iPart += (uiKind == FK_ShackRoofAcross) ? SLAB_PARTS : 0;	//Its ribs go down the slope.
+		}
+		else
+		{
+			iPart += (GetChance(x / SLAB_CELLS, y / SLAB_CELLS, CH_SlabMirrored) < 50) ? SLAB_PARTS : 0;
+		}
 		iChance = GetChance(x / SLAB_CELLS, y / SLAB_CELLS, CH_Slab);
 		for (ui = 0; ui < NumGroundSlabs(); ui++)
 		{

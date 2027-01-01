@@ -36,12 +36,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define UNIT_CORE			4	//Game cells each way that a stair and a lift need, with room round them.
 
 
+#define SHACK_LARGEST	8	//Game cells each way.  What's larger on a roof, that only the roof leads to, is a storey of the building's own.
+
+
 //What's built on a game cell of a lot.  Below uiLow there's only what holds the rest up.
 struct SBuiltCell
 {
 	uint8	uiStoreys;	//From the ground to its roof.  0 where nothing is.
 	uint8	uiLow;		//The first storey there is.  As many as uiStoreys is a roof and nothing under it.
 	uint8	uiStyle;
+	uint8	uiShack;	//Its highest storey's own style and 1, if that's a shack on a roof, or 0.
 	uint8	uiUnit;		//Of its building's units.
 };
 
@@ -145,6 +149,7 @@ public:
 
 protected:
 	void			PlanRooms(void);
+	void			SetShackStyles(void);
 	void			StepBuilding(size uiLot);
 	int32			GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys);
 	void			PlaceDoors(size uiLot);

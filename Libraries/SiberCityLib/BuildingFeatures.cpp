@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 
 
+#define SHACK_STEEP_MOST	3		//Game cells across a shack, the way its roof goes down, before that's less steep.
+#define SHACK_WINDOWS		55		//In how many of 100 game cells a shack has a window.
 #define DOUBLE_DOOR_STOREYS	4	//A block of flats as high as this has a double door,
 #define DOUBLE_DOOR_WIDE	5	//and a shop with no shop window as many game cells across.
 
@@ -150,7 +152,7 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
 		{
 			psDest->uiOpening = (uint8)(HasDoubleDoor(x, y) ? WO_DoubleDoor : (HasGlassDoor(x, y) ? WO_GlassDoor : WO_Door));
 		}
-		else if ((psBuilding->eOpening != WO_Shutter) || mpcPlan->IsWay(x, y))
+		else if (((psBuilding->eOpening != WO_Shutter) || mpcPlan->IsWay(x, y)) && !IsShackStyle(psDest->uiStyle))
 		{
 			psDest->uiOpening = (uint8)psBuilding->eOpening;
 		}
@@ -393,7 +395,8 @@ void CBuildingFeatures::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDe
 		{
 			continue;
 		}
-		if (((psNext->uiGround == CG_Alley) && mpcLayout->GetRoads()->Get(psNext->uiRoad)->bArcade) || ((mpcLayout->GetLotAt(sBeside.x, sBeside.y) == psLot) && (mpcPlan->GetBuilding(psNext->uiLot)->eKind == BK_MarketHall)))
+		if (!IsShackStyle(psDest->uiStyle) && (((psNext->uiGround == CG_Alley) && mpcLayout->GetRoads()->Get(psNext->uiRoad)->bArcade) ||
+			((mpcLayout->GetLotAt(sBeside.x, sBeside.y) == psLot) && (mpcPlan->GetBuilding(psNext->uiLot)->eKind == BK_MarketHall))))
 		{
 			if (mpcPlan->GetDrop(x, y, (ECitySide)iSide) < -DOOR_STEP_HEIGHT)
 			{
@@ -495,6 +498,21 @@ void CBuildingFeatures::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A shack has a small window in some of its walls, and only sheet in the others.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingFeatures::GetShackFront(int32 x, int32 y, int32 iStorey, bool bLit)
+{
+	if (GetChance(x, y, CH_ShackWindow + iStorey) >= SHACK_WINDOWS)
+	{
+		return WF_Panel;
+	}
+	return (uint8)(bLit ? WF_SmallLit : WF_Small);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a wall that can be seen shows, from what it would if every building's
 // were laid out alike: its light, or a fan or a pipe there by chance.  What
 // can't be seen is all dark, as it needs no patterns of its own.
@@ -510,6 +528,10 @@ uint8 CBuildingFeatures::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuilding
 	int32		iChance;
 	bool		bLit;
 
+	if (IsShackStyle(psFeatures->uiStyle))
+	{
+		return GetShackFront(x, y, iStorey, IsLitFront(psFeatures->uiFront));
+	}
 	uiSeen = psFeatures->uiWalls & ~psFeatures->uiBlank & SEEN_SIDES;
 	if (uiSeen == 0)
 	{
@@ -519,8 +541,8 @@ uint8 CBuildingFeatures::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuilding
 	{
 		return WF_Panel;
 	}
-	GetWallLayout(x, y, &sLayout);
 	bLit = IsLitFront(psFeatures->uiFront);
+	GetWallLayout(x, y, &sLayout);
 	if ((psFeatures->uiOpening == WO_Shop) || (psFeatures->uiOpening == WO_Shutter))
 	{
 		return (uint8)((psFeatures->uiOpening == WO_Shutter) ? (sLayout.bGarage ? WF_Garage : WF_Dark) : (bLit ? (sLayout.bWarm ? WF_Blind : WF_Lit) : WF_Dark));
@@ -715,6 +737,48 @@ ERoofThing CBuildingFeatures::GetPitchedRoof(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of a shack's goes down to one side of it, more often one that's seen, and across the shorter way if it's wide.  One that no room's been made of has
+// each game cell to itself.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFeatures::GetShackRoof(int32 x, int32 y, int32 iStoreys, SBuildingFeatures* psDest)
+{
+	static const uint8	auiFalls[] = {CS_South, CS_East, CS_South, CS_East, CS_South, CS_East, CS_North, CS_West};
+	SCityRoom*			psRoom;
+	CInt32Rect			cShack;
+	uint16				uiRoom;
+	int32				iAcross;
+
+	uiRoom = (mpcRooms != NULL) ? mpcRooms->GetRoomAt(x, y, iStoreys - 1) : CITY_NONE;
+	cShack.Init(x, y, x + 1, y + 1);
+	if (uiRoom != CITY_NONE)
+	{
+		psRoom = mpcRooms->GetRoom(uiRoom);
+		cShack.Init(psRoom->uiX, psRoom->uiY, psRoom->uiX + psRoom->uiWidth, psRoom->uiY + psRoom->uiDepth);
+	}
+	psDest->uiSide = auiFalls[GetChance(cShack.GetLeft(), cShack.GetTop(), CH_ShackRoof) % NUM_ROWS(auiFalls)];
+	iAcross = IsAlongX((ECitySide)psDest->uiSide) ? cShack.GetWidth() : cShack.GetHeight();
+	if (iAcross > SHACK_STEEP_MOST)
+	{
+		if (Lesser(cShack.GetWidth(), cShack.GetHeight()) < iAcross)
+		{
+			psDest->uiSide = (uint8)GetSideAfter(psDest->uiSide);
+			iAcross = Lesser(cShack.GetWidth(), cShack.GetHeight());
+		}
+	}
+	psDest->uiThing = (uint8)((iAcross > SHACK_STEEP_MOST) ? RT_WideShack : RT_Shack);
+	switch (psDest->uiSide)
+	{
+	case CS_North:	psDest->uiYard = (uint8)(y - cShack.GetTop());			break;
+	case CS_East:	psDest->uiYard = (uint8)(cShack.GetRight() - 1 - x);	break;
+	case CS_South:	psDest->uiYard = (uint8)(cShack.GetBottom() - 1 - y);	break;
+	default:		psDest->uiYard = (uint8)(x - cShack.GetLeft());			break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A parapet is where the building goes no higher beyond the cell.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -746,6 +810,11 @@ void CBuildingFeatures::GetRoof(int32 x, int32 y, SBuildingFeatures* psDest)
 		}
 	}
 
+	if (IsShackStyle(psDest->uiStyle))
+	{
+		GetShackRoof(x, y, iStoreys, psDest);
+		return;
+	}
 	if (psDest->uiStyle == BS_WorksPanels)
 	{
 		psDest->uiThing = (((x - psLot->cRect.GetLeft()) & 1) == 0) ? RT_SawLow : RT_SawHigh;

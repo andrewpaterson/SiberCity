@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/BuildingPlan.h"
 #include "SiberCityLib/FineKind.h"
 #include "SiberCityLib/LineBuilder.h"
 #include "SiberCityLib/PeoplePlan.h"
@@ -32,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SHACKS_CITY		448		//Game cells, each way, so that there's a motorway.
 #define SHACK_TOP			28		//Fine cells from the ground: over its aerial.
+#define SHACK_ROOF_HIGHEST	8		//Fine cells over its ceiling that its roof's within.
 #define SHACK_UNDER_DECK	40		//And under the motorway's deck, that's over three storeys.
 
 
@@ -196,6 +198,145 @@ static void TestShacksFit(STestCity* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Fine cells from a shack's ceiling to over its roof there, or 0 if it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetShackTop(CCityGrid* pcGrid, int32 xFine, int32 yFine, int32 iCeiling)
+{
+	int32	z;
+
+	for (z = SHACK_ROOF_HIGHEST; z > 0; z--)
+	{
+		if (IsShackRoof(pcGrid->GetKind(xFine, yFine, iCeiling + z - 1)))
+		{
+			return z;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's what a shack's put up with: sheets, a small window in a frame, or a plain door.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOfShack(uint16 uiKind)
+{
+	return IsShackSheet(uiKind) || (uiKind == FK_WindowFrame) || (uiKind == FK_GlassPane) || (uiKind == FK_LitGlassPane) || (uiKind == FK_SteelGirder) || (uiKind == FK_Door);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A shack of any of the three places has one roof, of sheets, that goes down all one way with nothing of its walls going up past it, and its
+// walls are of sheets too.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestShacksSheets(STestCity* psCity)
+{
+	CCityGrid*	pcGrid;
+	CCityRooms*	pcRooms;
+	SCityRoom*	psRoom;
+	SInt32Vec2	sBeside;
+	size		ui;
+	int32		aiShacks[SHP_Max];
+	int32		aiFalls[CS_Max];
+	int32		iCeiling;
+	int32		iFalls;			//A bit for each side that any of it steps down to.
+	int32		iDown;
+	int32		iTop;
+	int32		iFlat;
+	int32		iTurned;
+	int32		iBroken;
+	int32		iParapets;
+	int32		iOdd;
+	int32		iSide;
+	int32		iAlong;
+	int32		x;
+	int32		y;
+	int32		z;
+	int32		xFine;
+	int32		yFine;
+
+	pcGrid = psCity->cCity.GetGrid();
+	pcRooms = psCity->cCity.GetRooms();
+	memset(aiShacks, 0, sizeof(aiShacks));
+	memset(aiFalls, 0, sizeof(aiFalls));
+	iFlat = 0;
+	iTurned = 0;
+	iBroken = 0;
+	iParapets = 0;
+	iOdd = 0;
+	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
+	{
+		psRoom = pcRooms->GetRoom(ui);
+		if ((GetShackPlace(psCity, psRoom) == SHP_Max) || (Greater(psRoom->uiWidth, psRoom->uiDepth) > SHACK_LARGEST))
+		{
+			continue;
+		}
+		aiShacks[GetShackPlace(psCity, psRoom)]++;
+		iFalls = 0;
+		for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+		{
+			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+			{
+				if (pcRooms->GetRoomAt(x, y, psRoom->uiStorey) != ui)
+				{
+					continue;
+				}
+				iCeiling = pcGrid->GetStoreyHeight(x, y, psRoom->uiStorey + 1);
+				for (iAlong = 0; iAlong < PATTERN_SIZE * PATTERN_SIZE; iAlong++)
+				{
+					xFine = x * PATTERN_SIZE + iAlong % PATTERN_SIZE;
+					yFine = y * PATTERN_SIZE + iAlong / PATTERN_SIZE;
+					iTop = GetShackTop(pcGrid, xFine, yFine, iCeiling);
+					iFlat += (iTop == 0) ? 1 : 0;
+					iParapets += IsShackSheet(pcGrid->GetKind(xFine, yFine, iCeiling + iTop)) ? 1 : 0;
+					for (iSide = 0; iSide < CS_Max; iSide++)
+					{
+						sBeside = GetBeside(xFine, yFine, (ECitySide)iSide);
+						if ((sBeside.x >= 0) && (sBeside.y >= 0) && (pcRooms->GetRoomAt(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE, psRoom->uiStorey) == ui))
+						{
+							iDown = iTop - GetShackTop(pcGrid, sBeside.x, sBeside.y, iCeiling);
+							iFalls |= (iDown > 0) ? (1 << iSide) : 0;
+							iBroken += (iDown > 1) ? 1 : 0;
+						}
+					}
+				}
+				for (iSide = 0; iSide < CS_Max; iSide++)
+				{
+					sBeside = GetBeside(x, y, (ECitySide)iSide);
+					for (iAlong = 0; (iAlong < PATTERN_SIZE) && (pcRooms->GetRoomAt(sBeside.x, sBeside.y, psRoom->uiStorey) != ui); iAlong++)
+					{
+						xFine = x * PATTERN_SIZE + (IsAlongX((ECitySide)iSide) ? ((iSide == CS_East) ? PATTERN_SIZE - 1 : 0) : iAlong);
+						yFine = y * PATTERN_SIZE + (IsAlongX((ECitySide)iSide) ? iAlong : ((iSide == CS_South) ? PATTERN_SIZE - 1 : 0));
+						for (z = pcGrid->GetStoreyHeight(x, y, psRoom->uiStorey) + 1; z < iCeiling; z++)
+						{
+							iOdd += IsOfShack(pcGrid->GetKind(xFine, yFine, z)) ? 0 : 1;
+						}
+					}
+				}
+			}
+		}
+		iTurned += ((iFalls == 0) || ((iFalls & (iFalls - 1)) != 0)) ? 1 : 0;
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			aiFalls[iSide] += ((iFalls & (1 << iSide)) != 0) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iFlat);
+	AssertInt(0, iTurned);
+	AssertInt(0, iBroken);
+	AssertInt(0, iParapets);
+	AssertInt(0, iOdd);
+	AssertTrue((aiShacks[SHP_Lot] >= 10) && (aiShacks[SHP_Under] >= 10) && (aiShacks[SHP_Roof] >= 10));
+	AssertTrue((aiFalls[CS_North] > 0) && (aiFalls[CS_East] > 0) && (aiFalls[CS_South] > 0) && (aiFalls[CS_West] > 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -209,6 +350,7 @@ void TestShacks(void)
 	InitTestCity(&sCity, 1, SHACKS_CITY, SHACKS_CITY);
 	TestShacksLivedIn(&sCity);
 	TestShacksFit(&sCity);
+	TestShacksSheets(&sCity);
 	KillTestCity(&sCity);
 
 	ObjectsKill(false);

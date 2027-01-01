@@ -36,6 +36,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COURT_MOST		4
 #define SHACK_THINGS	2		//How many things stand by a shack at most,
 #define SHACK_THING_CHANCE	45	//and in how many of 100 places beside one there's any.
+#define SHACK_LAMPS		40		//In how many of 100 there's a string of lamps, and how far up the wall.
+#define SHACK_LAMPS_UP	12
 #define GROUP_NOT_PUT	INT32_MIN	//For the height of the top of one of a group's things.
 
 //What's asked of a place, after CH_RoofGroup or CH_GroundGroup: whether it has a group is asked with nothing more.
@@ -424,6 +426,7 @@ void CPropGroups::FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey)
 	SInt32Vec2					sBeyond;
 	SInt32Vec2					sTop;
 	uint16						uiProp;
+	size						ui;
 	int32						iChance;
 	int32						iThings;
 	int32						iSide;
@@ -460,9 +463,100 @@ void CPropGroups::FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey)
 	{
 		iChance = GetChance(asTops.Get(0)->x, asTops.Get(0)->y, CH_ShackTop);
 		sTop = *asTops.Get(iChance % asTops.NumElements());
-		mcPlacer.PutThing(sTop.x, sTop.y, GetStandHeight(sTop, iStorey + 1), (iChance < 65) ? PR_ShackStovePipe : PR_ShackAerial, (uint8)(iChance & 3));
+		for (ui = 0; ui < asTops.NumElements(); ui++)
+		{
+			FitShackRoof(*asTops.Get(ui), iStorey, ((asTops.Get(ui)->x == sTop.x) && (asTops.Get(ui)->y == sTop.y)) ? ((iChance < 65) ? PR_ShackStovePipe : PR_ShackAerial) : PR_Max);
+		}
+		if (GetChance(asTops.Get(0)->x, asTops.Get(0)->y, CH_ShackLamps) < SHACK_LAMPS)
+		{
+			HangShackLamps(&asTops, iStorey);
+		}
 	}
 	asTops.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What sticks out past its walls there, and whatever's on the roof, or PR_Max.  That stands on the
+// upper of the two steps in a game cell, with its back up the slope.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
+	ECitySide			eFalls;
+	uint16				uiEaves;
+	int32				iCeiling;
+	int32				iLow;		//Over the roof at the lower edge of the cell, and at its upper.
+	int32				iHigh;
+	int32				iSide;
+	int32				iFoot;
+
+	mpcBuildings->GetFeatures(sCell.x, sCell.y, (iStorey + 1) * LEVELS_IN_STOREY, &sFeatures);
+	if (!IsShackRoofThing(sFeatures.uiThing))
+	{
+		if (uiOn != PR_Max)
+		{
+			mcPlacer.PutThing(sCell.x, sCell.y, GetStandHeight(sCell, iStorey + 1), uiOn, CS_North);		//It's a storey of the building's own.
+		}
+		return;
+	}
+	eFalls = (ECitySide)sFeatures.uiSide;
+	iCeiling = mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey + 1);
+	iLow = iCeiling + GetShackRoofTop(&sFeatures, 0);
+	iHigh = iCeiling + GetShackRoofTop(&sFeatures, PATTERN_SIZE - 1);
+	if (uiOn != PR_Max)
+	{
+		mcPlacer.PutThing(sCell.x, sCell.y, iHigh, uiOn, (uint8)GetOppositeSide(eFalls));
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((sFeatures.uiWalls & (1 << iSide)) == 0)
+		{
+			continue;
+		}
+		uiEaves = PR_ShackEaves;
+		iFoot = ((iSide == eFalls) ? iLow : iHigh) - 1;
+		if ((iHigh > iLow) && (IsAlongX((ECitySide)iSide) != IsAlongX(eFalls)))
+		{
+			uiEaves = (uint16)((eFalls == GetSideAfter(iSide)) ? PR_ShackEavesLeft : PR_ShackEavesRight);
+			iFoot = iLow - 1;
+		}
+		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+		if (mpcLayout->IsInside(sBeside.x, sBeside.y))
+		{
+			mcPlacer.Put(sBeside.x, sBeside.y, iFoot, uiEaves, (uint8)GetOppositeSide((ECitySide)iSide));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Under the edge of the roof along one of the walls that are seen, where there's no door.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::HangShackLamps(CArrayTemplate<SInt32Vec2>* pasTops, int32 iStorey)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sCell;
+	SInt32Vec2			sBeside;
+	ECitySide			eSide;
+	size				ui;
+
+	eSide = ((GetChance(pasTops->Get(0)->x, pasTops->Get(0)->y, CH_ShackLamps) & 1) != 0) ? CS_South : CS_East;
+	for (ui = 0; ui < pasTops->NumElements(); ui++)
+	{
+		sCell = *pasTops->Get(ui);
+		mpcBuildings->GetFeatures(sCell.x, sCell.y, iStorey * LEVELS_IN_STOREY, &sFeatures);
+		sBeside = GetBeside(sCell.x, sCell.y, eSide);
+		if (((sFeatures.uiWalls & (1 << eSide)) != 0) && !mpcPlan->HasRoofDoor(sCell.x, sCell.y, eSide, iStorey) && mpcLayout->IsInside(sBeside.x, sBeside.y))
+		{
+			mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey) + SHACK_LAMPS_UP, PR_ShackLamps, (uint8)GetOppositeSide(eSide));
+		}
+	}
 }
 
 

@@ -2821,12 +2821,78 @@ static void MakeShackAerial(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("shack aerial");
-	pcModel->Box(2.8, 2, 0, 5.2, 4.4, 1, Rgb(80, 76, 66), FK_CinderBlock);
-	pcModel->Wire(SPoint(4, 3.2, 1), SPoint(4, 3.2, 7.4), gsPale, FK_Aerial, 2);
-	pcModel->Wire(SPoint(2.1, 3.2, 6.6), SPoint(5.9, 3.2, 6.6), gsPale, FK_Aerial);
-	pcModel->Wire(SPoint(2.4, 3.2, 5.2), SPoint(5.6, 3.2, 5.2), gsPale, FK_Aerial);
-	pcModel->ThinWire(SPoint(4, 3.2, 4), SPoint(5.8, 5.8, .2), gsDark);
-	pcModel->Cylinder(2, 4.8, 4.8, 1, 0, 2.2, Rgb(74, 106, 110), FK_Bin);
+	pcModel->Box(3.2, 1, 0, 4.8, 2.6, .6, Rgb(80, 76, 66), FK_CinderBlock);
+	pcModel->Wire(SPoint(4, 1.8, .6), SPoint(4, 1.8, 7.4), gsPale, FK_Aerial, 2);
+	pcModel->Wire(SPoint(2.1, 1.8, 6.6), SPoint(5.9, 1.8, 6.6), gsPale, FK_Aerial);
+	pcModel->Wire(SPoint(2.4, 1.8, 5.2), SPoint(5.6, 1.8, 5.2), gsPale, FK_Aerial);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ends of a shack's roof's sheets, and their sides.  fAcross is across the ribs.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintShackEdge(float64 fAcross)
+{
+	float64	fRib;
+
+	fRib = PyMod(fAcross, 1);
+	return Times(Rgb(82, 100, 99), (fRib < .3) ? .68 : ((fRib < .6) ? 1.16 : 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What of a shack's roof sticks out past its walls: along its low side and its high one, and along those it slopes past, to the left or the
+// right as they're looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeShackEaves(CModels* pcModels)
+{
+	const char*	aszNames[] = {"shack eaves left", "shack eaves right"};
+	CModel*		pcModel;
+	float64		fLow;		//From where its lower step is, and its upper.
+	float64		fHigh;
+	int32		i;
+
+	pcModel = pcModels->Add("shack eaves");
+	pcModel->Box(0, 0, .45, 8, 1, .95, [](const SPoint& p, const SPoint& n) { return (n.y > .5) ? Times(PaintShackEdge(p.x), .7) : PaintShackEdge(p.x); }, FK_ShackRoof);
+	for (i = 0; i < 2; i++)
+	{
+		fLow = (i == 0) ? 0 : 4;
+		fHigh = 4 - fLow;
+		pcModel = pcModels->Add(aszNames[i]);
+		pcModel->Box(fLow, 0, .45, fLow + 4, 1, .95, [](const SPoint& p, const SPoint& n) { return (n.y > .5) ? Rgb(54, 66, 68) : PaintShackEdge(p.y); }, FK_ShackRoof);
+		pcModel->Box(fHigh, 0, 1, fHigh + 4, 1, 1.95, [](const SPoint& p, const SPoint& n) { return (n.y > .5) ? Rgb(54, 66, 68) : PaintShackEdge(p.y); }, FK_ShackRoof);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A string of bare lamps under the edge of a shack's roof.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeShackLamps(CModels* pcModels)
+{
+	CModel*	pcModel;
+	SPoint	sFrom;
+	SPoint	sTo;
+	int32	i;
+
+	pcModel = pcModels->Add("shack lamps");
+	pcModel->Room(0, 0, 0, 8, 1, 3, FK_Pole);
+	for (i = 0; i < 4; i++)
+	{
+		sFrom = SPoint(i * 2, .5, 2.8 - 1.3 * sin(i * PI_MODEL / 4));
+		sTo = SPoint((i + 1) * 2, .5, 2.8 - 1.3 * sin((i + 1) * PI_MODEL / 4));
+		pcModel->Wire(sFrom, sTo, gsInk);
+		if (i > 0)
+		{
+			pcModel->Ball(SPoint(sFrom.x, .6, sFrom.z - .4), .4, Rgb(250, 212, 130))->Keep(true);
+		}
+	}
 }
 
 
@@ -3056,6 +3122,8 @@ static void MakeOnRoofs(CModels* pcModels)
 {
 	MakeRoofGarden(pcModels);
 	MakeShackAerial(pcModels);
+	MakeShackEaves(pcModels);
+	MakeShackLamps(pcModels);
 	MakeRoofLounge(pcModels);
 	MakeTankPlatform(pcModels);
 	MakeRoofCatwalk(pcModels);

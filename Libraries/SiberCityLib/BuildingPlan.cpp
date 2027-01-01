@@ -132,6 +132,44 @@ void CBuildingPlan::PlanRooms(void)
 	cPlanner.Kill();
 	cCrossings.OpenWalls(mpcRooms);
 	cCrossings.Kill();
+	SetShackStyles();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A room on a roof that nobody gets to from indoors is a shack too (CHomeCutter::MakeShacks), so it's built as one, unless it's
+// nearly all of a storey.  A stack's are all shacks, inside its own walls.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlan::SetShackStyles(void)
+{
+	static const uint8	auiStyles[] = {BS_ShackSheet, BS_RustedShack};
+	SCityRoom*			psRoom;
+	uint8				uiStyle;
+	size				ui;
+	int32				x;
+	int32				y;
+
+	for (ui = 0; ui < mpcRooms->NumRooms(); ui++)
+	{
+		psRoom = mpcRooms->GetRoom(ui);
+		if ((psRoom->uiKind != RK_Shack) || (psRoom->uiStorey == 0) || (Greater(psRoom->uiWidth, psRoom->uiDepth) > SHACK_LARGEST) || (masBuildings.Get(psRoom->uiLot)->eKind == BK_Stack))
+		{
+			continue;
+		}
+		uiStyle = auiStyles[GetChance(psRoom->uiX, psRoom->uiY, CH_RoofShackStyle) % NUM_ROWS(auiStyles)];
+		for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+		{
+			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+			{
+				if ((mpcRooms->GetRoomAt(x, y, psRoom->uiStorey) == ui) && (GetStoreys(x, y) == psRoom->uiStorey + 1))
+				{
+					GetCell(x, y)->uiShack = (uint8)(uiStyle + 1);
+				}
+			}
+		}
+	}
 }
 
 
@@ -256,6 +294,10 @@ uint8 CBuildingPlan::GetStyle(int32 x, int32 y, int32 iStorey)
 	static const uint8	auiStack[] = {BS_Container, BS_Container, BS_Container, BS_WeldedPlate, BS_WeldedPlate, BS_OldCapsule};
 	SLayoutLot*			psLot;
 
+	if ((GetCell(x, y)->uiShack != 0) && (iStorey == GetStoreys(x, y) - 1))
+	{
+		return (uint8)(GetCell(x, y)->uiShack - 1);
+	}
 	if (GetBuildingAt(x, y)->eKind != BK_Stack)
 	{
 		return GetCell(x, y)->uiStyle;

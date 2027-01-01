@@ -77,6 +77,8 @@ protected:
 	uint8		GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psFeatures);
 	uint8		GetIndoorThing(int32 x, int32 y, int32 iStorey);
 	ERoofThing	GetPitchedRoof(int32 x, int32 y);
+	void		GetShackRoof(int32 x, int32 y, int32 iStoreys, SBuildingFeatures* psDest);
+	uint8		GetShackFront(int32 x, int32 y, int32 iStorey, bool bLit);
 	void		GetRoof(int32 x, int32 y, SBuildingFeatures* psDest);
 	bool		HasOpenThing(int32 x, int32 y);
 	void		GetYard(int32 x, int32 y, SBuildingFeatures* psDest);

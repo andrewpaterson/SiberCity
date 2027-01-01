@@ -659,6 +659,10 @@ bool CWallHanger::FindPlace(int32 x, int32 y, ECitySide eSide, int32 iStorey, in
 	psDest->iUp = iUp;
 	psDest->iShift = 0;
 	psDest->bSolid = false;
+	if (IsShackStyle(mpcPlan->GetStyle(x, y, iStorey)) && (uiProp != PR_ShackLamps))
+	{
+		return false;		//What's hung on other buildings isn't what a shack's put up with.
+	}
 	if (!HasRoom(x, y, eSide, iStorey, iUp, 0, uiProp) || ((iUp < ROOF_DOOR_CLEAR) && mpcPlan->HasRoofDoor(x, y, eSide, iStorey)))
 	{
 		return false;
