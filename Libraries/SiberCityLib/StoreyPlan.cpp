@@ -217,6 +217,7 @@ void CStoreyPlan::Load(void)
 	SInt32Vec2	sUp;
 	SInt32Vec2	sStair;
 	SInt32Vec2	sLift;
+	int32		i;
 	int32		x;
 	int32		y;
 
@@ -231,12 +232,15 @@ void CStoreyPlan::Load(void)
 	if (mpsUnit->bCore)
 	{
 		sUp = GetSideStep(GetOppositeSide(mpsUnit->eStairSide));
-		sStair = GetInLot(mpsUnit->sStair);
-		Set(sStair.x, sStair.y, PC_Core);
-		Set(sStair.x + sUp.x, sStair.y + sUp.y, PC_Core);
-		if (mpsUnit->bLift)
+		for (i = 0; i < mpsUnit->iStairs; i++)
 		{
-			sLift = GetInLot(mpsUnit->sLift);
+			sStair = GetInLot(GetStairFootOf(mpsUnit, i));
+			Set(sStair.x, sStair.y, PC_Core);
+			Set(sStair.x + sUp.x, sStair.y + sUp.y, PC_Core);
+		}
+		for (i = 0; i < mpsUnit->iLifts; i++)
+		{
+			sLift = GetInLot(mpsUnit->asLifts[i]);
 			Set(sLift.x, sLift.y, PC_Core);
 		}
 		if (mpsUnit->bGlass)
@@ -267,6 +271,14 @@ SInt32Vec2 CStoreyPlan::GetFrontDoor(void)
 	}
 	return sPlace;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStoreyPlan::HasLobby(void) { return mpcPlan->HasLobby(muiLot, miUnit); }
 
 
 //////////////////////////////////////////////////////////////////////////

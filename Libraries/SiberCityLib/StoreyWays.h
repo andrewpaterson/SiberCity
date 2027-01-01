@@ -44,6 +44,7 @@ protected:
 	void	Mark(SInt32Vec2 sPlace);
 	void	MakeOver(void);
 	void	MakeReception(SInt32Vec2 sDoor);
+	void	MakeLobby(SInt32Vec2 sDoor);
 	bool	Connect(SInt32Vec2 sTo);
 	void	Run(SInt32Vec2 sFrom, SInt32Vec2 sStep, int32 iMost);
 	bool	IsNear(int32 x, int32 y, int32 iReach);

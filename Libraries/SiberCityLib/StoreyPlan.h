@@ -182,6 +182,7 @@ public:
 	int32						CountBuilt(int32 iStorey);
 	int32						CountCells(uint16 uiCell);
 	SInt32Vec2					GetFrontDoor(void);
+	bool						HasLobby(void);
 
 	int32						Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo, bool* pbBesideWay = NULL);
 	void						ChangeAll(uint16 uiFrom, uint16 uiTo);

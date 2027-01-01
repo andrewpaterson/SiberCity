@@ -510,7 +510,7 @@ bool CBuildingPlan::IsWay(int32 x, int32 y)
 		}
 	}
 	iFromDoor = Absolute(iAlong - GetUnit(x, y)->iDoorAlong);
-	return (iFromDoor == 0) || ((psBuilding->eOpening == WO_Shutter) && (iFromDoor > 1) && ((iAlong % SHUTTER_EVERY) >= SHUTTER_EVERY - SHUTTER_WIDE));
+	return IsDoorAlong(GetUnit(x, y), iAlong) || ((psBuilding->eOpening == WO_Shutter) && (iFromDoor > 1) && ((iAlong % SHUTTER_EVERY) >= SHUTTER_EVERY - SHUTTER_WIDE));
 }
 
 
@@ -526,27 +526,86 @@ SInt32Vec2 GetStairCorner(const SBuildingUnit* psUnit)
 	sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
 	return SInt32Vec2(psUnit->sStair.x + Lesser(sUp.x, 0), psUnit->sStair.y + Lesser(sUp.y, 0));
 }
+SInt32Vec2 GetStairFootOf(const SBuildingUnit* psUnit, int32 iStair) { return (iStair == 0) ? psUnit->sStair : psUnit->sSecondStair; }
 bool IsStairAlongX(const SBuildingUnit* psUnit) { return (psUnit->eStairSide == CS_West) || (psUnit->eStairSide == CS_East); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a cell of its unit's stair or of a lift.
+// The stairs, the lifts and the room round them.
+//
+//////////////////////////////////////////////////////////////////////////
+CInt32Rect GetCoreRect(const SBuildingUnit* psUnit)
+{
+	CInt32Rect	cRect;
+	SInt32Vec2	sCorner;
+	bool		bAlongX;
+
+	bAlongX = IsStairAlongX(psUnit);
+	sCorner = GetStairCorner(psUnit);
+	cRect.Init(sCorner.x - 1, sCorner.y - 1, sCorner.x - 1 + (bAlongX ? psUnit->iCoreLong : UNIT_CORE), sCorner.y - 1 + (bAlongX ? UNIT_CORE : psUnit->iCoreLong));
+	return cRect;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of its front doors is in line with a place along the lot's front.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsDoorAlong(const SBuildingUnit* psUnit, int32 iAlong) { return (iAlong >= psUnit->iDoorAlong - psUnit->iDoorsBefore) && (iAlong <= psUnit->iDoorAlong + psUnit->iDoorsAfter); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The stair that a game cell's the foot or the head of, and the lift that's in it, or -1.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 FindStairAt(const SBuildingUnit* psUnit, int32 x, int32 y, bool* pbHead)
+{
+	SInt32Vec2	sFoot;
+	SInt32Vec2	sUp;
+	int32		i;
+
+	sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
+	for (i = 0; psUnit->bCore && (i < psUnit->iStairs); i++)
+	{
+		sFoot = GetStairFootOf(psUnit, i);
+		*pbHead = (x == sFoot.x + sUp.x) && (y == sFoot.y + sUp.y);
+		if (*pbHead || ((x == sFoot.x) && (y == sFoot.y)))
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+int32 FindLiftAt(const SBuildingUnit* psUnit, int32 x, int32 y)
+{
+	int32	i;
+
+	for (i = 0; psUnit->bCore && (i < psUnit->iLifts); i++)
+	{
+		if ((x == psUnit->asLifts[i].x) && (y == psUnit->asLifts[i].y))
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a cell of one of its unit's stairs or lifts.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingPlan::IsCore(int32 x, int32 y)
 {
 	SBuildingUnit*	psUnit;
-	SInt32Vec2		sStep;
+	bool			bHead;
 
 	psUnit = GetUnit(x, y);
-	if (!psUnit->bCore)
-	{
-		return false;
-	}
-	sStep = GetSideStep(GetOppositeSide(psUnit->eStairSide));
-	return (psUnit->bLift && (x == psUnit->sLift.x) && (y == psUnit->sLift.y)) || (psUnit->bGlass && (x == psUnit->sGlass.x) && (y == psUnit->sGlass.y)) ||
-		((x == psUnit->sStair.x) && (y == psUnit->sStair.y)) || ((x == psUnit->sStair.x + sStep.x) && (y == psUnit->sStair.y + sStep.y));
+	return psUnit->bCore && ((FindStairAt(psUnit, x, y, &bHead) != -1) || (FindLiftAt(psUnit, x, y) != -1) || (psUnit->bGlass && (x == psUnit->sGlass.x) && (y == psUnit->sGlass.y)));
 }
 
 
@@ -557,7 +616,6 @@ bool CBuildingPlan::IsCore(int32 x, int32 y)
 bool CBuildingPlan::IsNearCore(int32 x, int32 y)
 {
 	SBuildingUnit*	psUnit;
-	SInt32Vec2		sCorner;
 	CInt32Rect		cRect;
 
 	psUnit = GetUnit(x, y);
@@ -565,7 +623,35 @@ bool CBuildingPlan::IsNearCore(int32 x, int32 y)
 	{
 		return false;
 	}
-	sCorner = GetStairCorner(psUnit);
-	cRect.Init(sCorner.x - 1, sCorner.y - 1, sCorner.x - 1 + UNIT_CORE, sCorner.y - 1 + UNIT_CORE);
+	cRect = GetCoreRect(psUnit);
 	return cRect.ContainsPoint(x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether many people live, work or stay over its front door, so that there's a lobby behind it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlan::HasLobby(size uiLot, int32 iUnit)
+{
+	SBuildingUnit*	psUnit;
+
+	psUnit = &masBuildings.Get(uiLot)->asUnits[iUnit];
+	if (!psUnit->bCore || (psUnit->iLifts < 2))
+	{
+		return false;
+	}
+	switch (mpcLayout->GetLots()->Get(uiLot)->eUse)
+	{
+	case LU_Apartments:
+	case LU_Clinic:
+	case LU_Hotel:
+	case LU_Offices:
+	case LU_Police:
+	case LU_School:
+		return true;
+	default:
+		return false;
+	}
 }

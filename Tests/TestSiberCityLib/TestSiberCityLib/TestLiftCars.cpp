@@ -65,7 +65,10 @@ static void MakeCore(SRoomCore* psCore, int32 iStoreys)
 	psCore->iStoreys = iStoreys;
 	psCore->bGlass = false;
 	psCore->bGoods = false;
-	psCore->uiGlass = CITY_NONE;
+	psCore->bShared = false;
+	psCore->uiLift = 0;
+	psCore->uiLifts = 1;
+	psCore->uiNext = 0;
 }
 
 

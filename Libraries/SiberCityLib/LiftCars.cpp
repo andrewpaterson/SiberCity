@@ -139,8 +139,14 @@ SLiftCar* CLiftCars::FindCar(uint16 uiCore)
 // How many cars go up and down in it, the storey that one of them waits at while nobody wants it, and the middle of where somebody stands in one.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetLiftHome(SRoomCore* psCore, int32 iCar) { return iCar * psCore->iStoreys / GetNumLiftCars(psCore); }
-int32 GetNumLiftCars(SRoomCore* psCore) { return (psCore->bGlass || psCore->bGoods) ? 1 : 1 + psCore->iStoreys / LIFT_CAR_STOREYS; }
+int32 GetLiftHome(SRoomCore* psCore, int32 iCar)
+{
+	int32	iLifts;
+
+	iLifts = psCore->bGlass ? 1 : Greater((int32)psCore->uiLifts, 1);		//Side by side, they wait at different storeys.
+	return (iCar * iLifts + (psCore->bGlass ? 0 : psCore->uiLift)) * psCore->iStoreys / (GetNumLiftCars(psCore) * iLifts);
+}
+int32 GetNumLiftCars(SRoomCore* psCore) { return (psCore->bGlass || psCore->bGoods) ? 1 : 1 + psCore->iStoreys / (LIFT_CAR_STOREYS * Greater((int32)psCore->uiLifts, 1)); }
 SInt32Vec2 GetLiftPlace(SRoomCore* psCore, uint8 uiPlace)
 {
 	SInt32Vec2	sIn;

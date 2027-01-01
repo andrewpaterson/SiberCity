@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DOOR_STEPS		1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
 #define DOOR_CUT_OFF	2000
+#define DOORS_WIDE		10		//A wall as many game cells across has three front doors, and a narrower one two.
 #define DOOR_NO_STAR	4000	//More than any steps are, of a police station's with no wall over it for the law's star.
 
 
@@ -56,6 +57,7 @@ void CBuildingPlan::PlaceDoors(size uiLot)
 	for (i = 0; i < psBuilding->iUnits; i++)
 	{
 		psBuilding->asUnits[i].iDoorAlong = FindUnitDoor(uiLot, i);
+		WidenDoor(uiLot, i);
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
@@ -99,6 +101,62 @@ int32 CBuildingPlan::FindUnitDoor(size uiLot, int32 iUnit)
 		}
 	}
 	return iBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another door or two beside it, for a unit that has a lobby.  Where the street's too far below it or over it there's only the one, as
+// its steps are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlan::WidenDoor(size uiLot, int32 iUnit)
+{
+	SLayoutLot*		psLot;
+	SBuildingUnit*	psUnit;
+	int32			iWide;
+	int32			i;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	psUnit = &masBuildings.Get(uiLot)->asUnits[iUnit];
+	psUnit->iDoorsBefore = 0;
+	psUnit->iDoorsAfter = 0;
+	if (!HasLobby(uiLot, iUnit) || !CanBeDoor(psLot, psUnit->iDoorAlong, psUnit->iDoorAlong))
+	{
+		return;
+	}
+	iWide = 1;
+	for (i = 1; CanBeDoor(psLot, psUnit->iDoorAlong + i, psUnit->iDoorAlong); i++)
+	{
+		iWide++;
+	}
+	for (i = 1; CanBeDoor(psLot, psUnit->iDoorAlong - i, psUnit->iDoorAlong); i++)
+	{
+		iWide++;
+	}
+	psUnit->iDoorsAfter = CanBeDoor(psLot, psUnit->iDoorAlong + 1, psUnit->iDoorAlong) ? 1 : 0;
+	psUnit->iDoorsBefore = (((psUnit->iDoorsAfter == 0) || (iWide >= DOORS_WIDE)) && CanBeDoor(psLot, psUnit->iDoorAlong - 1, psUnit->iDoorAlong)) ? 1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there can be a door at a place along the lot's front, in the same wall as one beside it, with no steps up to it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlan::CanBeDoor(SLayoutLot* psLot, int32 iAlong, int32 iBeside)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sBeside;
+
+	if ((iAlong < 0) || (iAlong >= GetLotLength(psLot)))
+	{
+		return false;
+	}
+	sPlace = GetWallPlace(psLot, iAlong);
+	sBeside = GetWallPlace(psLot, iBeside);
+	return (mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) && (mpcLayout->GetLotAt(sBeside.x, sBeside.y) == psLot) && IsSameUnit(sPlace.x, sPlace.y, sBeside.x, sBeside.y) &&
+		((sPlace.x == sBeside.x) || (sPlace.y == sBeside.y)) && !IsCore(sPlace.x, sPlace.y) && (Absolute(GetDrop(sPlace.x, sPlace.y, psLot->eFront)) <= DOOR_STEP_HEIGHT);
 }
 
 

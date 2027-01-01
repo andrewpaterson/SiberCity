@@ -110,7 +110,7 @@ static void TestStairsRailed(CCity* pcCity)
 		psCore = pcCity->GetRooms()->GetCore(ui);
 		sUp = GetSideStep(GetOppositeSide(psCore->eStairSide));
 		iTowards += ((sUp.x > 0) || (sUp.y > 0)) ? 1 : 0;
-		for (iStorey = 0; !psCore->bGlass && (iStorey < psCore->iStoreys); iStorey++)
+		for (iStorey = 0; !psCore->bShared && (iStorey < psCore->iStoreys); iStorey++)
 		{
 			iFlights++;
 			iFloor = pcCity->GetGrid()->GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, iStorey) + PROP_FOOT;
@@ -186,7 +186,7 @@ static void TestStairPosts(CCity* pcCity)
 	for (ui = 0; ui < pcCity->GetRooms()->NumCores(); ui++)
 	{
 		psCore = pcCity->GetRooms()->GetCore(ui);
-		for (iStorey = 0; !psCore->bGlass && (iStorey < psCore->iStoreys - 1); iStorey++)
+		for (iStorey = 0; !psCore->bShared && (iStorey < psCore->iStoreys - 1); iStorey++)
 		{
 			iFloor = pcGrid->GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, iStorey) + PROP_FOOT;
 			for (iSide = 0; iSide < 2; iSide++)

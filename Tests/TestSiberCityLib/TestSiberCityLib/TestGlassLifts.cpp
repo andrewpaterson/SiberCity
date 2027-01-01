@@ -114,12 +114,13 @@ static size TestShafts(CCity* pcCity)
 		psCore = pcWays->GetCore(uiCore);
 		if (!psCore->bGlass)
 		{
-			iHigh += ((psCore->iStoreys >= TEST_GLASS_LEAST) && (psCore->uiGlass == CITY_NONE) && !IsBuiltAgainst(pcCity->GetLayout(), psCore->sLift)) ? 1 : 0;
+			iHigh += ((psCore->iStoreys >= TEST_GLASS_LEAST) && (pcCity->GetRooms()->FindGlass((uint16)uiCore) == CITY_NONE) && !IsBuiltAgainst(pcCity->GetLayout(), psCore->sLift)) ? 1 : 0;
 			continue;
 		}
 		uiGlass++;
-		psMain = pcWays->GetCore(uiCore - 1);
-		AssertInt((int32)uiCore, psMain->uiGlass);
+		psMain = pcWays->GetCore(psCore->uiNext);		//It's the last, and after that's the first.
+		AssertInt((int32)uiCore, pcCity->GetRooms()->FindGlass(psCore->uiNext));
+		AssertBool(false, psMain->bShared);
 		AssertTrue(psMain->iStoreys >= TEST_GLASS_LEAST);
 		AssertTrue((psCore->iStoreys <= psMain->iStoreys) && (psCore->iStoreys >= psMain->iStoreys - TEST_GLASS_STEPS));
 		AssertTrue((psCore->eLiftSide == CS_North) || (psCore->eLiftSide == CS_West));
@@ -330,7 +331,7 @@ static void TestCarsInShafts(CCity* pcCity)
 	for (uiCore = 0; (uiCore < pSimulation->GetWays()->GetDoors()->NumCores()) && (iShafts < TEST_SHAFTS); uiCore++)
 	{
 		psCore = pSimulation->GetWays()->GetCore(uiCore);
-		if (!psCore->bLift || psCore->bGlass || (GetNumLiftCars(psCore) != 1) || (psCore->iStoreys < 3))
+		if (!psCore->bLift || psCore->bGlass || (GetNumLiftCars(psCore) != 1) || (GetLiftHome(psCore, 0) != 0) || (psCore->iStoreys < 3))
 		{
 			continue;
 		}

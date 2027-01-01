@@ -286,7 +286,7 @@ bool CStreetFittings::IsScooterWindow(int32 x, int32 y)
 		return false;
 	}
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	return iAlong != mpcPlan->GetUnit(x, y)->iDoorAlong;
+	return !IsDoorAlong(mpcPlan->GetUnit(x, y), iAlong);
 }
 
 

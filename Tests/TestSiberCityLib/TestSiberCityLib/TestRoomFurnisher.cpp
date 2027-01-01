@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
+#define TEST_LOBBY_CELLS	40
 #define LINES_SEED		4
 #define LINES_TOWNS		4
 #define TEST_BED_LONG	10		//Fine cells: somebody is eight tall.
@@ -170,6 +171,82 @@ static bool IsPropAt(CCityGrid* pcGrid, SInt32Vec2 sCell, uint16 uiProp, uint8 u
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most large lobbies have somewhere to sit, and nearly all of those seats are in the open part of them and not along a passage.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLobbiesFurnished(void)
+{
+	CCity		cCity;
+	CCityGrid*	pcGrid;
+	CCityRooms*	pcRooms;
+	SCityRoom*	psRoom;
+	SCityProp*	psProp;
+	size		uiRoom;
+	size		uiProps;
+	int32		iLobbies;
+	int32		iWith;
+	int32		iSofas;
+	int32		iPassage;
+	int32		iHere;
+	int32		iOpen;
+	int32		i;
+	int32		x;
+	int32		y;
+
+	cCity.Init();
+	MakeCity(&cCity, 1, 256, 256);
+	pcGrid = cCity.GetGrid();
+	pcRooms = cCity.GetRooms();
+	iLobbies = 0;
+	iWith = 0;
+	iSofas = 0;
+	iPassage = 0;
+	for (uiRoom = 0; uiRoom < pcRooms->NumRooms(); uiRoom++)
+	{
+		psRoom = pcRooms->GetRoom(uiRoom);
+		if (((psRoom->uiKind != RK_Lobby) && (psRoom->uiKind != RK_Reception)) || (psRoom->uiCells < TEST_LOBBY_CELLS))
+		{
+			continue;
+		}
+		iLobbies++;
+		iHere = 0;
+		for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+		{
+			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+			{
+				if (pcRooms->GetRoomAt(x, y, psRoom->uiStorey) != uiRoom)
+				{
+					continue;
+				}
+				for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					if ((GetPlainProp(psProp->uiProp) != PR_Sofa) || (psProp->uiLevel != pcGrid->GetStoreyLevel(x, y, psRoom->uiStorey)))
+					{
+						continue;
+					}
+					iOpen = 0;
+					for (i = 0; i < 9; i++)
+					{
+						iOpen += (pcRooms->GetRoomAt(x + i % 3 - 1, y + i / 3 - 1, psRoom->uiStorey) == uiRoom) ? 1 : 0;
+					}
+					iHere++;
+					iPassage += (iOpen <= 3) ? 1 : 0;
+				}
+			}
+		}
+		iWith += (iHere > 0) ? 1 : 0;
+		iSofas += iHere;
+	}
+	gcLogger.Info2(IntToString(iWith), " of ", IntToString(iLobbies), " large lobbies have sofas, and ", IntToString(iPassage), " of ", IntToString(iSofas), " of those are in a passage", NULL);
+	AssertTrue(iLobbies > 10);
+	AssertTrue(iWith * 10 >= iLobbies * 7);
+	AssertTrue(iPassage * 4 <= iSofas);
+	cCity.Kill();
 }
 
 
@@ -1419,6 +1496,7 @@ void TestRoomFurnisher(void)
 	TestRoomFurnisherDesigns();
 	TestRoomFurnisherBeds();
 	TestBedsWhole();
+	TestLobbiesFurnished();
 	TestRoomFurnisherLines();
 	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();

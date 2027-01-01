@@ -233,6 +233,41 @@ int32 CRoomPlanner::GetGlassStoreys(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A core for each stair, with a lift if there's one left for it, one for each of the other lifts, and one for a glass lift.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::AddCores(void)
+{
+	SBuildingUnit*	psUnit;
+	SRoomCore		sCore;
+	uint16			uiFirst;
+	int32			iCores;
+	int32			i;
+
+	psUnit = mcStorey.GetUnit();
+	uiFirst = (uint16)mpcRooms->NumCores();
+	iCores = Greater(psUnit->iStairs, psUnit->iLifts) + (psUnit->bGlass ? 1 : 0);
+	sCore.eStairSide = psUnit->eStairSide;
+	sCore.uiLifts = (uint8)psUnit->iLifts;
+	for (i = 0; i < iCores; i++)
+	{
+		sCore.bGlass = psUnit->bGlass && (i == iCores - 1);
+		sCore.bShared = i >= psUnit->iStairs;
+		sCore.sStair = GetStairFootOf(psUnit, sCore.bShared ? 0 : i);
+		sCore.bLift = sCore.bGlass || (i < psUnit->iLifts);
+		sCore.uiLift = (uint8)((i == 0) ? 0 : psUnit->iLifts - i);		//The second stair has the one that's nearest to it, which is the last.
+		sCore.sLift = sCore.bGlass ? psUnit->sGlass : (sCore.bLift ? psUnit->asLifts[sCore.uiLift] : sCore.sStair);
+		sCore.eLiftSide = sCore.bGlass ? psUnit->eGlassSide : psUnit->eLiftSide;
+		sCore.iStoreys = sCore.bGlass ? GetGlassStoreys() : psUnit->iStoreys;
+		sCore.bGoods = sCore.bLift && !sCore.bGlass && IsGoodsUse(mcStorey.GetLot()->eUse);
+		sCore.uiNext = (uint16)(uiFirst + (i + 1) % iCores);
+		mpcRooms->AddCore(mcStorey.GetLotNumber(), &sCore);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A house is all of its unit, or two storeys at a time of what's over a
 // shop.
 //
@@ -240,7 +275,6 @@ int32 CRoomPlanner::GetGlassStoreys(void)
 void CRoomPlanner::PlanUnit(int32 iUnit)
 {
 	SBuildingUnit*	psUnit;
-	SRoomCore		sCore;
 	EStoreyPlan		ePlan;
 	int32			iStorey;
 
@@ -249,26 +283,7 @@ void CRoomPlanner::PlanUnit(int32 iUnit)
 	psUnit = mcStorey.GetUnit();
 	if (psUnit->bCore)
 	{
-		sCore.sStair = psUnit->sStair;
-		sCore.eStairSide = psUnit->eStairSide;
-		sCore.bLift = psUnit->bLift;
-		sCore.sLift = psUnit->sLift;
-		sCore.eLiftSide = psUnit->eLiftSide;
-		sCore.iStoreys = psUnit->iStoreys;
-		sCore.bGlass = false;
-		sCore.bGoods = psUnit->bLift && IsGoodsUse(mpcLayout->GetLots()->Get(mcStorey.GetLotNumber())->eUse);
-		sCore.uiGlass = (uint16)(psUnit->bGlass ? mpcRooms->NumCores() + 1 : CITY_NONE);
-		mpcRooms->AddCore(mcStorey.GetLotNumber(), &sCore);
-		if (psUnit->bGlass)
-		{
-			sCore.sLift = psUnit->sGlass;
-			sCore.eLiftSide = psUnit->eGlassSide;
-			sCore.iStoreys = GetGlassStoreys();
-			sCore.bGlass = true;
-			sCore.bGoods = false;
-			sCore.uiGlass = CITY_NONE;
-			mpcRooms->AddCore(mcStorey.GetLotNumber(), &sCore);
-		}
+		AddCores();
 	}
 	for (iStorey = 0; iStorey < psUnit->iStoreys; iStorey++)
 	{

@@ -137,6 +137,7 @@ protected:
 	void			AddPlace(SFurnishPlace* psPlace);
 	int32			GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorner, uint8 uiTurn);
 	int32			CountEnds(SInt32Vec2 sCorner, SInt32Vec2 sSize, uint8 uiTurn);
+	int32			GetOpenWorth(int32 x, int32 y);
 	int32			GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
 	int32			GetBedsideWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
 	SFurnished*		FindLast(uint16 uiProp);

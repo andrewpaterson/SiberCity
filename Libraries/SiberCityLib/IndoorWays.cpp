@@ -356,40 +356,83 @@ uint16 CIndoorWays::GetCoreOf(SPlace sPlace)
 //////////////////////////////////////////////////////////////////////////
 bool CIndoorWays::AddCoreWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun)
 {
+	uint16	uiLift;
+	uint16	uiStair;
+
 	if (uiCore == CITY_NONE)
 	{
 		return false;
 	}
-	if (mpcRooms->GetCore(uiCore)->bLift && !psShun->bLift && (psShun->bStair || (psShun->bGoods && mpcRooms->GetCore(uiCore)->bGoods) || (abs(iTo - iStorey) > STAIR_STOREYS) || ((*mauiOnStairs.Get(uiCore) >= STAIR_BUSY) && (*mauiAtLifts.Get(uiCore) < LIFT_BUSY))))
+	uiLift = !psShun->bLift ? FindLiftFrom(uiCore, *psAt, Greater(iStorey, iTo)) : (uint16)CITY_NONE;
+	uiStair = FindStairFrom(uiCore);
+	if ((uiLift != CITY_NONE) && (psShun->bStair || (psShun->bGoods && mpcRooms->GetCore(uiLift)->bGoods) || (abs(iTo - iStorey) > STAIR_STOREYS) || ((*mauiOnStairs.Get(uiStair) >= STAIR_BUSY) && (*mauiAtLifts.Get(uiLift) < LIFT_BUSY))))
 	{
-		return AddLiftWay(pasDest, FindLiftFrom(uiCore, *psAt, Greater(iStorey, iTo)), iStorey, psAt, iTo, psShun) || AddLiftWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
+		return AddLiftWay(pasDest, uiLift, iStorey, psAt, iTo, psShun) || ((uiLift != uiCore) && mpcRooms->GetCore(uiCore)->bLift && AddLiftWay(pasDest, uiCore, iStorey, psAt, iTo, psShun));
 	}
-	return !psShun->bStair && AddStairWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
+	return !psShun->bStair && AddStairWay(pasDest, uiStair, iStorey, psAt, iTo, psShun);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which of a building's lifts they'd take from there, by its core or its glass lift's.  They'd go a little further for that, as there's something to see from
-// it, but not if others wait there, or if it doesn't go as high as they start or end.
+// Which of a building's lifts they'd take from there, by its core, or CITY_NONE: the nearest, but each who waits for one makes it as good as
+// further.  They'd go a little further for a glass one, as there's something to see from it, but not if others wait there.  One that
+// doesn't go as high as they start or end is no use.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CIndoorWays::FindLiftFrom(uint16 uiCore, SInt32Vec2 sAt, int32 iHighest)
 {
 	SRoomCore*	psCore;
-	SRoomCore*	psGlass;
 	SInt32Vec2	sLift;
-	SInt32Vec2	sGlass;
+	uint16		uiNext;
+	uint16		uiBest;
+	int32		iBest;
+	int32		iFar;
 
-	psCore = mpcRooms->GetCore(uiCore);
-	if ((psCore->uiGlass == CITY_NONE) || (iHighest >= mpcRooms->GetCore(psCore->uiGlass)->iStoreys) || (*mauiAtLifts.Get(psCore->uiGlass) >= LIFT_BUSY))
+	uiBest = CITY_NONE;
+	iBest = INT32_MAX;
+	uiNext = uiCore;
+	do
+	{
+		psCore = mpcRooms->GetCore(uiNext);
+		if (psCore->bLift && (iHighest < psCore->iStoreys) && (!psCore->bGlass || (*mauiAtLifts.Get(uiNext) < LIFT_BUSY)))
+		{
+			sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
+			iFar = abs(sLift.x - sAt.x) + abs(sLift.y - sAt.y) + *mauiAtLifts.Get(uiNext) * LIFT_WAIT_FURTHER - (psCore->bGlass ? LIFT_GLASS_FURTHER : 0);
+			if (iFar < iBest)
+			{
+				iBest = iFar;
+				uiBest = uiNext;
+			}
+		}
+		uiNext = psCore->uiNext;
+	}
+	while (uiNext != uiCore);
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The stair of the same building that they'd take: the one they're nearest to, unless it's busy and another isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorWays::FindStairFrom(uint16 uiCore)
+{
+	uint16	uiNext;
+
+	if (*mauiOnStairs.Get(uiCore) < STAIR_BUSY)
 	{
 		return uiCore;
 	}
-	psGlass = mpcRooms->GetCore(psCore->uiGlass);
-	sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
-	sGlass = GetBesideWall(psGlass->sLift, psGlass->eLiftSide, 2);
-	return (abs(sGlass.x - sAt.x) + abs(sGlass.y - sAt.y) <= abs(sLift.x - sAt.x) + abs(sLift.y - sAt.y) + LIFT_GLASS_FURTHER) ? psCore->uiGlass : uiCore;
+	for (uiNext = mpcRooms->GetCore(uiCore)->uiNext; uiNext != uiCore; uiNext = mpcRooms->GetCore(uiNext)->uiNext)
+	{
+		if (!mpcRooms->GetCore(uiNext)->bShared && (*mauiOnStairs.Get(uiNext) < STAIR_BUSY))
+		{
+			return uiNext;
+		}
+	}
+	return uiCore;
 }
 
 

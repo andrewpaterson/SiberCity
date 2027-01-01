@@ -95,7 +95,8 @@ protected:
 	void	PlaceCore(int32 iUnit);
 	void	DropWalledIn(void);
 	void	PlaceGlassLift(void);
-	bool	IsCoreClear(int32 x, int32 y, int32 iUnit);
+	bool	FindCore(int32 iUnit, SInt32Vec2 sSize, CInt32Rect* pcHighest, SInt32Vec2* psBest);
+	bool	IsCoreClear(int32 x, int32 y, SInt32Vec2 sSize, int32 iUnit);
 
 	void	PlanBlock(void);
 	void	PlanShopRow(void);

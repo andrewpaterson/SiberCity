@@ -27,6 +27,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BESIDE_BIG			4		//How far on each side of the stair there's a corridor for them to be against.
 #define RECEPTION_WIDE		4
 #define RECEPTION_DEEP		3
+#define LOBBY_BESIDE		1		//To each side of its doors,
+#define LOBBY_WIDE			5		//but at least as wide as this.
+#define LOBBY_DEEP			8		//The most it goes in, if the stairs aren't nearer.
 #define MACHINE_WAY			7		//The most a way goes into a machine hall that has no stair.
 
 
@@ -58,6 +61,7 @@ void CStoreyWays::Make(void)
 	bool		bAlongX;
 	int32		iMost;
 	int32		iDeep;
+	int32		iLong;
 	int32		iFirst;
 	int32		iSide;
 	int32		iAlong;
@@ -66,14 +70,15 @@ void CStoreyWays::Make(void)
 
 	bAlongX = IsStairAlongX(mpcStorey->GetUnit());
 	iDeep = UNIT_CORE - ((mpcStorey->GetBuilding()->eKind == BK_Stack) ? 1 : 0);
+	iLong = mpcStorey->GetUnit()->iCoreLong;
 	iFirst = (mpcStorey->GetUnit()->bRoofHead && (mpcStorey->GetNumber() == mpcStorey->GetUnit()->iStoreys - 1)) ? 0 : 1;
 	if (mpcStorey->GetUnit()->bCore)
 	{
 		sCore = mpcStorey->GetInLot(GetStairCorner(mpcStorey->GetUnit()));
 		sCore.Init(sCore.x - 1, sCore.y - 1);
-		for (y = bAlongX ? iFirst : 0; y < (bAlongX ? iDeep : UNIT_CORE); y++)
+		for (y = bAlongX ? iFirst : 0; y < (bAlongX ? iDeep : iLong); y++)
 		{
-			for (x = bAlongX ? 0 : iFirst; x < (bAlongX ? UNIT_CORE : iDeep); x++)
+			for (x = bAlongX ? 0 : iFirst; x < (bAlongX ? iLong : iDeep); x++)
 			{
 				Mark(SInt32Vec2(sCore.x + x, sCore.y + y));
 			}
@@ -91,7 +96,11 @@ void CStoreyWays::Make(void)
 			Mark(sDoor);
 		}
 		Connect(sDoor);
-		if (mpcStorey->IsOffices() || mpcStorey->IsShops())
+		if (mpcStorey->HasLobby())
+		{
+			MakeLobby(sDoor);
+		}
+		else if (mpcStorey->IsOffices() || mpcStorey->IsShops())
 		{
 			MakeReception(sDoor);
 		}
@@ -102,12 +111,12 @@ void CStoreyWays::Make(void)
 		if (bAlongX)
 		{
 			Run(SInt32Vec2(sCore.x - 1, sCore.y + UNIT_CORE - 1), SInt32Vec2(-1, 0), iMost);
-			Run(SInt32Vec2(sCore.x + UNIT_CORE, sCore.y + UNIT_CORE - 1), SInt32Vec2(1, 0), iMost);
+			Run(SInt32Vec2(sCore.x + iLong, sCore.y + UNIT_CORE - 1), SInt32Vec2(1, 0), iMost);
 		}
 		else
 		{
 			Run(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y - 1), SInt32Vec2(0, -1), iMost);
-			Run(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y + UNIT_CORE), SInt32Vec2(0, 1), iMost);
+			Run(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y + iLong), SInt32Vec2(0, 1), iMost);
 		}
 	}
 	if (mpcStorey->GetUnit()->bCore && mpcStorey->GetUnit()->bGlass)
@@ -197,6 +206,52 @@ void CStoreyWays::MakeReception(SInt32Vec2 sDoor)
 	for (i = RECEPTION_DEEP; !mpcStorey->GetUnit()->bCore && (i < iLong) && (mpcStorey->Get(sDoor.x + sIn.x * i, sDoor.y + sIn.y * i) == PC_Free); i++)
 	{
 		mpcStorey->Set(sDoor.x + sIn.x * i, sDoor.y + sIn.y * i, PC_Way);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From behind all of a large building's front doors as far as the stairs and the lifts, if they're not too far in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStoreyWays::MakeLobby(SInt32Vec2 sDoor)
+{
+	SBuildingUnit*	psUnit;
+	CInt32Rect		cCore;
+	SInt32Vec2		sIn;
+	SInt32Vec2		sAlong;
+	SInt32Vec2		sPlace;
+	int32			iBefore;
+	int32			iAfter;
+	int32			iDeep;
+	int32			iAcross;
+	int32			i;
+
+	psUnit = mpcStorey->GetUnit();
+	sIn = GetSideStep(GetOppositeSide(mpcStorey->GetLot()->eFront));
+	sAlong = GetSideAlong(mpcStorey->GetLot()->eFront);
+	iBefore = psUnit->iDoorsBefore + LOBBY_BESIDE;
+	iAfter = Greater(psUnit->iDoorsAfter + LOBBY_BESIDE, LOBBY_WIDE - 1 - iBefore);
+	cCore = GetCoreRect(psUnit);
+	sPlace = mpcStorey->GetInLot(SInt32Vec2(cCore.GetLeft(), cCore.GetTop()));
+	iDeep = (sIn.x != 0) ? ((sIn.x > 0) ? sPlace.x - sDoor.x : sDoor.x - sPlace.x - cCore.GetWidth() + 1) : ((sIn.y > 0) ? sPlace.y - sDoor.y : sDoor.y - sPlace.y - cCore.GetHeight() + 1);
+	iDeep = Lesser(Greater(iDeep, RECEPTION_DEEP), LOBBY_DEEP);
+	for (iAcross = -iBefore; iAcross <= iAfter; iAcross++)
+	{
+		for (i = 0; i < iDeep; i++)
+		{
+			sPlace.Init(sDoor.x + sIn.x * i + sAlong.x * iAcross, sDoor.y + sIn.y * i + sAlong.y * iAcross);
+			if (mpcStorey->Get(sPlace.x, sPlace.y) != PC_Free)
+			{
+				if (mpcStorey->Get(sPlace.x, sPlace.y) != PC_Way)
+				{
+					break;		//What's behind it would be by itself.
+				}
+				continue;
+			}
+			mpcStorey->Set(sPlace.x, sPlace.y, PC_Way);
+		}
 	}
 }
 

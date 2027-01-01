@@ -221,11 +221,12 @@ int32 CPeopleMovers::GetBehindGlass(Ptr<CCityArea> pArea, CIndoorWays* pcWays, S
 		return 0;
 	}
 	uiCore = pcWays->GetCoreOf(MakeCityPlace(SInt32Vec2(psShown->sPlace.x / WALK_UNITS, psShown->sPlace.y / WALK_UNITS), psShown->iStorey));
-	if ((uiCore == CITY_NONE) || (pcWays->GetCore(uiCore)->uiGlass == CITY_NONE))
+	uiCore = (uiCore != CITY_NONE) ? pcWays->GetRooms()->FindGlass(uiCore) : uiCore;
+	if (uiCore == CITY_NONE)
 	{
 		return 0;
 	}
-	psGlass = pcWays->GetCore(pcWays->GetCore(uiCore)->uiGlass);
+	psGlass = pcWays->GetCore(uiCore);
 	sIn.Init(psGlass->sLift.x * TRAFFIC_CELL - psShown->sPlace.x, psGlass->sLift.y * TRAFFIC_CELL - psShown->sPlace.y);
 	return ((sIn.x > -TRAFFIC_CELL) && (sIn.x <= SHAFT_FAR) && (sIn.y > -TRAFFIC_CELL) && (sIn.y <= SHAFT_FAR)) ? SHAFT_FAR : 0;
 }

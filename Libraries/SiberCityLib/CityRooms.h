@@ -66,9 +66,12 @@ struct SRoomCore
 	SInt32Vec2	sLift;
 	ECitySide	eLiftSide;		//The one it's got into from.
 	int32		iStoreys;
-	bool		bGlass;			//It's a glass lift, and has the stairs that it's nearest to: those of the core before it.
+	bool		bShared;		//It's only another lift, and its stairs are those of the building's first core.
+	bool		bGlass;			//It's a glass lift, which shares them too.
 	bool		bGoods;			//It's a goods lift, wide and slow, that whoever's carrying something goes by however near it is.
-	uint16		uiGlass;		//The core that's the glass lift of the same building, or CITY_NONE.
+	uint8		uiLift;			//Which of the building's lifts it is, that aren't glass,
+	uint8		uiLifts;		//and how many it has.
+	uint16		uiNext;			//The next core of the same building, or of the same house in a row, and its first after its last: its own if it has no other.
 };
 
 
@@ -149,6 +152,7 @@ public:
 	CArrayCityRoom*	GetRooms(void);
 	SCityHome*		GetHome(size uiHome);
 	SRoomCore*		GetCore(size uiCore);
+	uint16			FindGlass(uint16 uiCore);
 	size			NumCrossings(void) const;
 	SRoomCrossing*	GetCrossing(size uiCrossing);
 

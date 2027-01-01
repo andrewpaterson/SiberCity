@@ -36,6 +36,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUILDING_UNITS		6	//The most a building is divided into.
 #define POST_EVERY			4	//Game cells both ways between the posts under what's over an open storey.
 #define UNIT_CORE			4	//Game cells each way that a stair and a lift need, with room round them.
+#define UNIT_CORE_LONG		7	//And along two stairs, one behind the other.
+#define UNIT_LIFTS			3	//The most of each that a unit has.
+#define UNIT_STAIRS			2
+#define LOBBY_STOREYS		4	//What's as high, and is everybody's, has a lobby with a few doors side by side, and two lifts.
 
 
 #define SHACK_LARGEST	8	//Game cells each way.  What's larger on a roof, that only the roof leads to, is a storey of the building's own.
@@ -55,16 +59,21 @@ struct SBuiltCell
 //Some of a building with walls between it and the rest, and a door of its own.
 struct SBuildingUnit
 {
-	int32		iDoorAlong;		//The place along the lot's front its door is in line with.
+	int32		iDoorAlong;		//The place along the lot's front its door is in line with,
+	int32		iDoorsBefore;	//and how many more there are beside it, to each side.
+	int32		iDoorsAfter;
 	int32		iStoreys;		//The highest of its cells.
 	uint8		uiLook;			//How its outside walls are painted (BuildingLooks.h).
 	bool		bCore;			//It has a stair, from the ground to its top storey.
+	int32		iCoreLong;		//Game cells along the stairs, with room round them.
 	bool		bRoofHead;		//Which is only the stair's head, and a shack beside it on the roof,
 	bool		bRoofGarden;	//or a garden on the roof, which the head was put up for.
-	bool		bLift;			//And a lift beside it.
-	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
+	int32		iStairs;
+	SInt32Vec2	sStair;			//The foot of the first one's flights; the head is the next cell away from eStairSide.
+	SInt32Vec2	sSecondStair;
 	ECitySide	eStairSide;		//East or south, so that whoever goes up is seen from behind and not from under the steps.
-	SInt32Vec2	sLift;
+	int32		iLifts;			//With all their doors on the same side, the first one's nearest to the first stair.
+	SInt32Vec2	asLifts[UNIT_LIFTS];
 	ECitySide	eLiftSide;
 	bool		bGlass;			//And one with glass walls, up the corner of it that's nearest to whoever looks at the city.
 	SInt32Vec2	sGlass;
@@ -74,7 +83,12 @@ struct SBuildingUnit
 
 //The game cell of the two that a unit's flights are in that's nearer to the north west.
 SInt32Vec2	GetStairCorner(const SBuildingUnit* psUnit);
+SInt32Vec2	GetStairFootOf(const SBuildingUnit* psUnit, int32 iStair);
+CInt32Rect	GetCoreRect(const SBuildingUnit* psUnit);
 bool		IsStairAlongX(const SBuildingUnit* psUnit);
+bool		IsDoorAlong(const SBuildingUnit* psUnit, int32 iAlong);
+int32		FindStairAt(const SBuildingUnit* psUnit, int32 x, int32 y, bool* pbHead);
+int32		FindLiftAt(const SBuildingUnit* psUnit, int32 x, int32 y);
 
 
 struct SLotBuilding
@@ -139,6 +153,7 @@ public:
 	bool			IsNearCore(int32 x, int32 y);
 	bool			IsPost(int32 x, int32 y);
 	bool			IsAtFront(int32 x, int32 y);
+	bool			HasLobby(size uiLot, int32 iUnit);
 	bool			IsForStar(int32 x, int32 y, int32 iStorey);		//Whether it's the wall over a police station's door, that's kept blank.
 
 	SInt32Vec2		GetWallPlace(SLayoutLot* psLot, int32 iAlong);
@@ -157,6 +172,8 @@ protected:
 	int32			GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys);
 	void			PlaceDoors(size uiLot);
 	int32			FindUnitDoor(size uiLot, int32 iUnit);
+	void			WidenDoor(size uiLot, int32 iUnit);
+	bool			CanBeDoor(SLayoutLot* psLot, int32 iAlong, int32 iBeside);
 	int32			FindBackDoor(size uiLot, ECitySide eSide);
 	bool			HasWallOver(int32 x, int32 y, ECitySide eSide);
 	int32			GetDoorCost(int32 x, int32 y, ECitySide eSide);

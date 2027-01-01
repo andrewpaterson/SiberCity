@@ -29,6 +29,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
+#define LOBBY_LARGE		30		//Game cells of one that has passages off it.
+#define OPEN_ROUND		5		//Game cells each way that are looked at round a place in one,
+#define WORTH_OF_OPEN	12		//and how much better each that's in it makes the place.
 #define FURNISH_TRIES		40		//Of the best places for a thing.
 #define FURNISH_EACH		16		//Homes or rooms that one thread furnishes at a time.
 #define TALL_THING			6		//Fine cells: as high as hides what's behind it.
@@ -401,7 +404,7 @@ void CRoomFurnisher::PutUnderStairs(void)
 		psCore = mpcRooms->GetCore(ui);
 		eUp = GetOppositeSide(psCore->eStairSide);
 		sHead.Init(psCore->sStair.x + GetSideStep(eUp).x, psCore->sStair.y + GetSideStep(eUp).y);
-		if (psCore->bGlass || (psCore->iStoreys < 2) || (GetChance(sHead.x, sHead.y, CH_UnderStair) % 100 >= UNDER_STAIR_CHANCE))
+		if (psCore->bShared || (psCore->iStoreys < 2) || (GetChance(sHead.x, sHead.y, CH_UnderStair) % 100 >= UNDER_STAIR_CHANCE))
 		{
 			continue;
 		}
@@ -1610,7 +1613,7 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, EFurnishing eHow, int32 x, 
 			sCorner.y += ((sCorner.y == 0) && IsStripFilled(x, y, CS_North)) ? 1 : 0;
 		}
 		sCorner.Init(x * PATTERN_SIZE + sCorner.x, y * PATTERN_SIZE + sCorner.y);
-		iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - iFar * 20;
+		iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - iFar * 20 + GetOpenWorth(x, y) * 4;
 		if (psLast != NULL)
 		{
 			iX = abs(x - (psLast->sCorner.x >> PATTERN_SHIFT));
@@ -1680,6 +1683,7 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	bTall = psShape->iHeight + psShape->iHomeHeight - PROP_FOOT > TALL_THING;
 	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - (bNear ? (IsHungUp(uiProp) ? 140 : (bTall ? 70 : 25)) : 0);	//What hangs on a near wall is seen from behind, with no wall there when it's cut away.
 
+	iWorth += GetOpenWorth(sCorner.x >> PATTERN_SHIFT, sCorner.y >> PATTERN_SHIFT);
 	iWorth += (CountEnds(sCorner, sSize, uiTurn) > 0) ? (((eHow == FU_Corner) || (eHow == FU_Line)) ? 80 : 20) : 0;
 	if (masThings.IsEmpty() || ((eHow != FU_Beside) && (eHow != FU_Opposite)))
 	{
@@ -1702,6 +1706,32 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 		iWorth += 140 - iGap * 4;
 	}
 	return iWorth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much better a place is for being in the open part of a large lobby, and not along a passage that leads off it, by how much of the room
+// there is round it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::GetOpenWorth(int32 x, int32 y)
+{
+	SCityRoom*	psRoom;
+	int32		iOpen;
+	int32		i;
+
+	psRoom = mcFloor.GetRoom();
+	if (((psRoom->uiKind != RK_Lobby) && (psRoom->uiKind != RK_Reception)) || (psRoom->uiCells < LOBBY_LARGE))
+	{
+		return 0;
+	}
+	iOpen = 0;
+	for (i = 0; i < OPEN_ROUND * OPEN_ROUND; i++)
+	{
+		iOpen += mcFloor.IsInRoom(x + i % OPEN_ROUND - OPEN_ROUND / 2, y + i / OPEN_ROUND - OPEN_ROUND / 2) ? 1 : 0;
+	}
+	return iOpen * WORTH_OF_OPEN;
 }
 
 

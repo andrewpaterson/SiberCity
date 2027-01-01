@@ -27,6 +27,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
+#define TEST_LIFT_CROWD	20		//So many waiting for a lift that anybody would take another.
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -226,6 +228,135 @@ static void TestIndoorWaysHomes(void)
 
 	asWay.Kill();
 	cFloor.Kill();
+	KillTestCity(&sCity);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many people go by one of a building's cores in a way, by its stair or its lift.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 GetCoreGoneBy(CArrayTemplate<SIndoorStep>* pasWay, bool bLift)
+{
+	size	ui;
+
+	for (ui = 0; ui < pasWay->NumElements(); ui++)
+	{
+		if ((pasWay->Get(ui)->uiCore != CITY_NONE) && (pasWay->Get(ui)->bLift == bLift))
+		{
+			return pasWay->Get(ui)->uiCore;
+		}
+	}
+	return CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every large building has two lifts or three, side by side, and many have two stairs.  Each of its cores leads to the next, and the last to
+// the first.  Somebody takes another lift if too many wait for the nearest, and the other stair if one's busy.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestIndoorWaysLifts(void)
+{
+	STestCity					sCity;
+	CArrayTemplate<SIndoorStep>	asWay;
+	CCityRooms*					pcRooms;
+	SRoomCore*					psCore;
+	SPlace						sFrom;
+	SPlace						sTo;
+	uint16						uiCore;
+	uint16						uiNext;
+	uint16						uiLift;
+	uint16						uiStair;
+	int32						iLifts;
+	int32						iStairs;
+	int32						iShared;	//Buildings with more than one lift,
+	int32						iThree;		//with three,
+	int32						iTwice;		//and with two stairs.
+	int32						iWrong;
+	int32						iSame;		//Times that nobody went by another.
+	int32						i;
+
+	InitTestCity(&sCity, 1, 256, 256);
+	pcRooms = sCity.cCity.GetRooms();
+	asWay.Init();
+	iShared = 0;
+	iThree = 0;
+	iTwice = 0;
+	iWrong = 0;
+	iSame = 0;
+	for (uiCore = 0; uiCore < pcRooms->NumCores(); uiCore++)
+	{
+		iLifts = 0;
+		iStairs = 0;
+		uiNext = uiCore;
+		do
+		{
+			psCore = pcRooms->GetCore(uiNext);
+			iLifts += (psCore->bLift && !psCore->bGlass) ? 1 : 0;
+			iStairs += psCore->bShared ? 0 : 1;
+			iWrong += (pcRooms->GetLotAt(psCore->sStair.x, psCore->sStair.y) == pcRooms->GetLotAt(pcRooms->GetCore(uiCore)->sStair.x, pcRooms->GetCore(uiCore)->sStair.y)) ? 0 : 1;
+			uiNext = psCore->uiNext;
+		}
+		while (uiNext != uiCore);
+		psCore = pcRooms->GetCore(uiCore);
+		iWrong += (iLifts == psCore->uiLifts) ? 0 : 1;
+		if (psCore->bShared || (iLifts < 2) || (psCore->uiNext < uiCore))
+		{
+			continue;		//It's been seen from its first.
+		}
+		iShared++;
+		iThree += (iLifts == 3) ? 1 : 0;
+		iTwice += (iStairs == 2) ? 1 : 0;
+
+		sFrom = MakeCityPlace(GetStairFoot(psCore), 0);
+		sTo = MakeCityPlace(GetStairFoot(psCore), psCore->iStoreys - 1);
+		sCity.cWays.ClearStairs();
+		if (!sCity.cWays.FindWay(&asWay, sFrom, sTo))
+		{
+			iWrong++;
+			continue;
+		}
+		uiLift = GetCoreGoneBy(&asWay, true);
+		for (i = 0; (i < TEST_LIFT_CROWD) && (uiLift != CITY_NONE); i++)
+		{
+			sCity.cWays.AddAtLift(uiLift);
+		}
+		iWrong += (uiLift != CITY_NONE) ? 0 : 1;
+		iWrong += sCity.cWays.FindWay(&asWay, sFrom, sTo) ? 0 : 1;
+		iSame += (GetCoreGoneBy(&asWay, true) == uiLift) ? 1 : 0;
+		if (iStairs < 2)
+		{
+			continue;
+		}
+
+		//Up one storey, with so many at the lifts that it's by a stair.
+		sTo = MakeCityPlace(GetStairFoot(psCore), 1);
+		sCity.cWays.ClearStairs();
+		iWrong += sCity.cWays.FindWay(&asWay, sFrom, sTo) ? 0 : 1;
+		uiStair = GetCoreGoneBy(&asWay, false);
+		if (uiStair == CITY_NONE)
+		{
+			iWrong++;
+			continue;
+		}
+		iWrong += pcRooms->GetCore(uiStair)->bShared ? 1 : 0;
+		for (i = 0; i < STAIR_BUSY; i++)
+		{
+			sCity.cWays.AddOnStair(uiStair);
+		}
+		iWrong += sCity.cWays.FindWay(&asWay, sFrom, sTo) ? 0 : 1;
+		iSame += (GetCoreGoneBy(&asWay, false) == uiStair) ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString(iShared), " buildings have more lifts than one, ", IntToString(iThree), " of them three, and ", IntToString(iTwice), " have two stairs", NULL);
+	AssertTrue(iShared > 10);
+	AssertTrue(iThree > 0);
+	AssertTrue(iTwice > 5);
+	AssertInt(0, iWrong);
+	AssertInt(0, iSame);
+	asWay.Kill();
 	KillTestCity(&sCity);
 }
 
@@ -531,6 +662,7 @@ void TestIndoorWays(void)
 
 	TestCityPlaces();
 	TestIndoorWaysHomes();
+	TestIndoorWaysLifts();
 	TestIndoorWaysGround();
 	TestIndoorWaysKept();
 	TestIndoorWaysThreads();

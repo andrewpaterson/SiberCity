@@ -41,6 +41,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GAP_STOREYS			4		//The most that a block of flats is higher by, for the floor that its gaps take.
 #define GAP_SHORT			3		//How many times worse it is for one to have less floor than there was than more.
 #define LIFT_STOREYS		4	//The least that a house has a lift for.
+#define THIRD_LIFT_STOREYS	10	//And the least that there's a third for.
+#define LONG_CORE_LEAST		11	//Game cells along and across the highest of a unit that there have to be for two stairs,
+#define LONG_CORE_ACROSS	8	//or too little's left of each storey.
+#define TIER_STEPS			2	//The most rows that the outside of a block's highest tier is stepped back by.
 #define KIND_TRIES			6
 #define HOUSE_ROW_CHANCE	30	//Of a lot among dense housing being let have them.
 #define SHANTY_CHANCE		45	//Of a vacant lot having shacks on it.
@@ -812,88 +816,125 @@ void CBuildingPlanner::PlaceCores(void)
 //
 // Where the unit is highest, in the middle of that as nearly as can be.
 // The flights run the way there's most room, with a floor at both ends,
-// and the lift is beside them.
+// and the lifts are beside them.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::PlaceCore(int32 iUnit)
 {
 	SBuildingUnit*	psUnit;
-	SInt32Vec2		sLow;
-	SInt32Vec2		sHigh;
+	CInt32Rect		cHighest;
 	SInt32Vec2		sBest;
-	int32			iBest;
-	int32			iFar;
-	int32			x;
-	int32			y;
+	SInt32Vec2		sAlong;
+	SInt32Vec2		sAcross;
+	int32			iLong;
+	bool			bAlongX;
+	bool			bHigh;		//It may have more than one of each.
 
 	psUnit = &mpsBuilding->asUnits[iUnit];
-	sLow.Init(mpcLayout->GetWidth(), mpcLayout->GetDepth());
-	sHigh.Init(0, 0);
-	for (y = mpsLot->cRect.GetTop(); y <= mpsLot->cRect.GetBottom() - UNIT_CORE; y++)
-	{
-		for (x = mpsLot->cRect.GetLeft(); x <= mpsLot->cRect.GetRight() - UNIT_CORE; x++)
-		{
-			if (IsCoreClear(x, y, iUnit))
-			{
-				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
-				sHigh.Init(Greater(sHigh.x, x + UNIT_CORE), Greater(sHigh.y, y + UNIT_CORE));
-			}
-		}
-	}
-
-	iBest = INT32_MAX;
-	sBest.Init(0, 0);
-	for (y = sLow.y; y <= sHigh.y - UNIT_CORE; y++)
-	{
-		for (x = sLow.x; x <= sHigh.x - UNIT_CORE; x++)
-		{
-			iFar = Absolute(x + UNIT_CORE / 2 - (sLow.x + sHigh.x) / 2) + Absolute(y + UNIT_CORE / 2 - (sLow.y + sHigh.y) / 2);
-			if ((iFar < iBest) && IsCoreClear(x, y, iUnit))
-			{
-				iBest = iFar;
-				sBest.Init(x, y);
-			}
-		}
-	}
-	if (iBest == INT32_MAX)
+	if (!FindCore(iUnit, SInt32Vec2(UNIT_CORE, UNIT_CORE), &cHighest, &sBest))
 	{
 		return;
 	}
-
 	psUnit->bCore = true;
-	psUnit->bLift = (psUnit->iStoreys >= LIFT_STOREYS) || ((mpsBuilding->eKind != BK_HouseRow) && (mpsBuilding->eKind != BK_ShopRow));
-	psUnit->bLift = psUnit->bLift && (mpsBuilding->eKind != BK_Stack);
-	if (sHigh.x - sLow.x >= sHigh.y - sLow.y)
+	bAlongX = cHighest.GetWidth() >= cHighest.GetHeight();
+	bHigh = (psUnit->iStoreys >= LOBBY_STOREYS) && (mpsBuilding->eKind != BK_HouseRow) && (mpsBuilding->eKind != BK_ShopRow) && (mpsBuilding->eKind != BK_Stack) && !IsGoodsUse(mpsLot->eUse);
+	iLong = UNIT_CORE;
+	if (bHigh && (GetLength(&cHighest, bAlongX) >= LONG_CORE_LEAST) && (GetLength(&cHighest, !bAlongX) >= LONG_CORE_ACROSS) && FindCore(iUnit, bAlongX ? SInt32Vec2(UNIT_CORE_LONG, UNIT_CORE) : SInt32Vec2(UNIT_CORE, UNIT_CORE_LONG), &cHighest, &sBest))
 	{
-		psUnit->sStair.Init(sBest.x + 2, sBest.y + 1);
-		psUnit->eStairSide = CS_East;
-		psUnit->sLift.Init(sBest.x + 1, sBest.y + 2);
-		psUnit->eLiftSide = CS_South;
+		iLong = UNIT_CORE_LONG;
 	}
-	else
-	{
-		psUnit->sStair.Init(sBest.x + 1, sBest.y + 2);
-		psUnit->eStairSide = CS_South;
-		psUnit->sLift.Init(sBest.x + 2, sBest.y + 1);
-		psUnit->eLiftSide = CS_East;
-	}
+
+	sAlong = bAlongX ? SInt32Vec2(1, 0) : SInt32Vec2(0, 1);
+	sAcross.Init(sAlong.y, sAlong.x);
+	psUnit->iCoreLong = iLong;
+	psUnit->eStairSide = bAlongX ? CS_East : CS_South;
+	psUnit->iStairs = (iLong == UNIT_CORE_LONG) ? 2 : 1;
+	psUnit->sStair.Init(sBest.x + sAlong.x * 2 + sAcross.x, sBest.y + sAlong.y * 2 + sAcross.y);
+	psUnit->sSecondStair.Init(psUnit->sStair.x + sAlong.x * 3, psUnit->sStair.y + sAlong.y * 3);
+
+	psUnit->eLiftSide = bAlongX ? CS_South : CS_East;
+	psUnit->iLifts = ((psUnit->iStoreys >= LIFT_STOREYS) || ((mpsBuilding->eKind != BK_HouseRow) && (mpsBuilding->eKind != BK_ShopRow))) ? 1 : 0;
+	psUnit->iLifts = (mpsBuilding->eKind == BK_Stack) ? 0 : (bHigh ? (((iLong == UNIT_CORE_LONG) && (psUnit->iStoreys >= THIRD_LIFT_STOREYS)) ? 3 : 2) : psUnit->iLifts);
+	psUnit->asLifts[0].Init(sBest.x + sAlong.x + sAcross.x * 2, sBest.y + sAlong.y + sAcross.y * 2);
+	psUnit->asLifts[1].Init(psUnit->asLifts[0].x + sAlong.x, psUnit->asLifts[0].y + sAlong.y);
+	psUnit->asLifts[2].Init(psUnit->asLifts[0].x + sAlong.x * 3, psUnit->asLifts[0].y + sAlong.y * 3);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the unit goes from the ground to its highest in every cell that
-// a core there has round it.
+// The place for a core of a size that's nearest to the middle of where there can be one, which is what's covered by all of those.
+// False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingPlanner::IsCoreClear(int32 x, int32 y, int32 iUnit)
+bool CBuildingPlanner::FindCore(int32 iUnit, SInt32Vec2 sSize, CInt32Rect* pcHighest, SInt32Vec2* psBest)
 {
+	SInt32Vec2	sLow;
+	SInt32Vec2	sHigh;
+	int32		iBest;
+	int32		iFar;
+	int32		x;
+	int32		y;
+
+	sLow.Init(mpcLayout->GetWidth(), mpcLayout->GetDepth());
+	sHigh.Init(0, 0);
+	for (y = mpsLot->cRect.GetTop(); y <= mpsLot->cRect.GetBottom() - sSize.y; y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x <= mpsLot->cRect.GetRight() - sSize.x; x++)
+		{
+			if (IsCoreClear(x, y, sSize, iUnit))
+			{
+				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
+				sHigh.Init(Greater(sHigh.x, x + sSize.x), Greater(sHigh.y, y + sSize.y));
+			}
+		}
+	}
+
+	iBest = INT32_MAX;
+	for (y = sLow.y; y <= sHigh.y - sSize.y; y++)
+	{
+		for (x = sLow.x; x <= sHigh.x - sSize.x; x++)
+		{
+			iFar = Absolute(x + sSize.x / 2 - (sLow.x + sHigh.x) / 2) + Absolute(y + sSize.y / 2 - (sLow.y + sHigh.y) / 2);
+			if ((iFar < iBest) && IsCoreClear(x, y, sSize, iUnit))
+			{
+				iBest = iFar;
+				psBest->Init(x, y);
+			}
+		}
+	}
+	if (iBest == INT32_MAX)
+	{
+		return false;
+	}
+	pcHighest->Init(sLow.x, sLow.y, sHigh.x, sHigh.y);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the unit goes from the ground to its highest in every cell that a core there has round it.  A long one keeps clear of the
+// outside of a block's highest tier too, which may be stepped back once every building's there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsCoreClear(int32 x, int32 y, SInt32Vec2 sSize, int32 iUnit)
+{
+	CInt32Rect*	pcTier;
 	SBuiltCell*	psCell;
 	int32		i;
 
-	for (i = 0; i < UNIT_CORE * UNIT_CORE; i++)
+	if ((mpsBuilding->iTiers > 0) && (sSize.x != sSize.y))
 	{
-		psCell = GetCell(x + i % UNIT_CORE, y + i / UNIT_CORE);
+		pcTier = &mpsBuilding->acTiers[mpsBuilding->iTiers - 1];
+		if ((x < pcTier->GetLeft() + TIER_STEPS) || (y < pcTier->GetTop() + TIER_STEPS) || (x + sSize.x > pcTier->GetRight() - TIER_STEPS) || (y + sSize.y > pcTier->GetBottom() - TIER_STEPS))
+		{
+			return false;
+		}
+	}
+	for (i = 0; i < sSize.x * sSize.y; i++)
+	{
+		psCell = GetCell(x + i % sSize.x, y + i / sSize.x);
 		if ((psCell->uiUnit != iUnit) || (psCell->uiLow != 0) || (psCell->uiStoreys != mpsBuilding->asUnits[iUnit].iStoreys))
 		{
 			return false;

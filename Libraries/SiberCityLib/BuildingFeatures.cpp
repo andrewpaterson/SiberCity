@@ -148,7 +148,7 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
 	if ((iStorey == 0) && ((psDest->uiWalls & iMask) != 0) && ((psDest->uiBlank & iMask) == 0) && mpcPlan->IsAtFront(x, y))
 	{
 		GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-		if ((iAlong == mpcPlan->GetUnit(x, y)->iDoorAlong) && (psBuilding->eKind != BK_Shanty))
+		if (IsDoorAlong(mpcPlan->GetUnit(x, y), iAlong) && (psBuilding->eKind != BK_Shanty))
 		{
 			psDest->uiOpening = (uint8)(HasDoubleDoor(x, y) ? WO_DoubleDoor : (HasGlassDoor(x, y) ? WO_GlassDoor : WO_Door));
 		}
@@ -661,6 +661,8 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	SRoomCell*		psBeside;
 	SInt32Vec2		sStep;
 	uint8			uiStyle;
+	int32			iStair;
+	bool			bHead;
 	bool			bTop;
 
 	psUnit = mpcPlan->GetUnit(x, y);
@@ -673,7 +675,8 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	psDest->uiBottom = (iStorey == 0) ? 1 : 0;
 	bTop = iStorey == mpcPlan->GetStoreys(x, y) - 1;
 	sStep = GetSideStep(GetOppositeSide(psUnit->eStairSide));
-	if (psUnit->bLift && (x == psUnit->sLift.x) && (y == psUnit->sLift.y))
+	iStair = FindStairAt(psUnit, x, y, &bHead);
+	if (FindLiftAt(psUnit, x, y) != -1)
 	{
 		psDest->uiPart = BP_Lift;
 		psDest->uiSide = (uint8)psUnit->eLiftSide;
@@ -685,13 +688,13 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 		psDest->uiSide = (uint8)psUnit->eGlassSide;
 		psDest->uiWalls = (uint8)((mpcPlan->IsBuilt(x + 1, y, iStorey) ? 0 : (1 << CS_East)) | (mpcPlan->IsBuilt(x, y + 1, iStorey) ? 0 : (1 << CS_South)));
 	}
-	else if ((x == psUnit->sStair.x) && (y == psUnit->sStair.y))
+	else if ((iStair != -1) && !bHead)
 	{
 		psDest->uiPart = bTop ? BP_StairWell : BP_StairFoot;
 		psDest->uiSide = (uint8)psUnit->eStairSide;
 		psDest->uiThing = (uint8)GetStairKind(x, y);
 	}
-	else if ((x == psUnit->sStair.x + sStep.x) && (y == psUnit->sStair.y + sStep.y))
+	else if (iStair != -1)
 	{
 		psDest->uiPart = bTop ? BP_StairTop : BP_StairHead;
 		psDest->uiSide = (uint8)psUnit->eStairSide;

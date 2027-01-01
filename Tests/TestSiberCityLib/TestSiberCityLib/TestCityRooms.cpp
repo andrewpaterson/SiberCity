@@ -82,7 +82,9 @@ static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
 	SRoomCell*		psThere;
 	SInt32Vec2		sStep;
 	SInt32Vec2		sUp;
+	SInt32Vec2		sFoot;
 	int32			iSide;
+	int32			i;
 	int32			x;
 	int32			y;
 	bool			bHere;
@@ -116,13 +118,17 @@ static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
 	if (bHere && psUnit->bCore)
 	{
 		sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
-		if ((sPlace.x == psUnit->sStair.x - sUp.x) && (sPlace.y == psUnit->sStair.y - sUp.y) && (sPlace.z + 1 < psUnit->iStoreys))
+		for (i = 0; i < psUnit->iStairs; i++)
 		{
-			WalkTo(psWalk, psUnit->sStair.x + sUp.x * 2, psUnit->sStair.y + sUp.y * 2, sPlace.z + 1);
-		}
-		if ((sPlace.x == psUnit->sStair.x + sUp.x * 2) && (sPlace.y == psUnit->sStair.y + sUp.y * 2) && (sPlace.z > 0))
-		{
-			WalkTo(psWalk, psUnit->sStair.x - sUp.x, psUnit->sStair.y - sUp.y, sPlace.z - 1);
+			sFoot = GetStairFootOf(psUnit, i);
+			if ((sPlace.x == sFoot.x - sUp.x) && (sPlace.y == sFoot.y - sUp.y) && (sPlace.z + 1 < psUnit->iStoreys))
+			{
+				WalkTo(psWalk, sFoot.x + sUp.x * 2, sFoot.y + sUp.y * 2, sPlace.z + 1);
+			}
+			if ((sPlace.x == sFoot.x + sUp.x * 2) && (sPlace.y == sFoot.y + sUp.y * 2) && (sPlace.z > 0))
+			{
+				WalkTo(psWalk, sFoot.x - sUp.x, sFoot.y - sUp.y, sPlace.z - 1);
+			}
 		}
 	}
 }

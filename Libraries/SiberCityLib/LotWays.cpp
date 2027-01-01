@@ -474,7 +474,7 @@ void CLotWays::ReachFromCores(SLotRooms* psLot, int32 iStorey, bool bOthers)
 	{
 		uiCore = (uint16)(psLot->uiFirstCore + ui);
 		psCore = mpcRooms->GetCore(uiCore);
-		if (iStorey >= psCore->iStoreys)
+		if ((iStorey >= psCore->iStoreys) || psCore->bShared)
 		{
 			continue;
 		}

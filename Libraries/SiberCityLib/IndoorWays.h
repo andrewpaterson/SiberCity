@@ -31,7 +31,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define INDOOR_LIFT_STOREY	8		//and of going by each storey.
 #define STAIR_BUSY			10		//With so many on a stair, even those who go only a storey take the lift,
 #define LIFT_BUSY			4		//unless so many wait for that.
-#define LIFT_GLASS_FURTHER	112		//Fine cells more that they'd go to a glass one.
+#define LIFT_GLASS_FURTHER	112		//Fine cells more that they'd go to a glass one,
+#define LIFT_WAIT_FURTHER	24		//and for each who waits for another.
 
 
 //The end of one straight line of a way through a building.
@@ -114,6 +115,7 @@ protected:
 	bool			AddLiftWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
 	bool			AddStairWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
 	uint16			FindLiftFrom(uint16 uiCore, SInt32Vec2 sAt, int32 iHighest);
+	uint16			FindStairFrom(uint16 uiCore);
 };
 
 

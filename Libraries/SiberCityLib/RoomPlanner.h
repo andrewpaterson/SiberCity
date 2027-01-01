@@ -84,6 +84,7 @@ protected:
 	EStoreyPlan		PickOfficePlan(int32 iStorey);
 	EStoreyPlan		PickWorksPlan(int32 iStorey);
 	void			PlanUnit(int32 iUnit);
+	void			AddCores(void);
 	int32			GetGlassStoreys(void);
 	void			PlanStorey(void);
 	ERoomKind		GetWayKind(void);

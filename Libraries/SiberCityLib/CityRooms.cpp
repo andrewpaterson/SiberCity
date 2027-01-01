@@ -333,6 +333,29 @@ void CCityRooms::AddCrossing(SRoomCrossing* psCrossing) { masCrossings.Add(psCro
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The core that's the glass lift of the building that one's in, or CITY_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRooms::FindGlass(uint16 uiCore)
+{
+	uint16	uiNext;
+
+	uiNext = uiCore;
+	do
+	{
+		if (GetCore(uiNext)->bGlass)
+		{
+			return uiNext;
+		}
+		uiNext = GetCore(uiNext)->uiNext;
+	}
+	while (uiNext != uiCore);
+	return CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // CITY_NONE where there's none.
 //
 //////////////////////////////////////////////////////////////////////////

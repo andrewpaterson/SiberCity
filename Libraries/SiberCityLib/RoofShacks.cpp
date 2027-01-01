@@ -288,7 +288,7 @@ bool CRoofShacks::IsHead(int32 x, int32 y)
 	{
 		sIn.Init(sIn.y, sIn.x);
 	}
-	return mbHead && (sIn.x >= 0) && (sIn.x < UNIT_CORE) && (sIn.y >= 0) && (sIn.y < iDeep);
+	return mbHead && (sIn.x >= 0) && (sIn.x < psUnit->iCoreLong) && (sIn.y >= 0) && (sIn.y < iDeep);
 }
 
 

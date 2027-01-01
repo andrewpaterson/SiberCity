@@ -188,27 +188,125 @@ bool CanStand(CCityGrid* pcGrid, int32 x, int32 y, int32 z)
 int32 CountStairFaults(CCityGrid* pcGrid, SBuildingUnit* psUnit)
 {
 	SInt32Vec2	sUp;
+	SInt32Vec2	sFoot;
 	int32		iStorey;
 	int32		iStep;
 	int32		iFailed;
+	int32		i;
 	int32		x;
 	int32		y;
 	int32		z;
 
 	sUp = GetSideStep((ECitySide)((psUnit->eStairSide + 2) & 3));
 	iFailed = ((sUp.x > 0) || (sUp.y > 0)) ? 1 : 0;
-	for (iStorey = 0; iStorey < psUnit->iStoreys - 1; iStorey++)
+	for (i = 0; i < psUnit->iStairs * (psUnit->iStoreys - 1); i++)
 	{
+		iStorey = i / psUnit->iStairs;
+		sFoot = GetStairFootOf(psUnit, i % psUnit->iStairs);
 		for (iStep = -4; iStep < 20; iStep++)
 		{
 			//From the middle of the foot's first step, which is level with the floor.
-			x = psUnit->sStair.x * PATTERN_SIZE + ((sUp.x != 0) ? PATTERN_SIZE - 1 - iStep : 4);
-			y = psUnit->sStair.y * PATTERN_SIZE + ((sUp.y != 0) ? PATTERN_SIZE - 1 - iStep : 4);
+			x = sFoot.x * PATTERN_SIZE + ((sUp.x != 0) ? PATTERN_SIZE - 1 - iStep : 4);
+			y = sFoot.y * PATTERN_SIZE + ((sUp.y != 0) ? PATTERN_SIZE - 1 - iStep : 4);
 			z = iStorey * 16 + FLOOR_SURFACE_Z + ((iStep < 0) ? 0 : ((iStep >= 16) ? 16 : iStep));
 			iFailed += CanStand(pcGrid, x, y, z) ? 0 : 1;
 		}
 	}
 	return iFailed;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Behind the front of every building that's high and everybody's there are two double doors or three side by side, if the street's as high as
+// it is, all into one lobby, and the stairs and the lifts are got to from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLobbies(void)
+{
+	STestGround			sGround;
+	CCityRooms			cRooms;
+	CBuildingPlan		cPlan;
+	CBuildingBuilder	cBuilder;
+	SBuildingFeatures	sFeatures;
+	SBuildingUnit*		psUnit;
+	SLayoutLot*			psLot;
+	SInt32Vec2			sDoor;
+	CInt32Rect			cCore;
+	uint32				uiSeed;
+	uint16				uiLobby;
+	size				uiLot;
+	int32				iLobbies;
+	int32				aiDoors[4];		//Lobbies by how many doors they have.
+	int32				iDoors;
+	int32				iCells;
+	int32				iWrong;
+	int32				i;
+
+	memset(aiDoors, 0, sizeof(aiDoors));
+	iLobbies = 0;
+	iCells = 0;
+	iWrong = 0;
+	for (uiSeed = 1; uiSeed <= 4; uiSeed++)
+	{
+		PlanTestCity(&sGround.cLayout, uiSeed);
+		InitTestGround(&sGround);
+		cRooms.Init(&sGround.cLayout);
+		cPlan.Init(&sGround.cLayout, &sGround.cGrid, NULL, &cRooms);
+		cPlan.Plan();
+		cBuilder.Init(&cPlan, &sGround.cLayout, &sGround.cGrid);
+		for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
+		{
+			if ((cPlan.GetBuilding(uiLot)->iUnits == 0) || !cPlan.HasLobby(uiLot, 0))
+			{
+				continue;
+			}
+			iLobbies++;
+			psLot = sGround.cLayout.GetLots()->Get(uiLot);
+			psUnit = &cPlan.GetBuilding(uiLot)->asUnits[0];
+			sDoor = cPlan.GetWallPlace(psLot, psUnit->iDoorAlong);
+			uiLobby = cRooms.GetRoomAt(sDoor.x, sDoor.y, 0);
+			iWrong += (uiLobby != CITY_NONE) ? 0 : 1;
+			iDoors = 0;
+			for (i = -2; i <= 2; i++)
+			{
+				if (!IsDoorAlong(psUnit, psUnit->iDoorAlong + i))
+				{
+					continue;
+				}
+				iDoors++;
+				sDoor = cPlan.GetWallPlace(psLot, psUnit->iDoorAlong + i);
+				memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+				iWrong += (cBuilder.GetFeatures(sDoor.x, sDoor.y, 0, &sFeatures) && (sFeatures.uiOpening == WO_DoubleDoor) && (sFeatures.uiSide == psLot->eFront)) ? 0 : 1;
+				iWrong += (cRooms.GetRoomAt(sDoor.x, sDoor.y, 0) == uiLobby) ? 0 : 1;
+			}
+			aiDoors[Lesser(iDoors, 3)]++;
+			iCells += (uiLobby != CITY_NONE) ? cRooms.GetRoom(uiLobby)->uiCells : 0;
+
+			//Where each stair and each lift is come to.
+			cCore = GetCoreRect(psUnit);
+			iWrong += ((psUnit->iLifts >= 2) && (psUnit->iStairs == ((psUnit->iCoreLong == UNIT_CORE_LONG) ? 2 : 1))) ? 0 : 1;
+			for (i = 0; i < psUnit->iStairs; i++)
+			{
+				sDoor = GetBeside(GetStairFootOf(psUnit, i).x, GetStairFootOf(psUnit, i).y, psUnit->eStairSide);
+				iWrong += ((cRooms.GetRoomAt(sDoor.x, sDoor.y, 0) == uiLobby) && cCore.ContainsPoint(sDoor.x, sDoor.y)) ? 0 : 1;
+			}
+			for (i = 0; i < psUnit->iLifts; i++)
+			{
+				sDoor = GetBeside(psUnit->asLifts[i].x, psUnit->asLifts[i].y, psUnit->eLiftSide);
+				iWrong += ((cRooms.GetRoomAt(sDoor.x, sDoor.y, 0) == uiLobby) && cCore.ContainsPoint(sDoor.x, sDoor.y)) ? 0 : 1;
+			}
+		}
+		cBuilder.Kill();
+		cPlan.Kill();
+		cRooms.Kill();
+		KillTestGround(&sGround);
+	}
+	gcLogger.Info2(IntToString(iLobbies), " lobbies of ", IntToString(iCells / Greater(iLobbies, 1)), " game cells each: ", IntToString(aiDoors[1]), " with one door, ", IntToString(aiDoors[2]), " with two and ", IntToString(aiDoors[3]), " with three", NULL);
+	AssertTrue(iLobbies > 20);
+	AssertTrue(aiDoors[2] > 0);
+	AssertTrue(aiDoors[3] > aiDoors[1]);
+	AssertInt(0, iWrong);
 }
 
 
@@ -382,7 +480,7 @@ void TestBuildingsOfCity(void)
 		iWrongHeight += (iStoreys == psLot->iStoreys) ? 0 : 1;
 		for (i = 0; i < psBuilding->iUnits; i++)
 		{
-			iNoDoor += (aiDoors[i] == ((psBuilding->eKind == BK_Shanty) ? 0 : 1)) ? 0 : 1;	//Shacks have theirs by what they face.
+			iNoDoor += (aiDoors[i] == ((psBuilding->eKind == BK_Shanty) ? 0 : 1 + psBuilding->asUnits[i].iDoorsBefore + psBuilding->asUnits[i].iDoorsAfter)) ? 0 : 1;	//Shacks have theirs by what they face.
 			iNoCore += ((psBuilding->asUnits[i].iStoreys > 1) && !psBuilding->asUnits[i].bCore) ? 1 : 0;
 			iNoClimb += psBuilding->asUnits[i].bCore ? CountStairFaults(&sGround.cGrid, &psBuilding->asUnits[i]) : 0;
 		}
@@ -477,7 +575,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 	SInt32Vec2			sOutside;
 	size				uiLot;
 	int32				iFront;
-	int32				iUnits;
+	int32				iDoors;
 	int32				iBack;
 	int32				iSteps;
 	int32				iCutOff;
@@ -486,6 +584,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 	int32				iWideSteps;
 	int32				iShopDoors;		//Of shops with shop windows,
 	int32				iShopGlass;		//and those of glass.
+	int32				i;
 	int32				x;
 	int32				y;
 
@@ -502,7 +601,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 	AssertSize(0, cBuilder.PutSteps());
 
 	iFront = 0;
-	iUnits = 0;
+	iDoors = 0;
 	iBack = 0;
 	iSteps = 0;
 	iDouble = 0;
@@ -514,7 +613,10 @@ void TestDoorsOnHills(uint32 uiSeed)
 	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
 		psLot = sGround.cLayout.GetLots()->Get(uiLot);
-		iUnits += (cPlan.GetBuilding(uiLot)->eKind != BK_Shanty) ? cPlan.GetBuilding(uiLot)->iUnits : 0;
+		for (i = 0; (i < cPlan.GetBuilding(uiLot)->iUnits) && (cPlan.GetBuilding(uiLot)->eKind != BK_Shanty); i++)
+		{
+			iDoors += 1 + cPlan.GetBuilding(uiLot)->asUnits[i].iDoorsBefore + cPlan.GetBuilding(uiLot)->asUnits[i].iDoorsAfter;
+		}
 		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
 		{
 			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
@@ -547,7 +649,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 			}
 		}
 	}
-	AssertInt(iUnits, iFront);
+	AssertInt(iDoors, iFront);
 	AssertTrue(iDouble > 50);
 	AssertTrue(iDouble < iFront * 2 / 3);
 	AssertInt(0, iBackDouble);
@@ -693,6 +795,7 @@ void TestBuildingSteps(void)
 	int32				iWalls;
 	int32				iWrong;
 	int32				iSide;
+	int32				i;
 	int32				x;
 	int32				y;
 
@@ -751,7 +854,11 @@ void TestBuildingSteps(void)
 		{
 			iTop += psBuilding->asUnits[0].bRoofHead ? 1 : 0;
 			iWrong += (cPlan.GetStoreys(psBuilding->asUnits[0].sStair.x, psBuilding->asUnits[0].sStair.y) == iTop) ? 0 : 1;
-			iWrong += (cPlan.GetStoreys(psBuilding->asUnits[0].sLift.x, psBuilding->asUnits[0].sLift.y) == iTop) ? 0 : 1;
+			iWrong += ((psBuilding->asUnits[0].iStairs == 1) || (cPlan.GetStoreys(psBuilding->asUnits[0].sSecondStair.x, psBuilding->asUnits[0].sSecondStair.y) == iTop)) ? 0 : 1;
+			for (i = 0; i < psBuilding->asUnits[0].iLifts; i++)
+			{
+				iWrong += (cPlan.GetStoreys(psBuilding->asUnits[0].asLifts[i].x, psBuilding->asUnits[0].asLifts[i].y) == iTop) ? 0 : 1;
+			}
 		}
 	}
 	AssertInt(0, iWrong);
@@ -1799,6 +1906,7 @@ void TestBuildingBuilder(void)
 	BeginTests();
 
 	TestBuildingTiers();
+	TestLobbies();
 	TestBuildingStair();
 	TestBuildingSteps();
 	TestBuildingsOfCity();
