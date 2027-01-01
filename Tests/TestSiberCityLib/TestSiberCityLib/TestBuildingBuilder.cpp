@@ -1480,12 +1480,14 @@ static void TestWallCorners(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's glass in a wall that's seen from one side, whose next fine cell to the left, seen from there, is bare wall or nothing at all.
+// Whether it's glass in a wall that's seen from one side, whose next fine cell to the left, seen from there, is bare wall or nothing at all.  A wall that's
+// all glass isn't a band: it has girders, and ends in a corner without one.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsBareGlass(CCityGrid* pcGrid, int32 x, int32 y, int32 z, int32 iStepX, int32 iStepY, int32* piGlass)
 {
 	uint16	uiKind;
+	int32	i;
 
 	uiKind = pcGrid->GetPatternKind(x, y, z);
 	if (((uiKind != FK_GlassPane) && (uiKind != FK_LitGlassPane) && (uiKind != FK_BlindLitGlassPane)) || (pcGrid->GetPatternKind(x + iStepX, y + iStepY, z) != FK_Air))
@@ -1494,6 +1496,13 @@ static bool IsBareGlass(CCityGrid* pcGrid, int32 x, int32 y, int32 z, int32 iSte
 	}
 	(*piGlass)++;
 	uiKind = pcGrid->GetPatternKind(x - iStepY, y + iStepX, z);
+	for (i = 1; i < PATTERN_SIZE; i++)
+	{
+		if ((pcGrid->GetPatternKind(x + iStepY * i, y - iStepX * i, z) == FK_SteelGirder) || (pcGrid->GetPatternKind(x - iStepX * i, y - iStepY * i, z) == FK_SteelGirder))	//Or it's seen from its end.
+		{
+			return false;
+		}
+	}
 	return (uiKind == FK_Concrete) || (uiKind == FK_GlazedTile) || (uiKind == FK_RibbedConcrete) || (uiKind == FK_Air);
 }
 

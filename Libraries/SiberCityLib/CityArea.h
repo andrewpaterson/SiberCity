@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureStore.h"
 
 
-#define CITY_AREA_ALL_LEVELS	41		//The tallest building's storeys and its roof.
+#define CITY_AREA_ALL_LEVELS	(HIGHEST_STOREYS * LEVELS_IN_STOREY + 1)	//The tallest building's storeys and its roof.
 #define CITY_AREA_OWN_GROUND	-1		//The levels are counted from the ground in the middle.
 #define CITY_AREA_TOP_STOREY	-1		//What's in the middle is on the highest storey that's shown.
 
@@ -92,6 +92,7 @@ public:
 	void			Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround, int32 iStorey = CITY_AREA_TOP_STOREY);
 	void			Draw(CAreaOver* pcOver = NULL);
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
+	void			MoveOver(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2* psPast, SInt32Vec2 sBy, int32 iLevels);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
 	SInt32Vec2		GetOffset(void) const;

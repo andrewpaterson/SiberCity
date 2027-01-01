@@ -248,7 +248,7 @@ void CBuildingPlanner::PlanHigher(size uiLot, int32 iStoreys, int32 iFloor)
 	}
 	iBest = 0;
 	iLeast = -iOver * GAP_SHORT;
-	for (iMore = 1; iMore <= GAP_STOREYS; iMore++)
+	for (iMore = 1; (iMore <= GAP_STOREYS) && (iStoreys + iMore <= HIGHEST_STOREYS); iMore++)
 	{
 		PlanAgain(uiLot, iStoreys + iMore);
 		iOver = CountFloor(uiLot) - iFloor;

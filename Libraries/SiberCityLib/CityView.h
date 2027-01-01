@@ -33,8 +33,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //The levels are over the ground in the middle, or while a storey's shown over the ground of the building it's in, which can be
 //some way from there: what's in the middle of the area is the storey, and the ground there is behind it.
 //
-//The ground in the middle is always the city's, but for a point that's gone to: one that's high up by the edge is in the middle
-//with what's past the city beneath it, until the view's moved.
+//The ground in the middle is always the city's, but for what's high up by its far edges: a point there that's gone to, or a tower
+//whose top the view's moved up to, is in the middle with what's past the city beneath it.
 //
 //Each building has a storey fewer shown the further in front it is (CAreaSteps), from what's in the middle on one storey: the ground
 //there, or the storey of whoever or whatever was last gone to.  That's the same however many levels are then chosen by hand, so that each
@@ -45,6 +45,7 @@ protected:
 	SInt32Vec2	msMiddle;
 	SInt32Vec2	msOffset;			//Of the area's middle from that cell's, in the area's pixels,
 	SInt32Vec2	msPast;				//and how much further it is for somewhere high up by the city's edge, or 0.
+	int32		miPastLevels;		//How many levels were shown when it went there.
 	int32		miLevels;
 	int32		miGround;			//The height of the ground they're over, or CITY_AREA_OWN_GROUND.
 	int32		miStorey;			//The one that's shown for someone or somewhere indoors, or -1.
@@ -57,7 +58,9 @@ public:
 	void		Init(SInt32Vec2 sMiddle, int32 iLevels);
 
 	void		MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset);
-	void		MoveBy(int32 x, int32 y);
+	void		MoveBy(Ptr<CCityArea> pArea, int32 x, int32 y);
+	void		MoveFrom(Ptr<CCityArea> pArea, const CCityView* pcFrom, SInt32Vec2 sBy);
+	void		KeepOver(Ptr<CCityArea> pArea);
 	void		SetLevels(int32 iLevels);
 	void		ChooseLevels(int32 iLevels, bool bFollows);
 	void		ShowStorey(int32 iStorey, int32 iGround = CITY_AREA_OWN_GROUND);
@@ -79,6 +82,7 @@ public:
 
 protected:
 	void		SetGround(int32 iGround);
+	void		ComeDown(SInt32Vec2 sMiddle);
 	void		Put(SInt32Vec2 sMiddle, SInt32Vec2 sOffset, SInt32Vec2 sPast);
 };
 

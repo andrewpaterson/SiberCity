@@ -1009,3 +1009,33 @@ void CCityArea::Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy,
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same from psPast past the city's edge, and it may end up past it too: over the far edges, by as much as a building there that's iLevels
+// high rises over them on the screen.  It's above somewhere in the city then, and never past the other edges.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::MoveOver(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2* psPast, SInt32Vec2 sBy, int32 iLevels)
+{
+	SInt32Vec2	sPlace;
+	int32		iHeight;
+	int32		iAcross;
+	int32		iEdge;		//How far down the far edge is there, with the ground as high as it is there.
+
+	sBy.Init(sBy.x + psPast->x, sBy.y + psPast->y);
+	sPlace = GetScreenPlace(psMiddle->x, psMiddle->y, mpcGrid->GetGroundHeight(psMiddle->x, psMiddle->y));
+	sPlace.Init(sPlace.x + psOffset->x + sBy.x, sPlace.y + psOffset->y + sBy.y + CELL_HALF_HEIGHT);
+	iAcross = Greater(1 - mpcGrid->GetDepth() * PICTURE_WIDTH / 2, Lesser(sPlace.x, mpcGrid->GetWidth() * PICTURE_WIDTH / 2 - 1));
+	iHeight = (iAcross >= 0) ? mpcGrid->GetGroundHeight(iAcross / CELL_HALF_WIDTH, 0) : mpcGrid->GetGroundHeight(0, -iAcross / CELL_HALF_WIDTH);
+	iEdge = abs(iAcross) / 2 - iHeight * FINE_HEIGHT;
+	if ((iLevels <= 1) || (sPlace.y >= iEdge))
+	{
+		Move(psMiddle, psOffset, sBy);
+		psPast->Init(0, 0);
+		return;
+	}
+	Move(psMiddle, psOffset, SInt32Vec2(sBy.x + iAcross - sPlace.x, sBy.y + iEdge - sPlace.y));	//To below it, and then straight up.
+	psPast->Init(0, Greater(-(iLevels - 1) * LEVEL_HEIGHT, sPlace.y - iEdge));
+}
+

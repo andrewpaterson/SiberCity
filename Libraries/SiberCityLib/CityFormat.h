@@ -283,6 +283,7 @@ enum EHomeKind
 #define SLOPE_MASK			0x0f
 #define GROUND_LEVEL_SHIFT	4		//The rest of a column's uiSlope: how many of its levels are under the ground.
 #define GROUND_LEVELS_MOST	15
+#define HIGHEST_STOREYS		20		//The most that any building has.
 
 
 #define RUN_TURN_MASK		0x03

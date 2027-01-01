@@ -128,7 +128,7 @@ void InitCityLimits(SCityLimits* psLimits)
 	psLimits->iIndustryPercent = 14;
 	psLimits->iTallMost = 6;
 	psLimits->iStoreysUsual = 5;
-	psLimits->iStoreysMax = 20;
+	psLimits->iStoreysMax = HIGHEST_STOREYS;
 }
 
 

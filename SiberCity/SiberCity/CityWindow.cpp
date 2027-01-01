@@ -74,8 +74,7 @@ void CCityWindow::Init(void)
 	mcSights.Init();
 	mcTour.Init((uint32)GetDebugTickCount());  //It goes elsewhere each time.
 	msPressed.Init(0, 0);
-	msPressedMiddle.Init(0, 0);
-	msPressedOffset.Init(0, 0);
+	mcPressedView = mcView;
 	mbWind = false;
 	mbCells = false;
 	mbBoard = false;
@@ -254,8 +253,7 @@ void CCityWindow::Class(void)
 	U_Data(CComponentInput, mcComponentInput);
 	U_Data(SCityWindowOptions, msOptions);
 	U_Data(SInt32Vec2, msPressed);
-	U_Data(SInt32Vec2, msPressedMiddle);
-	U_Data(SInt32Vec2, msPressedOffset);
+	U_Data(CCityView, mcPressedView);
 	U_Bool(mbWind);
 	U_Bool(mbCells);
 	U_Bool(mbBoard);
@@ -734,6 +732,7 @@ void CCityWindow::ChooseArea(void)
 		mpArea = OTMalloc<CCityArea>(mcCity.GetGrid(), &mcStore, sArea.x, sArea.y, mpSimulation->GetThreads(), mpWindow->GetColourOrder());
 		mpArea->SetSteps(mcCity.GetRecords(), mcCity.GetRooms());
 	}
+	mcView.KeepOver(mpArea);
 	mpAreaDraw->SetTimes(iTimes);
 	mpAreaDraw->SetThreads(mpSimulation->GetThreads());
 	mpArea->Choose(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround(), mcView.GetMiddleStorey());
@@ -870,8 +869,7 @@ void CCityWindow::AreaGrabbed(int x, int y)
 {
 	mcChoice.Follow(BEHAVIOUR_NONE);
 	msPressed.Init(x, y);
-	msPressedMiddle = mcView.GetMiddle();
-	msPressedOffset = mcView.GetOffset();
+	mcPressedView = mcView;
 	mpAreaCanvas->SetCursor(NC_Move);
 	ShowChoice();
 }
@@ -888,17 +886,12 @@ void CCityWindow::AreaDragged(int x, int y)
 {
 	SInt32Vec2	sFrom;
 	SInt32Vec2	sTo;
-	SInt32Vec2	sMiddle;
-	SInt32Vec2	sOffset;
 
 	if (!mpAreaDraw->GetAreaPoint(mpAreaCanvas, msPressed.x, msPressed.y, &sFrom) || !mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sTo))
 	{
 		return;
 	}
-	sMiddle = msPressedMiddle;
-	sOffset = msPressedOffset;
-	mpArea->Move(&sMiddle, &sOffset, SInt32Vec2(sFrom.x - sTo.x, sFrom.y - sTo.y));
-	mcView.MoveTo(sMiddle, sOffset);
+	mcView.MoveFrom(mpArea, &mcPressedView, SInt32Vec2(sFrom.x - sTo.x, sFrom.y - sTo.y));
 }
 
 
@@ -1181,7 +1174,7 @@ void CCityWindow::ShowChoice(void)
 void CCityWindow::GoAlong(int32 x, int32 y)
 {
 	mcChoice.Follow(BEHAVIOUR_NONE);
-	mcView.MoveBy(x, y);
+	mcView.MoveBy(mpArea, x, y);
 	ShowArea();
 }
 

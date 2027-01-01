@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPlaces.h"
 #include "CityView.h"
 #include "CityUnits.h"
+#include "Guide.h"
 
 
 #define CITY_VIEW_NEAR		20		//Game cells from the middle that someone who can't be seen may be.
@@ -39,6 +40,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 	msMiddle = sMiddle;
 	msOffset.Init(0, 0);
 	msPast.Init(0, 0);
+	miPastLevels = iLevels;
 	miLevels = iLevels;
 	miGround = CITY_AREA_OWN_GROUND;
 	miStorey = -1;
@@ -85,15 +87,26 @@ void CCityView::SetMoved(void) { mbMoved = true; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's to be drawn there, if it isn't already, with its levels over the ground there.  A storey that was gone to comes down by one for
-// each that it's moved by, so whoever moves down a building to its ground has as much of it shown all the way.
+// A storey that was gone to comes down by one for each that the view's moved by, so whoever moves down a building to its ground has as much
+// of it shown all the way.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
+void CCityView::ComeDown(SInt32Vec2 sMiddle)
 {
 	miMovedFor += abs(sMiddle.x - msMiddle.x) + abs(sMiddle.y - msMiddle.y);
 	miMiddleStorey = Greater(0, miMiddleStorey - miMovedFor / CITY_VIEW_STOREY);
 	miMovedFor %= CITY_VIEW_STOREY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's to be drawn there, if it isn't already, with its levels over the ground there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
+{
+	ComeDown(sMiddle);
 	Put(sMiddle, sOffset, SInt32Vec2(0, 0));
 	SetGround(CITY_AREA_OWN_GROUND);
 }
@@ -109,6 +122,7 @@ void CCityView::Put(SInt32Vec2 sMiddle, SInt32Vec2 sOffset, SInt32Vec2 sPast)
 	msMiddle = sMiddle;
 	msOffset = sOffset;
 	msPast = sPast;
+	miPastLevels = miLevels;
 }
 
 
@@ -122,9 +136,55 @@ void CCityView::ComeBack(void) { Put(msMiddle, msOffset, SInt32Vec2(0, 0)); }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// So many game cells along the ground, which go as far on the screen over the city's far edges.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::MoveBy(int32 x, int32 y) { MoveTo(SInt32Vec2(msMiddle.x + x, msMiddle.y + y), msOffset); }
+void CCityView::MoveBy(Ptr<CCityArea> pArea, int32 x, int32 y) { MoveFrom(pArea, this, GetScreenPlace(x, y, 0)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So many of the area's pixels from where another was, or this one.  By the far edges it goes up as far as the tops of the buildings that the
+// levels show.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::MoveFrom(Ptr<CCityArea> pArea, const CCityView* pcFrom, SInt32Vec2 sBy)
+{
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sOffset;
+	SInt32Vec2	sPast;
+
+	sMiddle = pcFrom->msMiddle;
+	sOffset = pcFrom->msOffset;
+	sPast = pcFrom->msPast;
+	pArea->MoveOver(&sMiddle, &sOffset, &sPast, sBy, miLevels);
+	ComeDown(sMiddle);
+	Put(sMiddle, sOffset, sPast);
+	SetGround(CITY_AREA_OWN_GROUND);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once there are fewer levels it comes down with them, or there'd be nothing in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::KeepOver(Ptr<CCityArea> pArea)
+{
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sOffset;
+	SInt32Vec2	sPast;
+
+	if ((miLevels >= miPastLevels) || ((msPast.x == 0) && (msPast.y == 0)))
+	{
+		return;
+	}
+	sMiddle = msMiddle;
+	sOffset = msOffset;
+	sPast = msPast;
+	pArea->MoveOver(&sMiddle, &sOffset, &sPast, SInt32Vec2(0, 0), miLevels);
+	Put(sMiddle, sOffset, sPast);
+}
 
 
 //////////////////////////////////////////////////////////////////////////

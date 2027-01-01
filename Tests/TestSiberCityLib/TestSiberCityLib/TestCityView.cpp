@@ -31,6 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
+#define TEST_VIEW_TALL		1900	//Pixels: nearly as high as a tower's top is over its ground.
 #define TEST_VIEW_WIDTH		160
 #define TEST_VIEW_NEAR		20		//Game cells from the middle that someone who can't be seen may be.
 #define TEST_VIEW_PEOPLE	300
@@ -91,7 +92,7 @@ static void TestCityViewStoreys(CCityGrid* pcGrid)
 	AssertFalse(cView.IsMoved());
 	cView.ShowStorey(3, 32);
 	AssertTrue(cView.IsMoved());
-	cView.MoveBy(1, 0);
+	cView.MoveTo(SInt32Vec2(11, 20), SInt32Vec2(0, 0));
 	AssertInt(CITY_AREA_OWN_GROUND, cView.GetGround());
 	cView.ShowStorey(-1, 32);
 	AssertInt(CITY_AREA_OWN_GROUND, cView.GetGround());
@@ -119,11 +120,13 @@ static void TestCityViewStoreys(CCityGrid* pcGrid)
 // What the steps are from stays on its storey whatever's chosen by hand, and comes down to the ground as the view's moved.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityViewMiddle(CCityGrid* pcGrid)
+static void TestCityViewMiddle(CCityGrid* pcGrid, CPictureStore* pcStore)
 {
-	CCityView	cView;
-	int32		i;
+	Ptr<CCityArea>	pArea;
+	CCityView		cView;
+	int32			i;
 
+	pArea = OTMalloc<CCityArea>(pcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH);
 	cView.Init(SInt32Vec2(40, 40), 1);
 	for (i = 0; i < 4; i++)
 	{
@@ -137,12 +140,12 @@ static void TestCityViewMiddle(CCityGrid* pcGrid)
 	AssertInt(3, cView.GetMiddleStorey());
 
 	//Five game cells are a storey, however few at a time.
-	cView.MoveBy(1, 1);
-	cView.MoveBy(1, 1);
+	cView.MoveBy(pArea, 1, 1);
+	cView.MoveBy(pArea, 1, 1);
 	AssertInt(3, cView.GetMiddleStorey());
-	cView.MoveBy(1, 1);
+	cView.MoveBy(pArea, 1, 1);
 	AssertInt(2, cView.GetMiddleStorey());
-	cView.MoveBy(-30, -30);
+	cView.MoveBy(pArea, -30, -30);
 	AssertInt(0, cView.GetMiddleStorey());
 
 	//Once there's only a ground floor what's behind comes down too, but not behind someone who's followed.
@@ -163,7 +166,7 @@ static void TestCityViewMiddle(CCityGrid* pcGrid)
 
 	//Whoever's followed is gone back to.
 	cView.ShowStorey(4);
-	cView.MoveBy(50, 50);
+	cView.MoveBy(pArea, 50, 50);
 	AssertInt(0, cView.GetMiddleStorey());
 	cView.ShowStorey(4);
 	AssertInt(4, cView.GetMiddleStorey());
@@ -191,13 +194,13 @@ static void TestCityViewMoves(CCityGrid* pcGrid)
 	AssertFalse(cView.IsMoved());
 	AssertInt(1, cView.GetOffset().y);
 
-	cView.MoveBy(-30, 5);
+	cView.MoveTo(SInt32Vec2(-20, 25), SInt32Vec2(0, 1));
 	AssertTrue(cView.IsMoved());
 	AssertInt(-20, cView.GetMiddle().x);
 	cView.SetDrawn(pcGrid);
 	AssertInt(0, cView.GetMiddle().x);
 	AssertInt(25, cView.GetMiddle().y);
-	cView.MoveBy(10000, 10000);
+	cView.MoveTo(SInt32Vec2(10000, 10000), SInt32Vec2(0, 1));
 	cView.SetDrawn(pcGrid);
 	AssertInt(pcGrid->GetWidth() - 1, cView.GetMiddle().x);
 	AssertInt(pcGrid->GetDepth() - 1, cView.GetMiddle().y);
@@ -207,6 +210,66 @@ static void TestCityViewMoves(CCityGrid* pcGrid)
 	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
 	cView.SetMoved();
 	AssertTrue(cView.IsMoved());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tower's top by the city's far edges can be brought into the middle, as far up as the levels that are shown, and there's nowhere else that the
+// view goes past the city.  What's moved up comes back down the same way, and comes down by itself with the levels.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityViewOver(CCity* pcCity, CPictureStore* pcStore)
+{
+	static const int32	aaiFrom[][2] = {{0, 0}, {3, 1}, {0, 70}, {80, 0}, {5, 40}};
+	Ptr<CCityArea>		pArea;
+	CCityView			cView;
+	CCityView			cBefore;
+	SInt32Vec2			sPlace;
+	size				ui;
+
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH);
+	for (ui = 0; ui < sizeof(aaiFrom) / sizeof(aaiFrom[0]); ui++)
+	{
+		//Where the top of a building there would be comes down by what it's moved up.
+		cView.Init(SInt32Vec2(aaiFrom[ui][0], aaiFrom[ui][1]), CITY_VIEW_ALL_LEVELS);
+		cBefore = cView;
+		cView.MoveFrom(pArea, &cBefore, SInt32Vec2(0, -TEST_VIEW_TALL));
+		AssertTrue(cView.IsMoved());
+		cView.SetDrawn(pcCity->GetGrid());
+		pArea->Choose(cView.GetMiddle(), cView.GetLevels(), cView.GetOffset(), cView.GetGround());
+		sPlace = pArea->GetPlace(aaiFrom[ui][0], aaiFrom[ui][1], pcCity->GetGrid()->GetGroundHeight(aaiFrom[ui][0], aaiFrom[ui][1]));
+		AssertTrue(abs(sPlace.y - TEST_VIEW_WIDTH / 2 - TEST_VIEW_TALL) <= LEVEL_HEIGHT);
+		AssertTrue(abs(sPlace.x + CELL_HALF_WIDTH - TEST_VIEW_WIDTH / 2) <= CELL_HALF_WIDTH);
+
+		cBefore = cView;
+		cView.MoveFrom(pArea, &cBefore, SInt32Vec2(0, TEST_VIEW_TALL));
+		AssertTrue((abs(cView.GetMiddle().x - aaiFrom[ui][0]) <= 1) && (abs(cView.GetMiddle().y - aaiFrom[ui][1]) <= 1));
+
+		//No further up than the highest building would go, and no further than is shown.
+		cView.MoveFrom(pArea, &cView, SInt32Vec2(0, -20000));
+		AssertTrue((cView.GetOffset().y >= -(CITY_VIEW_ALL_LEVELS * LEVEL_HEIGHT)) && (cView.GetOffset().y < -TEST_VIEW_TALL / 2));
+		cView.SetLevels(5);
+		cView.KeepOver(pArea);
+		AssertTrue((cView.GetOffset().y >= -5 * LEVEL_HEIGHT - CELL_HALF_HEIGHT) && (cView.GetOffset().y < 0));
+		cView.SetLevels(1);
+		cView.KeepOver(pArea);
+		AssertTrue(abs(cView.GetOffset().y) <= LEVEL_HEIGHT);
+	}
+
+	//Not with only the ground's level, nor past the near edges or the corners at the sides.
+	cView.Init(SInt32Vec2(0, 0), 1);
+	cView.MoveFrom(pArea, &cView, SInt32Vec2(0, -TEST_VIEW_TALL));
+	AssertTrue(abs(cView.GetOffset().y) <= LEVEL_HEIGHT);
+	cView.Init(SInt32Vec2(pcCity->GetGrid()->GetWidth() - 1, pcCity->GetGrid()->GetDepth() - 1), CITY_VIEW_ALL_LEVELS);
+	cView.MoveFrom(pArea, &cView, SInt32Vec2(0, TEST_VIEW_TALL));
+	AssertTrue(abs(cView.GetOffset().y) <= LEVEL_HEIGHT);
+	cView.Init(SInt32Vec2(0, pcCity->GetGrid()->GetDepth() - 1), CITY_VIEW_ALL_LEVELS);
+	cView.MoveFrom(pArea, &cView, SInt32Vec2(-TEST_VIEW_TALL, 0));
+	AssertTrue(abs(cView.GetOffset().x) <= 2 * CELL_HALF_WIDTH);
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 }
 
 
@@ -492,8 +555,9 @@ void TestCityView(void)
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 
 	TestCityViewStoreys(cCity.GetGrid());
-	TestCityViewMiddle(cCity.GetGrid());
+	TestCityViewMiddle(cCity.GetGrid(), &cStore);
 	TestCityViewMoves(cCity.GetGrid());
+	TestCityViewOver(&cCity, &cStore);
 	TestCityViewPeople(&cCity, &cStore);
 	TestCityClock(&cCity);
 	TestCityChoice(&cCity, &cStore);

@@ -17,6 +17,9 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 - **F. Beds:** 9 or 10 fine cells long, with rooms made bigger to match, and a bigger city if that's needed (stage 2).
 - **G. Bakkie:** an empty load bed at first.
 
+## Questions for you
+None of these holds anything up.  Each says what I did meanwhile.
+
 ## What has to come before what
 - Bed length sets room size, room size sets building size, and that sets the city's size. Everything placed or tuned to a city comes after (stage 2 before 3 to 9).
 - Lobbies (1) come before lift doors are painted (5). Steps (32) come before closed fences (33), or parks could be shut off. Removing entrances (29, 30) makes the room for neon (20).
@@ -26,7 +29,9 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 
 ## Stage 1: the window and its cards (needs nothing)
 - **2 Tower tops [sure]:** the view's middle can't leave the city, and `RaiseTall` puts the six tallest buildings nearest the far corner. A 20-storey tower is 1,920 pixels high. Let drags and keys go up past the edge (`AreaDragged` throws away `psPast`), as far as the buildings rise.
+  - Built 2027-01-01: drags and the cursor keys go over the two far edges (`CCityArea::MoveOver`), no further up than the levels that are shown, and the view comes down again with fewer levels. Flats had been let go to 24 storeys where their gaps took floor, which is more than can be shown: no building has more than 20 now (`HIGHEST_STOREYS`).
 - **21 Minimap [new]:** bind the middle drag in `CMapPane::AddMap`. The map then stays where it's put until it's left-clicked or the view moves.
+  - Built 2027-01-01: the middle button pulls the map along. It stays there while somebody's followed, and until the view's moved by hand or the map's left-clicked.
 - **26 Meters [sure]:** stamina, safety and health have no bar; add a third row. Also a bug: `GetBreathMost` (CityGaits.cpp:85) takes stamina from the rested and the fed, not the tired and the hungry. Mend that first.
 - **15 Room descriptions [sure]:** `CSubjectCard::MakeRoom` never mentions the building. Add "3rd of 5 storeys, Marula Court, a block of flats", or "ground floor of a shop" where there's no name, for things in rooms too. Names come from the lot and the city's seed, so nothing is saved.
 - **31 Work tab [new]:** job, employer, boss, colleagues, hours, pay, journey and lateness marks. It shows school for children, the gang and role for gang members, the sentence for prisoners, and "Retired" or "No work".

@@ -136,8 +136,7 @@ protected:
 	CComponentInput				mcComponentInput;
 	SCityWindowOptions			msOptions;		//As it was told, but its seed is that of the city there is.
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
-	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
-	SInt32Vec2					msPressedOffset;
+	CCityView					mcPressedView;	//and what the area was of then.
 	bool						mbWind;			//The air's shown as arrows.
 	bool						mbCells;		//The fine cells' edges are shown.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
