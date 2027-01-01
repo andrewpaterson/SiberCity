@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define REACH_OFFICES		5
 #define REACH_BY_STAIR		3		//How deep the small rooms are where there's one big one.
 #define REACH_SHOPS			7
+#define REACH_CELLS			3		//A prison's, on the storeys that are all cells: each is small, and has a side on a corridor.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -94,6 +95,10 @@ bool CStoreyPlan::IsWideOpen(void) { return mePlan >= SP_OpenOffice; }
 //////////////////////////////////////////////////////////////////////////
 int32 CStoreyPlan::GetReach(void)
 {
+	if (mePlan == SP_Prison)
+	{
+		return REACH_CELLS;
+	}
 	if (IsOffices())
 	{
 		return IsWideOpen() ? REACH_BY_STAIR : REACH_OFFICES;

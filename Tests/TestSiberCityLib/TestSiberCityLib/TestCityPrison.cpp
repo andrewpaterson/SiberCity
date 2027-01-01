@@ -32,6 +32,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define PRISON_SHUT			(16 * 60 + 17)	//To visitors.
 #define PRISON_HELD			14
 #define PRISON_NEAR			240		//Minutes.
+#define PRISON_SMALL_CELL	9		//Game cells that one with a single bunk has at most.
 
 
 //How many of each thing that only a prison has there are.
@@ -140,7 +141,38 @@ static void TestPrisonWall(CCity* pcCity, size uiPrison, STestPrison* psPrison)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of a prop, of any design, stand in a room.
 //
+//////////////////////////////////////////////////////////////////////////
+static int32 CountInRoom(CCity* pcCity, size uiRoom, uint16 uiProp)
+{
+	SCityRoom*	psRoom;
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iCount;
+	int32		x;
+	int32		y;
+
+	psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
+	iCount = 0;
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			for (uiProps = (pcCity->GetRooms()->GetCell(x, y, psRoom->uiStorey)->uiRoom == uiRoom) ? pcCity->GetGrid()->GetProps(x, y, &psProp) : 0; uiProps > 0; uiProps--, psProp++)
+			{
+				iCount += ((GetPlainProp(psProp->uiProp) == uiProp) && (psProp->uiLevel == pcCity->GetGrid()->GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY)) ? 1 : 0;
+			}
+		}
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It has what a prison has to have.  Its cells are small, with a bunk each, but for those on the ground, which go as far back from the
+// corridor as the rooms beside them: a cell that's big is shared, and has a bunk for every five game cells of it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPrisonRooms(CCity* pcCity, size uiPrison)
@@ -148,13 +180,39 @@ static void TestPrisonRooms(CCity* pcCity, size uiPrison)
 	SCityRoom*	psRoom;
 	size		ui;
 	int32		aiKinds[RK_Max];
+	int32		iBunks;
+	int32		iSmall;			//Cells with one bunk,
+	int32		iShared;		//and with more.
+	int32		iBare;			//With none.
+	int32		iBigAlone;		//Big ones with one bunk.
+	int32		iBigUpstairs;	//Over the ground, where every storey is all cells.
 
 	memset(aiKinds, 0, sizeof(aiKinds));
+	iSmall = 0;
+	iShared = 0;
+	iBare = 0;
+	iBigAlone = 0;
+	iBigUpstairs = 0;
 	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui++)
 	{
 		psRoom = pcCity->GetRooms()->GetRoom(ui);
 		aiKinds[psRoom->uiKind] += (psRoom->uiLot == uiPrison) ? 1 : 0;
+		if ((psRoom->uiLot == uiPrison) && (psRoom->uiKind == RK_PrisonCell) && (psRoom->uiCells > 0))
+		{
+			iBunks = CountInRoom(pcCity, ui, PR_PrisonBunk);
+			iBare += (iBunks == 0) ? 1 : 0;
+			iSmall += (iBunks == 1) ? 1 : 0;
+			iShared += (iBunks > 1) ? 1 : 0;
+			iBigAlone += ((iBunks == 1) && (psRoom->uiCells > PRISON_SMALL_CELL)) ? 1 : 0;
+			iBigUpstairs += ((psRoom->uiStorey > 0) && (psRoom->uiCells > PRISON_SMALL_CELL)) ? 1 : 0;
+		}
 	}
+	gcLogger.Info2("Of the prison's cells ", IntToString(iSmall), " have one bunk and ", IntToString(iShared), " are shared; ", IntToString(iBigAlone), " big ones have only one, and ", IntToString(iBigUpstairs), " over the ground are big", NULL);
+	AssertInt(0, iBare);
+	AssertTrue(iShared > 0);
+	AssertTrue(iSmall > iShared);
+	AssertTrue(iBigAlone * 10 <= iShared);
+	AssertTrue(iBigUpstairs * 10 <= iSmall);
 	AssertTrue(aiKinds[RK_PrisonCell] >= PRISON_CELLS_LEAST);
 	AssertTrue(aiKinds[RK_Canteen] > 0);
 	AssertTrue(aiKinds[RK_Workshop] > 0);
