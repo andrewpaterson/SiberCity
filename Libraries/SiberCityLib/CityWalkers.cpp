@@ -363,6 +363,34 @@ void CCityWalkers::StandAt(uint16 uiWho, SInt32Vec3 sFeet, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They stand in the street at sFrom, with no leg of a route yet, for whoever gives them one that isn't looked for.
+//
+//////////////////////////////////////////////////////////////////////////
+SCityWalker* CCityWalkers::MakeReady(uint16 uiWho, SPlace sFrom, SPlace sGoal)
+{
+	SCityWalker*	psWalker;
+
+	Stop(uiWho);
+	psWalker = Get(uiWho);
+	psWalker->sFrom = sFrom;
+	psWalker->sGoal = sGoal;
+	psWalker->sPlace = GetPaths()->GetRoom()->GetSpot(GetPlaceCell(sFrom), psWalker->sKeep);
+	psWalker->uiWalked = 0;
+	psWalker->iHidden = 0;
+	psWalker->iStorey = 0;
+	psWalker->bGoingOn = false;
+	psWalker->bRunning = false;
+	psWalker->bStill = false;
+	psWalker->uiPaceMost = 0;
+	psWalker->uiRide = CITY_NONE;
+	psWalker->uiStep = 0;
+	AddWalking(uiWho);
+	return psWalker;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They set off when it's their turn to have a way found, in place of anywhere else they were going.  Whoever was walking until
 // now does it from just where they are, and not from the middle of the fine cell or the game cell that's in.
 //

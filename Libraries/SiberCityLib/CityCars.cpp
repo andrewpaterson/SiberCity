@@ -356,7 +356,8 @@ bool CCityCars::Buy(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever has it has another for each of them who goes far to work, or none does, and it's standing somewhere.  A taxi's for work.
+// Whoever has it has another for each of them who goes far to work, or none does, and it's standing somewhere.  A taxi's for work, and a visitor's is what they
+// go home in.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityCars::IsToSpare(uint16 uiVehicle)
@@ -364,7 +365,7 @@ bool CCityCars::IsToSpare(uint16 uiVehicle)
 	SOwnedVehicle*	psVehicle;
 
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
-	return (psVehicle->uiOwnerKind == VO_Household) && !mpcPeople->GetVehicles()->IsTaxi(psVehicle) && !mpcPeople->GetVehicles()->IsLent(psVehicle) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL) && (NumFarToGo(psVehicle->uiOwner, CAG_Teen) < mpcPeople->GetVehicles()->NumOf(psVehicle->uiOwner));
+	return (psVehicle->uiOwnerKind == VO_Household) && (mpcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiDwelling != BEHAVIOUR_NONE) && !mpcPeople->GetVehicles()->IsTaxi(psVehicle) && !mpcPeople->GetVehicles()->IsLent(psVehicle) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL) && (NumFarToGo(psVehicle->uiOwner, CAG_Teen) < mpcPeople->GetVehicles()->NumOf(psVehicle->uiOwner));
 }
 
 

@@ -38,6 +38,7 @@ struct SPlannedHousehold
 	uint16	uiDwelling;		//BEHAVIOUR_NONE for whoever only visits.
 	uint16	uiFirst;		//Its people are together, grown ones first.
 	uint8	uiPeople;
+	bool	bComesByCar;	//If it only visits.
 	bool	bPartners;		//The first two are.
 	bool	bFlatmates;		//They're no family.
 };
@@ -58,7 +59,7 @@ public:
 	void				Kill(void);
 
 	void				Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost);
-	void				AddVisitors(void);
+	void				AddVisitors(bool bTrains, size uiOutside);
 
 	size				NumPeople(void) const;
 	size				NumHouseholds(void) const;
@@ -68,6 +69,7 @@ public:
 protected:
 	void				AddHousehold(uint16 uiDwelling);
 	void				AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea);
+	void				AddVisitor(bool bByCar);
 	void				AddPerson(SPlannedHousehold* psHousehold, uint8 uiAge, bool bWoman);
 	bool				IsStudioForTwo(SHomeArea* psArea);
 };

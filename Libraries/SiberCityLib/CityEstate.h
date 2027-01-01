@@ -33,6 +33,7 @@ protected:
 	CCityBehaviour*	mpcPeople;	//The same as mpcWorld.
 
 public:
+	bool	FindOutside(uint16 uiDwelling, SPlace* psDest) override;
 	void	Init(CPersonWorld* pcWorld) override;
 
 	void	HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
@@ -44,7 +45,6 @@ protected:
 	void	HasLeft(uint16 uiWho, uint16 uiHeir) override;
 	void	NameDead(uint16 uiWho, SDead* psDead) override;
 	void	HasCome(uint16 uiWho, uint16 uiFirst) override;
-	bool	FindOutside(uint16 uiDwelling, SPlace* psDest) override;
 	uint16	FindCarless(uint16 uiHousehold);
 	void	SellCarLeft(uint16 uiVehicle, uint16 uiHousehold);
 	void	ForgetPlans(uint16 uiWho);

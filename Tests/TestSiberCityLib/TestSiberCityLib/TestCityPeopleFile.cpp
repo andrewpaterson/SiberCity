@@ -285,7 +285,7 @@ static Ptr<CCityBehaviour> MakePeople(SCityParts* psParts, uint16 uiMinute)
 
 	cPlan.Init();
 	cPlan.Make(psParts->pcHomes, psParts->pcCity->GetSeed(), TEST_PEOPLE_MOST);
-	cPlan.AddVisitors();
+	cPlan.AddVisitors(true, 0);
 	pPeople = OPNMalloc<CCityBehaviour>(TEST_SAVED_NAME, psParts, &cPlan, uiMinute);
 	cPlan.Kill();
 	return pPeople;

@@ -346,13 +346,17 @@ void CCityEstate::HasCome(uint16 uiWho, uint16 uiFirst)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest platform's stairs, where the trains to other cities stop too.
+// The nearest platform's stairs, where the trains to other cities stop too.  For whoever's here for the day by car it's where that is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityEstate::FindStation(uint16 uiWho, SPlace* psDest)
 {
 	SInt32Vec2	sFoot;
 
+	if (mpcPeople->GetVisitors()->FindCarHome(uiWho, psDest))
+	{
+		return true;
+	}
 	if ((mpcPeople->GetParts()->pcRoutes == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides() == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides()->GetStops()->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot) == CITY_NONE))
 	{
 		return false;

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "CitySimulation.h"
+#include "ParkingPlaces.h"
 #include "CardText.h"
 
 
@@ -72,10 +73,7 @@ void CCitySimulation::Init(CCity* pcCity, int32 iMinute, size uiPeopleMost, size
 	sParts.pcThreads = &mcThreads;
 	cPlan.Init();
 	cPlan.Make(&mcHomes, pcCity->GetSeed(), uiPeopleMost);
-	if (mcRides.GetStops()->FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE)
-	{
-		cPlan.AddVisitors();
-	}
+	cPlan.AddVisitors(mcRides.GetStops()->FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE, (mcTraffic.GetTrips()->Num() > 0) ? NumPlacesOutside(pcCity->GetGrid()) : 0);
 	pBehaviour = OPMalloc<CCityBehaviour>(&sParts, &cPlan, (uint16)miMinute);
 	cPlan.Kill();
 

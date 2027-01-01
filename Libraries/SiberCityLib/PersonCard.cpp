@@ -441,7 +441,7 @@ void CPersonCard::FindDoing(CCityBehaviour* pcPeople)
 
 	if (pcPeople->GetVisitors()->IsOut(uiWho))
 	{
-		cDoing.Add((pcPeople->GetVisitors()->Find(uiWho)->uiVisit == VS_Coming) ? "Coming into the city by train" : "Has gone home");
+		cDoing.Add((pcPeople->GetVisitors()->Find(uiWho)->uiVisit == VS_Coming) ? (pcPeople->GetVisitors()->HasCarHere(uiWho) ? "Coming into the city by car" : "Coming into the city by train") : "Has gone home");
 		return;
 	}
 	if (pcPeople->GetSteps()->IsFree(uiWho))
@@ -455,6 +455,10 @@ void CPersonCard::FindDoing(CCityBehaviour* pcPeople)
 	if (IsArrestTask(psWant->uiTask) && (psDoing->uiStep > 0) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
 	{
 		szPhrase = IsBoundForPrison(pcPeople, psWant->sReason.uiWho) ? "Taking ~ to prison" : "Taking ~ to the cells";
+	}
+	if ((psWant->uiTask == PTA_TakeTrain) && pcPeople->GetVisitors()->HasCarHere(uiWho))
+	{
+		szPhrase = "Going home by car";
 	}
 	if (szPhrase != NULL)
 	{

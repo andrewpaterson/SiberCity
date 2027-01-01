@@ -246,6 +246,9 @@ B. Buses and trains as a service
     - For newcomers: a household with no home is possible now, and whoever's given one stops being a visitor.
     - The busiest street takes 4.2 ms to draw and the docks 1.2, against 4.3 and 1.1 for the city as it was after step 7,
       timed at the same moment on a busy computer.
+    - Since 2027-01-01 others come by car (CityVisitors.cpp, PARKING_OUTSIDE). They drive in by a road, park near a shop
+      that sells something to take home, and drive out again. About 60 do on a day of the week. From eight to eight 59 cars
+      are on the streets at once, and were 38, and the traffic's 1.5 in 100 slower.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
     dodgers.
     - Built 2026-12-29 (CityRegulars.cpp, StationBuskers.cpp, CityFares.cpp). Whoever's very tired may fall asleep on a bus

@@ -81,13 +81,27 @@ void CWalkerDriving::DriveInstead(SCityWalker* psWalker)
 	if (mpcWalkers->GetDrives()->Choose(mpcWalkers->GetWho(psWalker), sFrom, sTo, Lesser(iTicks, GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS * 2), &sChosen))
 	{
 		psWalker->asRoute.RemoveRange(uiFirst, uiEnd);
-		mpcWalkers->GetRoutes()->InsertDrive(&psWalker->asRoute, uiFirst, sFrom, sTo, mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(sChosen.uiFrom)->sCell, mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(sChosen.uiTo)->sCell);
-		psLeg = psWalker->asRoute.Get(uiFirst + 1);
-		psLeg->uiLine = sChosen.uiVehicle;
-		psLeg->uiCall = sChosen.uiFrom;
-		psLeg->uiCallTo = sChosen.uiTo;
+		AddDrive(psWalker, uiFirst, sFrom, sTo, &sChosen);
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On foot to what they've chosen, in it, and on foot from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerDriving::AddDrive(SCityWalker* psWalker, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SDriveChosen* psChosen)
+{
+	SRouteLeg*	psLeg;
+
+	mpcWalkers->GetRoutes()->InsertDrive(&psWalker->asRoute, uiAt, sFrom, sTo, GetFoot(psChosen->uiFrom), GetFoot(psChosen->uiTo));
+	psLeg = psWalker->asRoute.Get(uiAt + 1);
+	psLeg->uiLine = psChosen->uiVehicle;
+	psLeg->uiCall = psChosen->uiFrom;
+	psLeg->uiCallTo = psChosen->uiTo;
+}
+SInt32Vec2 CWalkerDriving::GetFoot(uint16 uiPlace) { return mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -190,7 +204,7 @@ void CWalkerDriving::GetIn(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One after another, once it stands where it was driven to and its door's open.
+// One after another, once it stands where it was driven to and its door's open.  Whoever leaves the city doesn't.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWalkerDriving::GetOut(SCityWalker* psWalker)
@@ -200,7 +214,7 @@ void CWalkerDriving::GetOut(SCityWalker* psWalker)
 	bool		bDoors;
 
 	psLeg = psWalker->GetLeg();
-	if (!mpcWalkers->GetDrives()->IsThere(psLeg->uiLine))
+	if (!mpcWalkers->GetDrives()->IsThere(psLeg->uiLine) || psWalker->bLeaves)
 	{
 		return;
 	}
@@ -301,7 +315,10 @@ void CWalkerDriving::Drive(SCityWalker* psWalker)
 	psLeg = psWalker->GetLeg();
 	if ((psWalker->uiLeg != WK_FromVehicle) && !mpcWalkers->GetDrives()->IsRider(psLeg->uiLine, mpcWalkers->GetWho(psWalker)))
 	{
-		GoWithoutIt(psWalker);
+		if (!mpcWalkers->GetDrives()->GetWays()->GetEnd(psLeg->uiCall)->bOutside)		//Or else they never came into the city.
+		{
+			GoWithoutIt(psWalker);
+		}
 		return;
 	}
 	switch (psWalker->uiLeg)
@@ -428,6 +445,52 @@ void CWalkerDriving::GoElsewhere(uint16 uiWho, uint16 uiPlace)
 	psLeg->sTo = GetStreetPlace(mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell);
 	psWalker->asRoute.Get(psWalker->uiRoute + 1)->sFrom = psLeg->sTo;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody from outside the city is on their way into it, to somewhere that they walk to from where it's parked.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerDriving::ComeIn(uint16 uiWho, SDriveChosen* psChosen, SInt32Vec2 sGoal)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = mpcWalkers->MakeReady(uiWho, GetStreetPlace(GetFoot(psChosen->uiFrom)), GetStreetPlace(sGoal));
+	AddDrive(psWalker, 0, GetFoot(psChosen->uiFrom), sGoal, psChosen);
+	mpcWalkers->GetDrives()->Take(uiWho, psChosen);
+	mpcWalkers->GetDrives()->GetIn(psChosen->uiVehicle, uiWho);
+	psWalker->uiRoute = 1;
+	psWalker->uiBack = BU_None;
+	psWalker->bStowed = false;
+	psWalker->uiLeg = WK_Driving;
+}
+bool CWalkerDriving::HasGotOut(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = mpcWalkers->Get(uiWho);
+	return mpcWalkers->IsWalking(uiWho) && (psWalker->uiRoute > 0) && (psWalker->asRoute.Get(psWalker->uiRoute - 1)->uiKind == RL_Drive);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From where they are to it, and out of the city.  They stay in it until they're stopped, which is once HasLeftCity's so.  If it doesn't get on to the
+// road they get out again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerDriving::LeaveCity(uint16 uiWho, SDriveChosen* psChosen, SInt32Vec2 sFrom)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = mpcWalkers->MakeReady(uiWho, GetStreetPlace(sFrom), GetStreetPlace(GetFoot(psChosen->uiTo)));
+	AddDrive(psWalker, 0, sFrom, GetFoot(psChosen->uiTo), psChosen);
+	mpcWalkers->GetDrives()->Take(uiWho, psChosen);
+	psWalker->bLeaves = true;
+	mpcWalkers->StartLeg(psWalker, 0);
+}
+bool CWalkerDriving::HasLeftCity(uint16 uiWho) { return IsInVehicle(uiWho) && mpcWalkers->Get(uiWho)->bLeaves && mpcWalkers->GetDrives()->IsThere(mpcWalkers->Get(uiWho)->GetLeg()->uiLine); }
 
 
 //////////////////////////////////////////////////////////////////////////

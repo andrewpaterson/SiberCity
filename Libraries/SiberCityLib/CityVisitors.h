@@ -33,9 +33,9 @@ class CFileWriter;
 enum EVisit
 {
 	VS_Away,
-	VS_Coming,		//On a train, or on their way down from the platform.
+	VS_Coming,		//On a train, or on their way down from the platform, or driving.
 	VS_Here,
-	VS_Leaving,		//Until the train that they're on is out of the city.
+	VS_Leaving,		//Until the train that they're on is out of the city, or their car.
 };
 
 
@@ -45,16 +45,17 @@ struct SCityVisitor
 	uint16	uiVisited;	//The day that they last came.
 	uint16	uiFrom;		//The minutes of the day that they come at,
 	uint16	uiUntil;	//and that they set out for home at.
+	uint16	uiOutside;	//Where their car is while they're away, or BEHAVIOUR_NONE if they come by train.
 	uint8	uiVisit;	//EVisit.
 	uint8	uiPresents;	//How many more they'd still buy to take home,
 	uint8	uiShopsAt;	//and the quarter of an hour of the day that they next look for one at.
-	uint8	uiPad;
+	bool	bByCar;		//They're to have a car.
 };
 
 
-//Those who come into the city by train for the day.  They're people like any other, with needs and with money to spend, but have no
+//Those who come into the city by train or by car for the day.  They're people like any other, with needs and with money to spend, but have no
 //home and no work here, and while they're away nothing happens to them.  They come in on a train that's seen, and leave on one, with the presents
-//that they've bought.
+//that they've bought.  Or they drive in by a road, park near a shop, and drive out again from wherever their car is by then.
 //
 //Whoever's given a home here is a visitor no longer, wherever they are at the time.
 class CCityVisitors
@@ -71,7 +72,8 @@ public:
 	bool			Read(CFileReader* pcFile);
 
 	void			Make(CCityBehaviour* pcPeople, CCityRides* pcRides);
-	void			Add(uint16 uiWho);
+	void			Add(uint16 uiWho, bool bByCar);
+	void			AddCars(void);
 	void			Begin(void);
 	void			GoOn(void);
 	void			Tick(void);
@@ -83,6 +85,8 @@ public:
 	size			NumHere(void);
 	bool			IsTimeToShop(SCityVisitor* psVisitor);
 	uint8			ChoosePresent(SCityVisitor* psVisitor);
+	bool			HasCarHere(uint16 uiWho);
+	bool			FindCarHome(uint16 uiWho, SPlace* psDest);
 
 protected:
 	int32			GetToSpend(uint16 uiWho);
@@ -92,9 +96,18 @@ protected:
 	uint16			FindPlatform(SCityVisitor* psVisitor);
 	SPlace			GetAway(uint16 uiPlatform);
 	void			Arrive(SCityVisitor* psVisitor);
+	uint16			GetCar(SCityVisitor* psVisitor);
+	bool			HasCarOutside(SCityVisitor* psVisitor);
+	bool			FindShop(SInt32Vec2 sNear, SInt32Vec2* psDest);
+	bool			FindParking(SCityVisitor* psVisitor, SInt32Vec2* psShop, uint16* puiTo);
+	void			SetBase(SCityVisitor* psVisitor, SInt32Vec2 sCell);
+	bool			BeginByCar(SCityVisitor* psVisitor);
+	void			DriveIn(SCityVisitor* psVisitor);
+	void			GetThere(SCityVisitor* psVisitor);
+	bool			DriveHome(SCityVisitor* psVisitor);
 	void			ComeIn(SCityVisitor* psVisitor);
 	void			GoAway(SCityVisitor* psVisitor);
-	void			TakeTrain(SCityVisitor* psVisitor);
+	void			GoHome(SCityVisitor* psVisitor);
 	void			SetMoney(uint16 uiWho, int32 iMoney);
 };
 

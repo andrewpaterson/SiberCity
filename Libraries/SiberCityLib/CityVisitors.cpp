@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRides.h"
 #include "CityVisitors.h"
 #include "Valuables.h"
+#include "VehicleColours.h"
+#include "WayRooms.h"
 
 
 #define VISITOR_TICKS		5				//Between looks at who's to leave.
@@ -47,6 +49,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOP_QUARTER		15				//Minutes.
 #define SHOP_SOONEST		2				//Quarters of an hour from one shop to the next at least,
 #define SHOP_LATEST			6				//and at most.
+#define DRIVE_IN_TICKS		150				//Between looks at whether somebody drives in, as it takes a while to find them somewhere to park,
+#define DRIVE_IN_TRIES		24				//and how many free places are looked at for that,
+#define DRIVE_IN_PARKS		40				//with a shop that's no more game cells from one.
+#define VISITORS_SALOON		25				//Of 100 cars, how many are those that the rich have.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -91,7 +97,7 @@ void CCityVisitors::Make(CCityBehaviour* pcPeople, CCityRides* pcRides)
 // The hours that they keep are theirs.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityVisitors::Add(uint16 uiWho)
+void CCityVisitors::Add(uint16 uiWho, bool bByCar)
 {
 	SCityVisitor	sVisitor;
 	uint32			uiHash;
@@ -102,10 +108,46 @@ void CCityVisitors::Add(uint16 uiWho)
 	sVisitor.uiFrom = (uint16)(VISIT_FIRST + uiHash % (VISIT_LAST - VISIT_FIRST));
 	sVisitor.uiUntil = (uint16)(LEAVE_FIRST + (uiHash >> 12) % (LEAVE_LAST - LEAVE_FIRST));
 	sVisitor.uiVisit = VS_Away;
+	sVisitor.uiOutside = BEHAVIOUR_NONE;
+	sVisitor.bByCar = bByCar;
 	masVisitors.Add(&sVisitor);
 	mpcPeople->GetCreature(uiWho)->sHome = GetAway(FindPlatform(&sVisitor));
 	mpcPeople->SetPlace(uiWho, mpcPeople->GetCreature(uiWho)->sHome);
 	SetMoney(uiWho, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once everybody else has theirs.  Each is at one of the places outside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityVisitors::AddCars(void)
+{
+	COwnedVehicles*	pcVehicles;
+	SCityVisitor*	psVisitor;
+	uint32			uiHash;
+	uint16			uiPlace;
+	size			ui;
+	bool			bSaloon;
+
+	pcVehicles = mpcPeople->GetVehicles();
+	uiPlace = 0;
+	for (ui = 0; ui < masVisitors.NumElements(); ui++)
+	{
+		psVisitor = masVisitors.Get(ui);
+		for (; psVisitor->bByCar && (uiPlace < pcVehicles->NumPlaces()) && !pcVehicles->IsFree(uiPlace, PARKING_OUTSIDE); uiPlace++)
+		{
+		}
+		if (!psVisitor->bByCar || (uiPlace == pcVehicles->NumPlaces()))
+		{
+			continue;
+		}
+		uiHash = HashMix32(mpcPeople->GetSeed() * 353 + psVisitor->uiWho);
+		bSaloon = uiHash % 100 < VISITORS_SALOON;
+		psVisitor->uiOutside = uiPlace;
+		pcVehicles->Add(uiPlace, bSaloon ? (uint8)VK_Saloon : (uint8)VK_Car, VO_Household, mpcPeople->GetPerson(psVisitor->uiWho)->uiHousehold, PickVehicleColour(bSaloon ? (uint8)VK_Saloon : (uint8)VK_Car, (int32)((uiHash >> 8) % (bSaloon ? PARKED_COLOURS : CARS_COLOURS))));
+	}
 }
 
 
@@ -369,7 +411,167 @@ void CCityVisitors::TakePresentsHome(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever would have come by now is about already, not far from their station.
+// Their car if they come in one, or BEHAVIOUR_NONE, and whether it's outside the city with nobody on their way in it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityVisitors::GetCar(SCityVisitor* psVisitor) { return (psVisitor->uiOutside != BEHAVIOUR_NONE) ? mpcPeople->GetVehicles()->GetCarOf(mpcPeople->GetPerson(psVisitor->uiWho)->uiHousehold) : (uint16)BEHAVIOUR_NONE; }
+bool CCityVisitors::HasCarOutside(SCityVisitor* psVisitor)
+{
+	uint16	uiVehicle;
+
+	uiVehicle = GetCar(psVisitor);
+	return (uiVehicle != BEHAVIOUR_NONE) && mpcPeople->GetVehicles()->IsOutside(mpcPeople->GetVehicles()->Get(uiVehicle)) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've come in a car that they can go home in, or are in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::HasCarHere(uint16 uiWho)
+{
+	SCityVisitor*	psVisitor;
+	uint16			uiVehicle;
+
+	psVisitor = Find(uiWho);
+	uiVehicle = (psVisitor != NULL) ? GetCar(psVisitor) : (uint16)BEHAVIOUR_NONE;
+	if (uiVehicle == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	return mpcPeople->GetDrives()->IsRider(uiVehicle, uiWho) || (!HasCarOutside(psVisitor) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None) && mpcPeople->GetDrives()->MayDrive(uiWho, uiVehicle));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they get into it to go home, if the roads go out of the city from there.  False if they haven't any here.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::FindCarHome(uint16 uiWho, SPlace* psDest)
+{
+	CDriveWays*	pcWays;
+	uint16		uiPlace;
+
+	pcWays = mpcPeople->GetDrives()->GetWays();
+	if ((pcWays == NULL) || !HasCarHere(uiWho))
+	{
+		return false;
+	}
+	uiPlace = mpcPeople->GetVehicles()->Get(GetCar(Find(uiWho)))->uiPlace;
+	*psDest = GetStreetPlace(pcWays->GetFeet()->Get(uiPlace)->sCell);
+	return pcWays->IsReached(uiPlace) && (pcWays->GetRoutes()->GetTicks(uiPlace, Find(uiWho)->uiOutside) != INT32_MAX);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The street door of the shop that's nearest to a game cell of the streets, of those that sell something to take home.  False if there's none within DRIVE_IN_PARKS of it,
+// or it's a long way round.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::FindShop(SInt32Vec2 sNear, SInt32Vec2* psDest)
+{
+	SPlace	sDoor;
+	uint16	uiArea;
+	int32	iFar;
+	int32	iNearest;
+
+	iNearest = DRIVE_IN_PARKS + 1;
+	for (uiArea = 0; uiArea < mpcPeople->GetParts()->pcHomes->NumAreas(); uiArea++)
+	{
+		if ((mpcPeople->GetArea(uiArea)->uiKind != HK_Shop) || (mpcPeople->GetBelongings()->GetSoldAt(uiArea) == 0) || !mpcPeople->GetEstate()->FindOutside(uiArea, &sDoor))
+		{
+			continue;
+		}
+		iFar = GetCellsApart(sNear, GetPlaceCell(sDoor));
+		if (iFar < iNearest)
+		{
+			iNearest = iFar;
+			*psDest = GetPlaceCell(sDoor);
+		}
+	}
+	return (iNearest <= DRIVE_IN_PARKS) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sNear, *psDest, DRIVE_IN_PARKS * 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere to park near a shop that they can drive to with time for a visit, and home again from.  Most shops have nowhere, so it's the place that's
+// looked for first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::FindParking(SCityVisitor* psVisitor, SInt32Vec2* psShop, uint16* puiTo)
+{
+	COwnedVehicles*	pcVehicles;
+	CDriveWays*		pcWays;
+	uint16			uiPlaces;
+	uint16			ui;
+	int32			iTries;
+	int32			iTicks;
+
+	pcVehicles = mpcPeople->GetVehicles();
+	pcWays = mpcPeople->GetDrives()->GetWays();
+	uiPlaces = (uint16)((pcWays != NULL) ? pcVehicles->NumOffRoads() : 0);
+	*puiTo = (uint16)(HashMix32(mpcPeople->GetSeed() * 359 + psVisitor->uiWho * 5u + mpcPeople->GetMinuteOfAll() * 7919u) % Greater(uiPlaces, 1));
+	iTries = 0;
+	for (ui = 0; (ui < uiPlaces) && (iTries < DRIVE_IN_TRIES); ui++)
+	{
+		*puiTo = (uint16)((*puiTo + 1) % uiPlaces);
+		if (!pcVehicles->IsFree(*puiTo))
+		{
+			continue;
+		}
+		iTries++;
+		if (!FindShop(pcWays->GetFeet()->Get(*puiTo)->sCell, psShop))
+		{
+			continue;
+		}
+		iTicks = pcWays->GetRoutes()->GetTicks(psVisitor->uiOutside, *puiTo);
+		if ((iTicks != INT32_MAX) && (mpcPeople->muiMinute + DRIVE_LONGER(iTicks) / TICKS_IN_MINUTE + VISIT_LEAST <= psVisitor->uiUntil) && (pcWays->GetRoutes()->GetTicks(*puiTo, psVisitor->uiOutside) != INT32_MAX))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever comes by car keeps near the shop that they came for, as the others do near their station: it's their home for the day.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityVisitors::SetBase(SCityVisitor* psVisitor, SInt32Vec2 sCell) { mpcPeople->GetCreature(psVisitor->uiWho)->sHome = MakeCellPlace(sCell, CITY_PLACE_INSIDE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They've just parked when it begins.  False if they aren't here.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::BeginByCar(SCityVisitor* psVisitor)
+{
+	SInt32Vec2	sShop;
+	uint16		uiTo;
+
+	if (!HasCarOutside(psVisitor) || !FindParking(psVisitor, &sShop, &uiTo))
+	{
+		return false;
+	}
+	mpcPeople->GetVehicles()->MoveTo(GetCar(psVisitor), uiTo);
+	Arrive(psVisitor);
+	psVisitor->uiVisit = VS_Here;
+	SetBase(psVisitor, sShop);
+	mpcPeople->SetPlace(psVisitor->uiWho, GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(uiTo)->sCell));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever would have come by now is about already, not far from their station or their car.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityVisitors::Begin(void)
@@ -384,8 +586,8 @@ void CCityVisitors::Begin(void)
 	for (ui = 0; ui < masVisitors.NumElements(); ui++)
 	{
 		psVisitor = masVisitors.Get(ui);
-		uiPlatform = FindPlatform(psVisitor);
-		if ((uiPlatform == CITY_NONE) || !IsVisiting(psVisitor))
+		uiPlatform = (psVisitor->uiOutside == BEHAVIOUR_NONE) ? FindPlatform(psVisitor) : (uint16)CITY_NONE;
+		if (!IsVisiting(psVisitor) || BeginByCar(psVisitor) || (uiPlatform == CITY_NONE))
 		{
 			continue;
 		}
@@ -410,7 +612,7 @@ void CCityVisitors::Begin(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // After it was saved, which nobody's ride is.  Whoever was on their way in comes with the next train, and whoever was on their way out is still
-// at the station.
+// at the station.  Whoever was driving in hasn't set out yet, and whoever was driving out is away.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityVisitors::GoOn(void)
@@ -421,8 +623,16 @@ void CCityVisitors::GoOn(void)
 	for (ui = 0; ui < masVisitors.NumElements(); ui++)
 	{
 		psVisitor = masVisitors.Get(ui);
+		if ((psVisitor->uiVisit == VS_Leaving) && HasCarOutside(psVisitor))
+		{
+			GoAway(psVisitor);
+		}
 		if (psVisitor->uiVisit == VS_Coming)
 		{
+			if (GetCar(psVisitor) != BEHAVIOUR_NONE)
+			{
+				mpcPeople->GetVehicles()->MoveTo(GetCar(psVisitor), psVisitor->uiOutside);
+			}
 			SetMoney(psVisitor->uiWho, 0);
 			psVisitor->uiVisit = VS_Away;
 			psVisitor->uiVisited = 0;
@@ -443,12 +653,12 @@ void CCityVisitors::Tick(void)
 	bool			bComesIn;
 	bool			bLooks;
 
-	if (masVisitors.IsEmpty() || (mpcRides == NULL))
+	if (masVisitors.IsEmpty())
 	{
 		return;
 	}
 	bLooks = mpcPeople->GetTicks() % VISITOR_TICKS == 0;
-	bComesIn = (mpcRides->GetVehicles()->FindComingIn(mpcRides->GetFirstTrainLine()) != CITY_NONE) || (mpcRides->GetVehicles()->FindComingIn((uint16)(mpcRides->GetFirstTrainLine() + 1)) != CITY_NONE);
+	bComesIn = (mpcRides != NULL) && ((mpcRides->GetVehicles()->FindComingIn(mpcRides->GetFirstTrainLine()) != CITY_NONE) || (mpcRides->GetVehicles()->FindComingIn((uint16)(mpcRides->GetFirstTrainLine() + 1)) != CITY_NONE));
 	for (ui = 0; (bLooks || bComesIn) && (ui < masVisitors.NumElements()); ui++)
 	{
 		psVisitor = masVisitors.Get(ui);
@@ -459,19 +669,23 @@ void CCityVisitors::Tick(void)
 		switch (psVisitor->uiVisit)
 		{
 		case VS_Away:
-			if (bComesIn)
+			if (HasCarOutside(psVisitor))
+			{
+				DriveIn(psVisitor);
+			}
+			else if (bComesIn)
 			{
 				ComeIn(psVisitor);
 			}
 			break;
 		case VS_Coming:
-			psVisitor->uiVisit = (uint8)(mpcPeople->GetWalkers()->IsWalking(psVisitor->uiWho) ? VS_Coming : VS_Here);
+			GetThere(psVisitor);
 			break;
 		case VS_Here:
 			psVisitor->uiVisit = (uint8)(((mpcPeople->muiMinute >= psVisitor->uiUntil) || (mpcPeople->GetDay() != psVisitor->uiVisited)) ? VS_Leaving : VS_Here);
 			break;
 		default:
-			TakeTrain(psVisitor);
+			GoHome(psVisitor);
 			break;
 		}
 	}
@@ -504,10 +718,87 @@ void CCityVisitors::ComeIn(SCityVisitor* psVisitor)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Up to the platform once they're at the foot of its stairs, unless there's no train any more tonight, and away once their train is.
+// By the road that their car's at the end of, if it's a time that they come at and there's somewhere to park.  They've a present to buy first of all.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
+void CCityVisitors::DriveIn(SCityVisitor* psVisitor)
+{
+	SDriveChosen	sChosen;
+	SInt32Vec2		sShop;
+
+	sChosen.uiVehicle = GetCar(psVisitor);
+	if (((mpcPeople->GetTicks() / VISITOR_TICKS + psVisitor->uiWho) % (DRIVE_IN_TICKS / VISITOR_TICKS) != 0) || (mpcPeople->GetTicks() % VISITOR_TICKS != 0) || !IsVisiting(psVisitor))
+	{
+		return;
+	}
+	if (!mpcPeople->GetDrives()->MayDrive(psVisitor->uiWho, sChosen.uiVehicle) || !FindParking(psVisitor, &sShop, &sChosen.uiTo))
+	{
+		return;
+	}
+	sChosen.uiFrom = psVisitor->uiOutside;
+	mpcPeople->GetWalkers()->GetDriving()->ComeIn(psVisitor->uiWho, &sChosen, sShop);
+	Arrive(psVisitor);
+	psVisitor->uiPresents = (uint8)Greater(psVisitor->uiPresents, 1);
+	psVisitor->uiShopsAt = (uint8)(mpcPeople->muiMinute / SHOP_QUARTER);
+	psVisitor->uiVisit = VS_Coming;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're here once they've come down from the platform, or are on the pavement by their car, and from there they go wherever they like.  If there never
+// was room on the road for it they're still at home, and don't come that day.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityVisitors::GetThere(SCityVisitor* psVisitor)
+{
+	uint16	uiWho;
+
+	uiWho = psVisitor->uiWho;
+	if (HasCarOutside(psVisitor))
+	{
+		GoAway(psVisitor);
+		return;
+	}
+	if (mpcPeople->GetWalkers()->GetDriving()->HasGotOut(uiWho) && !mpcPeople->GetWalkers()->IsBetween(uiWho) && mpcPeople->GetStanding()->CanStand(mpcPeople->GetWalkers()->GetPlace(uiWho)))
+	{
+		mpcPeople->SetPlace(uiWho, mpcPeople->GetWalkers()->GetPlace(uiWho));
+		SetBase(psVisitor, GetPlaceCell(mpcPeople->GetWalkers()->Get(uiWho)->sGoal));
+		mpcPeople->GetWalkers()->Stop(uiWho);
+	}
+	psVisitor->uiVisit = (uint8)(mpcPeople->GetWalkers()->IsWalking(uiWho) ? VS_Coming : VS_Here);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In their car, if it's here.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::DriveHome(SCityVisitor* psVisitor)
+{
+	SDriveChosen	sChosen;
+	SPlace			sCar;
+
+	if (!FindCarHome(psVisitor->uiWho, &sCar))
+	{
+		return false;
+	}
+	sChosen.uiVehicle = GetCar(psVisitor);
+	sChosen.uiFrom = mpcPeople->GetVehicles()->Get(sChosen.uiVehicle)->uiPlace;
+	sChosen.uiTo = psVisitor->uiOutside;
+	mpcPeople->GetWalkers()->GetDriving()->LeaveCity(psVisitor->uiWho, &sChosen, GetPlaceCell(mpcPeople->GetPlace(psVisitor->uiWho)));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Into their car, or up to the platform once they're at the foot of its stairs, unless there's no train any more tonight, and away once their train or
+// their car is.  Whoever finds that their car's gone sets out again, for the station.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityVisitors::GoHome(SCityVisitor* psVisitor)
 {
 	const STaskStep*	psStep;
 	SInt32Vec2			sFoot;
@@ -516,7 +807,7 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 	uint16				uiLine;
 
 	uiWho = psVisitor->uiWho;
-	if (mpcPeople->GetWalkers()->GetRiding()->HasLeftCity(uiWho))
+	if (mpcPeople->GetWalkers()->GetRiding()->HasLeftCity(uiWho) || mpcPeople->GetWalkers()->GetDriving()->HasLeftCity(uiWho))
 	{
 		GoAway(psVisitor);
 		return;
@@ -531,11 +822,16 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 		return;
 	}
 	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
-	if ((psStep == NULL) || (psStep->uiAct != TA_Do))
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || DriveHome(psVisitor) || (mpcRides == NULL))
 	{
 		return;
 	}
 	uiPlatform = mpcRides->GetStops()->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot);
+	if ((uiPlatform == CITY_NONE) || (GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(uiWho)), sFoot) > VISITORS_ABOUT))
+	{
+		mpcPeople->GetSteps()->Get(uiWho)->Init();
+		return;
+	}
 	uiLine = mpcRides->GetPlatformLine(uiPlatform);
 	if (!mpcRides->IsOver(uiLine, mpcRides->FindCall(uiLine, uiPlatform), mpcRides->FindCall(uiLine, uiPlatform)))
 	{

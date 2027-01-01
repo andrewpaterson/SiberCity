@@ -171,11 +171,13 @@ public:
 	bool				KnockAtDoor(SCityWalker* psWalker);
 	void				Face(SCityWalker* psWalker);
 	bool				IsCellShown(SInt32Vec2 sCell);
+	void				StartLeg(SCityWalker* psWalker, uint16 uiRoute);
 	void				NextLeg(SCityWalker* psWalker);
 	int32				Step(SCityWalker* psWalker, int32 iPace);
 	void				Settle(SCityWalker* psWalker);
 	void				SetSide(SCityWalker* psWalker, uint8 uiSide);
 	void				AddWalking(uint16 uiWho);
+	SCityWalker*		MakeReady(uint16 uiWho, SPlace sFrom, SPlace sGoal);
 	void				FaceSquare(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	bool				IsHastening(SCityWalker* psWalker);
 	void				TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell, CArrayTemplate<SInt32Vec2>* pasWay);
@@ -198,7 +200,6 @@ protected:
 	bool			FindOffStair(SCityWalker* psWalker, SPlace* psDest);
 	bool			FindOffStairFrom(SCityWalker* psWalker, int32 iFrom, int32 iWay, SPlace* psDest);
 	bool			IsGoingOn(SCityWalker* psWalker);
-	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
 	int32			GetHiddenTicks(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
 	void			Hide(SCityWalker* psWalker, int32 iTicks);

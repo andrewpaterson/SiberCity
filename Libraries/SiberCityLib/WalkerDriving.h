@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 class CCityWalkers;
 struct SCityWalker;
+struct SDriveChosen;
 
 
 //Whoever goes by car or on a scooter: the walk to it, getting in, being driven and getting out again.
@@ -48,8 +49,14 @@ public:
 	bool	IsInVehicle(uint16 uiWho);
 	bool	GetGoal(uint16 uiWho, SInt32Vec2* psDest);
 	void	GoElsewhere(uint16 uiWho, uint16 uiPlace);
+	void	ComeIn(uint16 uiWho, SDriveChosen* psChosen, SInt32Vec2 sGoal);
+	bool	HasGotOut(uint16 uiWho);
+	void	LeaveCity(uint16 uiWho, SDriveChosen* psChosen, SInt32Vec2 sFrom);
+	bool	HasLeftCity(uint16 uiWho);
 
 protected:
+	void	AddDrive(SCityWalker* psWalker, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SDriveChosen* psChosen);
+	SInt32Vec2	GetFoot(uint16 uiPlace);
 	void	TurnTo(SCityWalker* psWalker, uint16 uiPlace);
 	void	GoWithoutIt(SCityWalker* psWalker);
 	void	GetIn(SCityWalker* psWalker);

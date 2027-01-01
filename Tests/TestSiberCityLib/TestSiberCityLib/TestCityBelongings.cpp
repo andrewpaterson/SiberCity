@@ -421,6 +421,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	int32					iTaxis;
 	int32					iHomes;
 	int32					iScooters;
+	int32					iVisitors;
 	uint8					uiFor;
 
 	pcVehicles = pcPeople->GetVehicles();
@@ -429,10 +430,17 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	memset(aiOwners, 0, sizeof(aiOwners));
 	iTaxis = 0;
 	iScooters = 0;
+	iVisitors = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
 		psVehicle = pcVehicles->Get(ui);
+		if ((psVehicle->uiOwnerKind == VO_Household) && (pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiDwelling == BEHAVIOUR_NONE))
+		{
+			iWrong += (pcPeople->GetVisitors()->Find(pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiFirst) == NULL) ? 1 : 0;
+			iVisitors++;		//TestCityVisitors has theirs.
+			continue;
+		}
 		aiOwners[psVehicle->uiOwnerKind]++;
 		psPlace = pcVehicles->GetPlace(psVehicle->uiPlace);
 		iWrong += ((*auiParked.Get(psVehicle->uiPlace))++ != 0) ? 1 : 0;
@@ -483,6 +491,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	AssertInt(0, iWrong);
 	AssertTrue(aiOwners[VO_Work] > 0);
 	AssertTrue(aiOwners[VO_City] > 0);
+	AssertTrue(iVisitors > 0);
 	AssertTrue(iWithHomeAndCar * 3 > iWithHome);
 	AssertTrue((aiOwners[VO_Household] - iScooters) * 6 > iHomes);
 	AssertTrue((aiOwners[VO_Household] - iScooters - iTaxis) * 4 <= iHomes);

@@ -347,7 +347,6 @@ SCityWalker* CWalkerRiding::StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPl
 	SRouteLeg		sLeg;
 	CCityRides*		pcRides;
 
-	mpcWalkers->Stop(uiWho);
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
 	memset(&sLeg, 0, sizeof(SRouteLeg));
 	sLeg.uiKind = RL_Ride;
@@ -357,22 +356,9 @@ SCityWalker* CWalkerRiding::StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPl
 	sLeg.uiLine = pcRides->GetPlatformLine(uiPlatform);
 	sLeg.uiCall = pcRides->FindCall(sLeg.uiLine, uiPlatform);
 	sLeg.uiCallTo = sLeg.uiCall;
-	psWalker = mpcWalkers->Get(uiWho);
-	psWalker->sFrom = sFoot;
-	psWalker->sGoal = sFoot;
-	psWalker->sPlace = mpcWalkers->GetPaths()->GetRoom()->GetSpot(GetPlaceCell(sFoot), psWalker->sKeep);
-	psWalker->uiWalked = 0;
-	psWalker->iHidden = 0;
-	psWalker->iStorey = 0;
-	psWalker->bGoingOn = false;
-	psWalker->bRunning = false;
-	psWalker->bStill = false;
-	psWalker->uiPaceMost = 0;
-	psWalker->uiRide = CITY_NONE;
-	psWalker->uiStep = 0;
+	psWalker = mpcWalkers->MakeReady(uiWho, sFoot, sFoot);
 	psWalker->uiLeg = WK_AtStop;
 	psWalker->asRoute.Add(&sLeg);
-	mpcWalkers->AddWalking(uiWho);
 	return psWalker;
 }
 

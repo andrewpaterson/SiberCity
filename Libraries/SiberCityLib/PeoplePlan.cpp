@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PEOPLE_TO_A_VISITOR	60		//Who live in the city.
+#define PEOPLE_TO_A_DRIVER	50		//The same for those who come by car, if there are as many places outside the city for them.
 #define VISITORS_OLD			20		//Of 100.
 
 
@@ -92,25 +93,37 @@ void CPeoplePlan::Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Some for so many who live there, each by themselves.  None for a handful of people.
+// Some for so many who live there, each by themselves: first those who come by train, if there are any, and then those who come by car, one at
+// most for each of uiOutside.  None for a handful of people.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPeoplePlan::AddVisitors(void)
+void CPeoplePlan::AddVisitors(bool bTrains, size uiOutside)
+{
+	int32	iPeople;
+	int32	iByTrain;
+	int32	iByCar;
+	int32	i;
+
+	iPeople = (int32)NumPeople();
+	iByTrain = bTrains ? Lesser(iPeople / PEOPLE_TO_A_VISITOR, BEHAVIOUR_NONE - 1 - iPeople) : 0;
+	iByCar = Lesser(Lesser(iPeople / PEOPLE_TO_A_DRIVER, (int32)uiOutside), BEHAVIOUR_NONE - 1 - iPeople - iByTrain);
+	for (i = 0; i < iByTrain + iByCar; i++)
+	{
+		AddVisitor(i >= iByTrain);
+	}
+}
+void CPeoplePlan::AddVisitor(bool bByCar)
 {
 	SPlannedHousehold	sHousehold;
-	size				uiVisitors;
 	bool				bWoman;
 
-	uiVisitors = (size)Lesser((int32)NumPeople() / PEOPLE_TO_A_VISITOR, BEHAVIOUR_NONE - 1 - (int32)NumPeople());
-	for (; uiVisitors > 0; uiVisitors--)
-	{
-		memset(&sHousehold, 0, sizeof(SPlannedHousehold));
-		sHousehold.uiDwelling = BEHAVIOUR_NONE;
-		sHousehold.uiFirst = (uint16)NumPeople();
-		bWoman = IsLikely(&mcRandom, 50);	//One at a time, as which of a line's calls is made first isn't settled.
-		AddPerson(&sHousehold, (uint8)(IsLikely(&mcRandom, VISITORS_OLD) ? CAG_Old : CAG_Grown), bWoman);
-		masHouseholds.Add(&sHousehold);
-	}
+	memset(&sHousehold, 0, sizeof(SPlannedHousehold));
+	sHousehold.uiDwelling = BEHAVIOUR_NONE;
+	sHousehold.uiFirst = (uint16)NumPeople();
+	sHousehold.bComesByCar = bByCar;
+	bWoman = IsLikely(&mcRandom, 50);	//One at a time, as which of a line's calls is made first isn't settled.
+	AddPerson(&sHousehold, (uint8)(IsLikely(&mcRandom, VISITORS_OLD) ? CAG_Old : CAG_Grown), bWoman);
+	masHouseholds.Add(&sHousehold);
 }
 
 

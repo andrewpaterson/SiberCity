@@ -132,7 +132,7 @@ void CFoundingPeople::AddPeople(CPeoplePlan* pcPlan)
 		mpcPeople->AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
 		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
 		{
-			mpcPeople->GetVisitors()->Add(psHousehold->uiFirst);
+			mpcPeople->GetVisitors()->Add(psHousehold->uiFirst, psHousehold->bComesByCar);
 		}
 	}
 }

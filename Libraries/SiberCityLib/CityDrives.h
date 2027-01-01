@@ -104,6 +104,7 @@ public:
 	bool		WouldDrive(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	int32		Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise);
 	bool		Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest);
+	void		Take(uint16 uiWho, SDriveChosen* psChosen);
 	int32		ReckonCall(uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	int32		Skip(uint16 uiVehicle);
 
@@ -156,7 +157,6 @@ protected:
 	SInt32Vec2	GetBase(uint16 uiVehicle, uint16 uiWho);
 	bool		IsByOwnPlace(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sTo);
 	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	void		Take(uint16 uiWho, SDriveChosen* psChosen);
 	bool		IsWayThereAndBack(uint16 uiVehicle, uint16 uiTo);
 	bool		IsWayBack(uint16 uiOwnPlace, uint16 uiFrom);
 	int32		GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);

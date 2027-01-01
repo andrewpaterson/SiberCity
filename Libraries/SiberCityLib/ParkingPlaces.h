@@ -34,6 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define OUTSIDE_WIDE		4		//and how many game cells of a road's width have them in turn.
 
 
+size		NumPlacesOutside(CCityGrid* pcGrid);
 void		FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<SParkingPlace>* pasBays);
 SInt32Vec2	GetTailCell(const SParkingPlace* psPlace);
 SInt32Vec3	GetParkedMiddle(CCityGrid* pcGrid, const SParkingPlace* psPlace);

@@ -230,6 +230,25 @@ static void AddPlacesOutside(CCityLayout* pcLayout, CCityGrid* pcGrid)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size NumPlacesOutside(CCityGrid* pcGrid)
+{
+	size	uiNum;
+	size	ui;
+
+	uiNum = 0;
+	for (ui = 0; ui < pcGrid->GetParking()->NumElements(); ui++)
+	{
+		uiNum += (pcGrid->GetParking()->Get(ui)->uiKeptFor == PARKING_OUTSIDE) ? 1 : 0;
+	}
+	return uiNum;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
 // they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, a car
 // dealer's that only what's for sale does, and some that only whoever's called to help does.  Where

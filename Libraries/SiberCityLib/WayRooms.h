@@ -106,7 +106,7 @@ struct SCityWalker
 	uint8						uiParty;	//and how many places there they and whoever's at their side have.
 	bool						bDrives;	//It's a bus that they drive, and they stay in it until they're told that they don't any more.
 	bool						bOnDuty;	//They mind the platform that they've gone up to, and stay there until they're told to come down.
-	bool						bLeaves;	//They ride until they're out of the city.
+	bool						bLeaves;	//They ride or drive until they're out of the city.
 	bool						bDozes;		//They're asleep on what they ride in, and don't get off.
 	uint8						uiTicket;	//ERideTicket, of the last ride that they had on this way.
 	uint16						uiStep;		//Which of the way's game cells, of the steps indoors, of the crossing's cells or of the turns up to a stop sNext is.

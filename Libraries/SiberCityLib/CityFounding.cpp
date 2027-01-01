@@ -67,6 +67,7 @@ void CCityFounding::Make(CPeoplePlan* pcPlan, uint16 uiMinute)
 	mcGangs.FillGangs();
 	mcGangs.AddGrudges();
 	mcWork.AddPosts(pcPlan);
+	mpcPeople->GetVisitors()->AddCars();
 	mcHouseholds.AddTies(pcPlan);
 	mcHouseholds.AddBelongings();
 	MeasureEveryWay();

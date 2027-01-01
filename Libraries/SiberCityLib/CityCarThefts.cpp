@@ -121,7 +121,8 @@ uint16 CStolenCars::GetCarTakenBy(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a household's own or a firm's van, that stands where it can be driven from with nobody about to go in it.
+// Whether it's a household's own or a firm's van, that stands where it can be driven from with nobody about to go in it.  Not a
+// visitor's, as they've no home here that it's brought back to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStolenCars::IsCarToSteal(uint16 uiVehicle)
@@ -139,7 +140,7 @@ bool CStolenCars::IsCarToSteal(uint16 uiVehicle)
 		return false;
 	}
 	uiFirst = mpcPeople->GetWhoseCar(uiVehicle);
-	return (uiFirst != BEHAVIOUR_NONE) && !mpcPeople->GetCrimes()->IsRobbedLately(uiFirst) && (mpcPeople->GetGrief()->GetSadness(uiFirst) == 0);
+	return (uiFirst != BEHAVIOUR_NONE) && (mpcPeople->GetVisitors()->Find(uiFirst) == NULL) && !mpcPeople->GetCrimes()->IsRobbedLately(uiFirst) && (mpcPeople->GetGrief()->GetSadness(uiFirst) == 0);
 }
 
 
