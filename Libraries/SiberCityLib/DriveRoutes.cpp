@@ -47,7 +47,9 @@ void CDriveRoutes::Init(CDriveWays* pcWays)
 	mauiBefore.Init();
 	mauiDone.Init();
 	mauiAway.Init();
-	muiFrom = CITY_NONE;
+	muiFromLane = CITY_NONE;
+	miFromAlong = 0;
+	miFromTicks = 0;
 }
 
 
@@ -303,11 +305,26 @@ int32 CDriveRoutes::GetTicksAlong(SDriveEnd* psEnd) { return *maiTicks.Get(psEnd
 //////////////////////////////////////////////////////////////////////////
 void CDriveRoutes::ReachFrom(uint16 uiFrom)
 {
-	muiFrom = uiFrom;
+	muiFromLane = CITY_NONE;
 	if (mpcWays->IsReached(uiFrom))
 	{
-		Reach(mpcWays->GetEnd(uiFrom)->uiLane, mpcWays->GetEnd(uiFrom)->iAlong, CITY_NONE);
+		ReachFromLane(mpcWays->GetEnd(uiFrom)->uiLane, mpcWays->GetEnd(uiFrom)->iAlong);
+		miFromTicks = mpcWays->GetEnd(uiFrom)->iTicks;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same for what's on the road already, and so far along a lane.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDriveRoutes::ReachFromLane(uint16 uiLane, int32 iAlong)
+{
+	muiFromLane = uiLane;
+	miFromAlong = iAlong;
+	miFromTicks = 0;
+	Reach(uiLane, iAlong, CITY_NONE);
 }
 
 
@@ -318,19 +335,17 @@ void CDriveRoutes::ReachFrom(uint16 uiFrom)
 //////////////////////////////////////////////////////////////////////////
 int32 CDriveRoutes::GetTicksReached(uint16 uiTo)
 {
-	SDriveEnd*	psFrom;
 	SDriveEnd*	psEnd;
 	int32		iTicks;
 
-	if (!mpcWays->IsReached(muiFrom) || !mpcWays->IsReached(uiTo))
+	if ((muiFromLane == CITY_NONE) || !mpcWays->IsReached(uiTo))
 	{
 		return INT32_MAX;
 	}
-	psFrom = mpcWays->GetEnd(muiFrom);
 	psEnd = mpcWays->GetEnd(uiTo);
-	if ((psFrom->uiLane == psEnd->uiLane) && (psFrom->iAlong <= psEnd->iAlong - DRIVE_LEAVES))
+	if ((muiFromLane == psEnd->uiLane) && (miFromAlong <= psEnd->iAlong - DRIVE_LEAVES))
 	{
-		iTicks = GetLaneTicks(psFrom->uiLane, psEnd->iAlong - psFrom->iAlong);
+		iTicks = GetLaneTicks(muiFromLane, psEnd->iAlong - miFromAlong);
 	}
 	else if (*maiTicks.Get(psEnd->uiLane) == INT32_MAX)
 	{
@@ -340,6 +355,6 @@ int32 CDriveRoutes::GetTicksReached(uint16 uiTo)
 	{
 		iTicks = GetTicksAlong(psEnd);
 	}
-	return iTicks + psFrom->iTicks + psEnd->iTicks;
+	return iTicks + miFromTicks + psEnd->iTicks;
 }
 

@@ -40,7 +40,9 @@ protected:
 	CArrayTemplate<uint16>	mauiBefore;
 	CArrayTemplate<uint8>	mauiDone;	//1 for each lane that's settled.
 	CArrayTemplate<uint8>	mauiAway;	//How often the way there goes out of the city.
-	uint16					muiFrom;	//The place that it was last looked for the way to all others from.
+	uint16					muiFromLane;	//Where it was last looked for the way to all places from, or CITY_NONE if none goes from there,
+	int32					miFromAlong;
+	int32					miFromTicks;	//and how long it takes to come out onto that.
 
 public:
 	void	Init(CDriveWays* pcWays);
@@ -49,6 +51,7 @@ public:
 	int32	Find(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiLanes);
 	int32	GetTicks(uint16 uiFrom, uint16 uiTo);
 	void	ReachFrom(uint16 uiFrom);
+	void	ReachFromLane(uint16 uiLane, int32 iAlong);
 	int32	GetTicksReached(uint16 uiTo);
 
 protected:

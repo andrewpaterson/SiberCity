@@ -38,6 +38,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_HALT_SOONER	8			//if it's so much less to walk, for a van or a truck, than from anywhere it could be parked,
 #define DRIVE_HALT_BY		12			//but sooner where it's no further than this on foot, which is on the same side of the street,
 #define DRIVE_PARK_HELD		160			//and by an officer who brings somebody in, as they'd walk all the way otherwise.
+#define DRIVE_LOOK_FAR		60			//From where they're going, that whoever drives a car looks for a better place than the one that's kept for it,
+#define DRIVE_LOOK_TICKS	60			//every so often,
+#define DRIVE_LOOK_SAVES	6			//if it's at least so much less to walk,
+#define DRIVE_LOOK_WALK		120			//or than this, if the other's farther than that.
 #define DRIVE_WALKS			15			//How far that is, usually.
 #define DRIVE_TICKS_ANY		1300		//As a trip usually takes, however far it is,
 #define DRIVE_TICKS_CELL	6			//and for each game cell.
@@ -741,8 +745,9 @@ bool CCityDrives::IsWayThereAndBack(uint16 uiVehicle, uint16 uiTo)
 	SOwnedVehicle*	psVehicle;
 
 	psVehicle = mpcVehicles->Get(uiVehicle);
-	return ((psVehicle->uiPlace == uiTo) || (mpcWays->GetRoutes()->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX)) && ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (psVehicle->uiOwnPlace == uiTo) || (mpcWays->GetRoutes()->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
+	return ((psVehicle->uiPlace == uiTo) || (mpcWays->GetRoutes()->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX)) && IsWayBack(psVehicle->uiOwnPlace, uiTo);
 }
+bool CCityDrives::IsWayBack(uint16 uiOwnPlace, uint16 uiFrom) { return (uiOwnPlace == BEHAVIOUR_NONE) || (uiOwnPlace == uiFrom) || (mpcWays->GetRoutes()->GetTicks(uiFrom, uiOwnPlace) != INT32_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1034,6 +1039,114 @@ void CCityDrives::StandInRoads(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's a household's car or a taxi that comes to where it's to be parked, and not at a dealer's or in its own place, and isn't stolen.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::IsLookingToPark(uint16 uiVehicle)
+{
+	SCityDrive*		psDrive;
+	SOwnedVehicle*	psVehicle;
+
+	psDrive = GetDrive(uiVehicle);
+	psVehicle = mpcVehicles->Get(uiVehicle);
+	if ((psDrive->uiState != DR_Driving) || (psDrive->uiDriver == BEHAVIOUR_NONE) || ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) || (psDrive->uiTo == psVehicle->uiOwnPlace))
+	{
+		return false;
+	}
+	return (mpcVehicles->GetPlace(psDrive->uiTo)->uiKeptFor == PARKING_FOR_ANY) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL) && mpcTraffic->GetTrips()->MayGoElsewhere(psDrive->uiTraffic);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place that's free by now and saves more on foot, there and back, than the drive to it takes longer.  BEHAVIOUR_NONE if the one that's kept for it is the best.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::FindNearerPlace(uint16 uiVehicle, SInt32Vec2 sTo)
+{
+	CDriveRoutes*	pcRoutes;
+	uint16			uiTo;
+	uint16			uiBest;
+	uint16			ui;
+	int32			iWalk;
+	int32			iLeast;
+	int32			iTicks;
+	int32			iBest;
+
+	uiTo = GetDrive(uiVehicle)->uiTo;
+	iWalk = Lesser(mpcWays->GetFeet()->GetWalk(uiTo, sTo, DRIVE_LOOK_WALK), DRIVE_LOOK_WALK) - DRIVE_LOOK_SAVES;
+	iLeast = iWalk + 1;
+	if ((iWalk <= 0) || (mpcVehicles->FindLeastWalk(sTo, DRIVE_PARK_FAR, PARKING_FOR_ANY, &iLeast) == BEHAVIOUR_NONE))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	pcRoutes = mpcWays->GetRoutes();
+	mpcTraffic->GetTrips()->ReachFrom(GetDrive(uiVehicle)->uiTraffic);
+	iTicks = pcRoutes->GetTicksReached(uiTo);
+	if (iTicks == INT32_MAX)
+	{
+		return BEHAVIOUR_NONE;
+	}
+	uiBest = BEHAVIOUR_NONE;
+	iBest = iWalk * WALK_CELL_TICKS * 2 + iTicks;
+	for (ui = 0; ui < mpcVehicles->NumOffRoads(); ui++)
+	{
+		if (!mpcVehicles->IsFree(ui) || (mpcVehicles->GetAway(ui, sTo) > DRIVE_PARK_FAR))
+		{
+			continue;
+		}
+		iTicks = pcRoutes->GetTicksReached(ui);
+		iWalk = (iTicks < iBest) ? mpcWays->GetFeet()->GetWalk(ui, sTo, (iBest - iTicks) / (WALK_CELL_TICKS * 2)) : INT32_MAX;
+		if ((iWalk != INT32_MAX) && (iWalk * WALK_CELL_TICKS * 2 + iTicks < iBest))
+		{
+			iBest = iWalk * WALK_CELL_TICKS * 2 + iTicks;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Coming near to where they're going, they look for somewhere better to park than what was free as they set out.  That's kept for it then, and the other's
+// free.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::ParkNearer(uint16 uiVehicle)
+{
+	SCityDrive*		psDrive;
+	SCityVehicle*	psDriven;
+	SInt32Vec2		sTo;
+	uint16			uiTo;
+	uint8			ui;
+
+	psDrive = GetDrive(uiVehicle);
+	if (((mpcPeople->GetTicks() + uiVehicle) % DRIVE_LOOK_TICKS != 0) || !IsLookingToPark(uiVehicle) || !mpcPeople->GetWalkers()->GetDriving()->GetGoal(psDrive->uiDriver, &sTo))
+	{
+		return;
+	}
+	psDriven = mpcTraffic->GetVehicle(psDrive->uiTraffic);
+	if (GetCellsApart(SInt32Vec2(psDriven->sPlace.x / TRAFFIC_CELL, psDriven->sPlace.y / TRAFFIC_CELL), sTo) > DRIVE_LOOK_FAR)
+	{
+		return;
+	}
+	uiTo = FindNearerPlace(uiVehicle, sTo);
+	if ((uiTo == BEHAVIOUR_NONE) || !IsWayBack(mpcVehicles->Get(uiVehicle)->uiOwnPlace, uiTo) || !mpcTraffic->GetTrips()->GoElsewhere(psDrive->uiTraffic, uiTo))
+	{
+		return;
+	}
+	mpcVehicles->MoveTo(uiVehicle, uiTo);
+	psDrive->uiTo = uiTo;
+	for (ui = 0; ui < psDrive->uiRiders; ui++)
+	{
+		mpcPeople->GetWalkers()->GetDriving()->GoElsewhere(psDrive->auiRiders[ui], uiTo);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Before those who walk have theirs.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1060,6 +1173,7 @@ void CCityDrives::Tick(void)
 		{
 			mpcTraffic->GetTrips()->DriveAway(psDrive->uiTraffic);
 		}
+		ParkNearer(uiVehicle);
 		if ((psDrive->uiState == DR_Driving) && mpcTraffic->GetTrips()->IsThere(psDrive->uiTraffic))
 		{
 			if (!mpcTraffic->GetTrips()->IsStanding(mpcTraffic->GetVehicle(psDrive->uiTraffic)))

@@ -46,6 +46,8 @@ public:
 	bool	IsGettingIn(uint16 uiWho);
 	bool	IsStowed(uint16 uiWho);
 	bool	IsInVehicle(uint16 uiWho);
+	bool	GetGoal(uint16 uiWho, SInt32Vec2* psDest);
+	void	GoElsewhere(uint16 uiWho, uint16 uiPlace);
 
 protected:
 	void	TurnTo(SCityWalker* psWalker, uint16 uiPlace);

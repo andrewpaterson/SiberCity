@@ -41,6 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TRIP_IN_TURN		200		//Ticks longer that another has stood for the same way out, for it to go first,
 #define TRIP_IN_TURN_LONG	1200	//and for it to go before one that's coming in.
 #define TRIP_WAITS_MOST		400		//Ticks that it stands in the road for that before it drives round again.
+#define TRIP_TURNS_AWAY		(8 * TRAFFIC_CELL)	//Before a junction or where it was to stop that it may still be sent somewhere else, as it's in no queue for that yet.
 #define TRIP_AWAY			200		//Ticks that it's out of the city, to come back by the road's other side.
 #define TRIP_MARK_EVERY		(TRAFFIC_CELL / 2)
 #define TRIP_MARK_WIDE		200		//From its middle to each side,
@@ -376,6 +377,57 @@ SCityVehicle* CTrafficTrips::FindStanding(uint16 uiPlace)
 		}
 	}
 	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something's on the road, and far enough from the next junction and from where it's going to go somewhere else from there.  It's in the middle of
+// its lane and nobody's letting it by or in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::MayGoElsewhere(uint16 uiVehicle)
+{
+	SCityVehicle*	psVehicle;
+	SCityTrip*		psTrip;
+	int32			iMost;
+
+	psVehicle = mpcTraffic->GetVehicle(uiVehicle);
+	psTrip = GetOf(psVehicle);
+	if ((psTrip->uiState != TS_OnRoad) || psTrip->bMarked || (psVehicle->uiLane == CITY_NONE) || (psVehicle->uiLeaving != CITY_NONE) || (psVehicle->uiWeaves != PW_None) || psVehicle->bCrossing || psVehicle->bChangesLane || psVehicle->bLetIn || psVehicle->bMakesWay)
+	{
+		return false;
+	}
+	iMost = mpcNetwork->GetLane(psVehicle->uiLane)->iLength;
+	iMost = IsOnLastLane(psVehicle) ? Lesser(iMost, GetEnd(psTrip)) : iMost;
+	return psVehicle->iAlong + TRIP_TURNS_AWAY <= iMost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long it'd be to any place from where it is now (CDriveRoutes::GetTicksReached), and that it's to go to another.  False if there's no way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTrafficTrips::ReachFrom(uint16 uiVehicle) { mcDriveWays.GetRoutes()->ReachFromLane(mpcTraffic->GetVehicle(uiVehicle)->uiLane, mpcTraffic->GetVehicle(uiVehicle)->iAlong + TRIP_TURNS_AWAY); }
+bool CTrafficTrips::GoElsewhere(uint16 uiVehicle, uint16 uiTo)
+{
+	SCityVehicle*	psVehicle;
+	SCityTrip*		psTrip;
+	uint16			auiLanes[DRIVE_LANES_MOST];
+
+	psVehicle = mpcTraffic->GetVehicle(uiVehicle);
+	psTrip = GetOf(psVehicle);
+	if (!mcDriveWays.IsReached(uiTo) || (mcDriveWays.GetRoutes()->Find(psVehicle->uiLane, psVehicle->iAlong + TRIP_TURNS_AWAY, uiTo, auiLanes) == INT32_MAX))
+	{
+		return false;
+	}
+	memcpy(psTrip->auiLanes, auiLanes, sizeof(auiLanes));
+	psTrip->uiTo = uiTo;
+	psTrip->uiAt = 0;
+	psTrip->iWaited = 0;
+	mpcTraffic->PickNext(psVehicle);
+	return true;
 }
 
 

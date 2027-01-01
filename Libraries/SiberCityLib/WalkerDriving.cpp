@@ -391,6 +391,47 @@ void CWalkerDriving::Leave(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The game cell of the streets that whoever's in one walks to from where it stops.  False if they're in none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerDriving::GetGoal(uint16 uiWho, SInt32Vec2* psDest)
+{
+	SCityWalker*	psWalker;
+
+	if (!IsInVehicle(uiWho))
+	{
+		return false;
+	}
+	psWalker = mpcWalkers->Get(uiWho);
+	*psDest = GetPlaceCell(psWalker->asRoute.Get(psWalker->uiRoute + 1)->sTo);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they're in stops in another place than it was going to, and they walk from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerDriving::GoElsewhere(uint16 uiWho, uint16 uiPlace)
+{
+	SCityWalker*	psWalker;
+	SRouteLeg*		psLeg;
+
+	if (!IsInVehicle(uiWho))
+	{
+		return;
+	}
+	psWalker = mpcWalkers->Get(uiWho);
+	psLeg = psWalker->GetLeg();
+	psLeg->uiCallTo = uiPlace;
+	psLeg->sTo = GetStreetPlace(mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell);
+	psWalker->asRoute.Get(psWalker->uiRoute + 1)->sFrom = psLeg->sTo;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What they wait at, if they've stopped.
 //
 //////////////////////////////////////////////////////////////////////////

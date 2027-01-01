@@ -40,6 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_DRIVES_OTHERS	20			//Vehicles that just drive about.
 #define TEST_DRIVES_TICKS	(24 * 60 * TICKS_IN_MINUTE)
 #define TEST_DRIVES_LOOKS	10			//Ticks between them.
+#define TEST_DRIVES_WALK	200			//Game cells on foot, at most.
 #define TEST_DRIVES_FAR		1000000		//Ticks: whatever they'd drive, it's sooner than that.
 
 
@@ -60,6 +61,8 @@ struct STestDrives
 	int32	iBehind;		//those with somebody behind them,
 	int32	iYoungBehind;	//who's a child,
 	int32	iCrowded;		//and those with more on it than it has room for.
+	int32	iElsewhere;		//Times that one on the road went to another place than it set out for,
+	int32	iNearer;		//and those that left its driver less to walk.
 };
 
 
@@ -315,15 +318,17 @@ static void TestChildBehind(CCity* pcCity, CCityBehaviour* pcPeople)
 // A look at everything that's taken.
 //
 //////////////////////////////////////////////////////////////////////////
-static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiStates, STestDrives* psSeen)
+static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiStates, CArrayTemplate<uint16>* pauiTo, STestDrives* psSeen)
 {
 	CArrayTemplate<uint16>	auiHeld;
 	COwnedVehicles*			pcVehicles;
 	SCityDrive*				psDrive;
 	CSubjectCard			cCard;
 	SInt32Vec2				sFoot;
+	SInt32Vec2				sGoal;
 	uint16					uiVehicle;
 	uint16					uiWho;
+	uint16					uiBefore;
 	int32					iDriven;
 	size					ui;
 	bool					bScooter;
@@ -352,6 +357,13 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 		{
 			psSeen->iSavedWrong += (pcVehicles->Get(uiVehicle)->uiPlace != psDrive->uiTo) ? 1 : 0;
 		}
+		uiBefore = *pauiTo->Get(uiVehicle);
+		if ((psDrive->uiState == DR_Driving) && (*pauiStates->Get(uiVehicle) == DR_Driving) && (uiBefore != psDrive->uiTo) && (psDrive->uiDriver != BEHAVIOUR_NONE) && pcPeople->GetWalkers()->GetDriving()->GetGoal(psDrive->uiDriver, &sGoal))
+		{
+			psSeen->iElsewhere++;
+			psSeen->iNearer += (pcPeople->GetDrives()->GetWays()->GetFeet()->GetWalk(psDrive->uiTo, sGoal, TEST_DRIVES_WALK) < pcPeople->GetDrives()->GetWays()->GetFeet()->GetWalk(uiBefore, sGoal, TEST_DRIVES_WALK)) ? 1 : 0;
+		}
+		*pauiTo->Get(uiVehicle) = psDrive->uiTo;
 		if ((psDrive->uiState == DR_Driving) && (*pauiStates->Get(uiVehicle) != DR_Driving))
 		{
 			psSeen->iTrips++;
@@ -382,6 +394,7 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 		if (pcPeople->GetWalkers()->GetDriving()->IsInVehicle(uiWho))
 		{
 			uiVehicle = pcPeople->GetWalkers()->Get(uiWho)->GetLeg()->uiLine;
+			psSeen->iPeopleWrong += ((pcPeople->GetDrives()->GetState(uiVehicle) != DR_Taken) && (pcPeople->GetWalkers()->Get(uiWho)->GetLeg()->uiCallTo != pcVehicles->Get(uiVehicle)->uiPlace)) ? 1 : 0;
 			psSeen->iPeopleWrong += (pcPeople->GetWalkers()->IsSeen(uiWho) || !pcPeople->GetDrives()->IsRider(uiVehicle, uiWho)) ? 1 : 0;
 			sFoot = pcPeople->GetDrives()->GetWays()->GetFeet()->Get(pcVehicles->Get(uiVehicle)->uiPlace)->sCell;
 			psSeen->iSavedWrong += (pcPeople->GetDrives()->IsUnderWay(uiVehicle) && !pcPeople->GetWalkers()->GetPlace(uiWho).Is(GetStreetPlace(sFoot))) ? 1 : 0;
@@ -429,6 +442,7 @@ static void CountScooters(COwnedVehicles* pcVehicles, int32* piScooters, int32* 
 static void TestDay(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CArrayTemplate<uint8>	auiStates;
+	CArrayTemplate<uint16>	auiTo;		//By vehicle, where it was last going.
 	STestDrives				sSeen;
 	int32					iTick;
 	int32					iScooters;
@@ -437,12 +451,13 @@ static void TestDay(CCity* pcCity, CCitySimulation* pcSimulation)
 
 	memset(&sSeen, 0, sizeof(STestDrives));
 	InitFilled(&auiStates, pcSimulation->GetBehaviour()->GetVehicles()->NumVehicles(), (uint8)DR_None);
+	InitFilled(&auiTo, pcSimulation->GetBehaviour()->GetVehicles()->NumVehicles(), (uint16)BEHAVIOUR_NONE);
 	for (iTick = 0; iTick < TEST_DRIVES_TICKS; iTick++)
 	{
 		pcSimulation->Tick();
 		if (iTick % TEST_DRIVES_LOOKS == 0)
 		{
-			LookAtDrives(pcSimulation->GetBehaviour(), &auiStates, &sSeen);
+			LookAtDrives(pcSimulation->GetBehaviour(), &auiStates, &auiTo, &sSeen);
 		}
 	}
 	gcLogger.Info2(IntToString(sSeen.iTrips), " trips in a day by ", IntToString(sSeen.iRiders), " people, ", IntToString(sSeen.iThere), " got there, ", IntToString(sSeen.iMost), " at once of ",
@@ -450,7 +465,10 @@ static void TestDay(CCity* pcCity, CCitySimulation* pcSimulation)
 	CountScooters(pcSimulation->GetBehaviour()->GetVehicles(), &iScooters, &iTheirs, &iPlaces);
 	gcLogger.Info2(IntToString(sSeen.iScooters), " of them by scooter, ", IntToString(sSeen.iByTeens), " with a teenager driving and ", IntToString(sSeen.iBehind), " with somebody behind, ", IntToString(sSeen.iYoungBehind), " of those a child.  There are ",
 		IntToString(iScooters), " scooters, ", IntToString(iTheirs), " of them in the ", IntToString(iPlaces), " places for them", NULL);
+	gcLogger.Info2(IntToString(sSeen.iElsewhere), " times somebody parked elsewhere than where they had set out for, and ", IntToString(sSeen.iNearer), " of those had less to walk", NULL);
 	AssertTrue(sSeen.iTrips > 30);
+	AssertTrue(sSeen.iElsewhere > 2);
+	AssertInt(sSeen.iElsewhere, sSeen.iNearer);
 	AssertTrue(sSeen.iScooters > 5);
 	AssertInt(0, sSeen.iCrowded);
 	AssertTrue(iTheirs * 3 > iScooters * 2);		//Four in five over four towns, and from seven in ten.
@@ -461,6 +479,7 @@ static void TestDay(CCity* pcCity, CCitySimulation* pcSimulation)
 	AssertInt(0, sSeen.iPlacesWrong);
 	AssertInt(0, sSeen.iPeopleWrong);
 	AssertInt(0, sSeen.iSavedWrong);
+	auiTo.Kill();
 	auiStates.Kill();
 }
 

@@ -96,6 +96,9 @@ public:
 	bool			IsHeld(SInt32Vec2 sCell);
 	uint16			SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo, uint16 uiDriver = CITY_NONE);
 	bool			StandInRoad(uint8 uiKind, uint8 uiColour, uint16 uiPlace);
+	bool			MayGoElsewhere(uint16 uiVehicle);
+	void			ReachFrom(uint16 uiVehicle);
+	bool			GoElsewhere(uint16 uiVehicle, uint16 uiTo);
 	void			TakeAway(uint16 uiPlace);
 	void			DriveAway(uint16 uiVehicle);
 	void			Drive(SCityVehicle* psVehicle);
