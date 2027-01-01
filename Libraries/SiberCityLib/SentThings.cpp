@@ -203,19 +203,22 @@ bool CSentThings::TakeHome(uint16 uiWho, uint32 uiItem)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether something's on its way to a household already.  A second one of a thing would be no use to them.
+// Whether something's on its way to a household already.  A second one of a thing would be no use to them.  What was sent for by somebody who's
+// dead or has left is nobody's.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CSentThings::IsSent(uint16 uiHousehold, uint8 uiThing)
 {
 	uint32	uiItem;
+	uint16	uiOwner;
 	size	ui;
 
 	for (ui = 0; ui < mauiHolders.NumElements(); ui++)
 	{
 		for (uiItem = mpcPeople->GetItems()->GetFirstHeld(*mauiHolders.Get(ui)); uiItem != ITEM_NONE; uiItem = mpcPeople->GetItems()->GetNext(uiItem))
 		{
-			if ((mpcPeople->GetItems()->GetState(uiItem) == uiThing) && (mpcPeople->GetPerson(mpcPeople->GetItems()->GetOwner(uiItem))->uiHousehold == uiHousehold))
+			uiOwner = mpcPeople->GetItems()->GetOwner(uiItem);
+			if ((mpcPeople->GetItems()->GetState(uiItem) == uiThing) && (uiOwner != ITEM_NO_OWNER) && (mpcPeople->GetPerson(uiOwner)->uiHousehold == uiHousehold))
 			{
 				return true;
 			}
@@ -254,13 +257,14 @@ uint16 CSentThings::GetDwellingFor(uint32 uiItem)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whoever loads at a warehouse takes the first there is that's for somewhere they can drive to.  It's theirs to carry until they've brought it, and ITEM_NONE
-// if there's nothing to take.
+// if there's nothing to take.  What was for somebody who's dead or has left is thrown away, as it'd take up room there for good.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CSentThings::PutInVan(uint16 uiDriver, uint16 uiVehicle)
 {
 	CItemStore*	pcItems;
 	uint32		uiItem;
+	uint32		uiNext;
 	uint16		uiDwelling;
 	size		ui;
 
@@ -271,8 +275,14 @@ uint32 CSentThings::PutInVan(uint16 uiDriver, uint16 uiVehicle)
 		{
 			continue;
 		}
-		for (uiItem = pcItems->GetFirstHeld(*mauiHolders.Get(ui)); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
+		for (uiItem = pcItems->GetFirstHeld(*mauiHolders.Get(ui)); uiItem != ITEM_NONE; uiItem = uiNext)
 		{
+			uiNext = pcItems->GetNext(uiItem);
+			if (pcItems->GetOwner(uiItem) == ITEM_NO_OWNER)
+			{
+				pcItems->Remove(uiItem);
+				continue;
+			}
 			uiDwelling = GetDwellingFor(uiItem);
 			if ((uiDwelling != BEHAVIOUR_NONE) && mpcPeople->GetDrives()->CanBeDrivenTo(uiVehicle, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetCreature(pcItems->GetOwner(uiItem))->sHome), SENT_WALK))
 			{

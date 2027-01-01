@@ -179,6 +179,17 @@ static void TestBigThingsAreBrought(CCityBehaviour* pcPeople)
 	pcPeople->GetSent()->BringAll();
 	AssertInt(0, pcPeople->GetSent()->NumWaiting());
 	AssertInt(iThings + 2, pcPeople->CountHeld(pcPeople->GetHouseholds()->Get(uiHousehold)->uiThings, PIT_Valuable));
+
+	//What was for somebody who's dead or has left is for no household, and whoever loads there throws it away.
+	uiItem = pcPeople->GetItems()->AddLying(PIT_Valuable, VA_Safe, pcPeople->GetPlace(uiWho));
+	AssertTrue(pcPeople->GetBelongings()->TakeHome(uiWho, uiItem));
+	pcPeople->GetItems()->SetOwner(uiItem, ITEM_NO_OWNER);
+	AssertFalse(pcPeople->GetSent()->IsSent(uiHousehold, VA_Safe));
+	AssertInt(BEHAVIOUR_NONE, pcPeople->GetSent()->GetDwellingFor(uiItem));
+	uiDriver = FindDriverFor(pcPeople, uiItem);
+	AssertTrue(uiDriver != BEHAVIOUR_NONE);
+	AssertInt((int)ITEM_NONE, (int)pcPeople->GetSent()->PutInVan(uiDriver, 0));
+	AssertInt(0, pcPeople->GetSent()->NumWaiting());
 }
 
 
