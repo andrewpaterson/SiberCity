@@ -38,6 +38,7 @@ public:
 	void	Init(CCityBehaviour* pcPeople);
 
 	bool	IsQueuing(uint16 uiWho);
+	bool	IsWaitingSeated(uint16 uiWho);
 	SPlace	FindInQueue(uint16 uiWho);
 	SPlace	FindStanding(uint16 uiWho);
 	SPlace	GetOutside(uint16 uiWho);
@@ -53,6 +54,10 @@ public:
 	bool	FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
 
 protected:
+	uint32	FindWaitingSeat(uint16 uiWho);
+	uint32	GetWaitingSeat(uint16 uiWho);
+	void	LeaveWaitingSeat(uint16 uiWho);
+	int32	GetWaitInQueue(uint16 uiWho);
 	void	UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	void	FindRound(uint16 uiWho, SStepAt* psAt);
 	bool	FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);

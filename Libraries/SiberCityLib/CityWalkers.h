@@ -115,6 +115,7 @@ public:
 	bool				Advance(uint16 uiWho, int32 iTicks);
 	void				Tick(CArrayTemplate<uint16>* pauiArrived);
 
+	size				NumPeople(void) const;
 	SCityWalker*		Get(uint16 uiWho);
 	bool				IsWalking(uint16 uiWho);
 	bool				IsSeen(uint16 uiWho);

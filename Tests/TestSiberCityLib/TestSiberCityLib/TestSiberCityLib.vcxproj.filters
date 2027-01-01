@@ -162,6 +162,9 @@
     <ClCompile Include="TestCityStalls.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestCitySeats.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityTrouble.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

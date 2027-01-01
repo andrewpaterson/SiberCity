@@ -112,6 +112,9 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_BarStool,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	1,	0,	0,	4,	0},
 	{PR_BoothBench,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	2,	7,	0,	0,	0},
 	{PR_WaitingBench,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	3,	5,	0,	0,	0},
+	{PR_HoldingBench,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	2,	6,	6,	0,	0},
+	{PR_TreatmentCouch,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	1,	0,	23,	3,	0},		//On the end of it, for whoever's next.
+	{PR_WeightsBench,	SU_Sit,	PTA_LiftWeights,	CN_Fun,	70,	AT_Here,	1,	0,	15,	0,	0},
 	{PR_BarCounter,	SU_Stand,	PTA_Drink,	CN_Company,	110,	AT_Here,	2,	7,	0,	0,	0},
 	{PR_BarCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
 	{PR_TillCounter,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Till,	1,	0,	0,	0,	0},

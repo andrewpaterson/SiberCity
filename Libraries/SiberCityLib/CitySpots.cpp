@@ -29,6 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define QUEUE_APART				2		//Fine cells between one in a queue and the next.
+#define SIT_TO_WAIT				5		//Minutes that somebody would have to wait for their turn, at least, to sit down till then,
+#define SEAT_KEPT				150		//and how long the seat's kept for them, which is as long as anybody waits.
 #define AID_FAR					2		//Fine cells from somebody who lies there that whoever sees to them is,
 #define STAND_BY_FAR				4		//and whoever only stands by them.
 #define ROUND_NEAR				40		//Fine cells from their desk that those who work at one go to see to something.
@@ -86,6 +88,12 @@ SPlace CCitySpots::FindInQueue(uint16 uiWho)
 	uint32		uiSpot;
 	int32		iBack;
 
+	uiSpot = FindWaitingSeat(uiWho);
+	if (uiSpot != HOME_SPOTS_NONE)
+	{
+		mpcPeople->GetStanding()->Take(uiWho, mpcPeople->GetSpot(uiSpot)->sPlace);
+		return mpcPeople->GetSpot(uiSpot)->sPlace;
+	}
 	uiOffer = mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer;
 	sOffer = mpcPeople->GetOffers()->Get(uiOffer)->sPlace;
 	uiSpot = mpcPeople->GetParts()->pcHomes->GetSpotOfOffer(uiOffer);
@@ -110,6 +118,134 @@ SPlace CCitySpots::FindInQueue(uint16 uiWho)
 		return sMine;			//Whoever was before them hasn't moved up yet, or there's no line.
 	}
 	return (mpcPeople->GetStanding()->FindFree(uiWho, sOffer, &sMine) && mpcPeople->GetStanding()->Take(uiWho, sMine)) ? sMine : sOffer;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seat that they wait for their turn in, which is theirs till then: the nearest free one in the room that they're in that isn't at a table
+// or where whoever's served stands, if it'll take a while.  That's the waiting room, on the way to what's in a room behind it.  HOME_SPOTS_NONE if
+// they stand in the line.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCitySpots::FindWaitingSeat(uint16 uiWho)
+{
+	SDoing*		psDoing;
+	SOffer*		psOffer;
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint32		uiBest;
+	uint16		uiRoom;
+	int32		iFar;
+	int32		iBest;
+
+	psDoing = mpcPeople->GetSteps()->Get(uiWho);
+	uiSpot = GetWaitingSeat(uiWho);
+	if (uiSpot != HOME_SPOTS_NONE)
+	{
+		return uiSpot;
+	}
+	psOffer = mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer);
+	uiRoom = mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho));
+	if ((psDoing->uiFound != ITEM_NONE) || (psOffer->uiArea == BEHAVIOUR_NONE) || (uiRoom == CITY_NONE) || (GetWaitInQueue(uiWho) < SIT_TO_WAIT) || (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby))
+	{
+		return HOME_SPOTS_NONE;
+	}
+	uiBest = HOME_SPOTS_NONE;
+	iBest = INT32_MAX;
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(psOffer->uiArea, PAT_Seat); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(psOffer->uiArea, PAT_Seat, uiSpot))
+	{
+		psSpot = mpcPeople->GetSpot(uiSpot);
+		iFar = mpcPeople->GetParts()->pcWays->GetFar(mpcPeople->GetPlace(uiWho), psSpot->sPlace);
+		if ((iFar < iBest) && !psSpot->bAtTable && !psSpot->sPlace.Is(psOffer->sPlace) && (mpcPeople->GetRoomAt(psSpot->sPlace) == uiRoom) && !IsAnothers(uiWho, psSpot->sPlace) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()))
+		{
+			iBest = iFar;
+			uiBest = uiSpot;
+		}
+	}
+	if ((uiBest == HOME_SPOTS_NONE) || !mpcPeople->GetOffers()->Take(mpcPeople->GetSpot(uiBest)->uiOffer, uiWho, mpcPeople->GetNow(), SEAT_KEPT))
+	{
+		return HOME_SPOTS_NONE;
+	}
+	psDoing->uiFound = mpcPeople->GetSpot(uiBest)->uiOffer;
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seat that they've taken to wait in already, or HOME_SPOTS_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCitySpots::GetWaitingSeat(uint16 uiWho)
+{
+	const STaskStep*	psStep;
+	SDoing*				psDoing;
+	uint32				uiSpot;
+
+	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
+	psDoing = mpcPeople->GetSteps()->Get(uiWho);
+	if ((psStep == NULL) || (psStep->uiAt != AT_Offer) || (psDoing->uiFound == ITEM_NONE))
+	{
+		return HOME_SPOTS_NONE;
+	}
+	uiSpot = mpcPeople->GetParts()->pcHomes->GetSpotOfOffer(psDoing->uiFound);
+	return ((uiSpot != HOME_SPOTS_NONE) && (mpcPeople->GetSpot(uiSpot)->uiAt == PAT_Seat)) ? uiSpot : HOME_SPOTS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Their turn's come, so the seat's anybody's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySpots::LeaveWaitingSeat(uint16 uiWho)
+{
+	SDoing*	psDoing;
+
+	if (GetWaitingSeat(uiWho) != HOME_SPOTS_NONE)
+	{
+		psDoing = mpcPeople->GetSteps()->Get(uiWho);
+		mpcPeople->GetOffers()->Leave(psDoing->uiFound, uiWho, mpcPeople->GetNow());
+		psDoing->uiFound = ITEM_NONE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they sit there till their turn comes.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySpots::IsWaitingSeated(uint16 uiWho)
+{
+	uint32	uiSpot;
+
+	uiSpot = IsQueuing(uiWho) ? GetWaitingSeat(uiWho) : HOME_SPOTS_NONE;
+	return (uiSpot != HOME_SPOTS_NONE) && mpcPeople->GetSpot(uiSpot)->sPlace.Is(mpcPeople->GetPlace(uiWho));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many minutes those before them will take, if each is as long as they'll be themselves.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCitySpots::GetWaitInQueue(uint16 uiWho)
+{
+	const STaskKind*	psTask;
+	SDoing*				psDoing;
+	int32				iServed;
+	uint8				ui;
+
+	psDoing = mpcPeople->GetSteps()->Get(uiWho);
+	psTask = mpcPeople->GetTask(psDoing->sWant.uiTask);
+	iServed = 0;
+	for (ui = 0; ui < psTask->uiSteps; ui++)
+	{
+		iServed += ((psTask->asSteps[ui].uiAt == AT_Offer) && (psTask->asSteps[ui].uiAct != TA_Wait)) ? psTask->asSteps[ui].uiMinutes : 0;
+	}
+	return iServed * mpcPeople->GetOffers()->GetPlaceInQueue(psDoing->sWant.uiOffer, uiWho);
 }
 
 
@@ -149,7 +285,15 @@ SPlace CCitySpots::FindStanding(uint16 uiWho)
 	}
 	if ((psStep != NULL) && (psStep->uiAt == AT_Offer) && (psDoing->sWant.uiOffer != ITEM_NONE))
 	{
-		sPlace = IsQueuing(uiWho) ? FindInQueue(uiWho) : mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->sPlace;
+		if (IsQueuing(uiWho))
+		{
+			sPlace = FindInQueue(uiWho);
+		}
+		else
+		{
+			LeaveWaitingSeat(uiWho);
+			sPlace = mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->sPlace;
+		}
 		if ((psStep->uiAct == TA_Take) && IsAnothers(uiWho, sPlace))
 		{
 			//They reach past whoever was there first.
@@ -820,6 +964,10 @@ uint32 CCitySpots::FindOf(uint16 uiWho)
 		if ((uiSpot != HOME_SPOTS_NONE) && mpcPeople->GetSpot(uiSpot)->sPlace.Is(sPlace))
 		{
 			return uiSpot;
+		}
+		if (IsWaitingSeated(uiWho))
+		{
+			return GetWaitingSeat(uiWho);
 		}
 	}
 	uiSpot = mpcPeople->GetWork()->IsAtPost(uiWho) ? mpcPeople->GetWork()->GetSpotOf(mpcPeople->GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;

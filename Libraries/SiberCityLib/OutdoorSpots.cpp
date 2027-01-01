@@ -36,26 +36,39 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SOutdoorKind	gasOutdoorKinds[] =
 {
-//	 Prop					Use			Task					Need		Amount	At			Places	Apart	Out	High	Upper	Back	Table
-	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		2,		false},
-	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		0,		false},
-	{{PR_CafeUmbrella,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		11,		0,	0,		0},		0,		false},	//A chair on each side of it.
-	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_AlleyTap,			SU_Stand,	PTA_WashDressed,		CN_Dirt,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_PhoneBooth,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_EmergencyPhone,	SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_WeightsBench,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	1,	0,		0,	0,		0},		0,		false},
-	{{PR_HoldingBench,		SU_Sit,		BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	2,	6,		6,	0,		0},		0,		false},
-	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		2,		true},
-	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		0,		true},		//And across from them.
-	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		1,		true},		//Two seats, or none (Find).
-	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		3,		true},
-	{{PR_Bin,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_Bin2,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_Bin3,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_ParkBin,			SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
-	{{PR_StreetBins,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
+//	 Prop					Use			Task					Need		Amount	At			Places	Apart	Out	High	Upper	Back	Table	Near
+	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		2,		false,	0},
+	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		0,		false,	0},
+	{{PR_CafeUmbrella,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		11,		0,	0,		0},		0,		false,	0},	//A chair on each side of it.
+	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_AlleyTap,			SU_Stand,	PTA_WashDressed,		CN_Dirt,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_PhoneBooth,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_EmergencyPhone,	SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_WeightsBench,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	1,	0,		0,	0,		0},		0,		false,	0},
+	{{PR_HoldingBench,		SU_Sit,		BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	2,	6,		6,	0,		0},		0,		false,	0},
+	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		2,		true,	0},
+	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		0,		true,	0},		//And across from them.
+	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		1,		true,	0},		//Two seats, or none (Find).
+	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		3,		true,	0},
+	{{PR_Bin,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_Bin2,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_Bin3,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_ParkBin,			SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_StreetBins,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false,	0},
+	{{PR_BarrelTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	1,		0,		1,	2,		0},		3,		true,	7},		//A stool at each end of its back,
+	{{PR_BarrelTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	1,		0,		1,	2,		0},		1,		true,	7},
+	{{PR_BarrelTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	1,		0,		1,	2,		0},		2,		true,	0},		//and one in front of it.
+	{{PR_BusShelter,		SU_Sit,		BEHAVIOUR_NONE,			0,			0,		AT_Here,	2,		6,		10,	0,		0},		0,		false,	0},		//Those who wait for a bus (CRideStops).
+};
+
+
+//What's used on a roof.  Somebody can see to a garden from any side of it.
+static const SSpotKind	gasRoofKinds[] =
+{
+	{PR_RoofGarden,		SU_Stand,	PTA_Garden,		CN_Fun,	TEND_AMOUNT,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_Lounger,		SU_Sit,		PTA_SitOutside,	CN_Fun,	45,				AT_Here,	1,	0,	14,	0,	0},
+	{PR_RoofLounge,		SU_Sit,		PTA_SitOutside,	CN_Fun,	45,				AT_Here,	2,	6,	9,	0,	0},
 };
 
 
@@ -105,50 +118,62 @@ void COutdoorSpots::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 {
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < mpcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcGrid->GetWidth(); x++)
+		{
+			FindAt(pasDest, x, y);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of what's on one game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::FindAt(CArrayTemplate<SRoomSpot>* pasDest, int32 x, int32 y)
+{
 	SCityProp*	psProp;
 	SInt32Vec3	sCorner;
 	uint16		uiProp;
 	size		uiBefore;
 	size		uiProps;
 	size		ui;
-	int32		x;
-	int32		y;
 
-	for (y = 0; y < mpcGrid->GetDepth(); y++)
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 	{
-		for (x = 0; x < mpcGrid->GetWidth(); x++)
+		uiProp = GetPlainProp(psProp->uiProp);
+		sCorner = mpcGrid->GetPropPlace(x, y, psProp);
+		uiBefore = pasDest->NumElements();
+		for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
 		{
-			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			if ((gasOutdoorKinds[ui].sKind.uiProp == uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 			{
-				uiProp = GetPlainProp(psProp->uiProp);
-				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
-				uiBefore = pasDest->NumElements();
-				for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
-				{
-					if ((gasOutdoorKinds[ui].sKind.uiProp == uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
-					{
-						AddThing(pasDest, &gasOutdoorKinds[ui], GetPropTurn(psProp), sCorner);
-					}
-				}
-				if ((uiProp == PR_ChessTable) && (pasDest->NumElements() == uiBefore + 1))
-				{
-					pasDest->RemoveTail();		//Nobody plays alone.
-				}
-				if (IsTended(uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
-				{
-					AddPlant(pasDest, uiProp, GetPropTurn(psProp), sCorner);
-				}
-				if ((FindPlaything(uiProp) != NULL) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
-				{
-					AddPlaything(pasDest, FindPlaything(uiProp), GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
-				}
-				if (uiProp == PR_TicketBooth)
-				{
-					AddBooth(pasDest, GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
-				}
-				psProp++;
+				AddThing(pasDest, &gasOutdoorKinds[ui], GetPropTurn(psProp), sCorner);
 			}
 		}
+		if ((uiProp == PR_ChessTable) && (pasDest->NumElements() == uiBefore + 1))
+		{
+			pasDest->RemoveTail();		//Nobody plays alone.
+		}
+		if (IsTended(uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+		{
+			AddPlant(pasDest, uiProp, GetPropTurn(psProp), sCorner);
+		}
+		if ((FindPlaything(uiProp) != NULL) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+		{
+			AddPlaything(pasDest, FindPlaything(uiProp), GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
+		}
+		if (uiProp == PR_TicketBooth)
+		{
+			AddBooth(pasDest, GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
+		}
+		psProp++;
 	}
 }
 
@@ -249,14 +274,15 @@ void COutdoorSpots::AddPlant(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiProp, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Adds where somebody sees to each garden on a roof that can be walked to from its building's door: up the stair, out by the door onto the roof
-// and over it.  They're for those who live under them (CCityOutdoors::MayGoUpTo).
+// Adds where somebody sees to each garden on a roof, and the seats up there, that can be walked to from its building's door: up the stair, out by
+// the door onto the roof and over it.  They're for those who live under them (CCityOutdoors::MayGoUpTo).
 //
 //////////////////////////////////////////////////////////////////////////
-void COutdoorSpots::FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays)
+void COutdoorSpots::FindOnRoofs(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays)
 {
 	SCityProp*	psProp;
 	size		uiProps;
+	size		ui;
 	int32		iStorey;
 	int32		x;
 	int32		y;
@@ -267,12 +293,16 @@ void COutdoorSpots::FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorW
 		{
 			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				if (GetPlainProp(psProp->uiProp) == PR_RoofGarden)
+				for (ui = 0; ui < NUM_ROWS(gasRoofKinds); ui++)
 				{
+					if (GetPlainProp(psProp->uiProp) != gasRoofKinds[ui].uiProp)
+					{
+						continue;
+					}
 					for (iStorey = 0; (mpcGrid->GetStoreyLevel(x, y, iStorey + 1) <= psProp->uiLevel) && (mpcGrid->GetStoreyLevel(x, y, iStorey + 1) < mpcGrid->GetLevels(x, y)); iStorey++)
 					{
 					}
-					AddRoofGarden(pasDest, pcWays, GetPropTurn(psProp), mpcGrid->GetPropPlace(x, y, psProp), iStorey);
+					AddOnRoof(pasDest, pcWays, &gasRoofKinds[ui], GetPropTurn(psProp), mpcGrid->GetPropPlace(x, y, psProp), iStorey);
 				}
 			}
 		}
@@ -282,55 +312,69 @@ void COutdoorSpots::FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorW
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where whoever sees to it stands, as AddPlant finds it on the ground: on the first side of it that there's room by and a way to.
+// Its places, each with somewhere to get to it from: in front of it, or for what's seen to on the first side of it that there's room by and a way
+// to, as AddPlant finds it on the ground.
 //
 //////////////////////////////////////////////////////////////////////////
-void COutdoorSpots::AddRoofGarden(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays, uint8 uiTurn, SInt32Vec3 sCorner, int32 iStorey)
+void COutdoorSpots::AddOnRoof(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays, const SSpotKind* psKind, uint8 uiTurn, SInt32Vec3 sCorner, int32 iStorey)
+{
+	SRoomSpot	sSpot;
+	SInt32Vec2	sSize;
+	SPlace		sPlace;
+	ECitySide	eBack;		//The side of it that's away from them.
+	uint8		ui;
+	int32		iAlong;
+	int32		i;
+
+	sSize = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asSizes[uiTurn];
+	for (i = 0; i < psKind->uiPlaces; i++)
+	{
+		iAlong = (i * 2 + 1 - (int32)psKind->uiPlaces) * (int32)psKind->uiApart;
+		for (ui = 0; ui < ((psKind->eUse == SU_Stand) ? CS_Max : 1); ui++)
+		{
+			eBack = (ECitySide)((uiTurn + ui) & (CS_Max - 1));
+			if (FindStandOnRoof(pcWays, GetWalkFine(GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, (!IsAlongX(eBack) ? sSize.y : sSize.x) * 4 + 2, 0)), GetOppositeSide(eBack), iStorey, &sPlace))
+			{
+				InitSpot(&sSpot, CITY_NONE, psKind->uiProp, psKind->eUse);
+				SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
+				sSpot.sPlace = sPlace;
+				sSpot.sBody = (psKind->eUse == SU_Sit) ? GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psKind->uiOut, psKind->uiHigh) : GetFineMiddle(GetPlaceFine(sPlace), pcWays->GetFloorHeight(GetPlaceFine(sPlace), iStorey));
+				sSpot.uiAt = psKind->uiAt;
+				sSpot.uiPlace = (uint8)i;
+				sSpot.uiFacing = (uint8)eBack;
+				sSpot.uiBodyFacing = (uint8)GetOppositeSide(eBack);
+				pasDest->Add(&sSpot);
+				break;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest to it on the way out from a thing that there's a way to from the building's door.  False if there's none within reach.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COutdoorSpots::FindStandOnRoof(CIndoorWays* pcWays, SInt32Vec2 sNear, ECitySide eSide, int32 iStorey, SPlace* psDest)
 {
 	CArrayTemplate<SIndoorStep>	asWay;
-	SRoomSpot					sSpot;
-	SInt32Vec2					sNear;
-	SInt32Vec2					sStand;
 	SInt32Vec2					sStep;
-	SInt32Vec2					sSize;
-	SPlace						sPlace;
-	ECitySide					eBack;		//The side of it that's away from them.
 	uint16						uiDoor;
-	uint8						ui;
 	int32						i;
 	bool						bFound;
 
 	asWay.Init();
-	sSize = mpcGrid->GetPropTable()->Get(PR_RoofGarden)->asSizes[uiTurn];
-	sStand.Init(0, 0);
-	sPlace = MakeCityPlace(sStand, iStorey);
-	eBack = CS_North;
+	sStep = GetSideStep(eSide);
 	bFound = false;
-	for (ui = 0; (ui < CS_Max) && !bFound; ui++)
+	for (i = 0; (i <= THING_REACH) && !bFound; i++)
 	{
-		eBack = (ECitySide)((uiTurn + ui) & (CS_Max - 1));
-		sNear = GetWalkFine(GetOnThing(sCorner, sSize, (uint8)eBack, 0, (!IsAlongX(eBack) ? sSize.y : sSize.x) * 4 + 2, 0));
-		sStep = GetSideStep(GetOppositeSide(eBack));
-		for (i = 0; (i <= THING_REACH) && !bFound; i++)
-		{
-			sStand.Init(sNear.x + sStep.x * i, sNear.y + sStep.y * i);
-			sPlace = MakeCityPlace(sStand, iStorey);
-			uiDoor = pcWays->GetFloors()->CanStand(sPlace) ? pcWays->GetDoors()->GetDoorOf(sPlace) : (uint16)CITY_NONE;
-			bFound = (uiDoor != CITY_NONE) && pcWays->FindWay(&asWay, MakeCityPlace(pcWays->GetDoors()->Get(uiDoor)->sInside, 0), sPlace, false);
-		}
-	}
-	if (bFound)
-	{
-		InitSpot(&sSpot, CITY_NONE, PR_RoofGarden, SU_Stand);
-		SetSpotNeed(&sSpot, PTA_Garden, CN_Fun, TEND_AMOUNT);
-		sSpot.sPlace = sPlace;
-		sSpot.sBody = GetFineMiddle(sStand, pcWays->GetFloorHeight(sStand, iStorey));
-		sSpot.uiAt = AT_Here;
-		sSpot.uiFacing = (uint8)eBack;
-		sSpot.uiBodyFacing = (uint8)GetOppositeSide(eBack);
-		pasDest->Add(&sSpot);
+		*psDest = MakeCityPlace(SInt32Vec2(sNear.x + sStep.x * i, sNear.y + sStep.y * i), iStorey);
+		uiDoor = pcWays->GetFloors()->CanStand(*psDest) ? pcWays->GetDoors()->GetDoorOf(*psDest) : (uint16)CITY_NONE;
+		bFound = (uiDoor != CITY_NONE) && pcWays->FindWay(&asWay, MakeCityPlace(pcWays->GetDoors()->Get(uiDoor)->sInside, 0), *psDest, false);
 	}
 	asWay.Kill();
+	return bFound;
 }
 
 
@@ -515,11 +559,13 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 	SInt32Vec2			sSize;
 	ECitySide			eBack;
 	ECitySide			eAway;		//From it, to where it's got on to from.
+	SInt32Vec2			sBack;
 	int32				iDeep;
 	int32				iAlong;
 	int32				i;
 
 	psKind = &psOutdoor->sKind;
+	sBack = GetSideStep((ECitySide)uiTurn);
 	sSize = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asSizes[uiTurn];
 	eBack = (ECitySide)((uiTurn + psOutdoor->uiBack) & (CS_Max - 1));
 	eAway = psOutdoor->bTable ? eBack : GetOppositeSide(eBack);
@@ -533,7 +579,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 	sSpot.bAtTable = psOutdoor->bTable;
 	for (i = 0; i < psKind->uiPlaces; i++)
 	{
-		iAlong = (i * 2 + 1 - (int32)psKind->uiPlaces) * (int32)psKind->uiApart;
+		iAlong = (i * 2 + 1 - (int32)psKind->uiPlaces) * (int32)psKind->uiApart + (sBack.x + sBack.y) * psOutdoor->uiNear;
 		sNear = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psOutdoor->bTable ? -2 : iDeep * 4 + 2, 0);
 		if (FindStand(GetWalkFine(sNear), eAway, &sStand, psKind->uiAt == PAT_PrisonYard))
 		{
@@ -541,7 +587,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 			sSpot.sPlace = MakeCityPlace(sStand, 0);
 			if ((psKind->eUse == SU_Sit) || (psKind->eUse == SU_In))
 			{
-				sSpot.sBody = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psKind->uiOut, 0);
+				sSpot.sBody = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psKind->uiOut, psKind->uiHigh);
 			}
 			else
 			{
@@ -586,7 +632,7 @@ bool IsTended(uint16 uiProp) { return (uiProp == PR_FlowerBed) || (uiProp == PR_
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's something to sit on, to buy from or to play on in the street.
+// Whether it's something to sit on, to buy from or to play on out of doors, in the street or on a roof.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsUsedOutdoors(uint16 uiProp)
@@ -596,6 +642,13 @@ bool IsUsedOutdoors(uint16 uiProp)
 	for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
 	{
 		if (gasOutdoorKinds[ui].sKind.uiProp == uiProp)
+		{
+			return true;
+		}
+	}
+	for (ui = 0; ui < NUM_ROWS(gasRoofKinds); ui++)
+	{
+		if ((gasRoofKinds[ui].uiProp == uiProp) && (gasRoofKinds[ui].eUse == SU_Sit))
 		{
 			return true;
 		}

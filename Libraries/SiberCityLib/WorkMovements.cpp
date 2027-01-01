@@ -156,6 +156,14 @@ static const SWorkStep	gasPlaying[] =
 };
 
 
+//Four times, and then they get their breath back.
+static const SWorkStep	gasLifting[] =
+{
+	{PO_SittingForward, TH_None, 7}, {PO_SittingToHead, TH_None, 9}, {PO_SittingForward, TH_None, 7}, {PO_SittingToHead, TH_None, 9}, {PO_SittingForward, TH_None, 8},
+	{PO_SittingToHead, TH_None, 10}, {PO_SittingForward, TH_None, 9}, {PO_SittingToHead, TH_None, 12}, {PO_SittingForward, TH_None, 5}, {PO_Sitting, TH_None, 50},
+};
+
+
 #define WORK_STEPS(x)	x, (uint8)(sizeof(x) / sizeof(SWorkStep))
 
 
@@ -177,6 +185,7 @@ static const SWorkSteps	gasWorkMovements[WV_Max] =
 	{"tending", WORK_STEPS(gasTending)},
 	{"eating", WORK_STEPS(gasEating)},
 	{"playing", WORK_STEPS(gasPlaying)},
+	{"lifting", WORK_STEPS(gasLifting)},
 };
 
 
@@ -185,7 +194,7 @@ static const SWorkSteps	gasWorkMovements[WV_Max] =
 //
 //////////////////////////////////////////////////////////////////////////
 const char* GetWorkMovementName(EWorkMovement eMovement) { return gasWorkMovements[eMovement].szName; }
-bool IsWorkSitting(EWorkMovement eMovement) { return (eMovement == WV_Typing) || (eMovement == WV_Eating); }
+bool IsWorkSitting(EWorkMovement eMovement) { return (eMovement == WV_Typing) || (eMovement == WV_Eating) || (eMovement == WV_Lifting); }
 
 
 //////////////////////////////////////////////////////////////////////////

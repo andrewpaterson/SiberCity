@@ -119,6 +119,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityLaw) \
 	SUITE(TestCityJobs) \
 	SUITE(TestCityStalls) \
+	SUITE(TestCitySeats) \
 	SUITE(TestCityCouples) \
 	SUITE(TestCityBelongings) \
 	SUITE(TestCityCards) \

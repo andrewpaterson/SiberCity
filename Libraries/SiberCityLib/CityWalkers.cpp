@@ -92,6 +92,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	bGoods = false;
 	bNoRides = false;
 	bStill = false;
+	uiSeat = 0;
 	uiBack = BU_None;
 	bStowed = false;
 	uiPace = (uint8)pcRandom->Next(PACE_SLOWEST, PACE_FASTEST);
@@ -249,6 +250,7 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 //
 //
 //////////////////////////////////////////////////////////////////////////
+size CCityWalkers::NumPeople(void) const { return masWalkers.NumElements(); }
 SCityWalker* CCityWalkers::Get(uint16 uiWho) { return masWalkers.Get(uiWho); }
 bool CCityWalkers::IsWalking(uint16 uiWho) { return Get(uiWho)->uiLeg != WK_None; }
 size CCityWalkers::NumWalking(void) const { return mauiWalking.NumElements(); }

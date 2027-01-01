@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Int32Vec2.h"
 #include "BaseLib/Int32Vec3.h"
+#include "RoomSpots.h"
 
 
 class CCity;
@@ -43,6 +44,8 @@ struct SRideStop
 	uint8		uiFacing;	//ECitySide: the way that those who wait look.
 	uint16		uiFirst;	//Of the game cells they stand in for a bus.
 	uint16		uiCells;
+	uint16		uiFirstSeat;	//Of those in its shelter.
+	uint16		uiSeats;
 };
 
 
@@ -54,6 +57,7 @@ protected:
 	CCityRides*					mpcRides;			//Whose it is.  It has this.
 	CArrayTemplate<SRideStop>	masStops;
 	CArrayTemplate<SInt32Vec2>	masCells;
+	CArrayTemplate<SRoomSpot>	masSeats;
 	uint16						muiFirstPlatform;	//Two of the stops for each station come after the buses' own.
 
 public:
@@ -64,6 +68,7 @@ public:
 
 	size		NumStops(void) const;
 	SRideStop*	Get(size uiStop);
+	SRoomSpot*	GetSeat(size uiStop, uint16 uiSeat);
 	uint16		GetFirstPlatform(void);
 
 	SInt32Vec2	GetFoot(size uiStop);
@@ -80,6 +85,7 @@ public:
 protected:
 	void		AddStops(CCity* pcCity);
 	void		AddWaitingCells(SRideStop* psStop);
+	void		AddSeats(CCity* pcCity, SRideStop* psStop);
 	void		AddPlatforms(void);
 	void		AddFoot(SRideStop* psStop);
 

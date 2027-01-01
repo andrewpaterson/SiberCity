@@ -174,7 +174,7 @@ static void TestPicnicTables(CCity* pcCity)
 		psSpot = pcHomes->GetSpot(uiSpot);
 		if (psSpot->uiProp != PR_PicnicTable)
 		{
-			iWrong += (psSpot->bAtTable && (psSpot->uiProp != PR_ChessTable)) ? 1 : 0;		//TestCityPastimes.
+			iWrong += (psSpot->bAtTable && (psSpot->uiProp != PR_ChessTable) && (psSpot->uiProp != PR_BarrelTable)) ? 1 : 0;		//TestCityPastimes, TestCitySeats.
 			continue;
 		}
 		iSeats++;

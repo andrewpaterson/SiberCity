@@ -779,7 +779,7 @@ void CCityHomes::AddOutdoors(void)
 	asThings.Init();
 	cSpots.Init(mpcCity->GetGrid(), mpcPaths);
 	cSpots.Find(&asThings);
-	cSpots.FindRoofGardens(&asThings, mpcWays);
+	cSpots.FindOnRoofs(&asThings, mpcWays);
 	cSpots.Kill();
 	for (ui = 0; ui < asThings.NumElements(); ui++)
 	{

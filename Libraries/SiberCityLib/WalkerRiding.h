@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 class CCityWalkers;
 struct SCityWalker;
+struct SRoomSpot;
 struct SRideTaken;
 
 
@@ -65,11 +66,13 @@ public:
 	bool						IsOnRide(SCityWalker* psWalker);
 	bool						IsOnPlatform(SCityWalker* psWalker);
 	bool						IsAtStop(uint16 uiWho);
+	SRoomSpot*					FindSeatOf(uint16 uiWho);
 	bool						IsAtPlatform(uint16 uiWho);
 
 protected:
 	void						AddTaken(SCityWalker* psWalker);
 	void						TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot);
+	void						TakeSeat(SCityWalker* psWalker, uint16 uiStop);
 	void						WalkInstead(SCityWalker* psWalker);
 	void						WaitFor(SCityWalker* psWalker);
 	bool						ClimbToStop(SCityWalker* psWalker);

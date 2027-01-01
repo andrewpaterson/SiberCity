@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RideStops.h"
 #include "LineBuilder.h"
 #include "LinePlanner.h"
+#include "OutdoorSpots.h"
 #include "CityUnits.h"
 
 
@@ -48,6 +49,7 @@ void CRideStops::Init(CCityRides* pcRides)
 	mpcRides = pcRides;
 	masStops.Init();
 	masCells.Init();
+	masSeats.Init();
 	muiFirstPlatform = 0;
 }
 
@@ -59,6 +61,7 @@ void CRideStops::Init(CCityRides* pcRides)
 //////////////////////////////////////////////////////////////////////////
 void CRideStops::Kill(void)
 {
+	masSeats.Kill();
 	masCells.Kill();
 	masStops.Kill();
 }
@@ -83,6 +86,7 @@ void CRideStops::AddStops(CCity* pcCity)
 		psStop->uiFeet = 1;
 		psStop->uiFacing = (uint8)GetSideAfter(psBusStop->uiSide);
 		AddWaitingCells(psStop);
+		AddSeats(pcCity, psStop);
 	}
 }
 
@@ -127,6 +131,42 @@ void CRideStops::AddWaitingCells(SRideStop* psStop)
 		masCells.Add(&psStop->asFeet[0]);
 		psStop->uiCells = 1;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of the bench in a shelter that's by it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRideStops::AddSeats(CCity* pcCity, SRideStop* psStop)
+{
+	COutdoorSpots				cSpots;
+	CArrayTemplate<SRoomSpot>	asFound;
+	size						ui;
+	int32						x;
+	int32						y;
+
+	psStop->uiFirstSeat = (uint16)masSeats.NumElements();
+	cSpots.Init(pcCity->GetGrid(), mpcRides->GetPaths());
+	asFound.Init();
+	for (y = Greater(psStop->asFeet[0].y - RIDE_WAIT_FAR, 0); y <= Lesser(psStop->asFeet[0].y + RIDE_WAIT_FAR, pcCity->GetGrid()->GetDepth() - 1); y++)
+	{
+		for (x = Greater(psStop->asFeet[0].x - RIDE_WAIT_FAR, 0); x <= Lesser(psStop->asFeet[0].x + RIDE_WAIT_FAR, pcCity->GetGrid()->GetWidth() - 1); x++)
+		{
+			cSpots.FindAt(&asFound, x, y);
+		}
+	}
+	for (ui = 0; ui < asFound.NumElements(); ui++)
+	{
+		if (asFound.Get(ui)->uiProp == PR_BusShelter)
+		{
+			masSeats.Add(asFound.Get(ui));
+		}
+	}
+	psStop->uiSeats = (uint16)(masSeats.NumElements() - psStop->uiFirstSeat);
+	asFound.Kill();
+	cSpots.Kill();
 }
 
 
@@ -235,6 +275,7 @@ SInt32Vec3 CRideStops::GetPlatformPlace(SRideStop* psStop, int32 iAcross, int32 
 //////////////////////////////////////////////////////////////////////////
 size CRideStops::NumStops(void) const { return masStops.NumElements(); }
 SRideStop* CRideStops::Get(size uiStop) { return masStops.Get(uiStop); }
+SRoomSpot* CRideStops::GetSeat(size uiStop, uint16 uiSeat) { return masSeats.Get(masStops.Get(uiStop)->uiFirstSeat + uiSeat); }
 int32 CRideStops::NumTurns(size uiStop) { return (masStops.Get(uiStop)->uiPlatform != 0) ? RIDE_CLIMB : 1; }
 
 

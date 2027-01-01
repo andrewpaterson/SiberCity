@@ -134,10 +134,76 @@ void CWalkerRiding::Start(SCityWalker* psWalker)
 void CWalkerRiding::TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot)
 {
 	CCityRides*	pcRides;
+	SInt32Vec2	sFine;
+	uint16		uiStop;
 
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
-	psWalker->sNext = pcRides->GetStops()->GetTurn(pcRides->FindStop(psWalker->GetLeg()->uiLine, uiCall), GetPlaceCell(sFoot), psWalker->uiStep, mpcWalkers->GetWho(psWalker), psWalker->sKeep);
+	uiStop = pcRides->FindStop(psWalker->GetLeg()->uiLine, uiCall);
+	psWalker->sNext = pcRides->GetStops()->GetTurn(uiStop, GetPlaceCell(sFoot), psWalker->uiStep, mpcWalkers->GetWho(psWalker), psWalker->sKeep);
+	TakeSeat(psWalker, uiStop);
+	if (psWalker->uiSeat != 0)
+	{
+		sFine = GetPlaceFine(pcRides->GetStops()->GetSeat(uiStop, (uint16)(psWalker->uiSeat - 1))->sPlace);
+		psWalker->sNext = GetFineMiddle(sFine, mpcWalkers->GetPaths()->GetRoom()->GetSurface(sFine.x, sFine.y));
+	}
 	mpcWalkers->Face(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first in a shelter's bench that nobody else who waits there has, if they've nothing to carry.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerRiding::TakeSeat(SCityWalker* psWalker, uint16 uiStop)
+{
+	CCityRides*		pcRides;
+	SCityWalker*	psOther;
+	uint32			uiTaken;		//A bit for each.
+	uint16			uiSeats;
+	uint16			uiWho;
+	uint8			ui;
+
+	pcRides = mpcWalkers->GetRoutes()->GetRides();
+	uiSeats = pcRides->GetStops()->Get(uiStop)->uiSeats;
+	psWalker->uiSeat = 0;
+	if ((uiSeats == 0) || psWalker->bGoods || psWalker->bOnDuty)
+	{
+		return;
+	}
+	uiTaken = 0;
+	for (uiWho = 0; uiWho < mpcWalkers->NumPeople(); uiWho++)
+	{
+		psOther = mpcWalkers->Get(uiWho);
+		if ((psOther->uiSeat != 0) && IsAtStop(uiWho) && (pcRides->FindStop(psOther->GetLeg()->uiLine, psOther->GetLeg()->uiCall) == uiStop))
+		{
+			uiTaken |= (uint32)1 << psOther->uiSeat;
+		}
+	}
+	for (ui = 1; (ui <= uiSeats) && (psWalker->uiSeat == 0); ui++)
+	{
+		psWalker->uiSeat = ((uiTaken & ((uint32)1 << ui)) == 0) ? ui : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they sit while they wait for a bus, once they've got to it.  NULL if they stand.
+//
+//////////////////////////////////////////////////////////////////////////
+SRoomSpot* CWalkerRiding::FindSeatOf(uint16 uiWho)
+{
+	CCityRides*		pcRides;
+	SCityWalker*	psWalker;
+
+	psWalker = mpcWalkers->Get(uiWho);
+	if ((psWalker->uiSeat == 0) || !IsAtStop(uiWho) || !mpcWalkers->IsSeen(uiWho) || (psWalker->sPlace.x != psWalker->sNext.x) || (psWalker->sPlace.y != psWalker->sNext.y))
+	{
+		return NULL;
+	}
+	pcRides = mpcWalkers->GetRoutes()->GetRides();
+	return pcRides->GetStops()->GetSeat(pcRides->FindStop(psWalker->GetLeg()->uiLine, psWalker->GetLeg()->uiCall), (uint16)(psWalker->uiSeat - 1));
 }
 
 

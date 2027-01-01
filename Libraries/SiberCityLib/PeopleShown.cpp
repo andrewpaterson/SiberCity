@@ -856,7 +856,7 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A mouthful now and then of whatever they eat, which they've in front of them already.
+// A mouthful now and then of whatever they eat, which they've in front of them already, or a weight up and down.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::ShowMeal(uint16 uiWho, SPersonShown* psDest)
@@ -871,6 +871,10 @@ void CPeopleShown::ShowMeal(uint16 uiWho, SPersonShown* psDest)
 	case PTA_JoinMeal:
 	case PTA_PrisonEat:
 		psDest->ePose = GetWorkMoment(WV_Eating, uiWho, mpcPeople->GetTicks()).ePose;
+		break;
+
+	case PTA_LiftWeights:
+		psDest->ePose = GetWorkMoment(WV_Lifting, uiWho, mpcPeople->GetTicks()).ePose;
 		break;
 
 	default:
@@ -1355,6 +1359,13 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	{
 		return ShowOnStretcher(mpcPeople->GetGivenLifts()->GetCarrierOf(uiWho), psDest);
 	}
+	psSpot = mpcWalkers->GetRiding()->FindSeatOf(uiWho);
+	if (psSpot != NULL)
+	{
+		psDest->iStorey = 0;
+		ShowOnSpot(uiWho, psSpot, PERSON_POSE(CPO_Sitting, PAR_Down), psDest);
+		return true;
+	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
 		psDest->eCarried = ((psDest->eCarried == TH_None) && ((mpcPeople->GetTaskOf(uiWho) == PTA_StandReady) || (mpcPeople->GetTaskOf(uiWho) == PTA_GiveAid)) && (mpcPeople->GetPerson(uiWho)->uiDress != PDR_Enforcer)) ? TH_MedicBag : psDest->eCarried;
@@ -1384,6 +1395,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 		//Whoever's where they're to rest already is still in there.
 		uiPose = ((mpcPeople->GetTaskOf(uiWho) == PTA_RestInBed) && mpcPeople->GetSteps()->Get(uiWho)->sPlace.Is(sPlace)) ? PERSON_POSE(CPO_Lying, PAR_Forward) : PERSON_POSE(CPO_Standing, PAR_Down);
 	}
+	uiPose = mpcPeople->GetSpots()->IsWaitingSeated(uiWho) ? (uint8)PERSON_POSE(CPO_Sitting, PAR_Down) : uiPose;
 	uiLegs = (uint8)(psDest->bBaby ? CPO_Lying : (uiPose & CREATURE_LEGS));
 	bOn = (psSpot != NULL) && (((uiLegs == CPO_Sitting) && (psSpot->uiUse == SU_Sit)) || ((uiLegs == CPO_Lying) && (psSpot->uiUse == SU_Lie)) || ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psSpot->uiUse == SU_In) && ((psSpot->uiAt != CPA_Balcony) || (mpcPeople->GetTaskOf(uiWho) == PTA_Smoke))));
 	psDest->iStorey = GetPlaceStorey(sPlace);

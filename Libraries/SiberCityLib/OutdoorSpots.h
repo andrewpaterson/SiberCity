@@ -34,6 +34,7 @@ struct SOutdoorKind
 	SSpotKind	sKind;
 	uint8		uiBack;			//How many quarters round from the way that it's turned its back is.
 	bool		bTable;			//It's sat at with that over it, and got on to from behind.
+	uint8		uiNear;			//Quarters of a fine cell nearer than its middle to the thing's own back, for what's at the side of it.
 };
 
 
@@ -62,7 +63,7 @@ struct SStallKind
 
 
 //The benches, the vending machines and what children play on in a city's yards, parks and streets, as places to sit and to eat, its food stalls, and its stations' ticket booths.
-//The gardens on its roofs too, which are out of doors but got to through their buildings.
+//The gardens and the seats on its roofs too, which are out of doors but got to through their buildings.
 class COutdoorSpots
 {
 protected:
@@ -74,13 +75,15 @@ public:
 	void	Kill(void);
 
 	void	Find(CArrayTemplate<SRoomSpot>* pasDest);
-	void	FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays);
+	void	FindAt(CArrayTemplate<SRoomSpot>* pasDest, int32 x, int32 y);
+	void	FindOnRoofs(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays);
 	void	FindStalls(CArrayTemplate<SRoomSpot>* pasDest);
 
 protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
 	void	AddPlant(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiProp, uint8 uiTurn, SInt32Vec3 sCorner);
-	void	AddRoofGarden(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays, uint8 uiTurn, SInt32Vec3 sCorner, int32 iStorey);
+	void	AddOnRoof(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays, const SSpotKind* psKind, uint8 uiTurn, SInt32Vec3 sCorner, int32 iStorey);
+	bool	FindStandOnRoof(CIndoorWays* pcWays, SInt32Vec2 sNear, ECitySide eSide, int32 iStorey, SPlace* psDest);
 	void	AddPlaything(CArrayTemplate<SRoomSpot>* pasDest, const SPlaything* psPlaything, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddBooth(CArrayTemplate<SRoomSpot>* pasDest, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome);

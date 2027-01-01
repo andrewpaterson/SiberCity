@@ -848,6 +848,7 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_PawnShop,	0,	PR_GlassCase,	FU_Middle,	100,	9,	4,	9},
 	{RK_PawnShop,	0,	PR_ShelfOfSets,	FU_Wall,	100,	0,	4,	6},
 	{RK_PawnShop,	0,	PR_Safe,	FU_Corner,	90,	0,	1,	0},
+	{RK_PawnShop,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	1,	0},
 	{RK_PawnShop,	0,	PR_WallClock,	FU_Wall,	70,	0,	1,	0},
 	{RK_PawnShop,	0,	PR_StackedSets,	FU_Wall,	60,	12,	1,	0},
 	{RK_PawnShop,	0,	PR_SaleBin,	FU_Middle,	50,	10,	1,	0},

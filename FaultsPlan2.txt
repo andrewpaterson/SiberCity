@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: the tests' cities are chosen again, once for the whole of stage 4; then stage 5, from 35
+Next: 34; the tests' cities are chosen again once stage 5 is built, as its rooms change them too, and then stages 4 and 5 land together
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -88,6 +88,7 @@ None is open.  Answered on 1 January 2027:
 
 ## Stage 5: seats and rooms (needs stage 2's rooms)
 - **35 Seats [sure]:** shop, bank and clinic queues always stand, so waiting benches stay empty. Let them sit. Add seats to barrel tables, bus shelters, roof loungers, couches and high chairs. Remove what still has no use, and test every seat.
+  - Built 2027-01-01: whoever has five minutes or more to wait for their turn sits down in the room they're in, on a free seat that isn't at a table, and gives it up when their turn comes: a patient in the waiting room, a borrower on a bench that pawnshops have now. Those who wait for a bus sit in its shelter. Barrel tables have three seats, which whoever's bought from a stall eats at; loungers and sofas on roofs are for those who live under them; weights benches at home are for lifting weights, which is new; the holding bench and the end of a treatment couch are seats like any other. High chairs, prams and wheelchairs are only for show: a baby is only drawn lying down. TestCitySeats checks that every seat has a use and counts who sits on the new ones. Picture: ~/tmp/sibercity-faults2/seats-after.png
 - **34 Picnic tables [likely]:** they have four seats, but people take the nearest seat of any kind. Make them prefer a table with company, and add picnics for two to four.
 - **3 Bathers [sure]:** they sit as on a chair, on top of the water and across the bath. Turn them along it, sink them, and cut them off at the rim.
 - **7 Card tables [sure]:** `GetSpreadWorth` prefers distance but has no least. Ask for a whole game cell between tables, and keep the lender and the borrower at one table.

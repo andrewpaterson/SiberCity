@@ -458,7 +458,7 @@ static void TestGardening(CCity* pcCity)
 			{
 				*abLived.Get(uiWho) = bLives;
 			}
-			iStrangers += (bUp && ((!bLives && !*abLived.Get(uiWho)) || !pcPeople->GetPastimes()->Gardens(uiWho) || (uiTask == PTA_KeepPark))) ? 1 : 0;
+			iStrangers += (bUp && ((!bLives && !*abLived.Get(uiWho)) || ((uiTask == PTA_Garden) && !pcPeople->GetPastimes()->Gardens(uiWho)) || (uiTask == PTA_KeepPark))) ? 1 : 0;
 			iUp += (bUp && (uiTask == PTA_Garden) && (pcPeople->GetMovementAtWork(uiWho) == WV_Tending)) ? 1 : 0;
 			if (((uiTask != PTA_Garden) && (uiTask != PTA_KeepPark)) || (pcPeople->GetMovementAtWork(uiWho) != WV_Tending))
 			{
@@ -482,7 +482,7 @@ static void TestGardening(CCity* pcCity)
 		}
 	}
 	gcLogger.Info2(IntToString(iPlants), " plants to see to, ", IntToString(iGardened), " minutes gardened, and ", IntToString(iKept), " by ", IntToString(iKeepers), " park keepers, ", IntToString(iWrong), " of them all with nothing to see to", NULL);
-	gcLogger.Info2(IntToString(iUp), " of the minutes gardened were on roofs, and ", IntToString(iStrangers), " were spent there by anybody who doesn't live there and garden", NULL);
+	gcLogger.Info2(IntToString(iUp), " of the minutes gardened were on roofs, and ", IntToString(iStrangers), " were spent up there by anybody who doesn't live there, or doesn't garden and did", NULL);
 	AssertTrue(iUp > 100);
 	AssertInt(0, iStrangers);
 	abLived.Kill();
