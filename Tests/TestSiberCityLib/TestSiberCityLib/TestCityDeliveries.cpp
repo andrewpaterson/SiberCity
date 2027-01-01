@@ -61,6 +61,8 @@ struct STestRounds
 	int32	iAtWork;		//Where whoever brought it works, and so there was no need.
 	int32	iUnfilled;		//Shops' shelves that were empty after it.
 	int32	iWithout;		//Brought by somebody whose vehicle isn't near.
+	int32	iInRoad;		//Brought from a van or a truck that stands in the road.
+	int32	iTowed;			//Of those that did, which were gone without having been driven while whoever drives them was still about.
 	int32	iOwnTaken;		//Places of a vehicle's own that another has stood in.
 	int32	iCouriers;		//What couriers brought,
 	int32	iToHomes;		//that of it to somebody at home,
@@ -164,6 +166,7 @@ static void LookAtStop(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* psSe
 	sAt = pcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(pcPeople->GetPlace(uiWho));
 	psSeen->iStops++;
 	psSeen->iAtWork += pcPeople->GetPlace(uiWho).Is(pcPeople->GetWork()->Get(uiPost)->sPlace) ? 1 : 0;
+	psSeen->iInRoad += (psPlace->uiKeptFor == PARKING_IN_ROAD) ? 1 : 0;
 	psSeen->iWithout += (GetCellsApart(sAt, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > TEST_ROUNDS_AWAY) ? 1 : 0;
 	uiShelf = pcPeople->GetBelongings()->FindShelf(pcPeople->GetPlace(uiWho));
 	if (uiShelf != ITEM_NONE)
@@ -360,6 +363,49 @@ static void LookAtDriver(CCityBehaviour* pcPeople, SOwnedVehicle* psVehicle, int
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whatever a driver has left in the road is there until they drive it on.  puiStood is the place in the road that it stood at the last time, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtStanding(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16* puiStood, STestRounds* psSeen)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			uiWho;
+	bool			bStands;
+
+	psVehicle = pcPeople->GetVehicles()->Get(uiVehicle);
+	bStands = pcPeople->GetDrives()->GetState(uiVehicle) == DR_None;
+	uiWho = (psVehicle->auiPosts[0] != BEHAVIOUR_NONE) ? pcPeople->GetWork()->Get(psVehicle->auiPosts[0])->uiWho : (uint16)BEHAVIOUR_NONE;
+	if (bStands && (*puiStood != BEHAVIOUR_NONE) && (*puiStood != psVehicle->uiPlace) && (uiWho != BEHAVIOUR_NONE) && pcPeople->GetRounds()->IsOn(uiWho) && pcPeople->GetRounds()->IsAway(uiWho))
+	{
+		psSeen->iTowed++;
+	}
+	*puiStood = (bStands && ((psVehicle->uiKind == VK_Van) || (psVehicle->uiKind == VK_Truck)) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? psVehicle->uiPlace : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many vans and trucks stand in the road.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountInRoad(CCityBehaviour* pcPeople)
+{
+	SOwnedVehicle*	psVehicle;
+	size			ui;
+	int32			iInRoad;
+
+	iInRoad = 0;
+	for (ui = 0; ui < pcPeople->GetVehicles()->NumVehicles(); ui++)
+	{
+		psVehicle = pcPeople->GetVehicles()->Get(ui);
+		iInRoad += (((psVehicle->uiKind == VK_Van) || (psVehicle->uiKind == VK_Truck)) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? 1 : 0;
+	}
+	return iInRoad;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // As if whoever drove one of the police's cars had been called away from it, on a day that somebody's there to fetch it.  The car.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -403,7 +449,7 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 //
 // Over a day things are brought to shops and works, sooner to those that have sold out, by those whose work it is, with what they drive for
-// it, which are back where they belong in the night.  It's more than a day if no shop had anything in the first.  Nothing else stands in a place that's kept for one of them.
+// it, which are back where they belong in the night.  Many stop in the road for it, and none's left there.  It's more than a day if no shop had anything in the first.  Nothing else stands in a place that's kept for one of them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDayOfRounds(CCitySimulation* pcSimulation)
@@ -412,6 +458,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	COwnedVehicles*			pcVehicles;
 	SOwnedVehicle*			psVehicle;
 	CArrayTemplate<uint8>	auiSteps;	//By vehicle and shift, that its driver was at.
+	CArrayTemplate<uint16>	auiStood;	//By vehicle, the place in the road that it was left at, or BEHAVIOUR_NONE.
 	STestRounds				sSeen;
 	uint16					uiAt;
 	uint16					ui;
@@ -424,6 +471,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	pcVehicles = pcPeople->GetVehicles();
 	memset(&sSeen, 0, sizeof(STestRounds));
 	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
+	InitFilled(&auiStood, pcVehicles->NumVehicles(), (uint16)BEHAVIOUR_NONE);
 	for (iTick = 0; (iTick < TEST_ROUNDS_TICKS) || ((sSeen.iToShops == 0) && (iTick < TEST_ROUNDS_TICKS + (TEST_ROUNDS_DAYS - 1) * MINUTES_IN_DAY * TICKS_IN_MINUTE)) || ((iTick - TEST_ROUNDS_TICKS) % (MINUTES_IN_DAY * TICKS_IN_MINUTE) != 0); iTick++)
 	{
 		pcSimulation->Tick();
@@ -432,6 +480,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 			psVehicle = pcVehicles->Get(ui);
 			uiAt = pcVehicles->GetOwnerOfPlace(psVehicle->uiPlace);
 			sSeen.iOwnTaken += ((uiAt != BEHAVIOUR_NONE) && (uiAt != ui)) ? 1 : 0;
+			LookAtStanding(pcPeople, ui, auiStood.Get(ui), &sSeen);
 			for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 			{
 				LookAtDriver(pcPeople, psVehicle, iShift, auiSteps.Get(ui * VEHICLE_SHIFTS + iShift), &sSeen);
@@ -448,7 +497,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	}
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
-		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night.  Couriers brought something ", IntToString(sSeen.iCouriers), " times, ", IntToString(sSeen.iToHomes), " of them to homes, and ", IntToString(sSeen.iToNobody), " to where nobody was any more; they rode for ", IntToString(sSeen.iRiding), " minutes in all", NULL);
+		IntToString(sSeen.iWithout), " far from their vehicle and ", IntToString(sSeen.iInRoad), " from one in the road; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night.  Couriers brought something ", IntToString(sSeen.iCouriers), " times, ", IntToString(sSeen.iToHomes), " of them to homes, and ", IntToString(sSeen.iToNobody), " to where nobody was any more; they rode for ", IntToString(sSeen.iRiding), " minutes in all", NULL);
 	AssertTrue(sSeen.iCouriers > 2);		//From 2 to 17 in eleven cities.
 	AssertTrue(sSeen.iToHomes > 0);
 	AssertTrue(sSeen.iToNobody * 2 < sSeen.iCouriers);		//One in four in eight cities, mostly where a shift had ended meanwhile.
@@ -463,7 +512,11 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	AssertInt(0, sSeen.iOwnTaken);
 	AssertTrue(sSeen.iAtWork * 2 < sSeen.iStops);
 	AssertTrue(sSeen.iWithout * 4 <= sSeen.iStops);		//18 of 245 in nine cities, and 9 of 51 in the worst.
+	AssertTrue(sSeen.iInRoad > 0);
+	AssertInt(0, sSeen.iTowed);
+	AssertInt(0, CountInRoad(pcPeople));
 	AssertTrue(iAway * 8 < iAll);
+	auiStood.Kill();
 	auiSteps.Kill();
 }
 

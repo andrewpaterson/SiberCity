@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_PARK_WORK		70			//by whoever drives for a living or drives others to work,
 #define DRIVE_HALT_FAR		40			//or that it stops in the road for a moment,
 #define DRIVE_HALT_WALK		60			//and on foot from there,
+#define DRIVE_HALT_SOONER	8			//if it's so much less to walk, for a van or a truck, than from anywhere it could be parked,
 #define DRIVE_HALT_BY		12			//but sooner where it's no further than this on foot, which is on the same side of the street,
 #define DRIVE_PARK_HELD		160			//and by an officer who brings somebody in, as they'd walk all the way otherwise.
 #define DRIVE_WALKS			15			//How far that is, usually.
@@ -538,7 +539,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	}
 	if ((mpcPeople->GetRounds()->GetVehicle(uiWho) == uiVehicle) && !mpcPeople->GetCases()->IsSent(uiWho) && !IsByOwnPlace(uiVehicle, uiWho, sTo))
 	{
-		return FindPlaceForWork(uiVehicle, sTo, DRIVE_PARK_WORK);
+		return FindPlaceForWork(uiVehicle, sTo, DRIVE_PARK_WORK, mpcPeople->GetTaskOf(uiWho) == PTA_Deliver);
 	}
 	iFar = (IsForWork(uiVehicle, uiWho) || mpcPeople->GetPools()->IsForOthers(uiWho, uiVehicle)) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR;
 	iFar = (mpcPeople->GetCases()->IsSent(uiWho) && !mpcPeople->IsHurryingTo(uiWho)) ? DRIVE_PARK_HELD : iFar;
@@ -619,13 +620,47 @@ uint16 CCityDrives::FindHalt(uint16 uiVehicle, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where somebody who drives on their rounds stops: where they're soonest there from and back, or else the nearest.
+// A van or a truck stops in the road by where something's brought to or fetched from, if that's a good deal less to walk than from anywhere that it could be
+// parked, nothing else stands in the road near by, and the road goes on from there.  BEHAVIOUR_NONE if it doesn't.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityDrives::FindPlaceForWork(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFar)
+uint16 CCityDrives::FindHaltToUnload(uint16 uiVehicle, SInt32Vec2 sTo)
+{
+	uint16	uiHalt;
+	uint8	uiKind;
+	int32	iInRoad;
+	int32	iParked;
+
+	uiKind = mpcVehicles->Get(uiVehicle)->uiKind;
+	if ((uiKind != VK_Van) && (uiKind != VK_Truck))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	iInRoad = DRIVE_HALT_WALK + 1;
+	uiHalt = mpcVehicles->FindLeastWalk(sTo, DRIVE_HALT_FAR, PARKING_IN_ROAD, &iInRoad);
+	if ((uiHalt == BEHAVIOUR_NONE) || mpcVehicles->IsAnyInRoadBy(uiHalt))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	iParked = iInRoad + DRIVE_HALT_SOONER;
+	return ((mpcVehicles->FindLeastWalk(sTo, DRIVE_PARK_WORK, PARKING_FOR_ANY, &iParked) == BEHAVIOUR_NONE) && IsWayThereAndBack(uiVehicle, uiHalt)) ? uiHalt : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where somebody who drives on their rounds stops: where they're soonest there from and back, or else the nearest.  It may be in the road if bHalts.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::FindPlaceForWork(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFar, bool bHalts)
 {
 	uint16	uiSoonest;
 
+	uiSoonest = bHalts ? FindHaltToUnload(uiVehicle, sTo) : (uint16)BEHAVIOUR_NONE;
+	if (uiSoonest != BEHAVIOUR_NONE)
+	{
+		return uiSoonest;
+	}
 	uiSoonest = FindSoonestPlace(uiVehicle, sTo, DRIVE_PARK_FAR, WALK_CELL_TICKS * 2, 100, false);
 	return ((uiSoonest != BEHAVIOUR_NONE) && (uiSoonest != mpcVehicles->Get(uiVehicle)->uiPlace)) ? uiSoonest : mpcVehicles->FindPlaceFor(uiVehicle, sTo, iFar, false);
 }
@@ -744,7 +779,7 @@ int32 CCityDrives::GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 	uint16	uiTo;
 	uint16	uiFrom;
 
-	uiTo = FindPlaceForWork(uiVehicle, sTo, DRIVE_PARK_FAR);
+	uiTo = FindPlaceForWork(uiVehicle, sTo, DRIVE_PARK_FAR, true);
 	if ((uiTo == BEHAVIOUR_NONE) || !mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk) || !IsWayThereAndBack(uiVehicle, uiTo))
 	{
 		return INT32_MAX;

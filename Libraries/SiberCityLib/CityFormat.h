@@ -368,7 +368,7 @@ DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
 #define PARKING_FOR_SCOOTERS	0xfa	//Only for what a scooter shop has for sale, on the pavement.
 #define PARKING_FOR_CALLS	0xf9	//A scooter's, by a school or shops, for whoever comes there: nobody keeps theirs in it at home.
 #define PARKING_FOR_HELP	0xfc	//At the kerb, for ambulances and the police's cars to stop.
-#define PARKING_IN_ROAD		0xfb	//In a lane, where nobody parks: only an ambulance stops there, for somebody it can't get nearer to.
+#define PARKING_IN_ROAD		0xfb	//In a lane, where nobody parks: an ambulance, a rubbish truck, or a van or a truck that brings something stops there for a while.
 
 
 //A pattern's fine cells as their classes, two to a byte: x first, the even one in the low half, then y, then z.

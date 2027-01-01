@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
+#define IN_ROAD_APART		20		//Game cells that two vehicles that are to stand in the road are apart, at least.
 #define WALK_ROUND			24		//Game cells farther than it's looked for that a place may be on foot.
 #define KEPT_FARTHER		6		//Game cells that a place kept for whoever comes to help may be past another, and still be the one they take.
 
@@ -447,6 +448,28 @@ uint16 COwnedVehicles::FindLeastWalk(SInt32Vec2 sNear, int32 iFar, uint8 uiFor, 
 		}
 	}
 	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something stands in the road near a place, or is on its way to.  Two on opposite sides of a street would leave no way between them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::IsAnyInRoadBy(uint16 uiPlace)
+{
+	SInt32Vec2	sAt;
+	size		ui;
+
+	sAt.Init(GetPlace(uiPlace)->uiX, GetPlace(uiPlace)->uiY);
+	for (ui = muiOffRoads; ui < mauiParked.NumElements(); ui++)
+	{
+		if ((*mauiParked.Get(ui) != BEHAVIOUR_NONE) && (GetAway((uint16)ui, sAt) < IN_ROAD_APART))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
