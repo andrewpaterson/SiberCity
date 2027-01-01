@@ -42,6 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_DRIVES_LOOKS	10			//Ticks between them.
 #define TEST_DRIVES_WALK	200			//Game cells on foot, at most.
 #define TEST_DRIVES_FAR		1000000		//Ticks: whatever they'd drive, it's sooner than that.
+#define TEST_DRIVES_STEP	50			//Between one and the next that's tried.
 
 
 //What was seen of a day of people's driving.
@@ -150,6 +151,8 @@ static void TestTaken(CCity* pcCity, CCityBehaviour* pcPeople)
 	uint16			uiChild;
 	uint16			uiTeen;
 	uint16			uiWithout;
+	int32			iDrive;
+	int32			iLeast;
 
 	pcDrives = pcPeople->GetDrives();
 	pcVehicles = pcPeople->GetVehicles();
@@ -160,6 +163,12 @@ static void TestTaken(CCity* pcCity, CCityBehaviour* pcPeople)
 	AssertFalse(pcDrives->Choose(uiWho, sFrom, sTo, 100, &sChosen));		//They'd sooner walk.
 	AssertInt(100, pcDrives->Reckon(uiWho, sFrom, sTo, 100));
 	AssertTrue(pcDrives->Reckon(uiWho, sFrom, sTo, TEST_DRIVES_FAR) < TEST_DRIVES_FAR);
+	iDrive = pcDrives->Reckon(uiWho, sFrom, sTo, TEST_DRIVES_FAR);
+	for (iLeast = TEST_DRIVES_STEP; (iLeast < iDrive) && (pcDrives->Reckon(uiWho, sFrom, sTo, iLeast) == iLeast); iLeast += TEST_DRIVES_STEP)
+	{
+	}
+	AssertTrue(iLeast * 4 < iDrive * 3);										//They'd sooner drive even if it takes a third longer.
+	AssertInt(iDrive, pcDrives->Reckon(uiWho, sFrom, sTo, iLeast));			//And set out early enough for it.
 	AssertTrue(pcDrives->Choose(uiWho, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	AssertInt(pcVehicles->GetOf(pcPeople->GetPerson(uiWho)->uiHousehold), sChosen.uiVehicle);
 	AssertInt(pcVehicles->Get(sChosen.uiVehicle)->uiPlace, sChosen.uiFrom);

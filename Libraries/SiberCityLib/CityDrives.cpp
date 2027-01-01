@@ -249,7 +249,22 @@ bool CCityDrives::IsLeftIfSlower(uint16 uiWho) { return mpcPeople->GetCases()->I
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many ticks going any other way counts as, to somebody who has something to drive.
+// How many ticks going any other way counts as, to whoever has a car of their own: having paid for it they'd sooner sit in it than walk or stand
+// in a bus, even if it takes longer.  A taxi is for work, and a scooter is no such comfort.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::GetLiked(uint16 uiVehicle, int32 iOtherwise)
+{
+	SOwnedVehicle*	psVehicle;
+
+	psVehicle = mpcVehicles->Get(uiVehicle);
+	return ((psVehicle->uiOwnerKind == VO_Household) && (psVehicle->uiKind != VK_Scooter) && !mpcVehicles->IsTaxi(psVehicle)) ? DRIVE_LIKED(iOtherwise) : iOtherwise;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same with all that there is to it besides, for somebody who has something to drive.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, int32 iSpare)
@@ -258,6 +273,7 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 	{
 		return iOtherwise * (mpcPeople->IsHurryingTo(uiWho) ? URGENT_PACE / RUN_FASTER : DRIVE_HELD_LONGER) / 100;
 	}
+	iOtherwise = GetLiked(uiVehicle, iOtherwise);
 	iOtherwise = mpcPeople->GetChildren()->HasToBring(uiWho) ? iOtherwise * DRIVE_WITH_CHILD / 100 : iOtherwise;
 	iOtherwise = mpcPeople->GetPools()->IsForOthers(uiWho, uiVehicle) ? iOtherwise * DRIVE_WITH_OTHERS / 100 : iOtherwise;
 	return iOtherwise + (IsForWork(uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare);
@@ -273,13 +289,18 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 //////////////////////////////////////////////////////////////////////////
 int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise)
 {
+	uint16	uiVehicle;
+	int32	iLiked;
 	int32	iTicks;
 	int32	i;
 
 	iTicks = iOtherwise;
 	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (mpcTraffic != NULL) && (iTicks == iOtherwise); i++)
 	{
-		iTicks = ReckonIn(uiWho, GetTheirs(uiWho, i, sTo), sFrom, sTo, iOtherwise);
+		uiVehicle = GetTheirs(uiWho, i, sTo);
+		iLiked = (uiVehicle != BEHAVIOUR_NONE) ? GetLiked(uiVehicle, iOtherwise) : iOtherwise;
+		iTicks = ReckonIn(uiWho, uiVehicle, sFrom, sTo, iLiked);
+		iTicks = (iTicks != iLiked) ? iTicks : iOtherwise;
 	}
 	return iTicks;
 }
@@ -486,7 +507,7 @@ bool CCityDrives::WouldDrive(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, S
 	uint16	uiTo;
 	int32	iOtherwise;
 
-	iOtherwise = Lesser(GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS, mpcPeople->GetWayTimes()->GetRideTicks(sFrom, sTo)) * DRIVE_WITH_OTHERS / 100;
+	iOtherwise = GetLiked(uiVehicle, Lesser(GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS, mpcPeople->GetWayTimes()->GetRideTicks(sFrom, sTo))) * DRIVE_WITH_OTHERS / 100;
 	if ((mpcTraffic == NULL) || (GetCellsApart(sFrom, sTo) < DRIVE_NEAR) || (ReckonIn(uiWho, uiVehicle, sFrom, sTo, iOtherwise) == iOtherwise))
 	{
 		return false;

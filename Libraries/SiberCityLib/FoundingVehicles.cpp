@@ -515,7 +515,7 @@ uint16 CFoundingVehicles::FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute)
 	uint16	uiAtWork;
 
 	uiAtWork = mpcVehicles->FindPlace(psCommute->sWork, COMMUTE_PARKS);
-	if ((uiAtWork == BEHAVIOUR_NONE) || (uiAtWork == uiAtHome) || (mpcVehicles->GetDriveWays()->GetFeet()->GetTrouble(uiAtHome, uiAtWork, psCommute->sHome, psCommute->sWork) >= psCommute->iTicks))
+	if ((uiAtWork == BEHAVIOUR_NONE) || (uiAtWork == uiAtHome) || (mpcVehicles->GetDriveWays()->GetFeet()->GetTrouble(uiAtHome, uiAtWork, psCommute->sHome, psCommute->sWork) >= DRIVE_LIKED(psCommute->iTicks)))
 	{
 		return BEHAVIOUR_NONE;
 	}

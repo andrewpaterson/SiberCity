@@ -38,6 +38,7 @@ class CFootPaths;
 #define DRIVE_WAY_POINTS	24
 #define DRIVE_LONGER(i)		((i) * 5 / 4)			//Ticks: than the lanes say, with the lights and whoever's in the way.
 #define DRIVE_AS_WALKED(i)	((i) * 2 / 5)			//Ticks on foot that so many in a seat are no worse than.
+#define DRIVE_LIKED(i)		((i) * 2)				//Ticks any other way that whoever has a car would sooner go by it than.
 
 #define DRIVE_LEAVES		(2 * TRAFFIC_CELL)		//How far before its way in something leaves its lane, or past it if it backs in from there.
 #define DRIVE_JOINS			(3 * TRAFFIC_CELL / 2)	//How far past its way out it's in the lane.

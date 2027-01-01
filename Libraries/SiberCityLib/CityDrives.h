@@ -147,6 +147,7 @@ protected:
 	bool		IsForWork(uint16 uiVehicle, uint16 uiWho);
 	bool		IsHalting(uint16 uiVehicle, uint16 uiWho);
 	bool		IsLeftIfSlower(uint16 uiWho);
+	int32		GetLiked(uint16 uiVehicle, int32 iOtherwise);
 	int32		GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, int32 iSpare);
 	uint16		FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
 	uint16		FindHaltToUnload(uint16 uiVehicle, SInt32Vec2 sTo);
