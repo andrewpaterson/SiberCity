@@ -621,7 +621,7 @@ void CFacades::AddPlains(const char* szDirectory)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Only a kind that's between rooms can have one.
+// What's between rooms, and a lift's doors.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddInsides(const char* szDirectory)
@@ -630,7 +630,7 @@ void CFacades::AddInsides(const char* szDirectory)
 
 	for (sInside.uiKind = 0; sInside.uiKind < FK_Max; sInside.uiKind++)
 	{
-		if (((GetFineKind(sInside.uiKind)->uiFlags & KIND_INSIDE) != 0) && LoadPainted(szDirectory, "Insides", sInside.uiKind, FACADE_WIDTH, FACADE_HEIGHT * 2, sInside.asPixels))
+		if (LoadPainted(szDirectory, "Insides", sInside.uiKind, FACADE_WIDTH, FACADE_HEIGHT * 2, sInside.asPixels))
 		{
 			masInsides.Add(&sInside);
 		}

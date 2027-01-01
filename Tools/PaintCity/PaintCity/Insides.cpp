@@ -52,7 +52,7 @@ typedef SPaint (*FloorFunction)(float64 u, float64 v);		//In fine cells, east an
 struct SInsideKind
 {
 	const char*		szName;
-	int32			iSheet;		//From 1.
+	int32			iSheet;		//From 1, or 0 if it's only drawn.
 	int32			iPlace;		//On the sheet.
 	WallFunction	fWall;		//One of these is NULL.
 	FloorFunction	fFloor;
@@ -285,6 +285,67 @@ static SPaint DrawDoor(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A lift's, from its head down: two leaves of brushed steel that meet in the middle, and go on past a lift's sides so that a goods lift's wider
+// ones are some of the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint DrawLiftDoor(int32 x, int32 y)
+{
+	int32	u;
+
+	u = (x < 20) ? (19 - x) : (x - 20);		//From where they meet.
+	if ((u == 0) || (y == 30))
+	{
+		return Rgb(28, 36, 40);
+	}
+	if (y >= 82)
+	{
+		return Rgb(46, 54, 54);
+	}
+	if (y >= 76)
+	{
+		return (y == 76) ? Rgb(112, 128, 130) : Rgb(62, 76, 80);
+	}
+	if (u == 1)
+	{
+		return Rgb(124, 142, 144);
+	}
+	if ((40 <= y) && (y < 56) && (3 <= u) && (u < 7))
+	{
+		return ((y == 40) || (u == 3)) ? Rgb(36, 46, 50) : (((u + y) % 5 == 0) ? Rgb(92, 134, 134) : Rgb(58, 92, 96));
+	}
+	return (u % 3 == 0) ? Rgb(82, 98, 102) : Rgb(90, 108, 112);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two buttons, the upper one lit, at whichever end of the game cell it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint DrawCallPanel(int32 x, int32 y)
+{
+	int32	u;
+
+	u = x % 35;
+	if ((y < 55) || (y > 64) || (u > 4))
+	{
+		return Rgb(44, 56, 58);
+	}
+	if ((1 <= u) && (u < 4) && (57 <= y) && (y < 59))
+	{
+		return Rgb(112, 220, 206);
+	}
+	if ((1 <= u) && (u < 4) && (61 <= y) && (y < 63))
+	{
+		return Rgb(40, 50, 54);
+	}
+	return Rgb(104, 118, 118);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Of squares so many fine cells across, one's colour or the other's.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -442,6 +503,8 @@ static const SInsideKind	gasInsides[] =
 	{"neon wall",			3,	0,	DrawNeonWall,	NULL,				USUALLY_SHOWN,	0,	12,	30},
 	{"tread plate",			3,	6,	NULL,			LayTreadPlate,		.4,				0,	0,	0},
 	{"lit floor",			3,	7,	NULL,			LayLitFloor,		.2,				0,	0,	0},
+	{"lift door",			0,	0,	DrawLiftDoor,	NULL,				0,				0,	0,	0},
+	{"lift call panel",		0,	0,	DrawCallPanel,	NULL,				0,				0,	0,	0},
 };
 
 

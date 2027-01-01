@@ -282,6 +282,110 @@ void TestWindowHoles(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many pixels of a guide with no paintings are of a kind, on walls that are seen from inside, and how many of those are still that plain
+// colour with them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CountPlain(CFacades* pcFacades, SBuildingFeatures* psFeatures, uint16 uiKind, int32* piAll, int32* piPlain)
+{
+	CColourPicture	cPlain;
+	CColourPicture	cPainted;
+	SFinePattern	sPattern;
+	SFinePattern	sTurned;
+	ARGB32			sColour;
+	uint8			uiTurn;
+	int32			x;
+	int32			y;
+
+	cPlain.Init();
+	cPainted.Init();
+	MakeBuildingPattern(psFeatures, &sPattern);
+	for (uiTurn = 0; uiTurn < CS_Max; uiTurn++)
+	{
+		TurnPattern(&sTurned, &sPattern, uiTurn);
+		if ((psFeatures->uiPart == BP_Storey) && (HasOutsideWall(&sTurned, CS_South) || HasOutsideWall(&sTurned, CS_East)))
+		{
+			continue;
+		}
+		DrawGuide(&cPlain, &sTurned, 0, SLOPE_FLAT, NULL);
+		DrawGuide(&cPainted, &sTurned, 0, SLOPE_FLAT, NULL, NULL, pcFacades);
+		for (y = 0; y < cPlain.GetHeight(); y++)
+		{
+			for (x = CELL_HALF_WIDTH / PATTERN_SIZE; x < cPlain.GetWidth() - CELL_HALF_WIDTH / PATTERN_SIZE; x++)		//The ends of the walls are behind the next cells.
+			{
+				sColour = cPlain.Get(x, y);
+				if ((sColour == GetSideColour(uiKind, CS_South)) || (sColour == GetSideColour(uiKind, CS_East)))
+				{
+					(*piAll)++;
+					*piPlain += (cPainted.Get(x, y) == sColour) ? 1 : 0;
+				}
+			}
+		}
+	}
+	cPainted.Kill();
+	cPlain.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From inside, a door, a shutter, a lift's doors and what's over a door outside are never one plain colour.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestInsidesPainted(void)
+{
+	static const uint8	auiOpenings[] = {WO_Door, WO_Shutter, WO_Door};
+	static const uint16	auiKinds[] = {FK_Door, FK_RollerShutter, FK_FluorescentTube};
+	CFacades			cFacades;
+	SBuildingFeatures	sFeatures;
+	int32				iAll;
+	int32				iPlain;
+	size				ui;
+	int32				i;
+
+	cFacades.Init(TEST_PICTURES);
+	for (ui = 0; ui < sizeof(auiKinds) / sizeof(uint16); ui++)
+	{
+		iAll = 0;
+		iPlain = 0;
+		for (i = 0; i < BS_Max * 2; i++)
+		{
+			memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+			sFeatures.uiPart = BP_Storey;
+			sFeatures.uiStyle = (uint8)(i / 2);
+			sFeatures.uiUpper = (uint8)(i % 2);
+			sFeatures.uiWalls = 1 << CS_South;
+			sFeatures.uiSide = CS_South;
+			sFeatures.uiOpening = auiOpenings[ui];
+			if (!IsShackStyle(sFeatures.uiStyle))
+			{
+				CountPlain(&cFacades, &sFeatures, auiKinds[ui], &iAll, &iPlain);
+			}
+		}
+		AssertTrue(iAll > 1000);
+		AssertTrue(iPlain < iAll / 50);		//A painting may have a pixel or two of the same colour.
+	}
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Lift;
+	sFeatures.uiSide = CS_South;
+	iAll = 0;
+	iPlain = 0;
+	for (i = 0; i < 4; i++)
+	{
+		sFeatures.uiUpper = (uint8)(i % 2);
+		sFeatures.uiFront = (uint8)((i < 2) ? 0 : LIFT_GOODS);
+		CountPlain(&cFacades, &sFeatures, FK_LiftDoor, &iAll, &iPlain);
+		CountPlain(&cFacades, &sFeatures, FK_LiftCallPanel, &iAll, &iPlain);
+	}
+	AssertTrue(iAll > 1000);
+	AssertTrue(iPlain < iAll / 50);
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A saw-toothed roof's glass is seen through to what's under the roof, all along it but where the tooth ends, and it's a darker grey than a window's.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1037,6 +1141,7 @@ void TestWindows(void)
 	TestWindowGlazing();
 	TestWindowWalls();
 	TestWindowHoles();
+	TestInsidesPainted();
 	TestWindowRoofs();
 	TestWindowPanes();
 	TestWindowAdverts();

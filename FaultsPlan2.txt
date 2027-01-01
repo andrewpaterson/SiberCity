@@ -1,6 +1,6 @@
-Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is built
-Next: stage 3, outsides and walls: 5 flat indoor walls
-Waiting on the user: nothing holds the work up; "Questions for you" has what was decided meanwhile
+Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
+Next: 10 part 2, wider buildings for second bedrooms; then stage 4, streets and parks: 29 and 30
+Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
 
@@ -18,12 +18,12 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 - **G. Bakkie:** an empty load bed at first.
 
 ## Questions for you
-None of these holds anything up.  Each says what I did meanwhile.
-1. **26 Meters:** from how tired or hungry should somebody run for a shorter time? I took the lowest three eighths of the bar (below 95 of 255), which is about where the bar turns amber.
-2. **15 Names:** which buildings are big enough for a name? I took flats, offices and hotels of 4 storeys or more.
-3. **10 Beds:** I took 10 of your "9 or 10", and left sleeping pods 7 deep, as nobody in one is seen. Should pods grow too?
-4. **10 Bedrooms:** some family flats have one bedroom where they had two small ones, as the rest didn't fit. Is that all right, or would you have wider buildings?
-5. **12 Balconies:** there are about half as many, as I hang none where furniture stands in the way of its door. Is that enough, or should the furniture make way for them?
+None is open.  Answered on 1 January 2027:
+1. **26 Meters:** people run for a shorter time below three eighths of the bar, as built.
+2. **15 Names:** flats, offices and hotels of 4 storeys or more have names, as built.
+3. **10 Pods:** sleeping pods stay 7 deep.
+4. **10 Bedrooms:** wider buildings, so that family flats have their second bedroom back (stage 2, 10 part 2).
+5. **12 Balconies:** there are enough of them, as built.
 
 ## What has to come before what
 - Bed length sets room size, room size sets building size, and that sets the city's size. Everything placed or tuned to a city comes after (stage 2 before 3 to 9).
@@ -47,6 +47,7 @@ None of these holds anything up.  Each says what I did meanwhile.
 ## Stage 2: floor space (every city changes, so it's done once and early)
 - **10 Beds [sure]:** sleepers are placed at the bed's middle and too high, and the bed is 7 fine cells long for a person of about 8. Make beds 10 long and set the sleeper once, lower and further down. A 10 long bed takes two game cells, and two-cell things can't stand along walls today (`FindWallPlaces` skips them), so that comes first. It covers home, hotel, ward, dormitory and prison beds.
   - Built 2027-01-01: every bed is 10 long, 11 with a headboard, and stands along a wall with its foot in the next game cell. Whoever's in it lies with their head on its pillow, in homes, wards, cells and prisons, and their card shows all of the bed. Pods and cots are as they were. Before and after: ~/tmp/sibercity-faults2/beds-before-after.png. Their old paintings were of short beds, so they're drawn from their models until they're painted again.
+- **10 part 2, second bedrooms [new]:** make the buildings that have family flats wider, so that a flat that had two bedrooms before the longer beds has two again. Grow the city if they no longer fit. Before stage 4, as everything placed there depends on the city.
 - **Bigger rooms:** most bedrooms are 2 or 3 cells wide, and a flat's depth is what's left behind its hall. Bedrooms, hotel rooms, wards and cells get a cell more where a bed needs it, and homes and lots grow to fit.
   - Built 2027-01-01: a bedroom's 3 game cells wide. Shared and family flats are wider, and a family's second bedroom is only in one 9 wide. That takes 4% of the places to live (city 1 from 16,229 to 15,553), which the city's size gives back.
 - **1 Lobbies [new]:** a building has one door, one lift and one stair for each unit, and about 20 places in the code assume so. From 4 storeys: two or three double doors into a lobby, two lifts (three from 10 storeys) and two stairs where they fit. People choose the lift with the shortest wait.
@@ -64,6 +65,7 @@ None of these holds anything up.  Each says what I did meanwhile.
 - **17 Roof lights [sure]:** roof glass finds no room, so single cells blink on random timers or never change. Tie each pane to the room under it, so a room's glass switches as one block.
   - Built 2027-01-01: all glass roofs are one kind now, lit by the room under them (`CCityRooms::GetRoomBehind`), and so are the saw-toothed works' roofs. The flat orange skylights in factories' and warehouses' roofs are the painted skylight, which goes dark too. Where nobody knows a building's rooms, all its roof glass goes together. Corridors' and lobbies' stay lit, as their rooms do. A works' wall of wired glass was taken for an office's when it was lit, so a window there opened in the city and not in the picture: put right. TestAreaChanges checks every roof in city 1.
 - **5 Flat indoor walls [sure]:** street doors, shutters, lift doors and wall lamps are one plain colour from inside. Use the outside paintings where they exist and paint the rest.
+  - Built 2027-01-01: a street door, shutter, garage door or fan in a far wall is its outside painting the other way round, and what's only fixed to the outside (a door's lamp, pipes, cables, keypads) is the room's lining. Lift doors and call panels are drawn by `PaintCity insides finish`. In city 1 about 50 million flat pixels came down to 2 million, which are stairs' newel posts. TestWindows checks every style's doors and shutters.
 
 ## Stage 4: streets and parks (needs stage 2's city; one remake of the reference logs)
 - **29, 30 Subway and basement entrances [sure]:** both are only ornaments. Remove them with their models, pictures and rules. Neon totems and map stands take the space.

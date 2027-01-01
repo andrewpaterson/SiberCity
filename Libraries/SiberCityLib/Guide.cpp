@@ -466,6 +466,8 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 struct SGuideWalls
 {
 	const SFacade*		apsFacades[GF_Max];
+	const SFacade*		apsFar[GF_Max];			//Those of the walls that the same face of is seen from inside, as they are from outside,
+	uint16				auiLinings[GF_Max];		//and what they're lined with, or air.
 	SGlazing			asGlazing[CS_Max];		//Where they're seen through, those on the far sides from inside, if they are.
 	bool				abSolid[CS_Max];		//They're an outside wall that isn't anywhere.
 	const SFacadeLook*	psLook;		//How they are.
@@ -487,6 +489,49 @@ static bool IsRoofEnd(const SFinePattern* psPattern, ECitySide eSide)
 
 	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &x, &y);
 	return psPattern->auiKinds[GetFineIndex(x, y, ROOF_GLASS_Z)] != FK_Air;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the inside of an outside wall is lined with, or the kind itself if
+// it's no building's wall.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 GetLiningKind(uint16 uiKind)
+{
+	size	ui;
+
+	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	{
+		if (gasBuildingStyles[ui].uiWall == uiKind)
+		{
+			return gasBuildingStyles[ui].uiLining;
+		}
+	}
+	return uiKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a wall's lined with, from a side's fine cells as GetFacadeKinds has them, or air if there's no wall among them.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindLining(const uint16* puiKinds)
+{
+	uint16	uiLining;
+	int32	i;
+
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		uiLining = GetLiningKind(puiKinds[i]);
+		if (uiLining != puiKinds[i])
+		{
+			return uiLining;
+		}
+	}
+	return FK_Air;
 }
 
 
@@ -516,6 +561,11 @@ static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, C
 			{
 				psDest->apsFacades[(iSide == CS_East) ? GF_East : GF_South] = pcFacades->Find(auiKinds);
 			}
+			else
+			{
+				psDest->apsFar[(iSide == CS_West) ? GF_East : GF_South] = pcFacades->Find(auiKinds);
+				psDest->auiLinings[(iSide == CS_West) ? GF_East : GF_South] = FindLining(auiKinds);
+			}
 		}
 		for (iSide = 0; bRoof && (iSide < CS_Max); iSide++)
 		{
@@ -540,22 +590,28 @@ static ARGB32 GetShadedColour(ARGB32 sColour, uint16 uiKind, EGuideFace eFace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the inside of an outside wall is lined with, or the kind itself if
-// it's no building's wall.
+// Whether it's in the upper half of its storey's picture.  A lift's shaft has no floor to go by, but its door starts over the lower one's.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 GetLiningKind(uint16 uiKind)
+static bool IsUpperHalf(const SGuideWalls* psWalls, const SFinePattern* psPattern, const SGuideHit* psHit)
 {
-	size	ui;
-
-	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	switch (psHit->uiKind)
 	{
-		if (gasBuildingStyles[ui].uiWall == uiKind)
-		{
-			return gasBuildingStyles[ui].uiLining;
-		}
+	case FK_LiftCallPanel:	return false;
+	case FK_LiftDoor:		return psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, 0)] == FK_LiftDoor;
+	default:				return psWalls->bUpper;
 	}
-	return uiKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's fixed to the outside of a wall, though it's in the wall's fine cells: from inside there's only the wall.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOnlyOutside(uint16 uiKind)
+{
+	return (uiKind == FK_FluorescentTube) || (uiKind == FK_SteamPipe) || (uiKind == FK_CableBundle) || (uiKind == FK_JunctionBox) || (uiKind == FK_KeypadLock);
 }
 
 
@@ -563,7 +619,7 @@ static uint16 GetLiningKind(uint16 uiKind)
 //
 // The painted colour of a place on the side of a wall that faces the room
 // it's round.  An outside wall is lined, if it goes up to the top of its
-// level as a storey's does.  Glass that isn't of a wall that's seen through
+// level as a storey's does, and a door, a shutter or a fan in it is as it is from outside.  Glass that isn't of a wall that's seen through
 // is as it is with no light behind it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -581,12 +637,21 @@ static bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFi
 	{
 		uiInside = GetLiningKind(psHit->uiKind);
 	}
-	if (!pcFacades->GetInside(uiInside, psWalls->bUpper, iAcross, iDown, psDest))
+	if (IsOnlyOutside(psHit->uiKind) && (psWalls->auiLinings[psHit->eFace] != FK_Air))
 	{
-		return false;
+		uiInside = psWalls->auiLinings[psHit->eFace];
 	}
-	*psDest = GetShadedColour(*psDest, uiInside, psHit->eFace);
-	return true;
+	if (pcFacades->GetInside(uiInside, IsUpperHalf(psWalls, psPattern, psHit), iAcross, iDown, psDest))
+	{
+		*psDest = GetShadedColour(*psDest, uiInside, psHit->eFace);
+		return true;
+	}
+	if (psWalls->apsFar[psHit->eFace] != NULL)
+	{
+		*psDest = GetShadedColour(pcFacades->GetWallColour(psWalls->apsFar[psHit->eFace], FACADE_WIDTH - 1 - iAcross, iDown, psWalls->psLook), psHit->uiKind, psHit->eFace);
+		return true;
+	}
+	return false;
 }
 
 
@@ -690,7 +755,12 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 	}
 	if (psFacade == NULL)
 	{
-		return false;
+		if ((iIn != PATTERN_SIZE - 1) || !pcFacades->GetInside(psHit->uiKind, IsUpperHalf(psWalls, psPattern, psHit), iAcross, iDown, psDest))
+		{
+			return false;
+		}
+		*psDest = GetShadedColour(*psDest, psHit->uiKind, psHit->eFace);		//A lift's door, or the end of a wall between rooms.
+		return true;
 	}
 	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown, psWalls->psLook), psHit->uiKind, psHit->eFace);
 	return true;

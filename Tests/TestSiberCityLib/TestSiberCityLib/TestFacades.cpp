@@ -94,6 +94,7 @@ void TestFacadeWalls(void)
 	CColourPicture		cPlain;
 	CColourPicture		cPainted;
 	SFinePattern		sPattern;
+	SFinePattern		sTurned;
 	SBuildingFeatures	sFeatures;
 	SWallGlass			sGlass;
 	const SFacade*		psFacade;
@@ -104,6 +105,7 @@ void TestFacadeWalls(void)
 	size				ui;
 	ARGB32				sColour;
 	int32				iWall;
+	int32				iFar;
 	int32				iWrong;
 	int32				iAcross;
 	int32				iDown;
@@ -193,17 +195,26 @@ void TestFacadeWalls(void)
 
 	AssertSize(35 * 6, sGlass.asPixels.NumElements());
 
-	//A quarter turn from facing south it faces another way, and on one of them it's seen in the shade.
+	//A quarter turn from facing south it faces another way, and on one of them it's seen in the shade.  On the far side its inside is seen,
+	//which is the same the other way round, as nothing's been painted to line it with.
 	iWall = 0;
+	iFar = 0;
+	iWrong = 0;
 	for (iAcross = 1; iAcross < 4; iAcross++)
 	{
 		DrawGuide(&cPainted, &sPattern, (uint8)iAcross, 0, NULL, NULL, &cFacades);
+		TurnPattern(&sTurned, &sPattern, (uint8)iAcross);
 		for (y = 0; y < cPainted.GetHeight(); y++)
 		{
 			for (x = 0; x < cPainted.GetWidth(); x++)
 			{
 				sColour = cPainted.Get(x, y);
-				if (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE * 74 / 100)
+				if (HasOutsideWall(&sTurned, CS_North) && (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE))
+				{
+					iFar++;
+					iWrong += ((int32)(sColour & 0xff) != FACADE_SHEET_LEFT + 2 * FACADE_WIDTH - FACADE_WIDTH / PATTERN_SIZE - 1 - x) ? 1 : 0;		//Its inside is as far in as the wall's thick.
+				}
+				if (HasOutsideWall(&sTurned, CS_East) && (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE * 74 / 100))
 				{
 					iWall += ((x >= FACADE_WIDTH) && ((int32)(sColour & 0xff) == (x - FACADE_WIDTH + FACADE_SHEET_LEFT) * 74 / 100)) ? 1 : 0;
 				}
@@ -211,6 +222,8 @@ void TestFacadeWalls(void)
 		}
 	}
 	AssertInt(FACADE_WIDTH * FACADE_HEIGHT - 35 * 6, iWall);
+	AssertInt(0, iWrong);
+	AssertTrue(iFar > FACADE_WIDTH * FACADE_HEIGHT / 2);
 	sGlass.Kill();
 	cPainted.Kill();
 	cPlain.Kill();
