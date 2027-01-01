@@ -331,22 +331,22 @@ static void TestCitySights(CCity* pcCity)
 	{
 		psSight = asAll.Get(ui);
 		iBest = Greater(iBest, psSight->iWorth);
-		iKinds |= 1 << psSight->uiKind;
+		iKinds |= (psSight->uiKind < SG_Gathering) ? 1 : ((psSight->uiKind < SG_Crowd) ? 2 : 4);
 		iWrong += (GetPlaceStorey(psSight->sPlace) == CITY_PLACE_INSIDE) ? 1 : 0;
 		if (psSight->uiKind < SG_Gathering)
 		{
-			iWrong += ((psSight->uiMany != 1) || (psSight->bComing != pcPeople->GetWalkers()->IsWalking(psSight->uiWho))) ? 1 : 0;
+			iWrong += ((psSight->uiMany != 1) || psSight->bOpen || (psSight->bComing != pcPeople->GetWalkers()->IsWalking(psSight->uiWho))) ? 1 : 0;
 			continue;
 		}
-		iWrong += (psSight->uiMany < SIGHT_PEOPLE_LEAST) ? 1 : 0;
-		iWrong += ((psSight->uiKind == SG_Platform) != (psSight->iRaised > 0)) ? 1 : 0;
-		if ((psSight->uiKind != SG_BusQueue) && (psSight->uiKind != SG_Platform))
+		iWrong += ((psSight->uiMany < SIGHT_PEOPLE_LEAST) && (psSight->uiKind != SG_Busking) && (psSight->uiKind != SG_Chess)) ? 1 : 0;
+		iWrong += (((psSight->uiKind == SG_Platform) || (psSight->uiKind == SG_Motorway)) != (psSight->iRaised > 0)) ? 1 : 0;
+		if (!psSight->bOpen)
 		{
 			iWrong += (pcPeople->GetParts()->pcWays->GetRoomAt(psSight->sPlace) != pcPeople->GetParts()->pcWays->GetRoomAt(pcPeople->GetPlace(psSight->uiWho))) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iWrong);
-	AssertTrue((iKinds & (iKinds - 1)) != 0);
+	AssertInt(7, iKinds);  //Trouble, people doing the same, and a lot of them or of vehicles.
 
 	cSights.Init();
 	AssertTrue(cSights.Next(pcPeople, &sFirst));
@@ -370,6 +370,17 @@ static void TestCitySights(CCity* pcCity)
 	sSight.bComing = false;
 	AppendCitySight(&szText, &sSight);
 	AssertString("dancing, 9 people", szText.Text());
+	szText.Kill();
+	szText.Init();
+	sSight.uiKind = SG_Traffic;
+	AppendCitySight(&szText, &sSight);
+	AssertString("traffic, 9 vehicles", szText.Text());
+	szText.Kill();
+	szText.Init();
+	sSight.uiKind = SG_Busking;
+	sSight.uiMany = 1;
+	AppendCitySight(&szText, &sSight);
+	AssertString("singing for money", szText.Text());
 	szText.Kill();
 	szText.Init();
 	sSight.uiKind = SG_Theft;

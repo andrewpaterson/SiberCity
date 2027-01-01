@@ -20,57 +20,97 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "ProceduralLib/PersonTasks.h"
 #include "City.h"
+#include "CityDrives.h"
 #include "CityPlaces.h"
 #include "CitySights.h"
 #include "IndoorWays.h"
 #include "TableRows.h"
 #include "CityUnits.h"
+#include "SightBlobs.h"
 
 
 #define SIGHT_BLOCK			16		//Game cells: how far those in the street may be from each other to be together.
-#define SIGHT_MOST_COUNTED	12		//People.  More of them are no better.
-#define SIGHT_SEEN_COSTS	30		//What something's worth goes down by for each of its kind that's been seen lately.
+#define SIGHT_CLOSE			4		//Game cells in a block of CSightBlobs: about as much as is seen at once is three each way.
+#define SIGHT_SEEN_COSTS	150		//Of 100: how much more of its worth something has to have for each like it that's been seen lately.
 
 
 struct SSightKind
 {
-	uint16		uiTask;		//That those who are part of it are doing, or BEHAVIOUR_NONE for those who only wait.
+	uint16		uiTask;		//That those who are part of it are doing, or BEHAVIOUR_NONE if it doesn't go by that.
 	const char*	szName;
 	const char*	szComing;	//Before it happens, and
 	int32		iComing;	//what it's worth then: about as much as a gathering, as it may be long in coming.
 	int32		iWorth;
-	int32		iEach;		//More, for each person there.
+	int32		iEach;		//More, for each there,
+	int32		iMost;		//up to so many.  More of them are no better.
+	int32		iLeast;		//There, to be worth going to see.
+	const char*	szOf;		//What's counted.
 };
 
 
 //By ECitySight.
 static const SSightKind		gasSightKinds[] =
 {
-	{PTA_Fight,			"a fight",						"someone going to pick a fight",		130,	1000,	0},
-	{PTA_Arrest,		"an arrest",					"the police after someone",				140,	900,	0},
-	{PTA_PickPocket,	"a theft",						"someone out to steal",					100,	800,	0},
-	{PTA_BeHeld,		"someone being taken in",		"someone being taken in",				120,	0,		0},
-	{PTA_LieHurt,		"someone badly hurt",			"someone badly hurt",					120,	950,	0},
-	{PTA_Dance,			"dancing",						NULL,									0,		20,		10},
-	{PTA_Sing,			"singing",						NULL,									0,		20,		10},
-	{PTA_PlayCards,		"playing cards",				NULL,									0,		20,		8},
-	{PTA_PlayMachine,	"playing the machines",			NULL,									0,		15,		7},
-	{PTA_Drink,			"drinking",						NULL,									0,		10,		7},
-	{PTA_HangAbout,		"hanging about",				NULL,									0,		15,		6},
-	{PTA_Pray,			"at prayer",					NULL,									0,		10,		6},
-	{PTA_Farewell,		"a farewell",					NULL,									0,		60,		12},
-	{PTA_EatOut,		"eating out",					NULL,									0,		5,		5},
-	{PTA_Shop,			"shopping",						NULL,									0,		0,		5},
-	{PTA_FindWork,		"looking for work",				NULL,									0,		5,		4},
-	{BEHAVIOUR_NONE,	"waiting for a bus",			NULL,									0,		5,		4},
-	{BEHAVIOUR_NONE,	"waiting for a train",			NULL,									0,		0,		2},	//There's often a roof in the way of a platform.
-	{PTA_LieInWard,		"in hospital",					NULL,									0,		5,		3},
-	{PTA_Work,			"at work",						NULL,									0,		0,		2},
-	{PTA_Study,			"at school",					NULL,									0,		0,		2},
+	{PTA_Fight,			"a fight",						"someone going to pick a fight",		130,	1000,	0,	1,	1,						NULL},
+	{PTA_Arrest,		"an arrest",					"the police after someone",				140,	900,	0,	1,	1,						NULL},
+	{PTA_HoldOut,		"a stand-off with the police",	"someone who'll hold out",				200,	1100,	0,	1,	1,						NULL},
+	{PTA_Job,			"a robbery",					"some on their way to rob a place",		180,	1100,	0,	1,	1,						NULL},
+	{PTA_Mug,			"someone being robbed",			"someone out to rob somebody",			130,	1000,	0,	1,	1,						NULL},
+	{PTA_Burgle,		"a burglary",					"a burglar on their way",				120,	850,	0,	1,	1,						NULL},
+	{PTA_StealCar,		"a car being stolen",			"someone out to steal a car",			120,	850,	0,	1,	1,						NULL},
+	{PTA_Protection,	"a gang asking a shop for money",	"a gang on its way to a shop",		110,	800,	0,	1,	1,						NULL},
+	{PTA_PickPocket,	"a theft",						"someone out to steal",					100,	800,	0,	1,	1,						NULL},
+	{PTA_BeHeld,		"someone being taken in",		"someone being taken in",				120,	0,		0,	1,	1,						NULL},
+	{PTA_LieHurt,		"someone badly hurt",			"someone badly hurt",					120,	950,	0,	1,	1,						NULL},
+	{PTA_BeDead,		"someone who has died",			"someone who has died",					120,	700,	0,	1,	1,						NULL},
+	{BEHAVIOUR_NONE,	"a car chase",					"a car chase",							1050,	1050,	0,	1,	1,						NULL},
+	{BEHAVIOUR_NONE,	"lights on, in a hurry",		"lights on, in a hurry",				500,	500,	0,	1,	1,						NULL},
+	{PTA_Dance,			"dancing",						NULL,									0,		20,		10,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Sing,			"singing",						NULL,									0,		20,		10,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Busk,			"singing for money",			NULL,									0,		90,		0,	1,	1,						"people"},
+	{PTA_PlayCards,		"playing cards",				NULL,									0,		20,		8,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_PlayMachine,	"playing the machines",			NULL,									0,		15,		7,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_PlayChess,		"playing chess",				NULL,									0,		50,		10,	6,	2,						"people"},
+	{PTA_PlayOutside,	"children playing",				NULL,									0,		25,		10,	12,	SIGHT_PEOPLE_LEAST,		"children"},
+	{PTA_Drink,			"drinking",						NULL,									0,		10,		7,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_HangAbout,		"hanging about",				NULL,									0,		15,		6,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_KeepStreets,	"a gang on its streets",		NULL,									0,		40,		10,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_PrisonYard,	"in the prison yard",			NULL,									0,		25,		6,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Pray,			"at prayer",					NULL,									0,		10,		6,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Farewell,		"a farewell",					NULL,									0,		60,		12,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_EatOut,		"eating out",					NULL,									0,		5,		5,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Shop,			"shopping",						NULL,									0,		0,		5,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_FindWork,		"looking for work",				NULL,									0,		5,		4,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{BEHAVIOUR_NONE,	"waiting for a bus",			NULL,									0,		5,		4,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{BEHAVIOUR_NONE,	"waiting for a train",			NULL,									0,		0,		2,	12,	SIGHT_PEOPLE_LEAST,		"people"},	//There's often a roof in the way of a platform.
+	{PTA_LieInWard,		"in hospital",					NULL,									0,		5,		3,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Work,			"at work",						NULL,									0,		0,		2,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{PTA_Study,			"at school",					NULL,									0,		0,		2,	12,	SIGHT_PEOPLE_LEAST,		"people"},
+	{BEHAVIOUR_NONE,	"a crowd",						NULL,									0,		30,		3,	40,	12,						"people"},
+	{BEHAVIOUR_NONE,	"traffic",						NULL,									0,		30,		12,	10,	4,						"vehicles"},
+	{BEHAVIOUR_NONE,	"on the motorway",				NULL,									0,		20,		10,	10,	4,						"vehicles"},
 };
 
 
 static_assert(NUM_ROWS(gasSightKinds) == SG_Max, "Each of ECitySight has a row.");
+
+
+//What's taken to be the same as another.
+struct SSightTask
+{
+	uint16	uiTask;
+	uint16	uiAs;
+};
+
+
+static const SSightTask		gasSightTasks[] =
+{
+	{PTA_Avenge,		PTA_Fight},
+	{PTA_JobOutside,	PTA_Job},
+	{PTA_JobDrive,		PTA_Job},
+	{PTA_EatAtStall,	PTA_EatOut},
+	{PTA_PlayOn,		PTA_PlayOutside},
+};
 
 
 //Those doing one thing in one place.
@@ -91,27 +131,39 @@ struct SSightCount
 //////////////////////////////////////////////////////////////////////////
 static ECitySight GetSightOf(uint16 uiTask)
 {
+	size	ui;
 	int32	i;
 
-	uiTask = (uint16)(IsCrimeTask(uiTask) ? (uint16)PTA_PickPocket : uiTask);
-	uiTask = IsArrestTask(uiTask) ? (uint16)PTA_Arrest : ((uiTask == PTA_EatAtStall) ? (uint16)PTA_EatOut : uiTask);
+	for (ui = 0; ui < NUM_ROWS(gasSightTasks); ui++)
+	{
+		uiTask = (gasSightTasks[ui].uiTask == uiTask) ? gasSightTasks[ui].uiAs : uiTask;
+	}
+	uiTask = IsArrestTask(uiTask) ? (uint16)PTA_Arrest : uiTask;
 	for (i = 0; (i < SG_Max) && ((uiTask == BEHAVIOUR_NONE) || (gasSightKinds[i].uiTask != uiTask)); i++)
 	{
 	}
-	return (ECitySight)i;
+	return ((i == SG_Max) && IsCrimeTask(uiTask)) ? SG_Theft : (ECitySight)i;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Somebody making trouble, or being seen to for it.  Once they're in a cell
-// that's over.
+// that's over.  Nobody's there twice: what they drive comes first.
 //
 //////////////////////////////////////////////////////////////////////////
 static void AddTrouble(CCityBehaviour* pcPeople, uint16 uiWho, ECitySight eKind, CArrayTemplate<SCitySight>* pasDest)
 {
 	SCitySight	sSight;
+	size		ui;
 
+	for (ui = 0; ui < pasDest->NumElements(); ui++)
+	{
+		if ((pasDest->Get(ui)->uiKind < SG_Gathering) && (pasDest->Get(ui)->uiWho == uiWho))
+		{
+			return;
+		}
+	}
 	sSight.bComing = pcPeople->GetWalkers()->IsWalking(uiWho);
 	sSight.sPlace = sSight.bComing ? pcPeople->GetWalkers()->GetPlace(uiWho) : pcPeople->GetPlace(uiWho);
 	if (((eKind == SG_Held) && !sSight.bComing) || (GetPlaceStorey(sSight.sPlace) == CITY_PLACE_INSIDE))
@@ -119,11 +171,13 @@ static void AddTrouble(CCityBehaviour* pcPeople, uint16 uiWho, ECitySight eKind,
 		return;
 	}
 	sSight.uiWhere = uiWho;
+	sSight.sPoint.Init(0, 0, 0);
 	sSight.iRaised = 0;
 	sSight.iWorth = sSight.bComing ? gasSightKinds[eKind].iComing : gasSightKinds[eKind].iWorth;
 	sSight.uiWho = uiWho;
 	sSight.uiMany = 1;
 	sSight.uiKind = (uint8)eKind;
+	sSight.bOpen = false;
 	pasDest->Add(&sSight);
 }
 
@@ -145,6 +199,26 @@ static SPlace GetSightPlace(CCityBehaviour* pcPeople, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetWorthOf(ECitySight eKind, int32 iMany) { return gasSightKinds[eKind].iWorth + Lesser(iMany, gasSightKinds[eKind].iMost) * gasSightKinds[eKind].iEach; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many levels over the ground somewhere in the open is.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetRaised(CCityBehaviour* pcPeople, SInt32Vec3 sPoint)
+{
+	return Greater(0, (sPoint.z / WALK_UNITS - pcPeople->GetParts()->pcCity->GetGrid()->GetGroundHeight(sPoint.x / TRAFFIC_CELL, sPoint.y / TRAFFIC_CELL)) / PATTERN_SIZE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In the middle of them, if they're in a room and that's in it too, or else
 // where the first of them is.
 //
@@ -154,7 +228,6 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 	SCitySight		sSight;
 	CIndoorWays*	pcWays;
 	SPlace			sMiddle;
-	SInt32Vec2		sCell;
 
 	pcWays = pcPeople->GetParts()->pcWays;
 	sSight.sPlace = GetSightPlace(pcPeople, psCount->uiWho);
@@ -163,20 +236,124 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 	{
 		sSight.sPlace = sMiddle;
 	}
-	sSight.iRaised = 0;
-	if (eKind == SG_Platform)
-	{
-		sCell = GetPlaceCell(sSight.sPlace);
-		sSight.iRaised = pcPeople->GetWalkers()->Get(psCount->uiWho)->sPlace.z / WALK_UNITS;
-		sSight.iRaised = (sSight.iRaised - pcPeople->GetParts()->pcCity->GetGrid()->GetGroundHeight(sCell.x, sCell.y)) / PATTERN_SIZE;
-	}
+	sSight.bOpen = (eKind == SG_Platform) || (eKind == SG_BusQueue);
+	sSight.sPoint = pcPeople->GetWalkers()->Get(psCount->uiWho)->sPlace;
+	sSight.iRaised = (eKind == SG_Platform) ? GetRaised(pcPeople, sSight.sPoint) : 0;
 	sSight.uiWhere = uiWhere;
-	sSight.iWorth = gasSightKinds[eKind].iWorth + Lesser((int32)psCount->uiMany, SIGHT_MOST_COUNTED) * gasSightKinds[eKind].iEach;
+	sSight.iWorth = GetWorthOf(eKind, psCount->uiMany);
 	sSight.uiWho = psCount->uiWho;
 	sSight.uiMany = psCount->uiMany;
 	sSight.uiKind = (uint8)eKind;
 	sSight.bComing = false;
 	pasDest->Add(&sSight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's in the street or a park where they can be seen, whatever they're doing there.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInOpen(CCityBehaviour* pcPeople, uint16 uiWho, SPlace sPlace)
+{
+	CCityWalkers*	pcWalkers;
+
+	pcWalkers = pcPeople->GetWalkers();
+	if (pcWalkers->IsWalking(uiWho) && (!pcWalkers->IsSeen(uiWho) || pcWalkers->IsClimbing(uiWho) || pcWalkers->GetRiding()->IsAtPlatform(uiWho)))
+	{
+		return false;
+	}
+	return (GetPlaceStorey(sPlace) == 0) && (pcPeople->GetParts()->pcWays->GetRoomAt(sPlace) == CITY_NONE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wherever there are a lot of them together, the most of them first.  Where two of those are in one block of the streets, it's the larger.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddBlobs(CCityBehaviour* pcPeople, CSightBlobs* pcBlobs, ECitySight eKind, CArrayTemplate<SCitySight>* pasDest)
+{
+	CCityGrid*		pcGrid;
+	SSightBlob		sBlob;
+	SSightPoint*	psPoint;
+	SCitySight		sSight;
+	SInt32Vec2		sFine;
+	size			uiFirst;
+	size			ui;
+
+	pcGrid = pcPeople->GetParts()->pcCity->GetGrid();
+	uiFirst = pasDest->NumElements();
+	while (pcBlobs->TakeMost(gasSightKinds[eKind].iLeast, &sBlob))
+	{
+		psPoint = pcBlobs->GetPoint(sBlob.uiPoint);
+		sFine.Init(Greater(0, Lesser(psPoint->sPlace.x / WALK_UNITS, pcGrid->GetWidth() * PATTERN_SIZE - 1)), Greater(0, Lesser(psPoint->sPlace.y / WALK_UNITS, pcGrid->GetDepth() * PATTERN_SIZE - 1)));
+		sSight.uiWhere = (uint32)(sFine.y / PATTERN_SIZE / SIGHT_BLOCK * (pcGrid->GetWidth() / SIGHT_BLOCK + 1) + sFine.x / PATTERN_SIZE / SIGHT_BLOCK);
+		for (ui = uiFirst; (ui < pasDest->NumElements()) && (pasDest->Get(ui)->uiWhere != sSight.uiWhere); ui++)
+		{
+		}
+		if (ui < pasDest->NumElements())
+		{
+			continue;
+		}
+		sSight.sPlace = MakeCityPlace(sFine, 0);
+		sSight.sPoint = psPoint->sPlace;
+		sSight.iRaised = (eKind == SG_Motorway) ? GetRaised(pcPeople, psPoint->sPlace) : 0;
+		sSight.iWorth = GetWorthOf(eKind, sBlob.iMany);
+		sSight.uiWho = psPoint->uiWho;
+		sSight.uiMany = (uint16)sBlob.iMany;
+		sSight.uiKind = (uint8)eKind;
+		sSight.bComing = false;
+		sSight.bOpen = true;
+		pasDest->Add(&sSight);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on the roads: where there's the most of it, and whoever drives with their lights on or is chased.  Buses and whoever only passes by
+// are counted too.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddVehicleSights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDest)
+{
+	CCityTraffic*	pcTraffic;
+	SCityVehicle*	psVehicle;
+	CSightBlobs		cStreets;
+	CSightBlobs		cMotorway;
+	SInt32Vec2		sCells;
+	uint16			uiDriven;
+	uint16			uiDriver;
+	size			ui;
+
+	pcTraffic = pcPeople->GetWalkers()->GetTraffic();
+	if (pcTraffic == NULL)
+	{
+		return;
+	}
+	sCells.Init(pcPeople->GetParts()->pcCity->GetGrid()->GetWidth(), pcPeople->GetParts()->pcCity->GetGrid()->GetDepth());
+	cStreets.Init(sCells, SIGHT_CLOSE);
+	cMotorway.Init(sCells, SIGHT_CLOSE);
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		if (!pcTraffic->IsAbout(psVehicle) || pcTraffic->GetTrips()->IsStanding(psVehicle))
+		{
+			continue;
+		}
+		(pcTraffic->IsOnMotorway(psVehicle) ? &cMotorway : &cStreets)->Add(psVehicle->sPlace, BEHAVIOUR_NONE);
+		uiDriven = pcTraffic->IsUrgent(psVehicle) ? pcPeople->GetDrives()->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE;
+		uiDriver = (uiDriven != BEHAVIOUR_NONE) ? pcPeople->GetDrives()->GetDriver(uiDriven) : (uint16)BEHAVIOUR_NONE;
+		if (uiDriver != BEHAVIOUR_NONE)
+		{
+			AddTrouble(pcPeople, uiDriver, psVehicle->bFlees ? SG_Chase : SG_Urgent, pasDest);
+		}
+	}
+	AddBlobs(pcPeople, &cStreets, SG_Traffic, pasDest);
+	AddBlobs(pcPeople, &cMotorway, SG_Motorway, pasDest);
+	cMotorway.Kill();
+	cStreets.Kill();
 }
 
 
@@ -190,6 +367,7 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDest)
 {
 	CArrayTemplate<SSightCount>	asCounts;	//Of every kind of gathering, in every room and then every block.
+	CSightBlobs					cCrowds;
 	CCity*						pcCity;
 	CCityWalkers*				pcWalkers;
 	SSightCount*				psCount;
@@ -211,6 +389,8 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 	asCounts.Init();
 	asCounts.Resize((size)(uiRooms + uiAcross * (pcCity->GetGrid()->GetDepth() / SIGHT_BLOCK + 1)) * (SG_Max - SG_Gathering));
 	asCounts.Zero();
+	cCrowds.Init(SInt32Vec2(pcCity->GetGrid()->GetWidth(), pcCity->GetGrid()->GetDepth()), SIGHT_CLOSE);
+	AddVehicleSights(pcPeople, pasDest);
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		eKind = GetSightOf(pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask);
@@ -218,6 +398,12 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 		{
 			AddTrouble(pcPeople, uiWho, eKind, pasDest);
 			continue;
+		}
+		sPlace = pcWalkers->IsWalking(uiWho) ? pcWalkers->GetPlace(uiWho) : pcPeople->GetPlace(uiWho);
+		if (IsInOpen(pcPeople, uiWho, sPlace))
+		{
+			sFine = GetPlaceFine(sPlace);
+			cCrowds.Add(GetFineMiddle(sFine, pcCity->GetGrid()->GetGroundHeight(sFine.x / PATTERN_SIZE, sFine.y / PATTERN_SIZE)), uiWho);
 		}
 		sPlace = GetSightPlace(pcPeople, uiWho);
 		if (pcWalkers->IsWalking(uiWho))
@@ -243,11 +429,13 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 	}
 	for (ui = 0; ui < asCounts.NumElements(); ui++)
 	{
-		if (asCounts.Get(ui)->uiMany >= SIGHT_PEOPLE_LEAST)
+		if ((int32)asCounts.Get(ui)->uiMany >= gasSightKinds[SG_Gathering + ui % (SG_Max - SG_Gathering)].iLeast)
 		{
 			AddGathering(pcPeople, asCounts.Get(ui), (ECitySight)(SG_Gathering + ui % (SG_Max - SG_Gathering)), (uint32)(ui / (SG_Max - SG_Gathering)), pasDest);
 		}
 	}
+	AddBlobs(pcPeople, &cCrowds, SG_Crowd, pasDest);
+	cCrowds.Kill();
 	asCounts.Kill();
 }
 
@@ -260,9 +448,9 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 void AppendCitySight(CChars* pszDest, const SCitySight* psSight)
 {
 	pszDest->Append(psSight->bComing ? gasSightKinds[psSight->uiKind].szComing : gasSightKinds[psSight->uiKind].szName);
-	if (psSight->uiKind >= SG_Gathering)
+	if ((psSight->uiKind >= SG_Gathering) && (psSight->uiMany > 1))
 	{
-		pszDest->Append(", ")->Append((int)psSight->uiMany)->Append(" people");
+		pszDest->Append(", ")->Append((int)psSight->uiMany)->Append(" ")->Append(gasSightKinds[psSight->uiKind].szOf);
 	}
 }
 
@@ -318,7 +506,7 @@ bool CCitySights::Next(CCityBehaviour* pcPeople, SCitySight* psDest)
 		for (ui = 0; ui < asSights.NumElements(); ui++)
 		{
 			psSight = asSights.Get(ui);
-			iWorth = psSight->iWorth - CountSeen(psSight->uiKind) * SIGHT_SEEN_COSTS;
+			iWorth = psSight->iWorth * 100 / (100 + CountSeen(psSight->uiKind) * SIGHT_SEEN_COSTS);
 			if (!IsSeen(psSight) && (!bFound || (iWorth > iBest)))
 			{
 				*psDest = *psSight;
@@ -351,9 +539,9 @@ void CCitySights::ForgetOld(uint16 uiNow)
 {
 	size	ui;
 
-	for (ui = masSeen.NumElements(); ui > 0; ui--)
+	for (ui = masSeen.NumElements(); ui > 0; ui--)  //The last was seen last.
 	{
-		if ((uint16)(uiNow - masSeen.Get(ui - 1)->uiAt) > SIGHT_SEEN_MINUTES)
+		if (((uint16)(uiNow - masSeen.Get(ui - 1)->uiAt) > SIGHT_SEEN_MINUTES) && (masSeen.NumElements() - ui >= SIGHT_SEEN_LEAST))
 		{
 			masSeen.RemoveAt(ui - 1);
 		}
@@ -382,6 +570,8 @@ bool CCitySights::IsSeen(const SCitySight* psSight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of the same kind.  All trouble's alike too, or there'd be nothing else to see in a city that's never without it, and its own kind
+// counts twice.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCitySights::CountSeen(uint8 uiKind)
@@ -393,6 +583,7 @@ int32 CCitySights::CountSeen(uint8 uiKind)
 	for (ui = 0; ui < masSeen.NumElements(); ui++)
 	{
 		iSeen += (masSeen.Get(ui)->uiKind == uiKind) ? 1 : 0;
+		iSeen += ((masSeen.Get(ui)->uiKind < SG_Gathering) && (uiKind < SG_Gathering)) ? 1 : 0;
 	}
 	return iSeen;
 }

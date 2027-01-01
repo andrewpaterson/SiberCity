@@ -1158,6 +1158,9 @@
     <ClCompile Include="CitySights.cpp">
       <Filter>Source\View</Filter>
     </ClCompile>
+    <ClCompile Include="SightBlobs.cpp">
+      <Filter>Source\View</Filter>
+    </ClCompile>
     <ClCompile Include="CityView.cpp">
       <Filter>Source\View</Filter>
     </ClCompile>
@@ -2145,6 +2148,9 @@
       <Filter>Source\View</Filter>
     </ClInclude>
     <ClInclude Include="CitySights.h">
+      <Filter>Source\View</Filter>
+    </ClInclude>
+    <ClInclude Include="SightBlobs.h">
       <Filter>Source\View</Filter>
     </ClInclude>
     <ClInclude Include="CityView.h">

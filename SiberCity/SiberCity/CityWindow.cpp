@@ -1054,13 +1054,12 @@ void CCityWindow::FollowOrStop(uint16 uiWho)
 //
 // To something that's going on, and another each time.  Whoever it's about is chosen, so that what they're up to can be
 // read, and followed, as they seldom stay where they are.  A gathering's only gone to.  In the street the buildings are cut
-// off at the ground, or at a platform for those on it, as they'd be in the way.
+// off at the ground, or at a platform or the motorway for what's on it, as they'd be in the way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::GoToSight(void)
 {
 	SCitySight	sSight;
-	SInt32Vec3	sPoint;
 
 	if (!mcSights.Next(mpSimulation->GetBehaviour(), &sSight))
 	{
@@ -1078,12 +1077,11 @@ void CCityWindow::GoToSight(void)
 		mcChoice.Follow(BEHAVIOUR_NONE);
 		mcChoice.SetSight(&sSight);
 		mcView.GoToPlace(&mpSimulation, mpArea, sSight.sPlace);
-		if ((sSight.uiKind == SG_Platform) || (sSight.uiKind == SG_BusQueue))
+		if (sSight.bOpen)
 		{
-			sPoint = mpSimulation->GetBehaviour()->GetWalkers()->Get(sSight.uiWho)->sPlace;
-			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY, mcCity.GetGrid()->GetGroundHeight(sPoint.x / WALK_UNITS / PATTERN_SIZE, sPoint.y / WALK_UNITS / PATTERN_SIZE));
+			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY, mcCity.GetGrid()->GetGroundHeight(sSight.sPoint.x / TRAFFIC_CELL, sSight.sPoint.y / TRAFFIC_CELL));
 			mcView.SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
-			mcView.GoToPoint(mpArea, sPoint);
+			mcView.GoToPoint(mpArea, sSight.sPoint);
 		}
 		else if (mcView.GetStorey() < 0)
 		{

@@ -90,6 +90,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestHedgePieces) \
 	SUITE(TestSmallPlants) \
 	SUITE(TestSmoothMovers) \
+	SUITE(TestCityTour) \
 	SUITE(TestCityView) \
 	SUITE(TestMoverOrder) \
 	SUITE(TestWorkMovements) \
