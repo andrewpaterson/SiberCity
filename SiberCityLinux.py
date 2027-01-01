@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build SiberCity (Release x64) and run it.
+"""Build SiberCity on Linux (Release x64) and run it.
 
-  ./sibercity.py                  build, then run
-  ./sibercity.py run -- ARGS      build, then run it with these arguments
-  ./sibercity.py start [-- ...]   run it without building
-  ./sibercity.py build            configure and build only
-  ./sibercity.py rebuild          clean, then build
-  ./sibercity.py clean            remove what the build made (the folder and its CMake cache stay)
+  ./SiberCityLinux.py                  build, then run
+  ./SiberCityLinux.py run -- ARGS      build, then run it with these arguments
+  ./SiberCityLinux.py start [-- ...]   run it without building
+  ./SiberCityLinux.py build            configure and build only
+  ./SiberCityLinux.py rebuild          clean, then build
+  ./SiberCityLinux.py clean            remove what the build made (the folder and its CMake cache stay)
 
 The build is in ../build/SiberCity and it runs from SiberCity/SiberCity.
 JOBS sets how many compiles run at once (default: every core).

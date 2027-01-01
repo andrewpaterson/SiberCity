@@ -39,4 +39,6 @@ has to agree with.
 - `Tools/`: PaintCity makes the pictures, MakeCity a city's file, TreeBuilder the trees, WatchPeople films people,
   TrafficStress looks for vehicles that touch, DrawingChecks compares and times what's drawn, and RunSuites runs the test
   suites that are named side by side.
-- `sibercity.py` builds and runs it.
+- `SiberCityLinux.py` builds and runs it on Linux, and `SiberCityWindows.py` builds it on Windows.
+  `SiberCityWindowsPackage.py` builds it on Windows and packs it in a zip for another computer: if the program comes to
+  read a file from somewhere new, that goes in its list.
