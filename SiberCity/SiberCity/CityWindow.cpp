@@ -201,6 +201,7 @@ void CCityWindow::AddKeys(void)
 	Ptr<CCornerContainer>	pCorners;
 
 	pCorners = mpPanes->GetCorners();
+	pCorners->SetCanGetFocus(true);  //It has the keys once a pane that can't have them has been clicked on, or nothing would.
 	pCorners->AddInputAction(IAF_KeyDown, "Cursor Left", this, &CCityWindow::GoLeftKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Cursor Right", this, &CCityWindow::GoRightKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Cursor Up", this, &CCityWindow::GoUpKey);
