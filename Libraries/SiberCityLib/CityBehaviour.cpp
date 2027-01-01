@@ -382,6 +382,8 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 {
 	Ptr<COfferTable>	pOffers;
 
+	CPersonWorld::GoOn();
+
 	//The homes may have been made anew, and don't know the offers' numbers until they've added them.
 	pOffers = OPMalloc<COfferTable>(NumWhos(), (uint16)psParts->pcHomes->NumAreas());
 	psParts->pcHomes->AddOffers(&pOffers);
