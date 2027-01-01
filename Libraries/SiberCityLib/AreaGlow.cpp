@@ -29,9 +29,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SIGN_LEAST_LIT		12		//Pixels.
 #define SIGN_REACH			13		//In fine cells: 2.9 m, and
 #define SIGN_REACH_MOST		24		//5.3 m, for the largest.
+#define SIGNAL_REACH		24		//A railway's, down to the track.
 #define SIGN_BEHIND			5		//Fine cells back from the middle of a sign: the far side of the wall, that it doesn't light.
 #define GLOW_MOST			125		//The most that one sign lights anything, of 255,
-#define GLOW_MOST_TUBE		42		//as there are many tubes in a row, and
+#define GLOW_MOST_TUBE		42		//as there are many tubes in a row,
+#define GLOW_MOST_SIGNAL	190		//a railway's signal is small and high up, and
 #define GLOW_MOST_SCREEN	80		//a screen is two.
 #define GLOW_MOST_PROGRAMME	92		//What a television lights anything by,
 #define GLOW_MOST_TEXT		60		//what a terminal does, and
@@ -167,7 +169,7 @@ SSignLight* CAreaGlow::GetSign(size uiPicture)
 			psSign->bBeam = true;
 			psSign->iMost = GLOW_MOST_BEAM;
 		}
-		else if ((psProp != NULL) && (IsNeon(psProp->uiProp) || (GetLampReach(psProp->uiProp) > 0)))
+		else if ((psProp != NULL) && (IsNeon(psProp->uiProp) || IsSignal(psProp->uiProp) || (GetLampReach(psProp->uiProp) > 0)))
 		{
 			LookAt(psSign, uiPicture, &psProp->cColours);
 		}
@@ -379,11 +381,15 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture, CColourPicture* pcCol
 	{
 		psSign->iMost = GLOW_MOST_TUBE;
 	}
+	else if (IsSignal(psProp->uiProp))
+	{
+		psSign->iMost = GLOW_MOST_SIGNAL;
+	}
 	else if (IsBigScreen(psProp->uiProp))
 	{
 		psSign->iMost = GLOW_MOST_SCREEN;
 	}
-	psSign->iReach = Lesser(SIGN_REACH + psSign->iLit / 60, SIGN_REACH_MOST);
+	psSign->iReach = IsSignal(psProp->uiProp) ? SIGNAL_REACH : Lesser(SIGN_REACH + psSign->iLit / 60, SIGN_REACH_MOST);
 	if (psSign->bLamp)
 	{
 		psSign->iMost = GLOW_MOST_LAMP;

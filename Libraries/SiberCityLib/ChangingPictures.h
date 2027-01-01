@@ -54,6 +54,7 @@ enum EPictureChange
 	PC_Show,			//Each of a big screen's pictures from its own on, and then between two of them.
 	PC_Beacon,			//As it is, and out.
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
+	PC_RailSignal,		//As it is, which is never shown, with its green lamp lit, and with its red one.
 	PC_Moss,			//MOSS_FRAMES, creeping about and back to how it is.
 	PC_Ember,			//As it is, duller in each of EMBER_FRAMES, and out.
 	PC_Weld,			//One for each EWeldArc.
@@ -146,6 +147,7 @@ protected:
 	void				MakeShow(CColourPicture* pacFrames, SPropPicture* psProp);
 	void				MakeBeacon(CColourPicture* pacFrames);
 	void				MakeTrafficLight(CColourPicture* pacFrames);
+	void				MakeRailSignal(CColourPicture* pacFrames);
 	void				MakeMoss(CColourPicture* pacFrames);
 	void				MakeEmber(CColourPicture* pacFrames);
 	void				MakeWeld(CColourPicture* pacFrames);

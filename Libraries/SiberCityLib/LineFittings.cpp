@@ -509,13 +509,14 @@ bool CLineFittings::PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Signals on the girders at the viaduct's sides, clear of trains, each to be seen by those that keep to its side.  There's
+// Signals on the girders at the viaduct's sides, clear of trains, each with its face to those that come along its side.  There's
 // none at a station.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::FitRailway(SLayoutLine* psLine)
 {
 	SLayoutStation*	psStation;
+	ECitySide		eAhead;			//The way that trains go along the first side.
 	size			ui;
 	int32			iLength;
 	int32			iWidth;
@@ -525,6 +526,7 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iWidth = GetDeckWidth(LK_Railway);
+	eAhead = psLine->bAlongX ? CS_East : CS_North;
 	for (iAlong = SIGNAL_EVERY / 2; iAlong < iLength; iAlong += SIGNAL_EVERY)
 	{
 		bStation = false;
@@ -536,8 +538,8 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 		}
 		if (!bStation)
 		{
-			PutOnLine(psLine, 0, iAlong, SIGNAL_FOOT, PR_RailSignal, (uint8)GetSideOver(psLine->bAlongX, false));
-			PutOnLine(psLine, iWidth - 1, iAlong, SIGNAL_FOOT, PR_RailSignal, (uint8)GetSideOver(psLine->bAlongX, true));
+			PutOnLine(psLine, 0, iAlong, SIGNAL_FOOT, PR_RailSignal, (uint8)eAhead);
+			PutOnLine(psLine, iWidth - 1, iAlong, SIGNAL_FOOT, PR_RailSignal, (uint8)GetOppositeSide(eAhead));
 		}
 	}
 }

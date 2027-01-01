@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CHANGING_FEWEST			12		//Pixels, for it to be a window or a shop and not a speck.
 #define GLOW_LEAST				60		//How far a lit pixel's brightest of red, green and blue is from its least.
 #define GLOW_BRIGHT				145		//And how bright that is.
+#define SIGNAL_DARK				16		//Of a hundred, how bright a railway signal's lamp is that's out.
 #define TOP_FAN_RADIUS			11.5f	//An air conditioner's, across the screen.
 #define MOSS_UP					2.4f	//How far, in pixels, living moss creeps.
 #define MOSS_ALONG				1.3f
@@ -437,6 +438,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_Skylight:		psPicture->eChange = PC_Window;			psPicture->iFrames = WINDOW_FRAMES;			break;
 	case PR_AirConditioner:	psPicture->eChange = PC_Fan;			psPicture->iFrames = FAN_TURNS;				break;
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
+	case PR_RailSignal:		psPicture->eChange = PC_RailSignal;		psPicture->iFrames = 3;						break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
 	case PR_MossPicture:	psPicture->eChange = PC_Moss;			psPicture->iFrames = MOSS_FRAMES;			break;
 	case PR_WeldingBench:
@@ -496,6 +498,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Programme:		MakeProgramme(acFrames);		break;
 	case PC_Show:			MakeShow(acFrames, psProp);		break;
 	case PC_TrafficLight:	MakeTrafficLight(acFrames);		break;
+	case PC_RailSignal:		MakeRailSignal(acFrames);		break;
 	case PC_Moss:			MakeMoss(acFrames);				break;
 	case PC_Ember:			MakeEmber(acFrames);			break;
 	case PC_Weld:			MakeWeld(acFrames);				break;
@@ -1239,6 +1242,33 @@ void CChangingPictures::MakeBeacon(CColourPicture* pacFrames)
 			if (IsLitColour(pacFrames[1].Get(x, y), GLOW_BRIGHT, GLOW_LEAST))
 			{
 				pacFrames[1].Set(x, y, ScaleColour(pacFrames[1].Get(x, y), 30, 100));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Both its lamps are lit as it's painted, in front and in the small holes at its back.  Only one of them is at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeRailSignal(CColourPicture* pacFrames)
+{
+	ARGB32	sColour;
+	bool	bRed;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[0].GetWidth(); x++)
+		{
+			sColour = pacFrames[0].Get(x, y);
+			if (IsLitColour(sColour, GLOW_BRIGHT, GLOW_LEAST))
+			{
+				bRed = Get8BitRedColour(sColour) > Get8BitGreenColour(sColour);
+				pacFrames[bRed ? 1 : 2].Set(x, y, ScaleColour(sColour, SIGNAL_DARK, 100));
 			}
 		}
 	}

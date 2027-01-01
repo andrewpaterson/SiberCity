@@ -336,6 +336,44 @@ void CCityRailway::Tick(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It doesn't once a train's front has gone by, until its end is as far on as the next one has to keep from it: so none ever comes to one that
+// doesn't let it by.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRailway::IsClear(SInt32Vec2 sCell)
+{
+	SCityTrain*	psTrain;
+	uint8		uiSide;
+	int32		iAcross;
+	int32		iAlong;
+	size		ui;
+
+	if (mpsLine == NULL)
+	{
+		return true;
+	}
+	iAcross = (mpsLine->bAlongX ? sCell.y : sCell.x) * 2 + 1;
+	iAlong = ((mpsLine->bAlongX ? sCell.x : sCell.y) * 2 + 1) * TRAFFIC_CELL / 2;
+	uiSide = (uint8)(mpsLine->bAlongX ? CS_East : CS_North);
+	if (iAcross > GetStart(&mpsLine->cRect, !mpsLine->bAlongX) + GetEnd(&mpsLine->cRect, !mpsLine->bAlongX))
+	{
+		uiSide = (uint8)GetOppositeSide((ECitySide)uiSide);
+	}
+	iAlong = IsSeenSide(uiSide) ? iAlong : miLength - iAlong;
+	for (ui = 0; ui < masTrains.NumElements(); ui++)
+	{
+		psTrain = masTrains.Get(ui);
+		if (psTrain->bRunning && (psTrain->uiSide == uiSide) && (psTrain->iAlong > iAlong) && (psTrain->iAlong - TRAIN_LENGTH - TRAIN_APART < iAlong))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the middle of one of its TRAIN_PARTS is, on top of the rails, and which way it points.  False if none of that part is in the city.
 //
 //////////////////////////////////////////////////////////////////////////

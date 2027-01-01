@@ -2522,25 +2522,35 @@ static void MakeWorksYards(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// At the outer edge of the girder, with its head over the trains.  Both lamps are lit: the game puts out the one that isn't.  Whoever's behind
+// it sees them through two small holes.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeRailSignal(CModels* pcModels)
 {
-	const SPaint	asColours[] = {Rgb(255, 74, 56), Rgb(60, 46, 26), Rgb(26, 56, 40)};
+	const SPaint	asColours[] = {Rgb(255, 74, 56), Rgb(104, 236, 172)};
 	CModel*			pcModel;
 	int32			i;
-	SPaint			sColour;
+	float64			z;
 
 	pcModel = pcModels->Add("rail signal");
-	pcModel->Box(3.6, 0, 0, 4.4, .9, 11, gsSteel, FK_Pole);
-	pcModel->Box(2.9, 0, 11, 5.1, 1, 16, Rgb(34, 42, 46), FK_TrafficLight);
-	for (i = 0; i < 3; i++)
+	pcModel->Box(.5, 3.2, 0, 2.5, 5.2, .6, gsMid, FK_SteelGirder);
+	pcModel->Cylinder(2, 1.5, 4.2, .5, .6, 13.4, Rgb(96, 108, 104), FK_Pole);
+	pcModel->Box(0, 3.8, 13.4, 3, 4.8, 20, Rgb(34, 42, 46), FK_TrafficLight);
+	pcModel->Box(.2, 3.6, 13.6, 2.8, 3.8, 19.8, Rgb(58, 68, 70), FK_TrafficLight);
+	for (i = 0; i < 2; i++)
 	{
-		sColour = asColours[i];
-		pcModel->Box(3.5, 1, 11.6 + i * 1.5, 4.5, 1.2, 12.5 + i * 1.5, sColour, (i == 0) ? FK_LitTrafficLight : FK_Air)->Keep();
+		z = 15 + i * 3.1;
+		pcModel->Cylinder(1, 1.5, z, .95, 4.8, 5, asColours[i], FK_LitTrafficLight)->Keep();
+		pcModel->Cylinder(1, 1.5, z, .4, 3.4, 3.6, asColours[i])->Keep();
+		pcModel->Box(.3, 4.8, z + 1.1, 2.7, 5.5, z + 1.35, Rgb(52, 62, 66), FK_TrafficLight);
+		pcModel->Box(.3, 4.8, z + .5, .45, 5.2, z + 1.1, Rgb(38, 46, 50));
+		pcModel->Box(2.55, 4.8, z + .5, 2.7, 5.2, z + 1.1, Rgb(38, 46, 50));
 	}
-	pcModel->Box(3.1, .9, 7, 4.9, 1.1, 8.6, Rgb(206, 200, 170));
-	pcModel->ThinWire(SPoint(3.2, .4, 0), SPoint(3.2, .4, 10), gsPale);
+	pcModel->Box(.6, 4.7, 8.4, 2.4, 4.9, 10.4, Rgb(206, 200, 170));
+	pcModel->Box(1, 4.9, 8.9, 2, 4.95, 9.2, Rgb(60, 58, 50));
+	pcModel->Box(1, 4.9, 9.6, 1.6, 4.95, 9.9, Rgb(60, 58, 50));
+	pcModel->ThinWire(SPoint(.8, 4.2, .6), SPoint(.8, 4.2, 13.4), gsPale);
 }
 
 

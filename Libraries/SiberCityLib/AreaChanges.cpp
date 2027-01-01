@@ -802,6 +802,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		//What's seen of one is what those who are going north see.
 		return pcSimulation->GetTraffic()->GetLights()->Find(psChange->uiX, psChange->uiY, CS_North, &eLight) ? 1 + eLight : 0;
 
+	case PC_RailSignal:
+		return pcSimulation->GetRailway()->IsClear(SInt32Vec2(psChange->uiX, psChange->uiY)) ? 1 : 2;
+
 	default:
 		return 0;
 	}

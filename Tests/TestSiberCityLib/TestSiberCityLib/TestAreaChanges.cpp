@@ -32,6 +32,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_MOSS_PICTURES	"Output" _FS_ "MossPictures"
+#define TEST_LAMP_OUT			41		//The most of a railway signal's lamp's red, green and blue while it's out.
+#define TEST_LAMP_LEAST			12		//Pixels of one.
 #define TEST_GAME_DARK		110		//What's no brighter on a table game's screen is black or the dark blue of its threads.
 
 
@@ -176,6 +178,50 @@ void TestChangingProps(CCity* pcCity)
 	AssertTrue(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_Bin, 0)) == NULL);
 	AssertTrue(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_Tree, 0)) == NULL);
 	AssertTrue(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_Balcony, 0)) == NULL);
+	cPictures.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As it's painted, whichever side it's seen from: only one of its lamps is ever lit, the green one and then the red one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRailSignal(CCity* pcCity)
+{
+	CPictureStore		cStore;
+	CChangingPictures	cPictures;
+	SChangingPicture*	psPicture;
+	ARGB32				sColour;
+	size				uiPixels;
+	size				ui;
+	int32				iTurn;
+	int32				iFrame;
+	int32				iRed;
+	int32				iGreen;
+
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
+	CheckChangingProp(&cPictures, &cStore, PR_RailSignal, PC_RailSignal, 3);
+	for (iTurn = 0; iTurn < PATTERN_TURNS; iTurn++)
+	{
+		psPicture = cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_RailSignal, (uint8)iTurn));
+		uiPixels = psPicture->asPixels.NumElements();
+		for (iFrame = 1; iFrame < psPicture->iFrames; iFrame++)
+		{
+			iRed = 0;
+			iGreen = 0;
+			for (ui = 0; ui < uiPixels; ui++)
+			{
+				sColour = *psPicture->asColours.Get(iFrame * uiPixels + ui);
+				iRed += (Get8BitRedColour(sColour) > 2 * TEST_LAMP_OUT) ? 1 : 0;
+				iGreen += (Get8BitGreenColour(sColour) > 2 * TEST_LAMP_OUT) ? 1 : 0;
+			}
+			AssertTrue((iFrame == 1) ? (iGreen >= TEST_LAMP_LEAST) : (iRed >= TEST_LAMP_LEAST));
+			AssertTrue((iFrame == 1) ? (iRed == iGreen) : (iRed > iGreen));
+		}
+	}
 	cPictures.Kill();
 	cStore.Kill();
 }
@@ -1532,6 +1578,7 @@ void TestAreaChanges(void)
 	cCity.Init();
 	MakeCity(&cCity, 4);
 	TestChangingProps(&cCity);
+	TestRailSignal(&cCity);
 	TestMossCreeps(&cCity);
 	TestPartsDontChange(&cCity);
 	TestAreaChangesDraw(&cCity);

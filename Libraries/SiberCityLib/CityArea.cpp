@@ -823,7 +823,7 @@ void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 s
 
 	bScreen = (GetScreenKind(psProp->uiProp) != SN_None) && ((psProp->uiState & PROP_BROKEN) == 0);
 	bLamp = (GetLampReach(psProp->uiProp) > 0) && ((psProp->uiState & PROP_BROKEN) == 0);
-	if (((psProp->uiState & PROP_GONE) != 0) || (!bScreen && !bLamp && !IsNeon(psProp->uiProp)))
+	if (((psProp->uiState & PROP_GONE) != 0) || (!bScreen && !bLamp && !IsNeon(psProp->uiProp) && !IsSignal(psProp->uiProp)))
 	{
 		return;
 	}

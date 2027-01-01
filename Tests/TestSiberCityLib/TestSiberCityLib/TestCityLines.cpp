@@ -559,6 +559,119 @@ void TestTrains(CCity* pcCity)
 }
 
 
+//One of a railway's signals, and how far past it the front of each train was.
+struct STestSignal
+{
+	SInt32Vec2	sCell;
+	uint8		uiTurn;
+	bool		bClear;
+	int32		aiPast[2 * TRAINS_EACH_WAY];
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each has its back to the way that trains go by it.  It's red from when one has until that's well on, and none goes by a red one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSignals(CCity* pcCity)
+{
+	Ptr<CCitySimulation>		pSimulation;
+	CArrayTemplate<STestSignal>	asSignals;
+	CCityRailway*				pcRailway;
+	STestSignal					sSignal;
+	STestSignal*				psSignal;
+	SCityProp*					psProps;
+	SInt32Vec3					sPlace;
+	SInt32Vec2					sStep;
+	size						uiProps;
+	size						ui;
+	size						uj;
+	uint8						uiHeading;
+	int32						iTick;
+	int32						iPast;
+	int32						iAside;
+	int32						iPassed;
+	int32						iAtRed;
+	int32						iWrongWay;
+	int32						iWrongClear;
+	int32						iClear;
+	int32						x;
+	int32						y;
+
+	memset(&sSignal, 0, sizeof(STestSignal));
+	asSignals.Init();
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps); uiProps > 0; uiProps--, psProps++)
+			{
+				if (psProps->uiProp == PR_RailSignal)
+				{
+					sSignal.sCell.Init(x, y);
+					sSignal.uiTurn = (uint8)(psProps->uiPlace >> PROP_TURN_SHIFT);
+					asSignals.Add(&sSignal);
+				}
+			}
+		}
+	}
+	AssertTrue(asSignals.NumElements() > 10);
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 1, 0);
+	pcRailway = pSimulation->GetRailway();
+	iPassed = 0;
+	iAtRed = 0;
+	iWrongWay = 0;
+	iWrongClear = 0;
+	iClear = 0;
+	for (iTick = 0; iTick < TEST_TRAINS_TICKS; iTick++)
+	{
+		for (ui = 0; ui < asSignals.NumElements(); ui++)
+		{
+			asSignals.Get(ui)->bClear = pcRailway->IsClear(asSignals.Get(ui)->sCell);
+			iClear += asSignals.Get(ui)->bClear ? 1 : 0;
+		}
+		pSimulation->Tick();
+		for (uj = 0; uj < pcRailway->NumTrains(); uj++)
+		{
+			for (ui = 0; ui < asSignals.NumElements(); ui++)
+			{
+				psSignal = asSignals.Get(ui);
+				if (!pcRailway->GetPart(uj, 0, &sPlace, &uiHeading))
+				{
+					psSignal->aiPast[uj] = 0;
+					continue;
+				}
+				sStep = GetSideStep((ECitySide)pcRailway->GetTrain(uj)->uiSide);
+				sPlace.x -= psSignal->sCell.x * TRAFFIC_CELL + TRAFFIC_CELL / 2;
+				sPlace.y -= psSignal->sCell.y * TRAFFIC_CELL + TRAFFIC_CELL / 2;
+				iAside = Absolute(sPlace.x * sStep.y) + Absolute(sPlace.y * sStep.x);
+				iPast = sPlace.x * sStep.x + sPlace.y * sStep.y + TRAIN_PART / 2;
+				if (iAside < 3 * TRAFFIC_CELL / 2)
+				{
+					if ((psSignal->aiPast[uj] < 0) && (iPast > 0))
+					{
+						iPassed++;
+						iAtRed += psSignal->bClear ? 0 : 1;
+						iWrongWay += (psSignal->uiTurn == pcRailway->GetTrain(uj)->uiSide) ? 0 : 1;
+					}
+					iWrongClear += ((iPast > 0) && (iPast < TRAIN_LENGTH) && pcRailway->IsClear(psSignal->sCell)) ? 1 : 0;
+				}
+				psSignal->aiPast[uj] = iPast;
+			}
+		}
+	}
+	AssertTrue(iPassed >= (int32)asSignals.NumElements());
+	AssertInt(0, iAtRed);
+	AssertInt(0, iWrongWay);
+	AssertInt(0, iWrongClear);
+	AssertTrue(iClear > TEST_TRAINS_TICKS * (int32)asSignals.NumElements() / 2);
+	pSimulation = NULL;
+	asSignals.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // A slip road's on piers wherever somebody fits under it, and solid from there down to its foot.  Its road goes up evenly to
@@ -985,6 +1098,7 @@ void TestCityLines(void)
 	TestMergeEnds(&cCity);
 	TestMotorwayTraffic(&cCity);
 	TestTrains(&cCity);
+	TestSignals(&cCity);
 	TestUnderMotorway(&cCity);
 	cCity.Kill();
 

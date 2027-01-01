@@ -53,6 +53,9 @@ Must be redrawn
 - The rowing boat (the user's decision, 2027-01-01; FaultsPlan2.txt, items 36 and 37): it has a real hull now, which the old painting
   was not of. Planks that overlap, three seats, oars and a bailing bucket. Two pieces that are painted as one, seen from four
   sides: 4 pictures.
+- The railway signals (the user's decision, 2027-01-01; FaultsPlan2.txt, item 4): a tall post with a hooded head, a red lamp under a
+  green one, two small holes at its back that they're seen through, and a number. Both lamps stay lit in the painting, as the
+  game puts out the one that isn't. Seen from four sides: 4 pictures.
 
 Only if the user wants it
 -------------------------
