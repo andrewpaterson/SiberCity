@@ -73,6 +73,7 @@ protected:
 	uint16				GetFirm(void);
 	const SFirmStorey*	GetFirmStorey(void);
 	void				CutOffice(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
+	int32				GetWidth(const SOfficeRoom* psRoom, SPlanStrip* psStrip, int32 iFrom);
 };
 
 

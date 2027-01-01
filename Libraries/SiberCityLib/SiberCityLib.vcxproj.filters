@@ -351,6 +351,9 @@
     <ClCompile Include="FirmCutter.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
+    <ClCompile Include="RoomDivider.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
     <ClCompile Include="HomeCutter.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
@@ -1395,6 +1398,9 @@
       <Filter>Source\Rooms</Filter>
     </ClInclude>
     <ClInclude Include="FirmCutter.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomDivider.h">
       <Filter>Source\Rooms</Filter>
     </ClInclude>
     <ClInclude Include="HomeCutter.h">

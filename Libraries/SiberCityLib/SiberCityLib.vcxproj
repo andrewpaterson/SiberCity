@@ -333,6 +333,7 @@
     <ClCompile Include="FoundingGangs.cpp" />
     <ClCompile Include="FoundingPeople.cpp" />
     <ClCompile Include="FirmCutter.cpp" />
+    <ClCompile Include="RoomDivider.cpp" />
     <ClCompile Include="ShopCutter.cpp" />
     <ClCompile Include="HomeCutter.cpp" />
     <ClCompile Include="StoreyDoors.cpp" />
@@ -624,6 +625,7 @@
     <ClInclude Include="FoundingGangs.h" />
     <ClInclude Include="FoundingPeople.h" />
     <ClInclude Include="FirmCutter.h" />
+    <ClInclude Include="RoomDivider.h" />
     <ClInclude Include="ShopCutter.h" />
     <ClInclude Include="HomeCutter.h" />
     <ClInclude Include="StoreyDoors.h" />

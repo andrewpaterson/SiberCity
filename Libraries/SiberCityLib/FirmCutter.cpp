@@ -22,12 +22,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 #include "RoomPlanner.h"
 #include "FirmCutter.h"
+#include "RoomDivider.h"
 
 
 #define BIG_ROOM_GAP		2		//Game cells of the corridor that are left for the big room to be come into by.
 #define BIG_ROOM_LEAST		6		//Less than this that's by itself goes to the rooms beside it.
 #define FIRM_ROOMS			6		//One with this many has a storey's next strip taken by another.
 #define OFFICE_ROOMS		NUM_ROWS(gasOfficeRooms)
+#define ROOM_NARROWEST		3		//Game cells along the corridor that a room's made narrower to, for it to be no bigger than its kind may be.
 
 
 //Each plan from SP_OfficeGround on.
@@ -197,6 +199,27 @@ uint16 CFirmCutter::GetFirm(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How wide one of a storey's rooms is along a strip from iFrom: what it's to be, or narrower where the strip is so deep that it would be
+// bigger than a room of its kind may be.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFirmCutter::GetWidth(const SOfficeRoom* psRoom, SPlanStrip* psStrip, int32 iFrom)
+{
+	int32	iWide;
+	int32	iMost;
+
+	iWide = psRoom->uiWide;
+	iMost = GetRoomMost(psRoom->uiRoom);
+	while ((iMost != 0) && (iWide > ROOM_NARROWEST) && (iWide * mpcStorey->GetDepth(psStrip, iFrom, iWide) > iMost))
+	{
+		iWide--;
+	}
+	return iWide;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Small rooms against the corridor round the stair, wherever there's enough
 // of it for the big one to be come into as well.
 //
@@ -212,7 +235,7 @@ void CFirmCutter::CutBesideBig(void)
 		psRoom = &gasOfficeRooms[ui];
 		if (IsOfficeRoom(psRoom) && mpcStorey->FindStrip(&sStrip, HOUSE_STRIP_LEAST, mpcStorey->GetReach(), false) && (sStrip.iLength >= psRoom->uiWide + BIG_ROOM_GAP))
 		{
-			mpcStorey->FillRoom(&sStrip, 0, psRoom->uiWide, 0, PLAN_SIDE, mpcStorey->AddRoom((ERoomKind)psRoom->uiRoom, psRoom->bFirm ? GetFirm() : (uint16)CITY_NONE));
+			mpcStorey->FillRoom(&sStrip, 0, GetWidth(psRoom, &sStrip, 0), 0, PLAN_SIDE, mpcStorey->AddRoom((ERoomKind)psRoom->uiRoom, psRoom->bFirm ? GetFirm() : (uint16)CITY_NONE));
 		}
 	}
 }
@@ -299,7 +322,7 @@ void CFirmCutter::Cut(void)
 			}
 			psRoom = (uiNext < OFFICE_ROOMS) ? &gasOfficeRooms[uiNext] : NULL;
 			psRoom = ((psRoom != NULL) && (mpcStorey->GetPlan() == SP_PrisonGround) && (sStrip.iLength - iFrom < psRoom->uiWide)) ? NULL : psRoom;
-			iWide = (psRoom != NULL) ? psRoom->uiWide : mpcPlanner->GetRandom()->Next(GetFirmStorey()->uiNarrowest, GetFirmStorey()->uiWidest);
+			iWide = (psRoom != NULL) ? GetWidth(psRoom, &sStrip, iFrom) : mpcPlanner->GetRandom()->Next(GetFirmStorey()->uiNarrowest, GetFirmStorey()->uiWidest);
 			iWide = mpcStorey->FitWidth(&sStrip, iFrom, iWide, 2);
 			if (psRoom != NULL)
 			{

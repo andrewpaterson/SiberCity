@@ -20,6 +20,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "SiberCityLib/BuildingBuilder.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/RoomDivider.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -413,6 +415,88 @@ static void TestCityRoomsWalls(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A room that's some firm's or home's is no bigger than its kind may be, but for the odd one that's too small or too crooked to cut.  What was one big
+// room is several of the same home, side by side among its rooms, and a squat sleeps no more for being in several.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityRoomsDivided(void)
+{
+	CCity		cCity;
+	SCityRoom*	psRoom;
+	SCityHome*	psHome;
+	size		uiRoom;
+	size		uiHome;
+	int32		iSeed;
+	int32		iMost;
+	int32		iRooms;			//Of kinds that have a most.
+	int32		iOver;
+	int32		iFarOver;		//By more than half.
+	int32		iOutside;		//A home's that aren't among its rooms.
+	int32		iSquats;
+	int32		iDivided;		//Squats of more rooms than one.
+	int32		iSquatRooms;
+	int32		iBedsOver;
+
+	iRooms = 0;
+	iOver = 0;
+	iFarOver = 0;
+	iOutside = 0;
+	iSquats = 0;
+	iDivided = 0;
+	iBedsOver = 0;
+	for (iSeed = 1; iSeed <= 3; iSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, iSeed, 384, 320);
+		for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
+		{
+			psRoom = cCity.GetRooms()->GetRoom(uiRoom);
+			if (psRoom->uiHome == CITY_NONE)
+			{
+				continue;
+			}
+			psHome = cCity.GetRooms()->GetHome(psRoom->uiHome);
+			iOutside += ((uiRoom < psHome->uiFirstRoom) || (uiRoom >= (size)psHome->uiFirstRoom + psHome->uiRooms)) ? 1 : 0;
+			iMost = GetRoomMost(psRoom->uiKind);
+			if (iMost != 0)
+			{
+				iRooms++;
+				iOver += (psRoom->uiCells > iMost) ? 1 : 0;
+				iFarOver += (psRoom->uiCells * 2 > iMost * 3) ? 1 : 0;
+			}
+		}
+		for (uiHome = 0; uiHome < cCity.GetRooms()->NumHomes(); uiHome++)
+		{
+			psHome = cCity.GetRooms()->GetHome(uiHome);
+			if (psHome->uiKind != HK_Squat)
+			{
+				continue;
+			}
+			iSquatRooms = 0;
+			for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
+			{
+				psRoom = cCity.GetRooms()->GetRoom(uiRoom);
+				iSquatRooms += ((psRoom->uiHome == uiHome) && (psRoom->uiKind == RK_Squat)) ? 1 : 0;
+			}
+			iSquats++;
+			iDivided += (iSquatRooms > 1) ? 1 : 0;
+			iBedsOver += (psHome->uiBeds > 10) ? 1 : 0;
+		}
+		cCity.Kill();
+	}
+	gcLogger.Info2("Of ", IntToString(iRooms), " rooms of the kinds that have a most, ", IntToString(iOver), " are over it; ", IntToString(iDivided), " of ", IntToString(iSquats), " squats are of more rooms than one", NULL);
+	AssertTrue(iRooms > 2000);
+	AssertTrue(iOver * 100 <= iRooms);
+	AssertInt(0, iFarOver);
+	AssertInt(0, iOutside);
+	AssertTrue(iSquats > 0);
+	AssertTrue(iDivided * 2 > iSquats);
+	AssertInt(0, iBedsOver);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityRooms(void)
@@ -428,6 +512,7 @@ void TestCityRooms(void)
 	TestCityRoomsOfCity(3, &iSwitchrooms);
 	TestCityRoomsOfCity(7, &iSwitchrooms);
 	AssertTrue(iSwitchrooms > 0);
+	TestCityRoomsDivided();
 
 	TestStatistics();
 }

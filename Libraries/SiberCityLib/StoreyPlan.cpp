@@ -493,6 +493,36 @@ uint16 CStoreyPlan::AddRoom(ERoomKind eKind, uint16 uiHome)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A room straight after another, so that a home's are still together.  Those after it are each one further on, and so are their
+// game cells.  Returns what its own are to be: it has none yet.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CStoreyPlan::AddRoomAfter(uint16 uiCell, const SPlanRoom* psRoom)
+{
+	SPlanRoom	sRoom;
+	uint16		uiEnd;
+	int32		x;
+	int32		y;
+
+	uiEnd = (uint16)(PC_Room + masRooms.NumElements());
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			if ((Get(x, y) > uiCell) && (Get(x, y) < uiEnd))
+			{
+				Set(x, y, (uint16)(Get(x, y) + 1));
+			}
+		}
+	}
+	sRoom = *psRoom;
+	masRooms.InsertAt(&sRoom, uiCell - PC_Room + 1);
+	return (uint16)(uiCell + 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CStoreyPlan::AddHome(EHomeKind eKind, int32 iBeds)

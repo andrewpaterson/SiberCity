@@ -196,6 +196,7 @@ public:
 	void						FillRoom(SPlanStrip* psStrip, int32 iFrom, int32 iTo, int32 iBack, int32 iBackTo, uint16 uiRoom);
 
 	uint16						AddRoom(ERoomKind eKind, uint16 uiHome);
+	uint16						AddRoomAfter(uint16 uiCell, const SPlanRoom* psRoom);
 	uint16						AddHome(EHomeKind eKind, int32 iBeds);
 	bool						HasRoom(ERoomKind eKind);
 

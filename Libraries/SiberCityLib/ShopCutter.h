@@ -69,6 +69,7 @@ protected:
 	void				CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
 	void				PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, uint16 uiHome);
 	int32				GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y);
+	int32				LimitFront(const SShopKind* psKind, int32 iFront, int32 iDeep, int32 iCells);
 };
 
 

@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 #include "RoomPlanner.h"
 #include "ShopCutter.h"
+#include "RoomDivider.h"
 
 
 #define SHOP_STRIP_LEAST	2		//The least depth that shops are cut from along a passage.
@@ -191,6 +192,25 @@ int32 CShopCutter::GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How deep a shop's front is, where its share of all the shop's depth would make it bigger than a room of its kind may be: the rest is
+// behind it.  The shop is so many game cells deep, and has so many in all.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CShopCutter::LimitFront(const SShopKind* psKind, int32 iFront, int32 iDeep, int32 iCells)
+{
+	int32	iMost;
+
+	iMost = GetRoomMost(psKind->uiFront);
+	if ((iMost == 0) || (psKind->uiBack == RK_None) || (iCells == 0))
+	{
+		return iFront;
+	}
+	return Lesser(iFront, iMost * iDeep / iCells);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Its front is what can be got to from the street door as far in as its kind
 // goes, and as far as the stair at least, so that whoever lives over it comes
 // in that way too.  Each part of the rest is a back room.
@@ -232,7 +252,7 @@ void CShopCutter::CutOne(void)
 	case BK_Stack:		psKind = PickStack();	break;
 	default:			psKind = (mpcStorey->GetLot()->eUse == LU_Arch) ? PickArch(iCells, iDeep, iStair) : Pick(iCells, iDeep, iStair);	break;
 	}
-	iFront = Greater(Greater(iDeep * psKind->uiFrontShare / 100, iStair), SHOP_FRONT_LEAST);
+	iFront = Greater(Greater(LimitFront(psKind, iDeep * psKind->uiFrontShare / 100, iDeep, iCells), iStair), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST)) ? iDeep : iFront;
 
 	uiHome = mpcStorey->AddHome(GetFrontHome(psKind->uiFront), 0);
@@ -394,7 +414,7 @@ void CShopCutter::CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 		iCells += psStrip->aiDepths[i];
 	}
 	psKind = Pick(iCells, psStrip->bCore ? 0 : iDeep, 0);		//One by the stair has nothing behind it.
-	iFront = Greater((iDeep * psKind->uiFrontShare + 50) / 100, SHOP_FRONT_LEAST);
+	iFront = Greater(LimitFront(psKind, (iDeep * psKind->uiFrontShare + 50) / 100, iDeep, iCells), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST) || psStrip->bCore) ? PLAN_SIDE : iFront;
 	uiHome = mpcStorey->AddHome(HK_Shop, 0);
 	mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, 0, iFront, mpcStorey->AddRoom((ERoomKind)psKind->uiFront, uiHome));

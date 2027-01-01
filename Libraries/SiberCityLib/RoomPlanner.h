@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeCutter.h"
 #include "ShopCutter.h"
 #include "FirmCutter.h"
+#include "RoomDivider.h"
 
 
 //Divides the storeys of buildings that people live in, and offices, into rooms, once the buildings' shapes and doors are
@@ -41,6 +42,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //goes to the room it's beside.
 //
 //What a storey is divided as is picked here (EStoreyPlan), and each kind's rooms are cut by a part: homes, shops, and firms and works.
+//A room that's come out far bigger than its kind fills is divided last of all.
 class CRoomPlanner
 {
 protected:
@@ -57,6 +59,7 @@ protected:
 	CHomeCutter					mcHomes;
 	CShopCutter					mcShops;
 	CFirmCutter					mcFirms;
+	CRoomDivider				mcDivider;
 
 public:
 	void				Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings);

@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DORMITORIES			12		//Of 100 low blocks of flats that are dormitories instead, and
 #define DORMITORIES_BY_WORK	58		//of 100 of those among the works.
 #define PENTHOUSE_STOREYS	8		//The least a building has for there to be any at its top.
+#define SQUAT_BEDS_MOST		10		//However big it is.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -46,6 +47,7 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityRooms
 	mcHomes.Init(this);
 	mcShops.Init(this);
 	mcFirms.Init(this);
+	mcDivider.Init(this);
 }
 
 
@@ -341,6 +343,7 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		mcHomes.MendHomes();
 	}
+	mcDivider.Divide();
 	WriteRooms();
 	mcDoors.WriteWalls();
 	mcDoors.PutAll();
@@ -370,14 +373,15 @@ ERoomKind CRoomPlanner::GetWayKind(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many a home is to have, now that a room of it's as large as it is.  Where many sleep it's by that.
+// How many a home is to have, now that a room of it's as large as it is.  Where many sleep it's by that, and a squat's by all of its
+// rooms together.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountBeds(const SCityRoom* psRoom, int32 iBeds)
 {
 	switch (psRoom->uiKind)
 	{
-	case RK_Squat:	return Greater(iBeds, Lesser(psRoom->uiCells / 8 + 2, 10));
+	case RK_Squat:	return Lesser(iBeds + psRoom->uiCells / 8 + ((iBeds == 0) ? 2 : 0), SQUAT_BEDS_MOST);
 	case RK_Pods:	return psRoom->uiCells;
 	case RK_Bunks:	return psRoom->uiCells * 2 / 3;
 	default:		return iBeds;
@@ -462,7 +466,7 @@ void CRoomPlanner::WriteRooms(void)
 		{
 			psHome = mpcRooms->GetHome(sRoom.uiHome);
 			psHome->uiFirstRoom = (psHome->uiFirstRoom == CITY_NONE) ? uiRoom : psHome->uiFirstRoom;
-			psHome->uiRooms = (uint8)(uiRoom - psHome->uiFirstRoom + 1);
+			psHome->uiRooms = (uint16)(uiRoom - psHome->uiFirstRoom + 1);
 			psHome->uiBeds = (uint8)CountBeds(&sRoom, psHome->uiBeds);
 		}
 	}
