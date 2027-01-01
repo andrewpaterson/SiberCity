@@ -159,6 +159,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiArrived.Init();
 	mcFoodOrders.Init(this);
 	mcSent.Init(this);
+	mcBins.Init(this);
 	mcShops.Init(this);
 	mcRounds.Init(this);
 	mcBusinesses.Init(this);
@@ -227,6 +228,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
 	U_Unknown(CSentThings, mcSent);
+	U_Unknown(CCityBins, mcBins);
 	U_Unknown(CCityShops, mcShops);
 	U_Unknown(CCityRounds, mcRounds);
 	U_Unknown(CCityBusinesses, mcBusinesses);
@@ -292,6 +294,7 @@ void CCityBehaviour::Free(void)
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	mcShots.Kill();
+	mcBins.Kill();
 	mcSent.Kill();
 	mcFoodOrders.Kill();
 	mauiArrived.Kill();
@@ -383,6 +386,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	SetParts(psParts);
 	GetBelongings()->FindShelves();
 	mcSent.FindHolders();
+	mcBins.FindHolders();
 	mcBusinesses.FindBoards();
 	mcRounds.ForgetBrought();
 	GetBelongings()->Show();
@@ -519,6 +523,7 @@ CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
 CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
 CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
 CSentThings* CCityBehaviour::GetSent(void) { return &mcSent; }
+CCityBins* CCityBehaviour::GetBins(void) { return &mcBins; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
 CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
@@ -1878,17 +1883,35 @@ void CCityBehaviour::Deliver(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There's nothing to fetch where they work, if they came back there and not to one more stop.
+// Out of the bins where they are, in as many sacks as it takes.  There's nothing to fetch where they work, if they came back there and not to one
+// more stop.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Collect(uint16 uiWho)
 {
+	int32	iSacks;
+
 	if (msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == GetWork()->GetOf(uiWho)->uiWorkplace)
 	{
 		GetPerson(uiWho)->uiAtPost = muiNow;
 		return true;
 	}
-	return CPersonWorld::Collect(uiWho);
+	GetPerson(uiWho)->uiAtPost = muiNow;
+	iSacks = mcBins.Empty(uiWho);
+	return (iSacks == 0) || (mpItems->AddCarried(PIT_Sack, (uint8)iSacks, uiWho) != ITEM_NONE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's left of a meal out goes to a bin if there's one near, and a sack from home to the building's or the street's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::HasBinNear(uint16 uiWho) { return mcBins.FindNear(uiWho, false) != BIN_NONE; }
+void CCityBehaviour::Throw(uint16 uiWho)
+{
+	mcBins.Throw(uiWho);
+	CPersonWorld::Throw(uiWho);
 }
 
 
@@ -2199,6 +2222,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	mcChildren.FindOuting(uiWho, psWant);
 	mcBroken.FindMending(uiWho, psWant);
 	mcRoomAir.FindWant(uiWho, psWant);
+	mcRounds.FindWant(uiWho, psWant);
 }
 
 

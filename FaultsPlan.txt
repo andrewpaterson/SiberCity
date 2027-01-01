@@ -147,7 +147,9 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 11 Trolleys pushed, 15 Trolleys hold things: generalise the stretcher's pushing; a trolley holder filled at shelves and emptied at the till, drawn empty, part full, full.
   Built 2027-01-01: whoever shops at a supermarket takes a trolley from its bay, pushes it along three shelves and past the till, and brings it back. It's drawn empty, part full and full by how far they've come: it holds what they're about to buy, not things of its own.
 - 9 Bins work: street and park bins get spots, eating out ends at one, a fullness count that redraws the bin.
+  Built 2027-01-01: every bin in the streets, the parks and the buildings has what's in it among the city's items (CCityBins). Whoever eats from a stall, a machine or in a shop takes what's left to one within ten cells, and a sack from a home with no bins of its own goes to the street's. From three quarters full it's drawn with a heap on it and sacks by it: the painted bin under a modelled heap. TestCityBins.
 - 10 Garbage trucks' rounds: a truck exists but reaches 1 to 3 buildings a day on foot from one stop. Drive an ordered round, halt in the road, two collectors, street bins, back to the depot when full. In `CCityRounds`.
+  Built 2027-01-01: trucks halt in the road by the bins they empty, where others go round them, and go from one that's fairly full to the next, sooner near their depot, for as long as there's room and time. A visit takes up to four sacks. In a town of 2,200 they emptied bins 128 times in a day, eight by the busiest, where it was one to three. Whoever's hours end while they're out takes the truck or the van back. The second collector comes with the car pools (16).
 - 16 Car pooling: only households share now. A `CCarPools` class pairs workmates of one shift living near; they meet at the car.
 
 ## Stage 8: what people do

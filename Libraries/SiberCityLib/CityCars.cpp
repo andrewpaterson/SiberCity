@@ -532,7 +532,7 @@ void CCityCars::ClearRoads(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether anybody whose work it is to drive it is on a call.
+// Whether anybody whose work it is to drive it is on a call, or out emptying bins.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityCars::IsCrewOut(uint16 uiVehicle)
@@ -543,7 +543,7 @@ bool CCityCars::IsCrewOut(uint16 uiVehicle)
 	for (i = 0; i < VEHICLE_SHIFTS; i++)
 	{
 		uiWho = mpcPeople->GetCrewOf(uiVehicle, i);
-		if ((uiWho != BEHAVIOUR_NONE) && mpcPeople->GetCases()->IsSent(uiWho))
+		if ((uiWho != BEHAVIOUR_NONE) && (mpcPeople->GetCases()->IsSent(uiWho) || ((mpcPeople->GetTaskOf(uiWho) == PTA_Collect) && mpcPeople->GetRounds()->IsOn(uiWho) && mpcPeople->GetRounds()->IsAway(uiWho))))
 		{
 			return true;
 		}

@@ -81,6 +81,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWork.h"
 #include "DoorCodes.h"
 #include "GivenLifts.h"
+#include "CityBins.h"
 #include "HomeThings.h"
 #include "OutsiderWork.h"
 #include "WorkMovements.h"
@@ -196,6 +197,7 @@ protected:
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
 	CCityFoodOrders					mcFoodOrders;
 	CSentThings						mcSent;
+	CCityBins						mcBins;
 	CCityShops						mcShops;
 	CCityRounds						mcRounds;
 	CCityBusinesses					mcBusinesses;
@@ -295,6 +297,7 @@ public:
 	CCityFamilies*		GetFamilies(void);
 	CCityFoodOrders*	GetFoodOrders(void);
 	CSentThings*		GetSent(void);
+	CCityBins*			GetBins(void);
 	CStolenCars*		GetStolenCars(void);
 	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);
@@ -352,6 +355,8 @@ public:
 	void				SatAlong(uint16 uiWho) override;
 	uint8				GetUrgency(uint16 uiWho, uint8 uiNeed) override;
 	bool				Collect(uint16 uiWho) override;
+	bool				HasBinNear(uint16 uiWho) override;
+	void				Throw(uint16 uiWho) override;
 	bool				Load(uint16 uiWho) override;
 	void				Unload(uint16 uiWho) override;
 	uint8				GetShoppingMost(uint16 uiWho) override;

@@ -23,6 +23,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 
 
+class CModels;
+
+
 //What's on a shelf from x0 to x1 and y0 to y1 at z, and no higher than h; and on the i'th of a rack's.
 typedef void (*LoadShelf)(CSolids* pcParts, float64 x0, float64 x1, float64 y0, float64 y1, float64 z, int32 iSeed, float64 h);
 typedef void (*LoadRack)(CSolids* pcParts, int32 i, float64 z);
@@ -92,6 +95,12 @@ void AddTill(CSolids* pcParts, float64 x, float64 y, float64 z, const SPaint& sG
 //In factories and workshops.
 CPaint StripedPaint(const SPaint& sA = gsWorksHazard, const SPaint& sB = gsDark, float64 fEvery = 1.6);
 void AddStampingPress(CSolids* pcParts, float64 zRam);			//With its ram that high.
+
+//Bins, as they are when they're empty.
+void MakeBin2(CModels* pcModels, const char* szName);
+void MakeBin3(CModels* pcModels, const char* szName);
+void MakeParkBin(CModels* pcModels, const char* szName);
+void MakeStreetBins(CModels* pcModels, const char* szName);
 
 //What's in any building.
 void AddCastors(CSolids* pcParts, float64 x0, float64 y0, float64 x1, float64 y1);		//One under each corner.

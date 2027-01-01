@@ -361,6 +361,7 @@ void CFoundingPeople::AddBelongings(void)
 	}
 	mpcPeople->GetBelongings()->AddShelves();
 	mpcPeople->GetSent()->AddHolders();
+	mpcPeople->GetBins()->AddHolders();
 	mpcPeople->GetBelongings()->FillShelves();
 	mpcPeople->GetRounds()->ForgetBrought();
 	mpcPeople->GetBelongings()->Show();

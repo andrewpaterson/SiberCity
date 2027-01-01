@@ -1322,6 +1322,11 @@ enum EProp
 	PR_PushedTrolley,
 	PR_PushedTrolleyPartFull,
 	PR_PushedTrolleyFull,
+	PR_FullBin,
+	PR_FullBin2,
+	PR_FullBin3,
+	PR_FullParkBin,
+	PR_FullStreetBins,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -1411,6 +1416,7 @@ uint16	GetPropDesign(uint16 uiProp, int32 iPick);
 uint16	GetPlainProp(uint16 uiProp);
 uint16	GetBrokenProp(uint16 uiProp);
 uint16	GetSmashedProp(uint16 uiProp);
+uint16	GetFullProp(uint16 uiProp);
 uint16	GetOtherHalf(uint16 uiVehicle);
 uint16	GetVehicleProp(uint8 uiKind, uint8 uiColour);
 uint8	GetVehicleKind(uint16 uiVehicle);

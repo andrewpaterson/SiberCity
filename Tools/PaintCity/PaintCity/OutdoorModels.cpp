@@ -510,11 +510,11 @@ static void MakeLampPost3(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBin2(CModels* pcModels)
+void MakeBin2(CModels* pcModels, const char* szName)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("bin 2");
+	pcModel = pcModels->Add(szName);
 	pcModel->Cylinder(2, 4, 3, 1.35, .3, 3.9, [](const SPoint& p, const SPoint& n) { return (PyMod(atan2(p.y - 3, p.x - 4), .5) < .2) ? Times(gsOutdoorsEnamel, .62) : gsOutdoorsEnamel; }, FK_Bin);
 	pcModel->Cone(2, 4, 3, 1.45, .7, 3.9, 5, Rgb(66, 82, 84), FK_Bin);
 	pcModel->Box(3.2, 4.1, 3, 4.8, 4.5, 3.7, gsInk);
@@ -527,14 +527,14 @@ static void MakeBin2(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBin3(CModels* pcModels)
+void MakeBin3(CModels* pcModels, const char* szName)
 {
 	const float64	afX[] = {2.6, 5};
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
 
-	pcModel = pcModels->Add("bin 3");
+	pcModel = pcModels->Add(szName);
 	pcModel->Box(2.4, 1.8, .4, 5.6, 4, 4.4, [](const SPoint& p, const SPoint& n)
 	{
 		if (n.y > .5)
@@ -836,8 +836,8 @@ static void MakeDesigns(CModels* pcModels)
 {
 	MakeLampPost2(pcModels);
 	MakeLampPost3(pcModels);
-	MakeBin2(pcModels);
-	MakeBin3(pcModels);
+	MakeBin2(pcModels, "bin 2");
+	MakeBin3(pcModels, "bin 3");
 	MakeStreetBench2(pcModels);
 	MakeStreetBench3(pcModels);
 	MakeBusShelter2(pcModels);

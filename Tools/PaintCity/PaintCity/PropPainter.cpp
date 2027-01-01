@@ -61,7 +61,7 @@ static const SPropWeight	gasAgainWeights[] =
 static const struct {const char* szName; const char* szTurns;}	gasUnpainted[] =
 {
 	{"roof hut", "03"}, {"whip aerials", "0"}, {"dipole ring", "0"}, {"home aerials", "03"}, {"comb aerial", "03"}, {"mesh dish", "0"}, {"bar scanner", "0"},
-	{"kitchen island", "03"}, {"small fridge", "03"}, {"cupboard", "03"}, {"street bins", "03"},
+	{"kitchen island", "03"}, {"small fridge", "03"}, {"cupboard", "03"}, {"street bins", "03"}, {"full street bins", "03"},
 };
 
 
@@ -143,7 +143,8 @@ static bool IsCut(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What another's painted as: the poles at the ends of a street are its others, and a table of electronics is the same one under its awning.
+// What another's painted as: the poles at the ends of a street are its others, a table of electronics is the same one under its awning, and a
+// full bin is an empty one.
 //
 //////////////////////////////////////////////////////////////////////////
 static const char* GetPaintedAs(const char* szName)
@@ -151,6 +152,10 @@ static const char* GetPaintedAs(const char* szName)
 	if (strcmp(szName, "market electronics stall") == 0)
 	{
 		return "market electronics";
+	}
+	if ((strncmp(szName, "full ", 5) == 0) && (strstr(szName, " bin") != NULL))
+	{
+		return szName + 5;
 	}
 	return ((strcmp(szName, "wire pole first") == 0) || (strcmp(szName, "wire pole last") == 0)) ? "wire pole" : szName;
 }

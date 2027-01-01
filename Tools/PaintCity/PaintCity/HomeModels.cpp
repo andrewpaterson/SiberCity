@@ -2187,7 +2187,7 @@ static void MakeGasBottle(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeStreetBins(CModels* pcModels)
+void MakeStreetBins(CModels* pcModels, const char* szName)
 {
 	const struct {float64 x; SPaint sColour;}	asRows[] = {{0, Rgb(74, 96, 84)}, {3.6, Rgb(88, 92, 88)}};
 	const struct {float64 x; SPaint sColour;}	asRows2[] = {{0, Rgb(92, 118, 102)}, {3.6, Rgb(108, 112, 104)}};
@@ -2196,7 +2196,7 @@ static void MakeStreetBins(CModels* pcModels)
 	float64	x;
 	SPaint	sColour;
 
-	pcModel = pcModels->Add("street bins");
+	pcModel = pcModels->Add(szName);
 	for (i = 0; i < 2; i++)
 	{
 		x = asRows[i].x;
@@ -2230,7 +2230,7 @@ static void MakeShared(CModels* pcModels)
 	MakeGenerator(pcModels);
 	MakeWorkbench(pcModels);
 	MakeGasBottle(pcModels);
-	MakeStreetBins(pcModels);
+	MakeStreetBins(pcModels, "street bins");
 }
 
 

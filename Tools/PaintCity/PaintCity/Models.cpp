@@ -162,6 +162,7 @@ void AddEveryModel(CModels* pcModels)
 	AddLawSign(pcModels);
 	AddSmashedModels(pcModels);
 	AddStoreModels(pcModels);
+	AddFullBinModels(pcModels);
 	AddBacks(pcModels);
 }
 

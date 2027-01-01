@@ -708,8 +708,13 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 			return true;
 		}
 		return mpcPeople->CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt);
+	case PAT_LitterBin:
+		psAt->sPlace = mpcPeople->GetPlace(uiWho);
+		mpcPeople->GetBins()->FindBinPlace(uiWho, psAt);
+		return true;
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
+		mpcPeople->GetBins()->FindBinPlace(uiWho, psAt);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);
 		return true;
 	case PAT_Washer:

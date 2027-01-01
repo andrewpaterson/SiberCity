@@ -482,11 +482,11 @@ static void MakeLilyPads(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeParkBin(CModels* pcModels)
+void MakeParkBin(CModels* pcModels, const char* szName)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("park bin");
+	pcModel = pcModels->Add(szName);
 	pcModel->Cylinder(2, 4, 4, 1.15, .3, 3.6, PaintBin, FK_Pole);
 	pcModel->Cylinder(2, 4, 4, 1.3, 3.5, 3.9, Rgb(212, 142, 62));
 	pcModel->Cylinder(2, 4, 4, .95, 3.7, 3.92, Rgb(24, 32, 34));
@@ -505,7 +505,7 @@ static void MakeBits(CModels* pcModels)
 	MakeDeadParkLamp(pcModels);
 	MakeReeds(pcModels);
 	MakeLilyPads(pcModels);
-	MakeParkBin(pcModels);
+	MakeParkBin(pcModels, "park bin");
 }
 
 

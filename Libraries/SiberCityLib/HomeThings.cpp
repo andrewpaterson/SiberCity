@@ -231,10 +231,21 @@ void CHomeThings::SetState(SHomeThing* psThing, uint8 uiState)
 	if (uiState != psThing->psProp->uiState)
 	{
 		psThing->psProp->uiState = uiState;
-		if (masChanged.NumElements() < THINGS_CHANGED_MOST)
-		{
-			masChanged.Add(&psThing->sCell);
-		}
+		SetChanged(psThing->sCell);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What stands there is to be drawn again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHomeThings::SetChanged(SInt32Vec2 sCell)
+{
+	if (masChanged.NumElements() < THINGS_CHANGED_MOST)
+	{
+		masChanged.Add(&sCell);
 	}
 }
 

@@ -52,6 +52,11 @@ static const SOutdoorKind	gasOutdoorKinds[] =
 	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		0,		true},		//And across from them.
 	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		1,		true},		//Two seats, or none (Find).
 	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		3,		true},
+	{{PR_Bin,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_Bin2,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_Bin3,				SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_ParkBin,			SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_StreetBins,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Bins,	1,		0,		0,	0,		0},		0,		false},
 };
 
 

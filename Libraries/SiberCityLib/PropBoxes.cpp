@@ -1247,6 +1247,11 @@ static const SBoxedThing	gasThings[] =
 	{PR_PushedTrolley,	1,	1,	"pushed trolley"},
 	{PR_PushedTrolleyPartFull,	1,	1,	"pushed trolley part full"},
 	{PR_PushedTrolleyFull,	1,	1,	"pushed trolley full"},
+	{PR_FullBin,	1,	1,	"full bin",	true},
+	{PR_FullBin2,	1,	1,	"full bin 2",	true,	PR_Bin2},
+	{PR_FullBin3,	1,	1,	"full bin 3",	false,	PR_Bin3},
+	{PR_FullParkBin,	1,	1,	"full park bin",	true,	PR_ParkBin},
+	{PR_FullStreetBins,	1,	1,	"full street bins",	false,	PR_StreetBins},
 };
 
 
@@ -19252,6 +19257,7 @@ static const SPropBox	gasBoxes[] =
 	{PR_PushedTrolleyFull,	{2, 0, 3},	{3, 1, 4},	FK_BikeRack},
 	{PR_PushedTrolleyFull,	{5, 0, 3},	{6, 1, 4},	FK_BikeRack},
 	{PR_PushedTrolleyFull,	{2, 7, 5},	{6, 8, 6},	FK_BikeRack},
+	{PR_FullBin,	{3, 2, 0},	{5, 4, 4},	FK_Bin},
 };
 
 

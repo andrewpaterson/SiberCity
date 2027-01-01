@@ -85,6 +85,7 @@ public:
 	void		ShowCounter(size uiCounter, bool bSmashed);
 	size		NumWalls(void) const;
 	SHomeThing*	GetWall(size uiWall);
+	void		SetChanged(SInt32Vec2 sCell);
 	bool		TakeChanges(SInt32Vec2 sMiddle, int32 iFar);
 
 protected:

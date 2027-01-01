@@ -40,6 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOLDER_WORN				4		//What somebody has on.  It has no place of its own.
 #define HOLDER_SHELF			5		//What a shop sells that people keep.
 #define HOLDER_SENT				6		//What waits at a warehouse to be brought to whoever bought it.
+#define HOLDER_STREET_BIN		7		//One in a street or a park, or that a building shares.
 
 
 //The one thing the section of the time has.

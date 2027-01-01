@@ -119,6 +119,7 @@ public:
 	bool		HasRiders(uint16 uiVehicle);
 	bool		IsAtWheel(uint16 uiWho);
 	bool		HasGetaway(uint16 uiWho);
+	uint16		FindHalt(uint16 uiVehicle, SInt32Vec2 sTo);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	bool		HasPlaceNear(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	int32		GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
@@ -141,6 +142,7 @@ protected:
 	int32		ReckonIn(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise);
 	bool		ChooseIn(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest);
 	bool		IsForWork(uint16 uiVehicle, uint16 uiWho);
+	bool		IsHalting(uint16 uiVehicle, uint16 uiWho);
 	bool		IsLeftIfSlower(uint16 uiWho);
 	int32		GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, int32 iSpare);
 	uint16		FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);

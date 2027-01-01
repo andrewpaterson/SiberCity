@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 class CCityBehaviour;
 struct SPost;
 struct SStepAt;
+struct SWant;
 
 
 //What people drive for their work, and where to: what's brought to shops and sent for, rubbish, meals by scooter and an officer's beat that's far away.
@@ -34,7 +35,6 @@ class CCityRounds
 protected:
 	CCityBehaviour*			mpcPeople;		//Who they are.  It has this.
 	CArrayTemplate<uint32>	mauiBrought;	//By area: the minute, of all there have been, that something was last sent there.  It isn't saved.
-	CArrayTemplate<uint32>	mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 
 public:
 	void	Init(CCityBehaviour* pcPeople);
@@ -42,6 +42,7 @@ public:
 
 	void	ForgetBrought(void);
 	bool	IsOn(uint16 uiWho);
+	void	FindWant(uint16 uiWho, SWant* psWant);
 	uint16	GetVehicle(uint16 uiWho);
 	bool	IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool	IsShortOfThings(uint16 uiArea);
@@ -65,7 +66,7 @@ protected:
 	bool	IsFetching(uint16 uiWho);
 	bool	IsStopFor(SPost* psPost, uint16 uiArea);
 	uint16	FindStopFor(uint16 uiWho, SPost* psPost);
-	uint16	FindBinsNear(uint16 uiWho, SPost* psPost);
+	size	FindBins(uint16 uiWho);
 	bool	IsOutWithOther(uint16 uiWho, uint16 uiVehicle);
 	uint16	FindCourierStop(uint16 uiWho);
 	int32	GetFarFromPolice(uint16 uiWho, SInt32Vec2 sCell);

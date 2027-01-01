@@ -611,7 +611,7 @@ void CPictureStore::FindProp(int32 x, int32 y, const SCityProp* psProp, size* pu
 	size	uiPicture;
 	uint16	uiProp;
 
-	uiProp = ((psProp->uiState & PROP_BROKEN) != 0) ? GetSmashedProp(GetBrokenProp(psProp->uiProp)) : psProp->uiProp;
+	uiProp = ((psProp->uiState & PROP_BROKEN) != 0) ? GetSmashedProp(GetBrokenProp(GetFullProp(psProp->uiProp))) : psProp->uiProp;
 	uiPicture = mcProps.Find(uiProp, GetPropTurn(psProp));
 	*puiPicture = NumPatternPictures() + uiPicture;
 	*psPlace = GetFineScreenPlace(mpcGrid->GetPropPlace(x, y, psProp));

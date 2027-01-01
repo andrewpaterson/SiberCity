@@ -955,6 +955,25 @@ uint16 GetSmashedProp(uint16 uiProp) { return (uiProp == PR_TillCounter) ? (uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How a bin looks when it wants emptying, or the prop itself if it isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetFullProp(uint16 uiProp)
+{
+	switch (uiProp)
+	{
+	case PR_Bin:			return PR_FullBin;
+	case PR_Bin2:			return PR_FullBin2;
+	case PR_Bin3:			return PR_FullBin3;
+	case PR_ParkBin:		return PR_FullParkBin;
+	case PR_StreetBins:		return PR_FullStreetBins;
+	default:				return uiProp;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A prop's fine cells where they usually are, from the ground's bottom, in
 // a game cell that it's by the north side of.  The mug has none.
 //

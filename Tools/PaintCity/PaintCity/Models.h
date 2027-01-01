@@ -71,6 +71,7 @@ void	AddFarewellModels(CModels* pcModels);
 void	AddBrokenModels(CModels* pcModels);
 void	AddSmashedModels(CModels* pcModels);
 void	AddStoreModels(CModels* pcModels);
+void	AddFullBinModels(CModels* pcModels);
 void	AddBacks(CModels* pcModels);				//To those of them that would be plain from behind.
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
 void	AddRingModels(CModels* pcModels, int32 iWays);		//The brass rings, each of the ways they are to one another as they go round.

@@ -28,12 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STOP_NEAR			30		//and at least.
 #define STOP_TRIES			12
 #define STOP_WALK			120		//Game cells to it on foot from where they park, at most,
-#define BINS_WALK			60		//and with a sack back from there.
 #define STOP_AGE			8		//Minutes since something was last sent to one that make up for a game cell further to it.
-#define BINS_AGE			120		//The same for bins, which are emptied near by if there are any.
-#define BINS_NEAR			50		//Game cells from one building to the next that they empty on foot, while what they drive stands there,
-#define BINS_MINUTES		150		//how long that takes at most, with the way back to their depot,
-#define BINS_FULL			(2 * MINUTES_IN_DAY)	//and how long nobody has been there.
+#define BINS_MINUTES		150		//That one more lot of bins takes at most, with the way back to their depot.
 #define STOP_WANTED			150		//Game cells further that they go to a shop that has as few things left as
 #define STOP_FEW			6		//this.
 #define STOP_MINUTES		170		//That one takes, with the way there.
@@ -55,6 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BROUGHT_ONCE_IN		(DAYS_IN_WEEK * MINUTES_IN_DAY)
 #define TAKEN_BACK_FAR		60		//Game cells from where it belongs that a vehicle of their work's is taken back from, or from any that's in the road,
 #define TAKEN_BACK_NEAR		60		//by its driver if they're as near to it as this.
+#define TAKE_BACK_STRENGTH	150		//Of wanting to, once their hours are over: as of being at work.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -66,7 +63,6 @@ void CCityRounds::Init(CCityBehaviour* pcPeople)
 {
 	mpcPeople = pcPeople;
 	mauiBrought.Init();
-	mauiEmptied.Init();
 }
 
 
@@ -77,7 +73,6 @@ void CCityRounds::Init(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 void CCityRounds::Kill(void)
 {
-	mauiEmptied.Kill();
 	mauiBrought.Kill();
 }
 
@@ -93,13 +88,10 @@ void CCityRounds::ForgetBrought(void)
 	uint32	ui;
 
 	mauiBrought.ReInit();
-	mauiEmptied.ReInit();
 	for (ui = 0; ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
 		uiAt = mpcPeople->GetMinuteOfAll() - HashMix32(mpcPeople->GetSeed() * 173 + ui) % BROUGHT_ONCE_IN;
 		mauiBrought.Add(&uiAt);
-		uiAt = mpcPeople->GetMinuteOfAll() - HashMix32(mpcPeople->GetSeed() * 179 + ui) % BROUGHT_ONCE_IN;
-		mauiEmptied.Add(&uiAt);
 	}
 }
 
@@ -201,7 +193,7 @@ bool CCityRounds::IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether what one kind of workplace sends out, or sends for, is for there: a factory's goes to warehouses, a garage's parts to factories, and
-// a warehouse's to shops that are open.  A shop sends to warehouses for what it wants.  Rubbish is fetched from wherever there are bins.
+// a warehouse's to shops that are open.  A shop sends to warehouses for what it wants.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityRounds::IsStopFor(SPost* psPost, uint16 uiArea)
@@ -212,10 +204,6 @@ bool CCityRounds::IsStopFor(SPost* psPost, uint16 uiArea)
 	if (psArea->uiSpots == 0)
 	{
 		return false;
-	}
-	if (psPost->uiTask == PTA_Collect)
-	{
-		return (uiArea != psPost->uiWorkplace) && (mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, PAT_Bins) != HOME_SPOTS_NONE);
 	}
 	switch (mpcPeople->GetArea(psPost->uiWorkplace)->uiKind)
 	{
@@ -249,7 +237,6 @@ bool CCityRounds::IsShortOfThings(uint16 uiArea)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityRounds::FindStopFor(uint16 uiWho, SPost* psPost)
 {
-	CArrayTemplate<uint32>*	pauiSent;	//By area, the last that somebody was.
 	SInt32Vec2	sFrom;
 	uint16		uiBest;
 	uint16		ui;
@@ -258,7 +245,6 @@ uint16 CCityRounds::FindStopFor(uint16 uiWho, SPost* psPost)
 	int32		iGood;
 	int32		iBest;
 
-	pauiSent = (psPost->uiTask == PTA_Collect) ? &mauiEmptied : &mauiBrought;
 	sFrom = GetPlaceCell(mpcPeople->GetPlace(uiWho));
 	for (iTries = 0; iTries < STOP_TRIES; iTries++)
 	{
@@ -271,8 +257,8 @@ uint16 CCityRounds::FindStopFor(uint16 uiWho, SPost* psPost)
 			{
 				continue;
 			}
-			iGood = (int32)(mpcPeople->GetMinuteOfAll() - *pauiSent->Get(ui)) / ((psPost->uiTask == PTA_Collect) ? BINS_AGE : STOP_AGE) - iFar;
-			iGood += ((psPost->uiTask == PTA_Deliver) && IsShortOfThings(ui)) ? STOP_WANTED : 0;
+			iGood = (int32)(mpcPeople->GetMinuteOfAll() - *mauiBrought.Get(ui)) / STOP_AGE - iFar;
+			iGood += IsShortOfThings(ui) ? STOP_WANTED : 0;
 			if (iGood > iBest)
 			{
 				iBest = iGood;
@@ -283,8 +269,8 @@ uint16 CCityRounds::FindStopFor(uint16 uiWho, SPost* psPost)
 		{
 			return BEHAVIOUR_NONE;
 		}
-		*pauiSent->Get(uiBest) = mpcPeople->GetMinuteOfAll();
-		if (mpcPeople->GetDrives()->CanBeDrivenTo(GetVehicle(uiWho), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(uiBest)->uiFirstSpot)->sPlace), (psPost->uiTask == PTA_Collect) ? BINS_WALK : STOP_WALK))
+		*mauiBrought.Get(uiBest) = mpcPeople->GetMinuteOfAll();
+		if (mpcPeople->GetDrives()->CanBeDrivenTo(GetVehicle(uiWho), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(uiBest)->uiFirstSpot)->sPlace), STOP_WALK))
 		{
 			return uiBest;
 		}
@@ -295,35 +281,29 @@ uint16 CCityRounds::FindStopFor(uint16 uiWho, SPost* psPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest building whose bins nobody has emptied lately, as near as they'd walk to from the last.  BEHAVIOUR_NONE if there's none.
+// The bins that they go to next: near ones that are fairly full, that their truck can stand by.  BIN_NONE if there are none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityRounds::FindBinsNear(uint16 uiWho, SPost* psPost)
+size CCityRounds::FindBins(uint16 uiWho)
 {
-	SInt32Vec2	sFrom;
-	uint16		uiBest;
-	uint16		ui;
-	int32		iFar;
-	int32		iBest;
+	SInt32Vec2	sBy;
+	size		uiBin;
+	int32		iTries;
 
-	sFrom = GetPlaceCell(mpcPeople->GetPlace(uiWho));
-	uiBest = BEHAVIOUR_NONE;
-	iBest = BINS_NEAR + 1;
-	for (ui = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
+	for (iTries = 0; iTries < STOP_TRIES; iTries++)
 	{
-		iFar = (mpcPeople->GetArea(ui)->uiSpots != 0) ? GetCellsApart(sFrom, mpcPeople->GetAreaCell(ui)) : INT32_MAX;
-		if ((iFar < iBest) && (mpcPeople->GetMinuteOfAll() - *mauiEmptied.Get(ui) > BINS_FULL) && IsStopFor(psPost, ui) &&
-			mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(ui)->uiFirstSpot)->sPlace), BINS_NEAR))
+		uiBin = mpcPeople->GetBins()->FindToEmpty(uiWho, STOP_FAR);
+		if (uiBin == BIN_NONE)
 		{
-			iBest = iFar;
-			uiBest = ui;
+			return BIN_NONE;
+		}
+		sBy = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetBins()->Get(uiBin)->uiSpot)->sPlace);
+		if ((mpcPeople->GetDrives()->FindHalt(GetVehicle(uiWho), sBy) != BEHAVIOUR_NONE) || mpcPeople->GetDrives()->CanBeDrivenTo(GetVehicle(uiWho), sBy, STOP_WALK))
+		{
+			return uiBin;
 		}
 	}
-	if (uiBest != BEHAVIOUR_NONE)
-	{
-		*mauiEmptied.Get(uiBest) = mpcPeople->GetMinuteOfAll();
-	}
-	return uiBest;
+	return BIN_NONE;
 }
 
 
@@ -491,6 +471,7 @@ bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
 	uint8	uiHome;
 	SPlace	sBeside;
 	uint16	uiThem;
+	size	uiBin;
 	bool	bOut;
 
 	psPost = mpcPeople->GetWork()->GetOf(uiWho);
@@ -515,18 +496,23 @@ bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
 		psAt->sPlace = (mpcPeople->GetStanding()->FindFree(uiWho, mpcPeople->GetFoodOrders()->GetFoodPlace(uiThem), &sBeside, COURIER_BESIDE) && mpcPeople->GetStanding()->Take(uiWho, sBeside)) ? sBeside : mpcPeople->GetFoodOrders()->GetFoodPlace(uiThem);
 		return true;
 	}
-	uiStop = (bOut && (psPost->uiTask == PTA_Collect) && mpcPeople->GetWork()->IsDue(uiWho, BINS_MINUTES)) ? FindBinsNear(uiWho, psPost) : (uint16)BEHAVIOUR_NONE;
-	if (bOut && (uiStop == BEHAVIOUR_NONE) && ((uiHome == HK_Shop) || IsCourier(uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2)))
+	if (psPost->uiTask == PTA_Collect)
+	{
+		uiBin = mpcPeople->GetWork()->IsDue(uiWho, BINS_MINUTES) ? FindBins(uiWho) : BIN_NONE;
+		psAt->sPlace = (uiBin != BIN_NONE) ? mpcPeople->GetSpot(mpcPeople->GetBins()->Get(uiBin)->uiSpot)->sPlace : psPost->sPlace;
+		return bOut || (uiBin != BIN_NONE);
+	}
+	if (bOut && ((uiHome == HK_Shop) || IsCourier(uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2)))
 	{
 		psAt->sPlace = psPost->sPlace;
 		return true;
 	}
-	uiStop = ((uiStop == BEHAVIOUR_NONE) && mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2)) ? FindStopFor(uiWho, psPost) : uiStop;
+	uiStop = mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2) ? FindStopFor(uiWho, psPost) : (uint16)BEHAVIOUR_NONE;
 	if (uiStop == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
-	uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiStop, (uint8)((psPost->uiTask == PTA_Collect) ? PAT_Bins : PAT_Goods));
+	uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiStop, PAT_Goods);
 	uiSpot = (uiSpot != HOME_SPOTS_NONE) ? uiSpot : mpcPeople->GetParts()->pcHomes->FindSpot(uiStop, PAT_Round);
 	uiSpot = (uiSpot != HOME_SPOTS_NONE) ? uiSpot : mpcPeople->GetArea(uiStop)->uiFirstSpot;
 	psAt->sPlace = mpcPeople->GetSpot(mpcPeople->GetSpots()->FindFree(uiWho, uiStop, mpcPeople->GetSpot(uiSpot)->uiAt, uiSpot))->sPlace;
@@ -594,6 +580,49 @@ uint16 CCityRounds::FindLeftVehicle(uint16 uiPost)
 	}
 	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
 	return (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(mpcPeople->GetWork()->Get(uiPost)->sPlace)) > TAKEN_BACK_FAR) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever drives a van or a truck takes it back though their hours are over, if it's far from where it belongs and they're still near it, unless
+// somebody else drives it by now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRounds::FindWant(uint16 uiWho, SWant* psWant)
+{
+	SParkingPlace*	psPlace;
+	SWant			sWant;
+	uint16			uiPost;
+	uint16			uiVehicle;
+	uint16			uiOther;
+	int32			i;
+
+	uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
+	if ((uiPost == BEHAVIOUR_NONE) || ((mpcPeople->GetWork()->Get(uiPost)->uiTask != PTA_Collect) && (mpcPeople->GetWork()->Get(uiPost)->uiTask != PTA_Deliver)) || (mpcPeople->GetCreature(uiWho)->uiUnwell != 0) || mpcPeople->GetWork()->IsDue(uiWho, 0) || IsCourier(uiWho))
+	{
+		return;
+	}
+	uiVehicle = FindLeftVehicle(uiPost);
+	if (uiVehicle == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
+	if (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(mpcPeople->GetPlace(uiWho))) > TAKEN_BACK_NEAR)
+	{
+		return;
+	}
+	for (i = 0; i < VEHICLE_SHIFTS; i++)
+	{
+		uiOther = mpcPeople->GetCrewOf(uiVehicle, i);
+		if ((uiOther != uiWho) && (uiOther != BEHAVIOUR_NONE) && mpcPeople->GetWork()->IsDue(uiOther, 0))
+		{
+			return;
+		}
+	}
+	sWant.Init(mpcPeople->GetWork()->Get(uiPost)->uiTask, TAKE_BACK_STRENGTH, ITEM_NONE, BL_Duty, PDU_Work, BEHAVIOUR_NONE);
+	KeepStronger(psWant, &sWant);
 }
 
 
@@ -751,6 +780,7 @@ void CCityRounds::Unload(uint16 uiWho)
 	SOwnedVehicle*	psVehicle;
 	SParkingPlace*	psPlace;
 	uint32			uiShelf;
+	uint32			uiSacks;
 	uint16			uiVehicle;
 	uint16			uiShop;
 
@@ -764,7 +794,11 @@ void CCityRounds::Unload(uint16 uiWho)
 	if (IsAway(uiWho))
 	{
 		psPlace = mpcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace);
-		psVehicle->uiCargo = (uint8)(psVehicle->uiCargo + (((mpcPeople->GetItems()->FindCarried(uiWho, PIT_Sack) != ITEM_NONE) && (psVehicle->uiCargo < CountFitting(GetBulk(PIT_Sack, 0), GetRoomIn(psVehicle->uiKind))) && (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(mpcPeople->GetPlace(uiWho))) <= BACK_NEAR)) ? 1 : 0));
+		uiSacks = mpcPeople->GetItems()->FindCarried(uiWho, PIT_Sack);
+		if ((uiSacks != ITEM_NONE) && (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(mpcPeople->GetPlace(uiWho))) <= BACK_NEAR))
+		{
+			psVehicle->uiCargo = (uint8)Lesser(psVehicle->uiCargo + mpcPeople->GetItems()->GetState(uiSacks), CountFitting(GetBulk(PIT_Sack, 0), GetRoomIn(psVehicle->uiKind)));
+		}
 		return;
 	}
 	uiShop = mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace;
