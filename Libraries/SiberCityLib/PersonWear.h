@@ -24,19 +24,19 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleTables.h"
 
 
-#define PERSON_NO_PACK		0xff
-#define PERSON_CLOTHS		28
-#define PERSON_CLOTH_MEDICAL	18		//Nearly white.
-#define PERSON_CLOTH_PRISONER	3		//Mustard.
-#define PERSON_CLOTH_WARDER		6		//Olive.
+#define PERSON_NO_PACK				0xff
+#define PERSON_CLOTHS				28
+#define PERSON_CLOTH_MEDICAL		18		//Nearly white.
+#define PERSON_CLOTH_PRISONER		3		//Mustard.
+#define PERSON_CLOTH_WARDER			6		//Olive.
 #define PERSON_CLOTH_STREET_MEDIC	15		//Dull red.
-#define PERSON_CLOTH_MOURNING	22		//Nearly black.
-#define PERSON_CLOTH_GANGS		PERSON_CLOTHS	//What a gang jacket's of: the gangs' own colours come after the cloths, in the order of gasGangNames.
-#define PERSON_SKINS		8
-#define PERSON_HAIRS		9
-#define PERSON_HAIR_GREY	8
-#define PERSON_LIGHTS		5
-#define PERSON_TRIMS		6
+#define PERSON_CLOTH_MOURNING		22		//Nearly black.
+#define PERSON_CLOTH_GANGS			PERSON_CLOTHS	//What a gang jacket's of: the gangs' own colours come after the cloths, in the order of gasGangNames.
+#define PERSON_SKINS				8
+#define PERSON_HAIRS				9
+#define PERSON_HAIR_GREY			8
+#define PERSON_LIGHTS				5
+#define PERSON_TRIMS				6
 
 
 //How someone looks: what they have on, and in which colours.
