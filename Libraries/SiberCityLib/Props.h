@@ -1424,6 +1424,11 @@ enum EProp
 	PR_ShackTubeCyan,
 	PR_ShackTubeGreen,
 	PR_ShackTubeAmber,
+	PR_RouletteTable,
+	PR_OneArmedBandit,
+	PR_NeonSuits,
+	PR_RacePicture,
+	PR_DartBoard,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

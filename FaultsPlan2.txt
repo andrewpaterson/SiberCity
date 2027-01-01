@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: 7; the tests' cities are chosen again once stage 5 is built, as its rooms change them too, and then stages 4 and 5 land together
+Next: 6; the tests' cities are chosen again once stage 5 is built, as its rooms change them too, and then stages 4 and 5 land together
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -94,7 +94,9 @@ None is open.  Answered on 1 January 2027:
 - **3 Bathers [sure]:** they sit as on a chair, on top of the water and across the bath. Turn them along it, sink them, and cut them off at the rim.
   - Built 2027-01-01: whoever bathes sits along the bath with their back to the tap, and in a bathhouse's pool two sit at each end and look across to the others. The water is up to their shoulders, a child's too, and nothing of theirs under it is drawn. A picture is in ~/tmp/sibercity-faults2/baths-after.png.
 - **7 Card tables [sure]:** `GetSpreadWorth` prefers distance but has no least. Ask for a whole game cell between tables, and keep the lender and the borrower at one table.
+  - Built 2027-01-01: there is a whole game cell between any two tables that are sat or stood round. The lender and the borrower were at one table in all 118 rooms I checked, so nothing was changed there.
 - **8 Card room [new]:** pool (the table exists, but nobody can play), pinball and game cabinets, then dominoes, dice or roulette, and mechanical one-armed bandits. Also low lamps, floor neon, a jukebox, a fish tank and wall pictures.
+  - Built 2027-01-01: one-armed bandits, a roulette table, pool and pinball are played, for a stake where it is gambling, and card rooms are bigger (42% of a bar, was 32%). Pool and pinball are in bars too, and friends meet for a game of pool. Players hold a cue and pull the bandit's arm. On the walls are a neon heart and spade, a picture of a racehorse and, in bars, a dart board; some rooms have a jukebox, a fish tank and a neon sign on the floor. Left out: dominoes and dice, as roulette is there, and lamps over the tables, as a room is seen with no ceiling to hang them from. A picture is in ~/tmp/sibercity-faults2/card-room.png.
 - **6 Bank [new]:** a loan desk, clerks behind the counter, a manager's office, customers at the slip desks and benches, and a guard's cash round. The vault door goes in the vault's doorway, which is the hard part. Robberies must still work.
 
 ## Stage 6: things in use (one way to show a thing running, engaged or sold out, used by all)

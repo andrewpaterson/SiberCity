@@ -45,6 +45,7 @@ enum EWorkMovement
 	WV_Eating,			//Not work, from here on.  Sitting, and what they eat is what they carry already.
 	WV_Playing,			//Children, on the floor or on the ground.
 	WV_Lifting,			//Sitting, one after another, and a rest.
+	WV_Pool,			//They look at it, bend over the table and hit the ball.
 
 	WV_Max,
 };

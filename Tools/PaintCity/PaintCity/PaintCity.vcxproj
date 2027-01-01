@@ -124,6 +124,7 @@
     <ClCompile Include="ModelPaints.cpp" />
     <ClCompile Include="Models.cpp" />
     <ClCompile Include="MoneyModels.cpp" />
+    <ClCompile Include="CardRoomModels.cpp" />
     <ClCompile Include="NeonModels.cpp" />
     <ClCompile Include="OfficeModels.cpp" />
     <ClCompile Include="OutdoorModels.cpp" />
@@ -252,6 +253,7 @@
     <ClInclude Include="ModelPaints.h" />
     <ClInclude Include="ModelParts.h" />
     <ClInclude Include="Models.h" />
+    <ClInclude Include="CardRoomModels.h" />
     <ClInclude Include="NeonModels.h" />
     <ClInclude Include="Paint.h" />
     <ClInclude Include="PaintedEveryone.h" />

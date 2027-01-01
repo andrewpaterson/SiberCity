@@ -888,12 +888,23 @@ void CPeopleShown::ShowMeal(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A child who's down on the floor or the ground with something, indoors or out.
+// What's done with their hands by a child who's down on the floor or the ground with something, indoors or out, and at some of what's played at a bar.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPeopleShown::IsAtPlay(uint16 uiWho, const STaskStep* psStep)
+EWorkMovement CPeopleShown::GetMovementAtPlay(uint16 uiWho, const STaskStep* psStep)
 {
-	return (psStep != NULL) && (psStep->uiAct == TA_Do) && ((mpcPeople->GetTaskOf(uiWho) == PTA_PlayOnFloor) || (mpcPeople->GetTaskOf(uiWho) == PTA_PlayOutside));
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do))
+	{
+		return WV_None;
+	}
+	switch (mpcPeople->GetTaskOf(uiWho))
+	{
+	case PTA_PlayOnFloor:
+	case PTA_PlayOutside:	return WV_Playing;
+	case PTA_PlayPool:		return WV_Pool;
+	case PTA_PlayBandit:	return WV_PullingLever;
+	default:				return WV_None;
+	}
 }
 
 
@@ -1061,10 +1072,12 @@ bool CPeopleShown::ShowFallen(uint16 uiWho, SPersonShown* psDest)
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest)
 {
-	SInt32Vec2	sFine;
-	uint32		uiSpot;
-	bool		bAtSpot;
-	bool		bTalks;
+	SInt32Vec2		sFine;
+	SWorkMoment		sMoment;
+	EWorkMovement	eMovement;
+	uint32			uiSpot;
+	bool			bAtSpot;
+	bool			bTalks;
 
 	if (!psDest->bBaby && ((uiPose & CREATURE_LEGS) == CPO_Sitting))
 	{
@@ -1095,9 +1108,12 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 		FaceThem(uiWho, &psDest->uiFacing);
 	}
 	psDest->ePose = GetPoseOf(uiPose);
-	if (!bTalks && IsAtPlay(uiWho, psStep) && (psDest->eCarried == TH_None))
+	eMovement = GetMovementAtPlay(uiWho, psStep);
+	if (!bTalks && (eMovement != WV_None) && (psDest->eCarried == TH_None))
 	{
-		psDest->ePose = GetWorkMoment(WV_Playing, uiWho, mpcPeople->GetTicks()).ePose;
+		sMoment = GetWorkMoment(eMovement, uiWho, mpcPeople->GetTicks());
+		psDest->ePose = sMoment.ePose;
+		psDest->eCarried = sMoment.eThing;
 	}
 	ShowWork(uiWho, psStep, psDest);
 }

@@ -173,6 +173,13 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_BarberChair,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
 	{PR_GameCabinet,	SU_Stand,	PTA_PlayMachine,	CN_Fun,	95,	AT_Here,	1,	0,	0,	0,	0},
 	{PR_Pinball,	SU_Stand,	PTA_PlayMachine,	CN_Fun,	95,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_PoolTable,	SU_Stand,	PTA_PlayPool,	CN_Fun,	110,	AT_Here,	1,	0,	0,	0,	0},		//One at each side of each of its halves.
+	{PR_PoolTable,	SU_Behind,	PTA_PlayPool,	CN_Fun,	110,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_PoolTable + 1,	SU_Stand,	PTA_PlayPool,	CN_Fun,	110,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_PoolTable + 1,	SU_Behind,	PTA_PlayPool,	CN_Fun,	110,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_RouletteTable,	SU_Stand,	PTA_PlayRoulette,	CN_Fun,	110,	AT_Here,	2,	8,	0,	0,	0},
+	{PR_RouletteTable,	SU_Behind,	PTA_PlayRoulette,	CN_Fun,	110,	AT_Here,	2,	8,	0,	0,	0},
+	{PR_OneArmedBandit,	SU_Stand,	PTA_PlayBandit,	CN_Fun,	80,	AT_Here,	1,	0,	0,	0,	0},
 	{PR_TableGame,	SU_Stand,	PTA_PlayMachine,	CN_Fun,	95,	AT_Here,	1,	0,	0,	0,	0},
 	{PR_ChangeMachine,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
 	{PR_DeckBooth,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},

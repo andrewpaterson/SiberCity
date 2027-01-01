@@ -530,6 +530,32 @@ void CRoomFurnisher::FindKitchenPlaces(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A table that's sat or stood round is no nearer another than with a whole game cell between them, or their chairs would be in each other's way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsTooNearTable(uint16 uiProp, int32 x, int32 y)
+{
+	SFurnished*	psOther;
+	size		ui;
+
+	if ((uiProp != PR_CardTable) && (uiProp != PR_RouletteTable))
+	{
+		return false;
+	}
+	for (ui = 0; ui < masThings.NumElements(); ui++)
+	{
+		psOther = masThings.Get(ui);
+		if (((psOther->uiProp == PR_CardTable) || (psOther->uiProp == PR_RouletteTable)) && (Greater(abs((psOther->sCorner.x >> PATTERN_SHIFT) - x), abs((psOther->sCorner.y >> PATTERN_SHIFT) - y)) < 2))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How good a place in the room's middle is for one of several that share it out: as far as it can be from the walls and twice as far from
 // the others.
 //

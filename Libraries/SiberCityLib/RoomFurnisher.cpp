@@ -152,6 +152,9 @@ static bool IsGoneUpTo(uint16 uiProp)
 	case PR_BoothTable:
 	case PR_SongTable:
 	case PR_CardTable:
+	case PR_NeonSuits:
+	case PR_DartBoard:
+	case PR_RacePicture:
 	case PR_RepairBench:
 	case PR_BarberMirror:
 	case PR_StackedSets:
@@ -261,6 +264,7 @@ static bool IsTable(uint16 uiProp)
 	case PR_BoardTable + 1:
 	case PR_MeetingTable:
 	case PR_CardTable:
+	case PR_RouletteTable:
 	case PR_TableGame:
 	case PR_InterviewTable:
 		return true;
@@ -1585,6 +1589,10 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, EFurnishing eHow, int32 x, 
 	if ((eHow != FU_Middle) && (IsKeptClear(x, y) || !mcFloor.IsFree(SInt32Vec2(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2))))
 	{
 		return;		//Only so many places are tried, and the best would all be where a lift is.
+	}
+	if (IsTooNearTable(uiProp, x, y))
+	{
+		return;
 	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	psRoom = mcFloor.GetRoom();

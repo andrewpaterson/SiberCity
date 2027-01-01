@@ -384,6 +384,10 @@ bool CCityHomes::SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs)
 		psSpot->uiNeed = (uint8)((iChairs == 1) ? NEED_NONE : CN_Fun);
 		psSpot->uiAmount = (uint8)((iChairs == 1) ? 0 : CARDS_WORTH);
 	}
+	else if (((uiRoom == RK_Bar) || (uiRoom == RK_CardRoom)) && (psSpot->uiProp == PR_Pinball))
+	{
+		psSpot->uiTask = PTA_PlayPinball;
+	}
 	else if ((uiRoom == RK_Booth) && (psSpot->uiProp == PR_BoothBench))
 	{
 		psSpot->uiAt = AT_Here;

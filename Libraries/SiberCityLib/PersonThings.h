@@ -61,6 +61,8 @@ enum EPersonThing
 	TH_ClockworkRobot,
 	TH_ToyCar,
 	TH_HandheldGame,
+	TH_Cue,				//A pool player's, level,
+	TH_CueUp,			//and stood on its end.
 
 	TH_Pistol,			//What people are armed with, on a sheet of its own as it's seen from more sides.
 	TH_Shotgun,

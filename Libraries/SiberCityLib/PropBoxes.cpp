@@ -1352,6 +1352,11 @@ static const SBoxedThing	gasThings[] =
 	{PR_ShackTubeCyan,	1,	1,	"shack tube cyan",	true},
 	{PR_ShackTubeGreen,	1,	1,	"shack tube green",	true},
 	{PR_ShackTubeAmber,	1,	1,	"shack tube amber",	true},
+	{PR_RouletteTable,	1,	1,	"roulette table"},
+	{PR_OneArmedBandit,	1,	1,	"one armed bandit"},
+	{PR_NeonSuits,	1,	1,	"neon suits"},
+	{PR_RacePicture,	1,	1,	"race picture",	true},
+	{PR_DartBoard,	1,	1,	"dart board",	true},
 };
 
 
@@ -19673,6 +19678,18 @@ static const SPropBox	gasBoxes[] =
 	{PR_ShackTubeCyan,	{0, 0, 0},	{8, 1, 3},	FK_NeonTube},
 	{PR_ShackTubeGreen,	{0, 0, 0},	{8, 1, 3},	FK_NeonTube},
 	{PR_ShackTubeAmber,	{0, 0, 0},	{8, 1, 3},	FK_NeonTube},
+	{PR_RouletteTable,	{1, 1, 0},	{6, 4, 4},	FK_Desk},
+	{PR_RouletteTable,	{0, 0, 2},	{7, 1, 4},	FK_Desk},
+	{PR_RouletteTable,	{0, 1, 2},	{1, 4, 4},	FK_Desk},
+	{PR_RouletteTable,	{6, 1, 2},	{7, 4, 4},	FK_Desk},
+	{PR_OneArmedBandit,	{0, 0, 0},	{4, 2, 7},	FK_ArcadeCabinet},
+	{PR_OneArmedBandit,	{0, 2, 0},	{3, 3, 2},	FK_ArcadeCabinet},
+	{PR_OneArmedBandit,	{1, 2, 3},	{3, 3, 4},	FK_ArcadeCabinet},
+	{PR_OneArmedBandit,	{0, 0, 7},	{3, 2, 8},	FK_ArcadeCabinet},
+	{PR_OneArmedBandit,	{1, 0, 8},	{2, 1, 9},	FK_ArcadeCabinet},
+	{PR_NeonSuits,	{0, 0, 6},	{7, 1, 8},	FK_NeonTube},
+	{PR_RacePicture,	{0, 0, 5},	{4, 1, 8},	FK_Poster},
+	{PR_DartBoard,	{0, 0, 5},	{4, 1, 8},	FK_Poster},
 };
 
 

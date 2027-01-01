@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonThings.h"
 #include "PersonWear.h"
 #include "SeatSteps.h"
+#include "WorkMovements.h"
 
 
 class CCityBehaviour;
@@ -144,7 +145,7 @@ protected:
 	void		ShowSquare(uint16 uiWho, SPersonShown* psDest);
 	void		ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
 	void		ShowMeal(uint16 uiWho, SPersonShown* psDest);
-	bool		IsAtPlay(uint16 uiWho, const STaskStep* psStep);
+	EWorkMovement	GetMovementAtPlay(uint16 uiWho, const STaskStep* psStep);
 	bool		ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown* psDest);
 	SRoomSpot*	FindPlayedOn(uint16 uiWho);
 	void		ShowPlay(uint16 uiWho, SPersonShown* psDest);

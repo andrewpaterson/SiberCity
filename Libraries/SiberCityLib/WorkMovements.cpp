@@ -164,6 +164,13 @@ static const SWorkStep	gasLifting[] =
 };
 
 
+static const SWorkStep	gasPool[] =
+{
+	{PO_StandingHolding, TH_CueUp, 40}, {PO_StoopingWipingNear, TH_Cue, 12}, {PO_StoopingWipingIn, TH_Cue, 4}, {PO_StoopingWipingNear, TH_Cue, 8}, {PO_StoopingWipingFar, TH_Cue, 12},
+	{PO_StandingHolding, TH_CueUp, 64}, {PO_StoopingWipingNear, TH_Cue, 16}, {PO_StoopingWipingFar, TH_Cue, 14}, {PO_StandingHolding, TH_CueUp, 30},
+};
+
+
 #define WORK_STEPS(x)	x, (uint8)(sizeof(x) / sizeof(SWorkStep))
 
 
@@ -186,6 +193,7 @@ static const SWorkSteps	gasWorkMovements[WV_Max] =
 	{"eating", WORK_STEPS(gasEating)},
 	{"playing", WORK_STEPS(gasPlaying)},
 	{"lifting", WORK_STEPS(gasLifting)},
+	{"playing pool", WORK_STEPS(gasPool)},
 };
 
 

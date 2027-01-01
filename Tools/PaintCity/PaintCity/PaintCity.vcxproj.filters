@@ -153,6 +153,9 @@
     <ClCompile Include="MoneyModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="CardRoomModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="NeonModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -535,6 +538,9 @@
     </ClInclude>
     <ClInclude Include="Models.h">
       <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="CardRoomModels.h">
+      <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="NeonModels.h">
       <Filter>Source\Props</Filter>

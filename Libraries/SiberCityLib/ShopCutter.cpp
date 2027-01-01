@@ -41,7 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 static const SShopKind	gasShopKinds[SHOP_KINDS] =
 {
 	{RK_NoodleBar,	RK_Galley,		12,		80,		65,		18,		true},
-	{RK_Bar,		RK_CardRoom,	18,		130,	68,		12,		true},
+	{RK_Bar,		RK_CardRoom,	18,		130,	58,		12,		true},
 	{RK_CornerShop,	RK_Stockroom,	8,		130,	70,		14,		false},
 	{RK_PawnShop,	RK_Stockroom,	9,		70,		65,		6,		false},
 	{RK_RepairShop,	RK_Stockroom,	8,		80,		72,		8,		false},

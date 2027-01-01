@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/PointerFunctions.h"
 #include "Models.h"
 #include "NeonModels.h"
+#include "CardRoomModels.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -164,6 +165,7 @@ void AddEveryModel(CModels* pcModels)
 	AddStoreModels(pcModels);
 	AddFullBinModels(pcModels);
 	AddStandingNeon(pcModels);
+	AddCardRoomModels(pcModels);
 	AddBacks(pcModels);
 }
 

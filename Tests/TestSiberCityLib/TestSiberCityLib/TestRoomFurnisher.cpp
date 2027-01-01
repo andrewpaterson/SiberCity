@@ -1480,6 +1480,82 @@ static void TestRoomFurnisherIslands(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each card room has a table and nearly each a one-armed bandit, the big ones have more to play, and no two tables are so near that the chairs of
+// one are in the way of the other's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCardRooms(void)
+{
+	CCity						cCity;
+	CArrayTemplate<SRoomThing>	asThings;
+	SRoomThing*					psThing;
+	SRoomThing*					psOther;
+	size						uiRoom;
+	size						ui;
+	size						uiOther;
+	uint32						uiSeed;
+	int32						iRooms;
+	int32						iTables;
+	int32						iNear;
+	int32						iBandits;
+	int32						iRoulette;
+	int32						iPool;
+	int32						iCards;
+
+	asThings.Init();
+	iRooms = 0;
+	iTables = 0;
+	iNear = 0;
+	iBandits = 0;
+	iRoulette = 0;
+	iPool = 0;
+	for (uiSeed = 1; uiSeed <= 3; uiSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, 384, 320);
+		for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
+		{
+			if (cCity.GetRooms()->GetRoom(uiRoom)->uiKind != RK_CardRoom)
+			{
+				continue;
+			}
+			iRooms++;
+			iCards = 0;
+			FindRoomThings(&cCity, uiRoom, &asThings);
+			for (ui = 0; ui < asThings.NumElements(); ui++)
+			{
+				psThing = asThings.Get(ui);
+				iBandits += (psThing->uiProp == PR_OneArmedBandit) ? 1 : 0;
+				iRoulette += (psThing->uiProp == PR_RouletteTable) ? 1 : 0;
+				iPool += (psThing->uiProp == PR_PoolTable) ? 1 : 0;
+				iCards += (psThing->uiProp == PR_CardTable) ? 1 : 0;
+				for (uiOther = 0; (uiOther < ui) && ((psThing->uiProp == PR_CardTable) || (psThing->uiProp == PR_RouletteTable)); uiOther++)
+				{
+					psOther = asThings.Get(uiOther);
+					if ((psOther->uiProp == PR_CardTable) || (psOther->uiProp == PR_RouletteTable))
+					{
+						iNear += (Greater(abs((psOther->sPlace.x >> PATTERN_SHIFT) - (psThing->sPlace.x >> PATTERN_SHIFT)), abs((psOther->sPlace.y >> PATTERN_SHIFT) - (psThing->sPlace.y >> PATTERN_SHIFT))) < 2) ? 1 : 0;
+					}
+				}
+			}
+			iTables += iCards;
+			AssertTrue(iCards > 0);
+		}
+		cCity.Kill();
+	}
+	asThings.Kill();
+	gcLogger.Info2(IntToString(iRooms), " card rooms with ", IntToString(iTables), " tables, ", IntToString(iBandits), " bandits, ", IntToString(iRoulette), " roulette tables and ", IntToString(iPool), " pool tables", NULL);
+	AssertTrue(iRooms > 20);
+	AssertTrue(iTables > iRooms);
+	AssertInt(0, iNear);
+	AssertTrue(iBandits > iRooms);
+	AssertTrue(iRoulette > iRooms / 5);
+	AssertTrue(iPool > 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomFurnisher(void)
@@ -1502,6 +1578,7 @@ void TestRoomFurnisher(void)
 	TestRoomFurnisherWays();
 	TestRoomFurnisherPlaces();
 	TestRoomFurnisherIslands();
+	TestCardRooms();
 	TestRoomFurnisherThreads();
 
 	TestStatistics();

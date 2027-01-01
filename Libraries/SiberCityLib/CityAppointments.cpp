@@ -57,7 +57,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What they'd meet for, one as often as another.  BEHAVIOUR_NONE is to talk out of doors.
-static const uint16 gauiMeetFor[] = { PTA_Drink, PTA_Drink, PTA_EatOut, PTA_EatOut, PTA_PlayMachine, PTA_Dance, PTA_Sing, BEHAVIOUR_NONE, BEHAVIOUR_NONE, BEHAVIOUR_NONE };
+static const uint16 gauiMeetFor[] = { PTA_Drink, PTA_Drink, PTA_EatOut, PTA_EatOut, PTA_PlayMachine, PTA_PlayPool, PTA_Dance, PTA_Sing, BEHAVIOUR_NONE, BEHAVIOUR_NONE, BEHAVIOUR_NONE };
 
 
 //////////////////////////////////////////////////////////////////////////

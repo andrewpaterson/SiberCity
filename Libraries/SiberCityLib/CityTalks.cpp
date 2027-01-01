@@ -320,6 +320,8 @@ bool CCityTalks::IsAtEase(uint16 uiWho)
 	case PTA_Smoke:
 	case PTA_Drink:
 	case PTA_PlayCards:
+	case PTA_PlayPool:
+	case PTA_PlayRoulette:
 	case PTA_HangAbout:
 	case PTA_Shop:
 	case PTA_FindWork:

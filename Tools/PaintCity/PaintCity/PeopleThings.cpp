@@ -726,6 +726,29 @@ static void MakeHandheldGame(CFigure* pcFigure)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Level, from behind the hand to well past it, or stood on its butt.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCue(CFigure* pcFigure)
+{
+	pcFigure->Limb(Vec(-.80, 0, .07), Vec(.10, 0, .04), .08, .07, BT_Dark);
+	pcFigure->Limb(Vec(.10, 0, .04), Vec(1.22, 0, 0), .07, .05, BT_Cloth);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCueUp(CFigure* pcFigure)
+{
+	pcFigure->Limb(Vec(.06, 0, -.70), Vec(.06, 0, -.10), .07, .08, BT_Dark);
+	pcFigure->Limb(Vec(.06, 0, -.10), Vec(.06, 0, 1.55), .07, .05, BT_Cloth);
+}
+
+
 //In the order of EPersonThing in PersonThings.h.  The colours are none, skin, hair, cloth, trim, dark, metal and light.
 static const SThingModel	gasThings[] =
 {
@@ -763,6 +786,8 @@ static const SThingModel	gasThings[] =
 	{"toy robot", MakeToyRobot, {{}, {}, {}, {66, 122, 172}, {216, 178, 72}, {60, 66, 74}, {164, 174, 178}, {255, 190, 70}}},
 	{"toy car", MakeToyCar, {{}, {}, {}, {206, 150, 52}, {}, {34, 36, 40}, {}, {150, 196, 204}}},
 	{"handheld game", MakeHandheldGame, {{}, {}, {}, {176, 58, 50}, {222, 206, 160}, {30, 32, 36}, {}, {255, 96, 60}}},
+	{"cue", MakeCue, {{}, {}, {}, {204, 168, 112}, {}, {74, 42, 36}}},
+	{"cue up", MakeCueUp, {{}, {}, {}, {204, 168, 112}, {}, {74, 42, 36}}},
 };
 
 
