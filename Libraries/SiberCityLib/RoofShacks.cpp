@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityChance.h"
 #include "LotPlans.h"
+#include "PropGroups.h"
 #include "TableRows.h"
 #include "RoofShacks.h"
 
@@ -85,6 +86,7 @@ void CRoofShacks::AddAll(void)
 		{
 			AddTo(uiLot);
 		}
+		AddHeadsTo(uiLot);
 	}
 }
 
@@ -132,6 +134,74 @@ void CRoofShacks::AddTo(size uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A roof that CPropGroups will want a garden on gets the stair's head, as a shack's would, so that those who live under it can come out and tend it.
+// It does wherever nobody lives too, as on offices, but what has its street behind it is kept low.  A garden on a roof that can have none, as it's too
+// high or has a glass lift, isn't put at all unless there's a door onto it already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoofShacks::AddHeadsTo(size uiLot)
+{
+	CArrayTemplate<SInt32Vec2>	asGardens;
+	SBuildingUnit*				psUnit;
+	SInt32Vec2					sCell;
+	size						ui;
+
+	mpsBuilding = mpcPlan->GetBuilding(uiLot);
+	if ((mpsBuilding->eKind == BK_HouseRow) || (mpsBuilding->eKind == BK_ShopRow) || (mpsBuilding->eKind == BK_Showroom))
+	{
+		return;
+	}
+	asGardens.Init();
+	FindRoofGardens(mpsLot, &asGardens);
+	for (ui = 0; ui < asGardens.NumElements(); ui++)
+	{
+		sCell = *asGardens.Get(ui);
+		miUnit = (mpcLayout->IsInside(sCell.x, sCell.y) && (mpcLayout->GetLotAt(sCell.x, sCell.y) == mpsLot)) ? mpcPlan->GetUnitNumber(sCell.x, sCell.y) : -1;
+		if ((miUnit < 0) || (miUnit >= mpsBuilding->iUnits))
+		{
+			continue;
+		}
+		psUnit = &mpsBuilding->asUnits[miUnit];
+		miRoof = psUnit->iStoreys;
+		mbHead = true;
+		if (psUnit->bCore && !psUnit->bRoofHead && !psUnit->bGlass && (miRoof > 1) && (miRoof <= (IsSeenSide(mpsLot->eFront) ? ROOF_SHACK_HIGHEST : LOW_STOREYS_FRONT)) && IsRoof(sCell.x, sCell.y) && !IsHead(sCell.x, sCell.y))
+		{
+			RaiseHead();
+			psUnit->bRoofGarden = true;
+		}
+	}
+	asGardens.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The unit's stair goes up through its roof.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoofShacks::RaiseHead(void)
+{
+	int32	x;
+	int32	y;
+
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+		{
+			if (IsHead(x, y))
+			{
+				Raise(x, y);
+			}
+		}
+	}
+	mpsBuilding->asUnits[miUnit].iStoreys++;
+	mpsBuilding->asUnits[miUnit].bRoofHead = true;
+	mpsLot->iStoreys = Greater(mpsLot->iStoreys, mpsBuilding->asUnits[miUnit].iStoreys);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // False if there's nowhere on this roof for one.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -171,16 +241,6 @@ bool CRoofShacks::Add(void)
 	}
 
 	uiStyle = auiStyles[GetChance(sBest.x, sBest.y, CH_RoofShackStyle) % NUM_ROWS(auiStyles)];
-	for (y = mpsLot->cRect.GetTop(); mbHead && (y < mpsLot->cRect.GetBottom()); y++)
-	{
-		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
-		{
-			if (IsHead(x, y))
-			{
-				Raise(x, y);
-			}
-		}
-	}
 	for (y = sBest.y; y < sBest.y + asSizes[iSize].y; y++)
 	{
 		for (x = sBest.x; x < sBest.x + asSizes[iSize].x; x++)
@@ -191,9 +251,7 @@ bool CRoofShacks::Add(void)
 	}
 	if (mbHead)
 	{
-		mpsBuilding->asUnits[miUnit].iStoreys++;
-		mpsBuilding->asUnits[miUnit].bRoofHead = true;
-		mpsLot->iStoreys = Greater(mpsLot->iStoreys, mpsBuilding->asUnits[miUnit].iStoreys);
+		RaiseHead();
 	}
 	return true;
 }

@@ -765,7 +765,7 @@ void CCityHomes::AddCorner(uint16 uiHome)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The last area: every bench and vending machine out of doors.
+// The last area: every bench and vending machine out of doors, and the gardens on the roofs.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::AddOutdoors(void)
@@ -779,6 +779,7 @@ void CCityHomes::AddOutdoors(void)
 	asThings.Init();
 	cSpots.Init(mpcCity->GetGrid(), mpcPaths);
 	cSpots.Find(&asThings);
+	cSpots.FindRoofGardens(&asThings, mpcWays);
 	cSpots.Kill();
 	for (ui = 0; ui < asThings.NumElements(); ui++)
 	{

@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundMaker.h"
 
 
+#define LOW_STOREYS			5	//The most of what isn't a tower,
+#define LOW_STOREYS_FRONT	3	//and with its street behind it.
 #define DOOR_STEP_HEIGHT	2	//Fine cells a door may be above or below the ground outside and have no steps.
 #define DOOR_HIGHEST		9	//And how many it may be above it with steps up to it.
 #define BUILDING_TIERS		3
@@ -57,7 +59,8 @@ struct SBuildingUnit
 	int32		iStoreys;		//The highest of its cells.
 	uint8		uiLook;			//How its outside walls are painted (BuildingLooks.h).
 	bool		bCore;			//It has a stair, from the ground to its top storey.
-	bool		bRoofHead;		//Which is only the stair's head, and a shack beside it on the roof.
+	bool		bRoofHead;		//Which is only the stair's head, and a shack beside it on the roof,
+	bool		bRoofGarden;	//or a garden on the roof, which the head was put up for.
 	bool		bLift;			//And a lift beside it.
 	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
 	ECitySide	eStairSide;		//East or south, so that whoever goes up is seen from behind and not from under the steps.

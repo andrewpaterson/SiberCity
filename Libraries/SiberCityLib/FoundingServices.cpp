@@ -854,7 +854,7 @@ int32 CFoundingServices::CountPlantsBy(SInt32Vec2 sCell)
 	iPlants = 0;
 	for (uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden, uiSpot))
 	{
-		iPlants += (GetCellsApart(GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace), sCell) <= KEEPER_ROUND) ? 1 : 0;
+		iPlants += ((GetPlaceStorey(mpcPeople->GetSpot(uiSpot)->sPlace) == 0) && (GetCellsApart(GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace), sCell) <= KEEPER_ROUND)) ? 1 : 0;		//A roof's garden is for those who live under it.
 	}
 	return iPlants;
 }
@@ -891,7 +891,7 @@ void CFoundingServices::AddParkKeepers(void)
 	for (uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden, uiSpot))
 	{
 		sCell = GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace);
-		bNear = false;
+		bNear = GetPlaceStorey(mpcPeople->GetSpot(uiSpot)->sPlace) > 0;		//Nobody keeps a roof's garden but those who live under it.
 		for (ui = 0; ui < asPlaces.NumElements(); ui++)
 		{
 			bNear = bNear || (GetCellsApart(*asPlaces.Get(ui), sCell) < KEEPERS_APART);

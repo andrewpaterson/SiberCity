@@ -283,7 +283,114 @@ static void TestPlaying(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// People see to what grows near their homes by daylight, bent over it, and park keepers to what's round their posts.
+// Whether somebody's home is in the building that a place is in, or on.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool LivesUnder(CCityBehaviour* pcPeople, CCityRooms* pcRooms, uint16 uiWho, SPlace sPlace)
+{
+	if (pcPeople->GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	return pcRooms->GetRoom(pcRooms->GetHome(pcPeople->GetHomeArea(uiWho)->uiHome)->uiFirstRoom)->uiLot == pcRooms->GetLotAt(GetPlaceCell(sPlace).x, GetPlaceCell(sPlace).y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every garden on a roof is on one that a door opens onto, and most can be walked to from the street by the building's own stairs.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoofGardens(CCity* pcCity)
+{
+	Ptr<CCitySimulation>		pSimulation;
+	CArrayTemplate<SInt32Vec2>	asRoof;
+	CCityGrid*					pcGrid;
+	CCityRooms*					pcRooms;
+	CCityHomes*					pcHomes;
+	SCityProp*					psProp;
+	SInt32Vec2					sCell;
+	SInt32Vec2					sBeside;
+	SRoomCell*					psCell;
+	size						uiProps;
+	size						ui;
+	uint32						uiSpot;
+	int32						iGardens;
+	int32						iShut;
+	int32						iSpots;
+	int32						iStorey;
+	int32						iSide;
+	int32						x;
+	int32						y;
+	bool						bDoor;
+
+	pcGrid = pcCity->GetGrid();
+	pcRooms = pcCity->GetRooms();
+	iGardens = 0;
+	iShut = 0;
+	asRoof.Init();
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (psProp->uiProp != PR_RoofGarden)
+				{
+					continue;
+				}
+				for (iStorey = 0; pcGrid->GetStoreyLevel(x, y, iStorey + 1) <= psProp->uiLevel; iStorey++)
+				{
+				}
+				asRoof.ReInit();
+				sCell.Init(x, y);
+				asRoof.Add(&sCell);
+				bDoor = false;
+				for (ui = 0; (ui < asRoof.NumElements()) && !bDoor; ui++)
+				{
+					sCell = *asRoof.Get(ui);
+					for (iSide = 0; iSide < CS_Max; iSide++)
+					{
+						sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+						if (!pcGrid->IsInside(sBeside.x, sBeside.y) || (pcRooms->GetLotAt(sBeside.x, sBeside.y) != pcRooms->GetLotAt(x, y)))
+						{
+							continue;
+						}
+						psCell = pcRooms->GetCell(sBeside.x, sBeside.y, iStorey);
+						bDoor = bDoor || ((psCell != NULL) && ((psCell->uiRoofDoors & (1 << GetOppositeSide((ECitySide)iSide))) != 0));
+						if ((pcGrid->GetStoreyLevel(sBeside.x, sBeside.y, iStorey) < pcGrid->GetLevels(sBeside.x, sBeside.y)) && (pcGrid->GetStoreyLevel(sBeside.x, sBeside.y, iStorey + 1) >= pcGrid->GetLevels(sBeside.x, sBeside.y)) &&
+							(asRoof.Find(&sBeside) == ARRAY_ELEMENT_NOT_FOUND))
+						{
+							asRoof.Add(&sBeside);
+						}
+					}
+				}
+				iGardens++;
+				iShut += bDoor ? 0 : 1;
+			}
+		}
+	}
+	asRoof.Kill();
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60), (size)PASTIMES_PEOPLE);
+	pcHomes = pSimulation->GetHomes();
+	iSpots = 0;
+	for (uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden, uiSpot))
+	{
+		iSpots += (GetPlaceStorey(pcHomes->GetSpot(uiSpot)->sPlace) > 0) ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString(iGardens), " gardens on roofs, ", IntToString(iShut), " of them where no door opens; ", IntToString(iSpots), " can be walked to by the stairs", NULL);
+	AssertTrue(iGardens > 5);
+	AssertInt(0, iShut);
+	AssertTrue(iSpots <= iGardens);
+	AssertTrue(iSpots * 4 > iGardens * 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// People see to what grows near their homes by daylight, bent over it, and park keepers to what's round their posts.  A garden on a roof is seen to
+// only by those who live in the building and have it as a hobby, and nobody else is up there.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestGardening(CCity* pcCity)
@@ -304,6 +411,11 @@ static void TestGardening(CCity* pcCity)
 	int32					iKept;
 	int32					iWrong;
 	int32					iFar;
+	int32					iUp;
+	int32					iStrangers;
+	bool					bUp;
+	CArrayTemplate<bool>	abLived;	//Under where they were before they set out to garden: somebody can move home on the way up.
+	bool					bLives;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60), (size)PASTIMES_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
@@ -327,12 +439,27 @@ static void TestGardening(CCity* pcCity)
 	iKept = 0;
 	iWrong = 0;
 	iFar = 0;
+	iUp = 0;
+	iStrangers = 0;
+	abLived.Init();
 	for (iMinute = 0; iMinute < PASTIMES_MINUTES; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			uiTask = pcPeople->GetTaskOf(uiWho);
+			bUp = pcPeople->GetParts()->pcWays->GetDoors()->GetRoofCore(pcPeople->GetPlace(uiWho)) != CITY_NONE;
+			bLives = LivesUnder(pcPeople, pcCity->GetRooms(), uiWho, pcPeople->GetPlace(uiWho));
+			if (uiWho >= abLived.NumElements())
+			{
+				abLived.Add(&bLives);
+			}
+			else if (!bUp && (uiTask != PTA_Garden))
+			{
+				*abLived.Get(uiWho) = bLives;
+			}
+			iStrangers += (bUp && ((!bLives && !*abLived.Get(uiWho)) || !pcPeople->GetPastimes()->Gardens(uiWho) || (uiTask == PTA_KeepPark))) ? 1 : 0;
+			iUp += (bUp && (uiTask == PTA_Garden) && (pcPeople->GetMovementAtWork(uiWho) == WV_Tending)) ? 1 : 0;
 			if (((uiTask != PTA_Garden) && (uiTask != PTA_KeepPark)) || (pcPeople->GetMovementAtWork(uiWho) != WV_Tending))
 			{
 				continue;
@@ -355,6 +482,10 @@ static void TestGardening(CCity* pcCity)
 		}
 	}
 	gcLogger.Info2(IntToString(iPlants), " plants to see to, ", IntToString(iGardened), " minutes gardened, and ", IntToString(iKept), " by ", IntToString(iKeepers), " park keepers, ", IntToString(iWrong), " of them all with nothing to see to", NULL);
+	gcLogger.Info2(IntToString(iUp), " of the minutes gardened were on roofs, and ", IntToString(iStrangers), " were spent there by anybody who doesn't live there and garden", NULL);
+	AssertTrue(iUp > 100);
+	AssertInt(0, iStrangers);
+	abLived.Kill();
 	AssertTrue(iPlants > 50);
 	AssertTrue(iKeepers > 0);
 	AssertTrue(iGardened > 100);
@@ -480,6 +611,7 @@ void TestCityPastimes(void)
 	TestPlayMoments();
 	TestChess(&cCity);
 	TestPlaying(&cCity);
+	TestRoofGardens(&cCity);
 	TestGardening(&cCity);
 	TestHobbies(&cCity);
 	cCity.Kill();

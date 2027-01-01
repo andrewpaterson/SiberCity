@@ -89,6 +89,10 @@ static void TestBenches(CCity* pcCity)
 		psSpot = pcHomes->GetSpot(uiSpot);
 		sFine = GetPlaceFine(psSpot->sPlace);
 		sCell = GetPlaceCell(psSpot->sPlace);
+		if (GetPlaceStorey(psSpot->sPlace) > 0)
+		{
+			continue;	//A garden on a roof: TestCityPastimes.
+		}
 		iCutOff += pcPaths->GetRoom()->CanStand(sFine) ? 0 : 1;
 		if (psSpot->uiAt == PAT_Phone)
 		{

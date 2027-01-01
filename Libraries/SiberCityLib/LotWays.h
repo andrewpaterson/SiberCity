@@ -37,8 +37,8 @@ struct SLotDoors
 };
 
 
-//Finds the doors from lots to the street, and by which door and which stair each of their rooms is got to.  Each of the city's threads
-//has its own, and they write only what's of their own lots' rooms and stairs.
+//Finds the doors from lots to the street, and by which door and which stair each of their rooms is got to, and each roof that's come out onto.
+//Each of the city's threads has its own, and they write only what's of their own lots' rooms, stairs and game cells.
 class CLotWays
 {
 protected:
@@ -48,6 +48,7 @@ protected:
 	CArrayTemplate<SRoomWay>*		mpasRooms;		//The city's.
 	CArrayTemplate<uint16>*			mpauiCoreDoors;	//The same.
 	CArrayTemplate<uint16>*			mpauiGroundDoors;	//The same, by game cell.
+	CArrayTemplate<uint16>*			mpauiRoofCores;	//The same, by game cell.
 	CRoomFloor						mcFloor;		//The storey that's being looked at.
 	CArrayTemplate<SStreetDoor>		masDoors;		//Of all the lots that this has done.  Until AddTo they're numbered by where they are in it.
 	CArrayTemplate<uint16>			mauiRoomsLeft;	//Of that storey, those no door or stair has been found for,
@@ -55,7 +56,7 @@ protected:
 	CArrayTemplate<SInt32Vec2>		masGroundLeft;	//The same of the lot's game cells that are in no room and aren't a street's.
 
 public:
-	void		Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CArrayTemplate<SRoomWay>* pasRooms, CArrayTemplate<uint16>* pauiCoreDoors, CArrayTemplate<uint16>* pauiGroundDoors);
+	void		Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CArrayTemplate<SRoomWay>* pasRooms, CArrayTemplate<uint16>* pauiCoreDoors, CArrayTemplate<uint16>* pauiGroundDoors, CArrayTemplate<uint16>* pauiRoofCores);
 	void		Kill(void);
 
 	static void	ShareLots(void* pvShare, size uiFrom, size uiEnd);
@@ -74,6 +75,7 @@ protected:
 	bool		IsWayOut(SInt32Vec2 sCell, ECitySide eSide);
 	bool		IsOpenOn(SInt32Vec2 sCell, ECitySide eSide);
 	void		ReachFromCores(SLotRooms* psLot, int32 iStorey, bool bOthers);
+	void		ReachRoofs(int32 iStorey, uint16 uiCore);
 	int32		GetFarToStair(uint16 uiRoom, uint16 uiCore);
 };
 

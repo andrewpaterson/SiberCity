@@ -62,6 +62,7 @@ struct SStallKind
 
 
 //The benches, the vending machines and what children play on in a city's yards, parks and streets, as places to sit and to eat, its food stalls, and its stations' ticket booths.
+//The gardens on its roofs too, which are out of doors but got to through their buildings.
 class COutdoorSpots
 {
 protected:
@@ -73,12 +74,14 @@ public:
 	void	Kill(void);
 
 	void	Find(CArrayTemplate<SRoomSpot>* pasDest);
+	void	FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays);
 	void	FindStalls(CArrayTemplate<SRoomSpot>* pasDest);
 	bool	IsNearSubway(SInt32Vec2 sCell);
 
 protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
 	void	AddPlant(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiProp, uint8 uiTurn, SInt32Vec3 sCorner);
+	void	AddRoofGarden(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays, uint8 uiTurn, SInt32Vec3 sCorner, int32 iStorey);
 	void	AddPlaything(CArrayTemplate<SRoomSpot>* pasDest, const SPlaything* psPlaything, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddBooth(CArrayTemplate<SRoomSpot>* pasDest, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome);

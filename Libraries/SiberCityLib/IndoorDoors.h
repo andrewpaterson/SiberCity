@@ -53,8 +53,8 @@ struct SRoomWay
 };
 
 
-//The doors to the street of the buildings that are divided into rooms, and which of them, and which stair, each room is got to by.  It's the same from when
-//it's made.
+//The doors to the street of the buildings that are divided into rooms, and which of them, and which stair, each room is got to by, and each roof that
+//somebody can come out onto.  It's the same from when it's made.
 class CIndoorDoors
 {
 protected:
@@ -64,6 +64,7 @@ protected:
 	CArrayTemplate<uint16>		mauiCoreDoors;		//By its cores.
 	CArrayTemplate<uint16>		mauiGroundDoors;	//By game cell, that of the ground of a divided lot where it's in no room.  CITY_NONE for all other ground.
 	CArrayTemplate<uint16>		mauiYardDoors;		//For each lot the door of what's on it, if its ground's got to by that as its rooms are: a prison's yard.
+	CArrayTemplate<uint16>		mauiRoofCores;		//By game cell, the stair that its roof is come out onto from.  CITY_NONE for a roof that's not, and for what's no roof.
 	size						muiNoWay;			//Rooms that can't be got to.
 
 public:
@@ -79,6 +80,7 @@ public:
 	size			NumNoWay(void) const;
 
 	uint16			GetDoorOf(SPlace sPlace);
+	uint16			GetRoofCore(SPlace sPlace);
 	SInt32Vec2		GetStreetCell(SPlace sPlace);
 
 protected:

@@ -356,6 +356,59 @@ size GetRoofGroups(const SPropGroup** ppasGroups)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether one of a group's things is a garden on a roof, which somebody has to be able to come out to.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasGarden(const SPropGroup* psGroup)
+{
+	int32	i;
+
+	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
+	{
+		if (psGroup->asItems[i].uiProp == PR_RoofGarden)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cells of a lot's roofs that FitRoof first tries to put a group with a garden at.  They're known as soon as the lot is, so that the stair
+// can be taken up to a roof that's to have one before the building's divided.
+//
+//////////////////////////////////////////////////////////////////////////
+void FindRoofGardens(SLayoutLot* psLot, CArrayTemplate<SInt32Vec2>* pasDest)
+{
+	const SPropGroup*	psGroup;
+	SInt32Vec2			sCell;
+	int32				iPick;
+	int32				x;
+	int32				y;
+
+	for (y = psLot->cRect.GetTop() + 1; y < psLot->cRect.GetBottom() - 1; y += GROUP_EVERY)
+	{
+		for (x = psLot->cRect.GetLeft() + 1; x < psLot->cRect.GetRight() - 1; x += GROUP_EVERY)
+		{
+			if (GetChance(x, y, CH_RoofGroup) < gaiRoofChances[psLot->eUse])
+			{
+				iPick = GetChance(x, y, CH_RoofGroup + CHANCE_PICK) * 100 + GetChance(x, y, CH_RoofGroup + CHANCE_PICK_LOW);
+				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), psLot->eUse, iPick);
+				if ((psGroup != NULL) && HasGarden(psGroup))
+				{
+					sCell.Init(x + iPick % 2, y + iPick / 2 % 2);
+					pasDest->Add(&sCell);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -596,6 +649,7 @@ void CPropGroups::FitRoofs(void)
 		if (mpcPlan->GetBuilding(ui)->iUnits > 0)
 		{
 			FitRoof(mpcLayout->GetLots()->Get(ui));
+			PutRoofGardens(ui);
 		}
 	}
 }
@@ -643,6 +697,100 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A roof that the stair was taken up to for a garden has one, wherever there's room for it, if the place that wanted it has none now that the
+// stair's head stands there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::PutRoofGardens(size uiLot)
+{
+	const SPropGroup*	psGarden;
+	SLotBuilding*		psBuilding;
+	SLayoutLot*			psLot;
+	SCityProp*			psProp;
+	size				uiProps;
+	size				ui;
+	int32				iUnit;
+	int32				iRoof;
+	int32				iPass;
+	int32				x;
+	int32				y;
+	bool				bGarden;
+
+	psGarden = NULL;
+	for (ui = NUM_ROWS(gasRoofGroups); ui > 0; ui--)
+	{
+		psGarden = HasGarden(&gasRoofGroups[ui - 1]) ? &gasRoofGroups[ui - 1] : psGarden;
+	}
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	psBuilding = mpcPlan->GetBuilding(uiLot);
+	for (iUnit = 0; (psGarden != NULL) && (iUnit < psBuilding->iUnits); iUnit++)
+	{
+		if (!psBuilding->asUnits[iUnit].bRoofGarden)
+		{
+			continue;
+		}
+		iRoof = psBuilding->asUnits[iUnit].iStoreys - 1;
+		bGarden = false;
+		for (iPass = 0; (iPass < 2) && !bGarden; iPass++)
+		{
+			for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && !bGarden; y++)
+			{
+				for (x = psLot->cRect.GetLeft(); (x < psLot->cRect.GetRight()) && !bGarden; x++)
+				{
+					if ((mpcPlan->GetUnitNumber(x, y) != iUnit) || (mpcPlan->GetStoreys(x, y) != iRoof))
+					{
+						continue;
+					}
+					for (uiProps = mpcGrid->GetProps(x, y, &psProp); (iPass == 0) && (uiProps > 0); uiProps--, psProp++)
+					{
+						bGarden = bGarden || (psProp->uiProp == PR_RoofGarden);
+					}
+					bGarden = bGarden || ((iPass == 1) && (PutOnRoof(psGarden, x, y, 0) || PutOnRoof(psGarden, x, y, GROUP_TURNED)));
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a door opens onto the roof that a game cell is of, anywhere on it, so that somebody can come out to what's there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::IsRoofComeOutOn(SInt32Vec2 sCell, int32 iStoreys)
+{
+	CArrayTemplate<SInt32Vec2>	asRoof;
+	SInt32Vec2					sBeside;
+	SInt32Vec2					sAt;
+	size						ui;
+	int32						iSide;
+	bool						bDoor;
+
+	bDoor = false;
+	asRoof.Init();
+	asRoof.Add(&sCell);
+	for (ui = 0; (ui < asRoof.NumElements()) && !bDoor; ui++)
+	{
+		sAt = *asRoof.Get(ui);
+		bDoor = mpcPlan->IsBeforeRoofDoor(sAt.x, sAt.y, iStoreys);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sBeside = GetBeside(sAt.x, sAt.y, (ECitySide)iSide);
+			if (mpcLayout->IsInside(sBeside.x, sBeside.y) && (mpcLayout->GetCell(sBeside.x, sBeside.y)->uiLot == mpcLayout->GetCell(sCell.x, sCell.y)->uiLot) && (mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot) &&
+				(mpcPlan->GetStoreys(sBeside.x, sBeside.y) == iStoreys) && (asRoof.Find(&sBeside) == ARRAY_ELEMENT_NOT_FOUND))
+			{
+				asRoof.Add(&sBeside);
+			}
+		}
+	}
+	asRoof.Kill();
+	return bDoor;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which way a group at (x, y) is put down.  iChance is CH_RoofGroup or
 // CH_GroundGroup.
 //
@@ -675,7 +823,7 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 //////////////////////////////////////////////////////////////////////////
 //
 // With its north west corner at (x, y).  False if there's no room for its
-// first, which needn't be at that corner.
+// first, which needn't be at that corner, or if it has a garden and no door opens onto the roof.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay)
@@ -695,7 +843,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 i
 	}
 	sGround.iStoreys = mpcPlan->GetStoreys(sFirst.x, sFirst.y);
 	sGround.uiLot = 0;
-	if (!IsOpenRoof(sFirst.x, sFirst.y, sGround.iStoreys))
+	if (!IsOpenRoof(sFirst.x, sFirst.y, sGround.iStoreys) || (HasGarden(psGroup) && !IsRoofComeOutOn(sFirst, sGround.iStoreys)))
 	{
 		return false;
 	}

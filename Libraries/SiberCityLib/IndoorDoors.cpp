@@ -56,6 +56,7 @@ void CIndoorDoors::Init(CIndoorWays* pcWays)
 	mauiCoreDoors.Init();
 	mauiGroundDoors.Init();
 	mauiYardDoors.Init();
+	mauiRoofCores.Init();
 	muiNoWay = 0;
 }
 
@@ -67,6 +68,7 @@ void CIndoorDoors::Init(CIndoorWays* pcWays)
 //////////////////////////////////////////////////////////////////////////
 void CIndoorDoors::Kill(void)
 {
+	mauiRoofCores.Kill();
 	mauiYardDoors.Kill();
 	mauiGroundDoors.Kill();
 	mauiCoreDoors.Kill();
@@ -94,6 +96,7 @@ void CIndoorDoors::MakeLots(CCityThreads* pcThreads)
 	for (ui = 0; ui < (size)mpcWays->GetGrid()->GetWidth() * mpcWays->GetGrid()->GetDepth(); ui++)
 	{
 		mauiGroundDoors.Add(&uiNone);
+		mauiRoofCores.Add(&uiNone);
 	}
 	sShare.asLots.Init();
 	for (ui = 0; ui < mpcWays->GetRooms()->NumLots(); ui++)
@@ -110,7 +113,7 @@ void CIndoorDoors::MakeLots(CCityThreads* pcThreads)
 	}
 	for (i = 0; i < CITY_THREADS_MOST; i++)
 	{
-		sShare.acWays[i].Init(mpcWays->GetGrid(), mpcWays->GetRooms(), mpcWays->GetPaths(), &masRooms, &mauiCoreDoors, &mauiGroundDoors);
+		sShare.acWays[i].Init(mpcWays->GetGrid(), mpcWays->GetRooms(), mpcWays->GetPaths(), &masRooms, &mauiCoreDoors, &mauiGroundDoors, &mauiRoofCores);
 	}
 	ShareAmong(pcThreads, CLotWays::ShareLots, &sShare, sShare.asLots.NumElements(), LOTS_EACH);
 	for (ui = 0; ui < sShare.asLots.NumElements(); ui++)
@@ -140,7 +143,7 @@ size CIndoorDoors::NumNoWay(void) const { return muiNoWay; }
 //////////////////////////////////////////////////////////////////////////
 //
 // The door to the street of whoever's somewhere, or CITY_NONE: on a stair too, as nobody stops there.  Somebody in a prison's yard goes out by
-// the prison's.
+// the prison's, and somebody on a roof by the door of the stair that they came out onto it from.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CIndoorDoors::GetDoorOf(SPlace sPlace)
@@ -154,6 +157,10 @@ uint16 CIndoorDoors::GetDoorOf(SPlace sPlace)
 	{
 		return masRooms.Get(uiRoom)->uiDoor;
 	}
+	if (GetRoofCore(sPlace) != CITY_NONE)
+	{
+		return *mauiCoreDoors.Get(GetRoofCore(sPlace));
+	}
 	uiLot = mpcWays->GetLotOf(sPlace);
 	if ((uiLot != CITY_NONE) && (*mauiYardDoors.Get(uiLot) == CITY_NONE) && (GetPlaceStorey(sPlace) == 0))
 	{
@@ -161,6 +168,32 @@ uint16 CIndoorDoors::GetDoorOf(SPlace sPlace)
 		return *mauiGroundDoors.Get((size)sCell.y * mpcWays->GetGrid()->GetWidth() + sCell.x);
 	}
 	return (uiLot != CITY_NONE) ? *mauiYardDoors.Get(uiLot) : (uint16)CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The stair that whoever's on a roof came out onto it from, or CITY_NONE: for anywhere else too, and for a roof that no door opens onto.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorDoors::GetRoofCore(SPlace sPlace)
+{
+	CCityGrid*	pcGrid;
+	SInt32Vec2	sCell;
+	int32		iStorey;
+
+	pcGrid = mpcWays->GetGrid();
+	sCell = GetPlaceCell(sPlace);
+	iStorey = GetPlaceStorey(sPlace);
+	if ((iStorey <= 0) || (iStorey == CITY_PLACE_INSIDE) || !pcGrid->IsInside(sCell.x, sCell.y) || (mpcWays->GetRoomAt(sPlace) != CITY_NONE))
+	{
+		return CITY_NONE;
+	}
+	if ((pcGrid->GetStoreyLevel(sCell.x, sCell.y, iStorey) >= pcGrid->GetLevels(sCell.x, sCell.y)) || (pcGrid->GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) < pcGrid->GetLevels(sCell.x, sCell.y)))
+	{
+		return CITY_NONE;		//It's not the roof's storey.
+	}
+	return *mauiRoofCores.Get((size)sCell.y * pcGrid->GetWidth() + sCell.x);
 }
 
 

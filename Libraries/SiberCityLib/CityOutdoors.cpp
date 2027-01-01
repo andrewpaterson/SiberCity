@@ -181,7 +181,7 @@ bool CCityOutdoors::FindNear(uint16 uiWho, uint16 uiTask, SWant* psWant)
 			return false;
 		}
 		psSpot = mpcPeople->GetSpot(uiSpot);
-		if (mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
+		if ((GetPlaceStorey(psSpot->sPlace) > 0) || mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
 		{
 			psWant->Init(uiTask, OUT_STRENGTH, psSpot->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 			return true;
@@ -245,7 +245,31 @@ bool CCityOutdoors::FindPlayOn(uint16 uiWho, SWant* psWant)
 //////////////////////////////////////////////////////////////////////////
 bool CCityOutdoors::MayUse(uint16 uiWho, SRoomSpot* psSpot)
 {
-	return ((psSpot->uiTask != PTA_PlayOn) || (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child) || (psSpot->uiProp == PR_BasketballHoop)) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer);
+	return ((psSpot->uiTask != PTA_PlayOn) || (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child) || (psSpot->uiProp == PR_BasketballHoop)) && MayGoUpTo(uiWho, psSpot) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A garden on a roof is for those who live in the building, and nobody else goes up: nor does whoever keeps a park, while they're at that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityOutdoors::MayGoUpTo(uint16 uiWho, SRoomSpot* psSpot)
+{
+	CCityRooms*	pcRooms;
+	SInt32Vec2	sCell;
+
+	if (GetPlaceStorey(psSpot->sPlace) == 0)
+	{
+		return true;
+	}
+	if ((mpcPeople->GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_KeepPark))
+	{
+		return false;
+	}
+	pcRooms = mpcPeople->GetParts()->pcCity->GetRooms();
+	sCell = GetPlaceCell(psSpot->sPlace);
+	return pcRooms->GetRoom(pcRooms->GetHome(mpcPeople->GetHomeArea(uiWho)->uiHome)->uiFirstRoom)->uiLot == pcRooms->GetLotAt(sCell.x, sCell.y);
 }
 
 
@@ -329,7 +353,7 @@ uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, in
 	{
 		psSpot = mpcPeople->GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
-		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
+		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && MayGoUpTo(uiWho, psSpot) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
 		{
 			iNearest = iFar;
 			uiNearest = uiSpot;

@@ -720,6 +720,10 @@ void TestBuildingSteps(void)
 			for (x = pcTier->GetLeft(); x < pcTier->GetRight(); x++)
 			{
 				iStoreys = cPlan.GetStoreys(x, y);
+				if (psBuilding->asUnits[0].bRoofHead && (iStoreys == iTop + 1))
+				{
+					continue;	//Where the stair comes out onto the roof, for a garden.
+				}
 				cBuilder.GetFeatures(x, y, iStoreys * LEVELS_IN_STOREY, &sFeatures);
 				iWrong += ((sFeatures.uiPart == BP_Roof) && ((sFeatures.uiFront != 0) == (iStoreys < iTop))) ? 0 : 1;
 				if (iStoreys == iTop)
@@ -745,6 +749,7 @@ void TestBuildingSteps(void)
 		}
 		if (psBuilding->asUnits[0].bCore)
 		{
+			iTop += psBuilding->asUnits[0].bRoofHead ? 1 : 0;
 			iWrong += (cPlan.GetStoreys(psBuilding->asUnits[0].sStair.x, psBuilding->asUnits[0].sStair.y) == iTop) ? 0 : 1;
 			iWrong += (cPlan.GetStoreys(psBuilding->asUnits[0].sLift.x, psBuilding->asUnits[0].sLift.y) == iTop) ? 0 : 1;
 		}

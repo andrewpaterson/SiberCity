@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CLotWays::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CArrayTemplate<SRoomWay>* pasRooms, CArrayTemplate<uint16>* pauiCoreDoors, CArrayTemplate<uint16>* pauiGroundDoors)
+void CLotWays::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CArrayTemplate<SRoomWay>* pasRooms, CArrayTemplate<uint16>* pauiCoreDoors, CArrayTemplate<uint16>* pauiGroundDoors, CArrayTemplate<uint16>* pauiRoofCores)
 {
 	mpcGrid = pcGrid;
 	mpcRooms = pcRooms;
@@ -33,6 +33,7 @@ void CLotWays::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths,
 	mpasRooms = pasRooms;
 	mpauiCoreDoors = pauiCoreDoors;
 	mpauiGroundDoors = pauiGroundDoors;
+	mpauiRoofCores = pauiRoofCores;
 	mcFloor.Init(pcGrid, pcRooms);
 	masDoors.Init();
 	mauiRoomsLeft.Init();
@@ -478,6 +479,10 @@ void CLotWays::ReachFromCores(SLotRooms* psLot, int32 iStorey, bool bOthers)
 			continue;
 		}
 		mcFloor.Reach(GetStairFoot(psCore), true, bOthers);
+		if (!bOthers)
+		{
+			ReachRoofs(iStorey, uiCore);
+		}
 		for (uiRoom = 0; uiRoom < mauiRoomsLeft.NumElements(); uiRoom++)
 		{
 			uiLeft = *mauiRoomsLeft.Get(uiRoom);
@@ -494,6 +499,38 @@ void CLotWays::ReachFromCores(SLotRooms* psLot, int32 iStorey, bool bOthers)
 		if (mpasRooms->Get(*mauiRoomsLeft.Get(uiRoom - 1))->uiCore != CITY_NONE)
 		{
 			mauiRoomsLeft.RemoveAt(uiRoom - 1);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The roofs beside the storey that's loaded that were come out onto from a stair are got to by it: the first stair that comes to each of their
+// game cells, which are the storey's that are in no room.  One that's only come out onto from somebody's flat is theirs, and isn't among them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLotWays::ReachRoofs(int32 iStorey, uint16 uiCore)
+{
+	CInt32Rect*	pcRect;
+	uint16*		puiCore;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	pcRect = mpcRooms->GetRect(mcFloor.GetLot());
+	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
+	{
+		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
+		{
+			puiCore = mpauiRoofCores->Get((size)y * mpcGrid->GetWidth() + x);
+			for (i = 0; (*puiCore == CITY_NONE) && (mpcRooms->GetLotAt(x, y) == mcFloor.GetLot()) && (mpcRooms->GetRoomAt(x, y, iStorey) == CITY_NONE) && (i < PATTERN_SIZE * PATTERN_SIZE); i++)
+			{
+				if (mcFloor.IsReached(SInt32Vec2(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE)))
+				{
+					*puiCore = uiCore;
+				}
+			}
 		}
 	}
 }

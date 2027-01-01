@@ -337,7 +337,7 @@ SInt32Vec2 CIndoorWays::AddStart(CArrayTemplate<SIndoorStep>* pasDest, uint16 ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The stair, and the lift if there is one, that whoever's there goes by, or CITY_NONE.
+// The stair, and the lift if there is one, that whoever's there goes by, or CITY_NONE.  Whoever's on a roof goes by the one that they came out from.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CIndoorWays::GetCoreOf(SPlace sPlace)
@@ -345,7 +345,7 @@ uint16 CIndoorWays::GetCoreOf(SPlace sPlace)
 	uint16	uiRoom;
 
 	uiRoom = GetRoomAt(sPlace);
-	return (uiRoom != CITY_NONE) ? mcDoors.GetRoomWay(uiRoom)->uiCore : (uint16)CITY_NONE;
+	return (uiRoom != CITY_NONE) ? mcDoors.GetRoomWay(uiRoom)->uiCore : mcDoors.GetRoofCore(sPlace);
 }
 
 

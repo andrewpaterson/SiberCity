@@ -111,6 +111,8 @@ protected:
 	bool			IsBesideShack(SLayoutLot* psLot, SInt32Vec2 sCell, int32 iStorey);
 	int32			GetStandHeight(SInt32Vec2 sCell, int32 iStorey);
 	void			FitRoof(SLayoutLot* psLot);
+	void			PutRoofGardens(size uiLot);
+	bool			IsRoofComeOutOn(SInt32Vec2 sCell, int32 iStoreys);
 	int32			PickWay(int32 x, int32 y, int32 iChance);
 	bool			IsOpenRoof(int32 x, int32 y, int32 iStoreys);
 	bool			PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay);
@@ -130,6 +132,7 @@ const SPropGroup*	PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iW
 uint8				GetTurnTurned(uint16 uiProp, uint8 uiTurn);
 uint8				GetItemPlace(const SPropGroup* psGroup, int32 iItem, int32 x, int32 y, int32 iWay, SInt32Vec2* psCell, SInt32Vec2* psSize);
 size				GetRoofGroups(const SPropGroup** ppasGroups);
+void				FindRoofGardens(SLayoutLot* psLot, CArrayTemplate<SInt32Vec2>* pasDest);
 size				GetGroundGroups(const SPropGroup** ppasGroups);
 
 

@@ -279,6 +279,93 @@ void COutdoorSpots::AddPlant(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiProp, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Adds where somebody sees to each garden on a roof that can be walked to from its building's door: up the stair, out by the door onto the roof
+// and over it.  They're for those who live under them (CCityOutdoors::MayGoUpTo).
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iStorey;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcGrid->GetWidth(); x++)
+		{
+			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (GetPlainProp(psProp->uiProp) == PR_RoofGarden)
+				{
+					for (iStorey = 0; (mpcGrid->GetStoreyLevel(x, y, iStorey + 1) <= psProp->uiLevel) && (mpcGrid->GetStoreyLevel(x, y, iStorey + 1) < mpcGrid->GetLevels(x, y)); iStorey++)
+					{
+					}
+					AddRoofGarden(pasDest, pcWays, GetPropTurn(psProp), mpcGrid->GetPropPlace(x, y, psProp), iStorey);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever sees to it stands, as AddPlant finds it on the ground: on the first side of it that there's room by and a way to.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::AddRoofGarden(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays, uint8 uiTurn, SInt32Vec3 sCorner, int32 iStorey)
+{
+	CArrayTemplate<SIndoorStep>	asWay;
+	SRoomSpot					sSpot;
+	SInt32Vec2					sNear;
+	SInt32Vec2					sStand;
+	SInt32Vec2					sStep;
+	SInt32Vec2					sSize;
+	SPlace						sPlace;
+	ECitySide					eBack;		//The side of it that's away from them.
+	uint16						uiDoor;
+	uint8						ui;
+	int32						i;
+	bool						bFound;
+
+	asWay.Init();
+	sSize = mpcGrid->GetPropTable()->Get(PR_RoofGarden)->asSizes[uiTurn];
+	sStand.Init(0, 0);
+	sPlace = MakeCityPlace(sStand, iStorey);
+	eBack = CS_North;
+	bFound = false;
+	for (ui = 0; (ui < CS_Max) && !bFound; ui++)
+	{
+		eBack = (ECitySide)((uiTurn + ui) & (CS_Max - 1));
+		sNear = GetWalkFine(GetOnThing(sCorner, sSize, (uint8)eBack, 0, (!IsAlongX(eBack) ? sSize.y : sSize.x) * 4 + 2, 0));
+		sStep = GetSideStep(GetOppositeSide(eBack));
+		for (i = 0; (i <= THING_REACH) && !bFound; i++)
+		{
+			sStand.Init(sNear.x + sStep.x * i, sNear.y + sStep.y * i);
+			sPlace = MakeCityPlace(sStand, iStorey);
+			uiDoor = pcWays->GetFloors()->CanStand(sPlace) ? pcWays->GetDoors()->GetDoorOf(sPlace) : (uint16)CITY_NONE;
+			bFound = (uiDoor != CITY_NONE) && pcWays->FindWay(&asWay, MakeCityPlace(pcWays->GetDoors()->Get(uiDoor)->sInside, 0), sPlace, false);
+		}
+	}
+	if (bFound)
+	{
+		InitSpot(&sSpot, CITY_NONE, PR_RoofGarden, SU_Stand);
+		SetSpotNeed(&sSpot, PTA_Garden, CN_Fun, TEND_AMOUNT);
+		sSpot.sPlace = sPlace;
+		sSpot.sBody = GetFineMiddle(sStand, pcWays->GetFloorHeight(sStand, iStorey));
+		sSpot.uiAt = AT_Here;
+		sSpot.uiFacing = (uint8)eBack;
+		sSpot.uiBodyFacing = (uint8)GetOppositeSide(eBack);
+		pasDest->Add(&sSpot);
+	}
+	asWay.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those of its places that can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -521,10 +608,10 @@ bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psD
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What grows that somebody can see to from the ground beside it: not a tree, and not a hedge that's dead.
+// What grows that somebody can see to from beside it, on the ground or on a roof: not a tree, and not a hedge that's dead.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsTended(uint16 uiProp) { return (uiProp == PR_FlowerBed) || (uiProp == PR_Planter) || (IsHedge(uiProp) && !IsDeadHedge(uiProp)); }
+bool IsTended(uint16 uiProp) { return (uiProp == PR_FlowerBed) || (uiProp == PR_Planter) || (uiProp == PR_RoofGarden) || (IsHedge(uiProp) && !IsDeadHedge(uiProp)); }
 
 
 //////////////////////////////////////////////////////////////////////////

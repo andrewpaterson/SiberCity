@@ -1659,7 +1659,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether that's where nobody can stay: on a stair, or going over a roof.
+// Whether that's where nobody can stay: on a stair, or going over a roof that the stairs don't lead out to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsLineOnStair(SCityWalker* psWalker) { return !IsLineInRoad(psWalker) && !CanSetOffFrom(GetLinePlace(psWalker)); }

@@ -58,6 +58,7 @@ protected:
 	bool		FindNear(uint16 uiWho, uint16 uiTask, SWant* psWant);
 	void		FindNextSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sMiddle, int32 iFar, SStepAt* psAt);
 	bool		MayUse(uint16 uiWho, SRoomSpot* psSpot);
+	bool		MayGoUpTo(uint16 uiWho, SRoomSpot* psSpot);
 	uint16		FindPlayingOut(uint16 uiWho);
 };
 

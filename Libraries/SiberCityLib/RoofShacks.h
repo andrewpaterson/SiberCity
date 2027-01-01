@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //Rooms of old sheet that people have built for themselves on the roofs of buildings.  Each is a cell or two more of its
 //building's own storeys, so that it's divided, furnished and lived in as they are.  Where nobody could come out onto the roof the
-//stair goes up through it too.
+//stair goes up through it too, and so it does to a roof that's to have a garden, for those who live under it to tend.
 class CRoofShacks
 {
 protected:
@@ -46,6 +46,8 @@ public:
 
 protected:
 	void	AddTo(size uiLot);
+	void	AddHeadsTo(size uiLot);
+	void	RaiseHead(void);
 	bool	Add(void);
 	bool	IsRoof(int32 x, int32 y);
 	bool	IsHead(int32 x, int32 y);

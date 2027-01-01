@@ -32,8 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TOWER_INSET			2
 #define GLASS_LIFT_HIDDEN	4	//Storeys of it that another building may stand before.
 #define GLASS_LIFT_STOREYS	16	//One as high as this has a glass lift too, and goes straight up from its podium at the corner where that is.
-#define LOW_STOREYS			5	//The most of what isn't a tower,
-#define LOW_STOREYS_FRONT	3	//and with its street behind it.
 #define WING_DEPTH			4
 #define TERRACE_DEPTH		3
 #define POD_SIZE			2
