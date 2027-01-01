@@ -180,7 +180,6 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 {
 	SGlassLooking	sLooking;
 	SAreaPicture*	psShown;
-	SRoomCell*		psCell;
 	CArraySize		auiPictures;
 	SAreaPane		sPane;
 	size			ui;
@@ -210,14 +209,13 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 		{
 			continue;
 		}
-		psCell = mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY);
 		sPane.uiPicture = psShown->uiPicture;
 		sPane.sPlace = psShown->sPlace;
 		sPane.iDepth = psShown->iDepth;
 		sPane.uiX = (uint16)psShown->uiX;
 		sPane.uiY = (uint16)psShown->uiY;
 		sPane.uiStorey = (uint16)(psShown->uiLevel / LEVELS_IN_STOREY);
-		sPane.uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+		sPane.uiRoom = mpcRooms->GetRoomBehind(psShown->uiX, psShown->uiY, sPane.uiStorey);
 		sPane.uiLook = mpcStore->GetLook(psShown->uiPicture);
 		sPane.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		sPane.uiPanes = GetPanesNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
@@ -229,7 +227,8 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 //////////////////////////////////////////////////////////////////////////
 //
 // A window is lit by who's in the room behind it, and its blind is down for whoever's asleep or undressed there.  A shop's shutter is down while
-// nobody's in it, and what a gang's left of its window is seen while somebody is.  From inside, it's the street that's seen.
+// nobody's in it, and what a gang's left of its window is seen while somebody is.  From inside, it's the street that's seen.  A works' roof has no blinds,
+// and is lit by the room under it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide)
@@ -248,7 +247,7 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 	}
 	else
 	{
-		bLit = psGlazing->bLit && ((psGlazing->eGlazing == GZ_Shop) || (GetWindowFrame(psPane->uiOwn, iTick) == 0));
+		bLit = (psGlazing->bLit || (psGlazing->eGlazing == GZ_Works)) && ((psGlazing->eGlazing == GZ_Shop) || (GetWindowFrame(psPane->uiOwn, iTick) == 0));
 		iDown = psGlazing->bBlind ? BLINDS_DOWN : 0;
 	}
 	eLight = bLit ? PL_Lit : PL_Dark;
@@ -267,7 +266,8 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 		psPane->apasPictures[eSide] = mpcMarks->GetSmashed();
 		return;
 	}
-	eLight = !IsSeenSide(eSide) ? PL_Inside : eLight;
+	eLight = (!IsSeenSide(eSide) && (psGlazing->eGlazing != GZ_Roof)) ? PL_Inside : eLight;
+	iDown = (psGlazing->eGlazing == GZ_Roof) ? 0 : iDown;
 	psPane->apasPictures[eSide] = mcPictures.Get(psGlazing, eLight, uiPanes);
 	if (iDown > 0)
 	{

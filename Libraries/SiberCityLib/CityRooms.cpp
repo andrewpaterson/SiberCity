@@ -453,6 +453,20 @@ SRoomCell* CCityRooms::GetWallCell(int32 x, int32 y, int32 iStorey, ECitySide* p
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which room's light comes out through glass there: its own storey's, or the one's under it if it's a roof's.  CITY_NONE if neither's a room.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRooms::GetRoomBehind(int32 x, int32 y, int32 iStorey)
+{
+	uint16	uiRoom;
+
+	uiRoom = GetRoomAt(x, y, iStorey);
+	return ((uiRoom == CITY_NONE) && (iStorey > 0)) ? GetRoomAt(x, y, iStorey - 1) : uiRoom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A way through the wall, with a door in it or not.
 //
 //////////////////////////////////////////////////////////////////////////

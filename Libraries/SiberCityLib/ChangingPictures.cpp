@@ -378,6 +378,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 
 	switch (psProp->uiProp)
 	{
+	case PR_Skylight:		psPicture->eChange = PC_Window;			psPicture->iFrames = WINDOW_FRAMES;			break;
 	case PR_AirConditioner:	psPicture->eChange = PC_Fan;			psPicture->iFrames = FAN_TURNS;				break;
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
@@ -425,6 +426,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	InitFrames(acFrames, psPicture->iFrames, &psProp->cColours);
 	switch (psPicture->eChange)
 	{
+	case PC_Window:			DarkenWindow(&acFrames[1], &psProp->cColours);	break;
 	case PC_Neon:			MakeNeon(acFrames);				break;
 	case PC_Fan:			TurnTopFan(acFrames, psProp);	break;
 	case PC_Screen:			MakeScreen(acFrames);			break;

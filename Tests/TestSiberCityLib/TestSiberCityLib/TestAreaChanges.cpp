@@ -412,6 +412,86 @@ void TestAreaChangesDraw(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of the glass over a room, and a skylight on its roof, is lit when the room is and not when it isn't.  Where nobody knows the rooms, all
+// of a building's is the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoofsGoTogether(CCity* pcCity)
+{
+	CPictureStore			cStore;
+	CAreaChanges			cChanges;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	CArrayInt				aiFrames;		//By lot, one more than the frame of all its glass that no room's under.
+	SAreaChange*			psChange;
+	SInt32Vec2				sMiddle;
+	size					ui;
+	uint16					uiLot;
+	int32					iWrong;
+	int32					iLit;
+	int32					iDark;
+	int32					iSkylights;
+
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 21 * 60);
+	cChanges.Init(pcCity->GetGrid(), &cStore, pcCity->GetRooms());
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 960, 640);
+	aiFrames.Init();
+	aiFrames.AddNum(pcCity->GetRooms()->NumLots());
+	aiFrames.Zero();
+	iWrong = 0;
+	iLit = 0;
+	iDark = 0;
+	iSkylights = 0;
+	for (sMiddle.Init(0, 40); sMiddle.y < pcCity->GetLayout()->GetDepth(); sMiddle.y += 60)
+	{
+		for (sMiddle.x = 40; sMiddle.x < pcCity->GetLayout()->GetWidth(); sMiddle.x += 60)
+		{
+			pArea->Choose(sMiddle, CITY_LEVELS_MAX, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+			cChanges.Find(pArea);
+			cChanges.Choose(pArea, &pSimulation, 1000);
+			for (ui = 0; ui < cChanges.NumChanges(); ui++)
+			{
+				psChange = cChanges.GetChange(ui);
+				if ((cChanges.GetPicture(psChange)->eChange != PC_Window) || (psChange->uiLevel + 1 != pcCity->GetGrid()->GetLevels(psChange->uiX, psChange->uiY)))
+				{
+					continue;
+				}
+				iSkylights += (psChange->uiProp == PR_Skylight) ? 1 : 0;
+				iLit += (psChange->iFrame == 0) ? 1 : 0;
+				iDark += (psChange->iFrame == 1) ? 1 : 0;
+				if (psChange->uiRoom != CITY_NONE)
+				{
+					iWrong += (pSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom) != (psChange->iFrame == 0)) ? 1 : 0;
+					continue;
+				}
+				uiLot = pcCity->GetRooms()->GetLotAt(psChange->uiX, psChange->uiY);
+				if (uiLot != CITY_NONE)
+				{
+					iWrong += ((aiFrames.GetValue(uiLot) != 0) && (aiFrames.GetValue(uiLot) != psChange->iFrame + 1)) ? 1 : 0;
+					aiFrames.SetValue(uiLot, psChange->iFrame + 1);
+				}
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLit > 20);
+	AssertTrue(iDark > 20);
+	AssertTrue(iSkylights > 5);
+
+	aiFrames.Kill();
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cChanges.Kill();
+	pSimulation = NULL;
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's some of a picture or ground with a slab on it isn't a prop, though
 // it comes after them.
 //
@@ -1443,6 +1523,7 @@ void TestAreaChanges(void)
 	TestMossCreeps(&cCity);
 	TestPartsDontChange(&cCity);
 	TestAreaChangesDraw(&cCity);
+	TestRoofsGoTogether(&cCity);
 	TestAreaChangesLight(&cCity);
 	TestEmbers(&cCity);
 	TestGames();

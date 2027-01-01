@@ -83,7 +83,7 @@ ARGB32 GetPaneTint(EGlazing eGlazing, EPaneLight eLight)
 {
 	if (eGlazing == GZ_Roof)
 	{
-		return SetAlpha(GetColour(PANE_ROOF_COLOUR), PANE_ROOF_ALPHA);
+		return SetAlpha(GetColour((eLight == PL_Dark) ? PANE_ROOF_COLOUR : PANE_LIT_COLOUR), PANE_ROOF_ALPHA);
 	}
 	switch (eLight)
 	{

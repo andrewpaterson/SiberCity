@@ -50,8 +50,6 @@ enum EChance
 	CH_RoofThing					= 300,
 	CH_PitchedRoof					= 310,
 	CH_GlassRoof					= 311,
-	CH_LitRoof						= 312,
-	CH_LitRoofCell					= 313,
 	CH_YardThing					= 400,
 	CH_SharedYardThing				= 410,
 	CH_SharedYardSlab				= 411,

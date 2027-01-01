@@ -139,6 +139,7 @@ public:
 	uint16			GetLotAt(int32 x, int32 y);
 	SRoomCell*		GetCell(int32 x, int32 y, int32 iStorey);
 	uint16			GetRoomAt(int32 x, int32 y, int32 iStorey);
+	uint16			GetRoomBehind(int32 x, int32 y, int32 iStorey);
 	uint8			GetKind(int32 x, int32 y, int32 iStorey);
 	uint8			GetWall(int32 x, int32 y, int32 iStorey, ECitySide eSide);
 	void			PutDoor(int32 x, int32 y, int32 iStorey, ECitySide eSide, bool bDoor);

@@ -760,12 +760,7 @@ ERoofThing CBuildingFeatures::GetPitchedRoof(int32 x, int32 y)
 	{
 		return RT_None;
 	}
-	if (GetChance(iLeft, iTop, CH_GlassRoof) >= gasLotPlans[psLot->eUse].iGlass)
-	{
-		return RT_Sheet;
-	}
-	//The light's on under some of it.
-	return ((GetChance(iLeft, iTop, CH_LitRoof) < 70) && (GetChance(x, y, CH_LitRoofCell) < 26)) ? RT_LitGlass : RT_Glass;
+	return (GetChance(iLeft, iTop, CH_GlassRoof) < gasLotPlans[psLot->eUse].iGlass) ? RT_Glass : RT_Sheet;
 }
 
 

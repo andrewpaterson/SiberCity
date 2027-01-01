@@ -173,6 +173,7 @@ static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, E
 	int32	iTop;
 
 	uiGlass = (eFront == WF_Blind) ? (uint16)FK_BlindLitGlassPane : (IsLitFront((uint8)eFront) ? (uint16)FK_LitGlassPane : psStyle->uiGlass);
+	uiGlass = ((psStyle->eWindow == WS_Curtain) && (psStyle->uiGlass == FK_WiredGlass)) ? (uint16)FK_WiredGlass : uiGlass;		//Or a works' wall would be the same as an office's: its panes are lit by its room.
 	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
 	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
 	if ((eFront == WF_Fan) && CanHaveFan(psStyle))
@@ -522,14 +523,7 @@ static void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 					iTop = Lesser(iTop, 2 + Greater(iFrom, GetFromSide(x, y, GetSideAfter(iSide))) * 3 / 4);
 				}
 			}
-			if (psFeatures->uiThing != RT_Sheet)
-			{
-				uiCover = (uint16)((psFeatures->uiThing == RT_LitGlass) ? FK_LitGlassPane : FK_WiredGlass);	//The bars are in its painting.
-			}
-			else
-			{
-				uiCover = FK_PatchedSheet;
-			}
+			uiCover = (uint16)((psFeatures->uiThing == RT_Sheet) ? FK_PatchedSheet : FK_LitGlassPane);		//The bars are in its painting.
 			FillPattern(psPattern, x, y, 1, x + 1, y + 1, iTop, psStyle->uiWall);
 			FillPattern(psPattern, x, y, iTop - 1, x + 1, y + 1, iTop, uiCover);
 		}
@@ -627,12 +621,6 @@ static void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 				FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, iHigh + 1, 7, FK_ChainLinkFence);
 			}
 		}
-	}
-
-	if (psFeatures->uiThing == RT_Skylight)
-	{
-		FillPattern(psPattern, 1, 1, 2, 7, 7, 3, FK_SteelGirder);
-		FillPattern(psPattern, 2, 2, 3, 6, 6, 4, FK_WiredGlass);
 	}
 }
 
@@ -939,7 +927,7 @@ bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiT
 {
 	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
 	static_assert(NUM_ROWS(auiIndoors) == IT_Max, "A prop, or none, for each thing indoors.");
-	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
+	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Skylight, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
 	static_assert(NUM_ROWS(auiRoofs) == RT_Max, "A prop, or none, for each thing on a roof.");
 	static const uint16	auiYards[] = {PR_Max, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
 	static_assert(NUM_ROWS(auiYards) == YT_Max, "A prop, or none, for each thing in a yard.");

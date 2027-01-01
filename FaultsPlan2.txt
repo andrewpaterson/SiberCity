@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is built
-Next: stage 3, outsides and walls: 17 roof lights
+Next: stage 3, outsides and walls: 5 flat indoor walls
 Waiting on the user: nothing holds the work up; "Questions for you" has what was decided meanwhile
 
 # SiberCity: 40 faults and missing features
@@ -62,6 +62,7 @@ None of these holds anything up.  Each says what I did meanwhile.
 - **16 Shack roofs [likely]:** the eaves are one fine cell out, thin and grey. Make them two or three out, thicker, in the roof's colour, with corners. Stack homes' roofs really are inset, so they get eaves too.
   - Built 2027-01-01: a shack's roof goes 2 fine cells out on every side, a full cell thick, in its own sheets with a rusted length here and there, and the corners are closed. Three cells hid the paths between shacks that stand close together. A stack home's roof had a high parapet round it: now its sheets go out over the walls by 2 or 3, each as long as it happened to be, with corners. TestShacks: 3,573 of 3,581 edges and 1,156 of 1,157 corners have theirs. Picture: ~/tmp/sibercity-faults2/roofs-after.png
 - **17 Roof lights [sure]:** roof glass finds no room, so single cells blink on random timers or never change. Tie each pane to the room under it, so a room's glass switches as one block.
+  - Built 2027-01-01: all glass roofs are one kind now, lit by the room under them (`CCityRooms::GetRoomBehind`), and so are the saw-toothed works' roofs. The flat orange skylights in factories' and warehouses' roofs are the painted skylight, which goes dark too. Where nobody knows a building's rooms, all its roof glass goes together. Corridors' and lobbies' stay lit, as their rooms do. A works' wall of wired glass was taken for an office's when it was lit, so a window there opened in the city and not in the picture: put right. TestAreaChanges checks every roof in city 1.
 - **5 Flat indoor walls [sure]:** street doors, shutters, lift doors and wall lamps are one plain colour from inside. Use the outside paintings where they exist and paint the rest.
 
 ## Stage 4: streets and parks (needs stage 2's city; one remake of the reference logs)

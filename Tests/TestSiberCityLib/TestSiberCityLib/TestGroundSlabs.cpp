@@ -252,7 +252,7 @@ void TestGroundSlabsInCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A glass roof's lit panes go out, though they're a slab's, and its dark ones never do.
+// A glass roof's panes go out, though they're a slab's, and no other slab changes.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLitRoofs(void)

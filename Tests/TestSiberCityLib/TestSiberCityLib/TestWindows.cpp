@@ -150,7 +150,7 @@ static int32 CountLitPaint(CFacades* pcFacades, uint8 uiStyle, EWallOpening eOpe
 		GetFacadeKinds(&sPattern, CS_South, auiKinds);
 		psFacade = pcFacades->Find(auiKinds);
 		AssertNotNull((void*)psFacade);
-		AssertTrue(((psFacade->sGlazing.uiBoxes == 1) && psFacade->sGlazing.bLit) || (iUpper == 0));		//The lower level may be all wall, and then it's any's.
+		AssertTrue(((psFacade->sGlazing.uiBoxes == 1) && (psFacade->sGlazing.bLit || (psFacade->sGlazing.eGlazing == GZ_Works))) || (iUpper == 0));		//The lower level may be all wall, and then it's any's.  A works' panes go by its room alone.
 		for (i = 0; i < LOOK_SHEETS * FACADE_WIDTH * FACADE_HEIGHT; i++)
 		{
 			iSheet = i / (FACADE_WIDTH * FACADE_HEIGHT);

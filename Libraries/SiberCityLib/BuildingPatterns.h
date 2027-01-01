@@ -184,12 +184,11 @@ enum ERoofThing
 	RT_Antenna,		//With the red lamp a tall building needs.
 	RT_Dish,
 	RT_Billboard,	//Facing its side.
-	RT_Skylight,	//In the roof's pattern.
+	RT_Skylight,
 	RT_SawLow,		//Half a tooth of a works' roof, going up to the east, in the pattern too.
 	RT_SawHigh,		//The other half, with glass down its east side.
 	RT_Sheet,		//Going up from its edges for a game cell and flat from there, in sheet steel,
-	RT_Glass,		//in glass,
-	RT_LitGlass,	//or in glass that's lit from inside.
+	RT_Glass,		//or in glass, which is lit by the room under it.
 	RT_Shack,		//All of it going down to its side, in sheets,
 	RT_WideShack,	//or only half as steeply.
 

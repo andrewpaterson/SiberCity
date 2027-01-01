@@ -152,9 +152,13 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.uiY = psShown->uiY;
 		sChange.uiLevel = psShown->uiLevel;
 		sChange.uiProp = (uint16)(mpcStore->IsProp(psShown->uiPicture) ? mpcStore->GetProp(psShown->uiPicture)->uiProp : (uint16)PR_Max);
-		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme) || IsPlayed(psPicture->eChange)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
+		psCell = ((psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme) || IsPlayed(psPicture->eChange)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
+		if (psPicture->eChange == PC_Window)
+		{
+			FindRoomBehind(&sChange);
+		}
 		sChange.iFrame = -1;
 		sChange.uiSpot = HOME_SPOTS_NONE;
 		sChange.sSize.Init(0, 0);
@@ -166,6 +170,24 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		masChanges.Add(&sChange);
 	}
 	FindLights(pArea->GetGlow());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose light a window's is.  All of a roof's glass over one room goes on and off together, and so does all that a building has if nobody knows its rooms.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaChanges::FindRoomBehind(SAreaChange* psChange)
+{
+	uint16	uiLot;
+
+	psChange->uiRoom = mpcRooms->GetRoomBehind(psChange->uiX, psChange->uiY, psChange->uiLevel / LEVELS_IN_STOREY);
+	uiLot = mpcRooms->GetLotAt(psChange->uiX, psChange->uiY);
+	if ((psChange->uiRoom == CITY_NONE) && (uiLot != CITY_NONE) && ((psChange->uiProp != PR_Max) || (psChange->uiLevel + 1 == mpcGrid->GetLevels(psChange->uiX, psChange->uiY))))
+	{
+		psChange->uiOwn = GetOwnNumber(uiLot, 0, 0);
+	}
 }
 
 
