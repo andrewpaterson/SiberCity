@@ -530,7 +530,7 @@ void TestCityBelongings(void)
 
 	TestValuableTable();
 	cCity.Init();
-	MakeCity(&cCity, 2, 256, 256);
+	MakeCity(&cCity, 3, 256, 256);
 	AssertInt(0, CountGone(&cCity));
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, BELONGINGS_FROM, BELONGINGS_PEOPLE);
 	AssertTrue(CountGone(&cCity) > 0);

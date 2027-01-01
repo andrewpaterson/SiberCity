@@ -182,7 +182,7 @@ void TestCityClinics(void)
 	ImageChannelDescriptorInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 4, TEST_CLINICS_CITY, TEST_CLINICS_CITY);
+	MakeCity(&cCity, 5, TEST_CLINICS_CITY, TEST_CLINICS_CITY);
 	TestNightClinics(&cCity);
 	cCity.Kill();
 

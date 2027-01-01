@@ -275,7 +275,7 @@ void TestCityMeals(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 12, 192, 160);
+	MakeCity(&cCity, 13, 192, 160);
 	TestFed(&cCity);
 	TestMachinesPastJams(&cCity);
 	cCity.Kill();

@@ -392,7 +392,7 @@ void TestCarInsides(void)
 	ImageChannelDescriptorInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 5, 256, 256);
+	MakeCity(&cCity, 6, 256, 256);
 	TestCarWindows(&cCity);
 	TestSaloonGlass(&cCity);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);

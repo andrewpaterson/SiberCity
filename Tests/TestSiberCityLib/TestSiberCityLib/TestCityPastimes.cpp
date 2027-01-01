@@ -607,12 +607,12 @@ void TestCityPastimes(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 13, 160);
+	MakeCity(&cCity, 15, 160);
 	TestChess(&cCity);
 	cCity.Kill();
 
 	cCity.Init();
-	MakeCity(&cCity, 7, 160);
+	MakeCity(&cCity, 9, 160);
 	TestPlayMoments();
 	TestPlaying(&cCity);
 	TestRoofGardens(&cCity);

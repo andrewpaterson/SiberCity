@@ -283,7 +283,7 @@ void TestCityJobs(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 5, 192, 192);
+	MakeCity(&cCity, 7, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60, JOB_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestGetaways(pSimulation->GetBehaviour());

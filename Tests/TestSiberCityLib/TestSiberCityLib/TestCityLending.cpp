@@ -295,7 +295,7 @@ void TestCityLending(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 10, 256, 256);
+	MakeCity(&cCity, 11, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, LENDING_FROM, LENDING_PEOPLE);
 	TestLentThing(pSimulation->GetBehaviour());
 	TestLentCar(pSimulation->GetBehaviour());

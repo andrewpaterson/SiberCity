@@ -923,7 +923,7 @@ void TestDriveWays(void)
 	ObjectsInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 3, 256, 256);
+	MakeCity(&cCity, 10, 256, 256);
 	InitTestPaths(&cPaths, &cCity);
 	cTraffic.Init();
 	cTraffic.Make(&cCity, &cPaths, 1);
