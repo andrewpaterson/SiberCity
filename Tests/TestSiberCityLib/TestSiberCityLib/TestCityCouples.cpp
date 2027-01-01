@@ -296,7 +296,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 		{
 			iApart += psFollowed->bParts ? 1 : 0;
 		}
-		else if (!psFollowed->bParts)
+		else if (!psFollowed->bParts && (pcPeople->GetBed(psFollowed->uiWho) != HOME_SPOTS_NONE) && (pcPeople->GetBed(psFollowed->uiOther) != HOME_SPOTS_NONE))		//Or they've left the city since.
 		{
 			iTogether++;
 			iBedApart += (pcSimulation->GetHomes()->GetSpot(pcPeople->GetBed(psFollowed->uiWho))->uiProp != pcSimulation->GetHomes()->GetSpot(pcPeople->GetBed(psFollowed->uiOther))->uiProp) ? 1 : 0;

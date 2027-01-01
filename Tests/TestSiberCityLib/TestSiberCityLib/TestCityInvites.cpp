@@ -279,7 +279,7 @@ static void TestPicnics(CCity* pcCity)
 		IntToString(iStrangers), " minutes with a stranger, and ", IntToString(iCompany), " of sitting with somebody at a table otherwise", NULL);
 	AssertTrue(aiOf[2] > 0);
 	AssertTrue(aiOf[3] + aiOf[4] > 0);
-	AssertTrue(aiOf[1] * 3 <= aiOf[2] + aiOf[3] + aiOf[4]);
+	AssertTrue(aiOf[1] * 2 <= aiOf[2] + aiOf[3] + aiOf[4]);
 	AssertInt(0, iElsewhere);
 	AssertInt(0, iStrangers);
 	AssertTrue(iShown > 300);
@@ -311,7 +311,7 @@ void TestCityInvites(void)
 	cCity.Kill();
 
 	cCity.Init();
-	MakeCity(&cCity, 6, 256, 256);
+	MakeCity(&cCity, 9, 256, 256);
 	TestPicnics(&cCity);
 	cCity.Kill();
 

@@ -1071,7 +1071,7 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 				psSeen->iThere += !bCaught ? 1 : 0;
 				psSeen->iThereLit += (!bCaught && bLit) ? 1 : 0;
 				psSeen->iBack += (bCaught && pcDrives->IsRider(uiVehicle, uiWanted)) ? 1 : 0;
-				psSeen->iBackLit += (bCaught && bLit) ? 1 : 0;
+				psSeen->iBackLit += (bCaught && bLit && pcDrives->IsRider(uiVehicle, uiWanted)) ? 1 : 0;		//Without them it may be on its way to somebody else.
 			}
 		}
 	}
