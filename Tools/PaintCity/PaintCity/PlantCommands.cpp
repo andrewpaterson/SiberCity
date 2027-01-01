@@ -184,7 +184,7 @@ static bool MakeHedges(int iArguments, char** aszArguments)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The balcony's picture has some of them on it, so it's made again too.
+// The props that they stand on are finished again after it.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool MakePots(int iArguments, char** aszArguments)
@@ -210,7 +210,7 @@ static bool MakePots(int iArguments, char** aszArguments)
 	{
 		bResult = bResult && MakePot(GetGrownPot(iPot), aszArguments[1]);
 	}
-	return bResult && MakeBalcony();
+	return bResult;
 }
 
 
@@ -422,7 +422,7 @@ static const SCommand	gasPlantCommands[] =
 	{"trees",	3,	MakeTrees,		"<TreeBuilder> <work folder> all|<tree>...",	"trees' and shrubs' layers, " PLANT_LAYERS_FOLDER ", from TreeBuilder's drawings.  Those stay in the work folder and are used again: "
 																					"delete a plant's to have it drawn anew.  The trees put together are in <work folder>/whole"},
 	{"hedges",	3,	MakeHedges,		"<TreeBuilder> <work folder> all|<hedge>...",	"hedges, " PLANTS_FOLDER "<hedge> hedge <stage>.png, a piece of each a game cell long in its four turns"},
-	{"pots",	3,	MakePots,		"<TreeBuilder> <work folder> all|<plant>...",	"the small plants that stand in props' models, " PLANTS_FOLDER "pots, and the balcony that has some on it"},
+	{"pots",	3,	MakePots,		"<TreeBuilder> <work folder> all|<plant>...",	"the small plants that stand in props' models, " PLANTS_FOLDER "pots"},
 	{"out",		3,	TakeTurnOut,	"<tree and stage> <turn> <picture.png>",		"a turn's layers, to paint.  \"birch lush 2\" is a tree and its stage, and a turn's 1 to 4"},
 	{"in",		3,	PutTurnBack,	"<tree and stage> <turn> <painted.png>",		"puts them back, painted, and then the tree itself.  Only their colours are taken"},
 };

@@ -81,11 +81,7 @@ enum EProp
 	PR_IndoorBench,
 	PR_Crates,
 
-	PR_Balcony,			//The first that's hung on a wall.
-	PR_BalconyPlants,
-	PR_BalconyWashing,
-	PR_BalconyCooler,
-	PR_Gallery,			//One in each game cell along a wall.
+	PR_Gallery,			//One in each game cell along a wall, and the first that's hung on one.
 	PR_GalleryCorner,
 	PR_WallCooler,
 	PR_AwningStriped,
@@ -570,6 +566,10 @@ enum EProp
 	PR_DropLadder,
 	PR_ScrapBalcony,
 	PR_ScrapBalconyWashing,
+	PR_Balcony,
+	PR_BalconyPlants,
+	PR_BalconyWashing,
+	PR_BalconyCooler,
 	PR_WallLadder,
 	PR_MeterTangle,
 	PR_AwningTin,
@@ -1465,6 +1465,7 @@ bool	IsGrassBank(uint16 uiProp);		//Some of it is grass, green or dry.
 bool	IsStepBank(uint16 uiProp);		//It has steps up it, or a path that feet have made.
 bool	IsLargeTree(uint16 uiProp);		//A part of one that isn't for a pavement, in any size and health.
 bool	IsHung(uint16 uiProp);
+bool	IsBalcony(uint16 uiProp);
 bool	IsWeed(uint16 uiProp);
 bool	IsHedge(uint16 uiProp);
 bool	IsDeadHedge(uint16 uiProp);

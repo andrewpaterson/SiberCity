@@ -1385,7 +1385,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 		uiPose = ((mpcPeople->GetTaskOf(uiWho) == PTA_RestInBed) && mpcPeople->GetSteps()->Get(uiWho)->sPlace.Is(sPlace)) ? PERSON_POSE(CPO_Lying, PAR_Forward) : PERSON_POSE(CPO_Standing, PAR_Down);
 	}
 	uiLegs = (uint8)(psDest->bBaby ? CPO_Lying : (uiPose & CREATURE_LEGS));
-	bOn = (psSpot != NULL) && (((uiLegs == CPO_Sitting) && (psSpot->uiUse == SU_Sit)) || ((uiLegs == CPO_Lying) && (psSpot->uiUse == SU_Lie)) || ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psSpot->uiUse == SU_In)));
+	bOn = (psSpot != NULL) && (((uiLegs == CPO_Sitting) && (psSpot->uiUse == SU_Sit)) || ((uiLegs == CPO_Lying) && (psSpot->uiUse == SU_Lie)) || ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psSpot->uiUse == SU_In) && ((psSpot->uiAt != CPA_Balcony) || (mpcPeople->GetTaskOf(uiWho) == PTA_Smoke))));
 	psDest->iStorey = GetPlaceStorey(sPlace);
 	if (bOn)
 	{

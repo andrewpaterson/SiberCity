@@ -174,6 +174,7 @@ SPlace CCitySpots::FindStanding(uint16 uiWho)
 		return mpcPeople->GetSpot(uiSpot)->sPlace;
 	}
 	bIdle = (psStep != NULL) && (IsTaskIdle(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_Smoke));
+	bIdle = bIdle && (FindBalcony(uiWho, sPlace) == HOME_SPOTS_NONE);		//Nobody else has any business at its door.
 	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !mpcPeople->GetWork()->IsAtPost(uiWho);
 	bMine = mpcPeople->GetStanding()->GetMine(uiWho, &sMine);
 	if ((psStep != NULL) && ((psDoing->sWant.uiTask == PTA_GiveAid) || (psDoing->sWant.uiTask == PTA_StandBy)))
@@ -215,6 +216,30 @@ SPlace CCitySpots::FindStanding(uint16 uiWho)
 		mpcPeople->GetStanding()->Settle(uiWho, iApart);
 	}
 	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The balcony of their home that they're at the door of to smoke on it, or HOME_SPOTS_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCitySpots::FindBalcony(uint16 uiWho, SPlace sPlace)
+{
+	uint32	uiSpot;
+	uint16	uiHome;
+
+	uiHome = mpcPeople->GetCreature(uiWho)->uiHome;
+	if ((uiHome == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) != PTA_Smoke))
+	{
+		return HOME_SPOTS_NONE;
+	}
+	uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiHome, CPA_Balcony);
+	while ((uiSpot != HOME_SPOTS_NONE) && !mpcPeople->GetSpot(uiSpot)->sPlace.Is(sPlace))
+	{
+		uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiHome, CPA_Balcony, uiSpot);
+	}
+	return uiSpot;
 }
 
 
@@ -577,6 +602,7 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 	SHomeArea*	psArea;
 	SPlace		sPlace;
 	uint16		uiHome;
+	uint32		uiSpot;
 
 	if (mpcPeople->GetRounds()->HasLost(uiWho))
 	{
@@ -732,6 +758,15 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 	case PAT_Locker:
 		return mpcPeople->GetShops()->FindIn(uiWho, uiAt, psAt);
 	case PAT_Outside:
+		uiSpot = ((uiHome != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiWho) == PTA_Smoke)) ? mpcPeople->GetParts()->pcHomes->FindSpot(uiHome, CPA_Balcony) : HOME_SPOTS_NONE;
+		for (; uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiHome, CPA_Balcony, uiSpot))
+		{
+			if (!IsAnothers(uiWho, mpcPeople->GetSpot(uiSpot)->sPlace))
+			{
+				psAt->sPlace = mpcPeople->GetSpot(uiSpot)->sPlace;
+				return true;
+			}
+		}
 		psAt->sPlace = GetOutside(uiWho);
 		if (mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 		{
@@ -788,6 +823,11 @@ uint32 CCitySpots::FindOf(uint16 uiWho)
 		}
 	}
 	uiSpot = mpcPeople->GetWork()->IsAtPost(uiWho) ? mpcPeople->GetWork()->GetSpotOf(mpcPeople->GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+	if (uiSpot != HOME_SPOTS_NONE)
+	{
+		return uiSpot;
+	}
+	uiSpot = FindBalcony(uiWho, sPlace);
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
 		return uiSpot;

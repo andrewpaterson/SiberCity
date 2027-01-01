@@ -65,10 +65,6 @@ static const char*	gaszPropNames[] =
 	"machine",
 	"indoor bench",
 	"crates",
-	"balcony",
-	"balcony plants",
-	"balcony washing",
-	"balcony cooler",
 	"gallery",
 	"gallery corner",
 	"wall cooler",
@@ -507,19 +503,6 @@ uint16 GetLevelsKind(const SFinePattern* pasLevels, int32 x, int32 y, int32 z)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A steel floor out from a storey's, with ribbed sheet round it.
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeBalcony(SFinePattern* psCells)
-{
-	FillPattern(psCells, 0, 0, 0, 8, 5, 1, FK_SteelGirder);
-	FillBoth(psCells, 0, 0, 1, 1, 5, 5, FK_CorrugatedSteel);
-	FillPattern(psCells, 0, 4, 1, 8, 5, 5, FK_CorrugatedSteel);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // What hangs on the wall that's to the north of its game cell, from the
 // bottom of a storey or wherever it's put.
 //
@@ -560,29 +543,6 @@ static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 
 	switch (uiProp)
 	{
-	case PR_Balcony:
-		MakeBalcony(psCells);
-		break;
-	case PR_BalconyPlants:
-		MakeBalcony(psCells);
-		FillPattern(psCells, 1, 2, 1, 4, 4, 5, FK_PlanterBox);
-		FillPattern(psCells, 1, 2, 5, 4, 4, 7, FK_Leaves);
-		FillPattern(psCells, 5, 3, 1, 7, 4, 6, FK_Leaves);
-		break;
-	case PR_BalconyWashing:
-		MakeBalcony(psCells);
-		FillLevels(pasLevels, 0, 4, 5, 1, 5, 11, FK_Pole);
-		FillLevels(pasLevels, 7, 4, 5, 8, 5, 11, FK_Pole);
-		FillLevels(pasLevels, 1, 4, 10, 7, 5, 11, FK_Pole);
-		FillLevels(pasLevels, 1, 4, 6, 3, 5, 10, FK_Plaster);
-		FillLevels(pasLevels, 4, 4, 7, 6, 5, 10, FK_PeelingPaint);
-		break;
-	case PR_BalconyCooler:
-		MakeBalcony(psCells);
-		FillPattern(psCells, 1, 1, 1, 5, 4, 6, FK_MachineRoomAirConditioner);
-		FillPattern(psCells, 6, 4, 5, 7, 5, 6, FK_SteelGirder);
-		FillLevels(pasLevels, 5, 4, 6, 8, 5, 9, FK_MicrowaveDish);
-		break;
 	case PR_Gallery:
 		FillPattern(psCells, 0, 0, 0, 8, 4, 1, FK_CatwalkGrating);
 		FillPattern(psCells, 0, 3, 1, 1, 4, 5, FK_Railing);
@@ -715,7 +675,7 @@ bool IsGrassBank(uint16 uiProp) { return ((uiProp >= PR_BankGrass2) && (uiProp <
 bool IsStepBank(uint16 uiProp) { return (uiProp >= PR_BankSteps2) && (uiProp <= PR_BankPath8); }
 bool IsLargeTree(uint16 uiProp) { return (uiProp >= PR_PlaneLush) && (uiProp < PR_TreeStump); }
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
-bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Gallery) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -724,7 +684,8 @@ bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Cabl
 // coolers stand out from it, and a loading dock stands on the ground.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsOnWallFace(uint16 uiProp) { return (IsSign(uiProp) || IsHung(uiProp)) && ((uiProp < PR_Balcony) || (uiProp >= PR_WallCooler)) && (uiProp != PR_ScrapBalcony) && (uiProp != PR_ScrapBalconyWashing) && (uiProp != PR_FireEscape) && (uiProp != PR_FireEscapeTop) && (uiProp != PR_LoadingDock); }
+bool IsOnWallFace(uint16 uiProp) { return (IsSign(uiProp) || IsHung(uiProp)) && ((uiProp < PR_Gallery) || (uiProp >= PR_WallCooler)) && !IsBalcony(uiProp) && (uiProp != PR_FireEscape) && (uiProp != PR_FireEscapeTop) && (uiProp != PR_LoadingDock); }
+bool IsBalcony(uint16 uiProp) { return (uiProp >= PR_ScrapBalcony) && (uiProp <= PR_BalconyCooler); }
 bool IsSteps(uint16 uiProp) { return (uiProp >= PR_StepsTwo) && (uiProp <= PR_StepsEight); }
 bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
 bool IsFlat(uint16 uiProp) { return (uiProp >= PR_RugStripes) && (uiProp <= PR_FoodTray); }
@@ -1080,7 +1041,7 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	{
 		MakeCrossingProp(uiProp, pasLevels);
 	}
-	else if (uiProp >= PR_Balcony)
+	else if (uiProp >= PR_Gallery)
 	{
 		MakeHungProp(uiProp, pasLevels);
 	}

@@ -47,6 +47,7 @@ enum ECityAt
 	CPA_PrisonBunk,
 	CPA_Airing,		//Beside the window or the fan that they're to see to.  A step does ask for this one.
 	CPA_TicketBooth,
+	CPA_Balcony,	//Out on one of their own, where those who go outside to smoke go if they have one.
 };
 
 
@@ -118,6 +119,7 @@ protected:
 	bool		IsStepClear(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, SInt32Vec2 sStand);
 	void		FindStepOff(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, SInt32Vec2* psStand);
 	void		AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind);
+	void		AddBalconies(CArrayTemplate<SRoomSpot>* pasDest, int32 x, int32 y, int32 iStorey);
 	void		AddFloorSpot(CArrayTemplate<SRoomSpot>* pasDest, SRoomSpot* psSpot, SInt32Vec2 sStand, int32 iPlace, int32 iTurn);
 	void		AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom);
 };

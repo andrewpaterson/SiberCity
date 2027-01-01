@@ -98,6 +98,7 @@ public:
 	CWallHanger*			GetHanger(void);
 	CWallFittings*			GetWalls(void);
 	CFanFittings*			GetFans(void);
+	bool					HangBalcony(int32 x, int32 y, ECitySide eSide, int32 iStorey, uint16 uiProp);
 
 protected:
 	void	HangCradle(void);

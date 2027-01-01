@@ -45,6 +45,9 @@ Must be redrawn
 - The beds (the user's decision, 2027-01-01; FaultsPlan2.txt, item 10): all are longer now, so that somebody fits in one, and the
   old paintings were of short ones. Four single beds, a double, a big one, a bunk, a mattress, a hospital's, a cell's and a
   prison's. Each is two pieces that are painted as one, seen from four sides: 44 pictures.
+- The balconies (the user's decision, 2027-01-01; FaultsPlan2.txt, item 12): all are deeper now, and each has a door behind it. The
+  plain one, and those with plants, washing and a cooler, have only a model. So have the two of scrap, as their paintings
+  were of shallow ones. Six from the two sides a wall's seen from: 12 pictures.
 
 Only if the user wants it
 -------------------------

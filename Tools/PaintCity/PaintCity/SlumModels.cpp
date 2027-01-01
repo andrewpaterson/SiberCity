@@ -61,45 +61,121 @@ static SPaint PaintTins(float64 u, float64 v, float64 fWide, int32 iSeed)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The rail round a balcony is whatever sheets there were.
+// Dark sheet with a rib every half a fine cell or so, and dirt along the bottom of it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddScrapBalcony(CModel* pcModel, int32 iSeed)
+static SPaint PaintRibs(float64 u, float64 v)
 {
-	pcModel->Box(0, 0, 0, 8, 4, .5, [](const SPoint& p, const SPoint& n)
-	{
-		return ((n.z > .5) && (PyMod(p.x, 1) < .35)) ? Rgb(52, 64, 66) : Rgb(100, 114, 110);
-	}, FK_CatwalkGrating);
-	pcModel->Box(0, 3.6, .5, 8, 4, 4, [=](const SPoint& p, const SPoint& n) { return PaintTins(p.x, p.z, 2.7, iSeed); }, FK_Railing);
-	pcModel->Box(0, 0, .5, .3, 4, 4, [=](const SPoint& p, const SPoint& n) { return PaintTins(p.y, p.z, 2, iSeed + 1); }, FK_Railing);
-	pcModel->Box(7.7, 0, .5, 8, 4, 4, [=](const SPoint& p, const SPoint& n) { return PaintTins(p.y, p.z, 2, iSeed + 2); }, FK_Railing);
-	pcModel->Box(0, 3.5, 4, 8, 4.1, 4.4, Rgb(126, 138, 132), FK_Railing);
+	SPaint	sSheet;
+
+	sSheet = (PyMod(u, .8) < .3) ? Rgb(28, 42, 44) : Rgb(50, 72, 72);
+	return (v < 1.5) ? Times(sSheet, .78) : sSheet;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The rail round a balcony is whatever sheets there were.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeScrapBalconies(CModels* pcModels)
+static void AddScrapBalcony(CModel* pcModel, int32 iSeed)
+{
+	pcModel->Box(0, 0, 0, 8, 6, .5, [](const SPoint& p, const SPoint& n)
+	{
+		return ((n.z > .5) && (PyMod(p.x, 1) < .35)) ? Rgb(52, 64, 66) : Rgb(100, 114, 110);
+	}, FK_CatwalkGrating);
+	pcModel->Box(0, 5.6, .5, 8, 6, 4, [=](const SPoint& p, const SPoint& n) { return PaintTins(p.x, p.z, 2.7, iSeed); }, FK_Railing);
+	pcModel->Box(0, 0, .5, .3, 6, 4, [=](const SPoint& p, const SPoint& n) { return PaintTins(p.y, p.z, 2, iSeed + 1); }, FK_Railing);
+	pcModel->Box(7.7, 0, .5, 8, 6, 4, [=](const SPoint& p, const SPoint& n) { return PaintTins(p.y, p.z, 2, iSeed + 2); }, FK_Railing);
+	pcModel->Box(0, 5.5, 4, 8, 6.1, 4.4, Rgb(126, 138, 132), FK_Railing);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A steel floor with ribbed sheet round it as high as somebody's waist, and a rail along the top of that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddHomeBalcony(CModel* pcModel)
+{
+	static const SPaint	sRail = Rgb(84, 108, 106);
+
+	pcModel->Box(0, 0, 0, 8, 7, .9, [](const SPoint& p, const SPoint& n)
+	{
+		return (n.z > .5) ? ((PyMod(p.y, 1.4) < .2) ? Rgb(50, 62, 66) : Rgb(72, 86, 88)) : Rgb(26, 36, 40);
+	}, FK_SteelGirder);
+	pcModel->Box(0, 6.6, .9, 8, 7, 4.7, [](const SPoint& p, const SPoint& n) { return PaintRibs(p.x, p.z); }, FK_CorrugatedSteel);
+	pcModel->Box(0, 0, .9, .4, 7, 4.7, [](const SPoint& p, const SPoint& n) { return PaintRibs(p.y, p.z); }, FK_CorrugatedSteel);
+	pcModel->Box(7.6, 0, .9, 8, 7, 4.7, [](const SPoint& p, const SPoint& n) { return PaintRibs(p.y, p.z); }, FK_CorrugatedSteel);
+	pcModel->Box(0, 6.5, 4.7, 8, 7, 5, sRail, FK_CorrugatedSteel);
+	pcModel->Box(0, 0, 4.7, .5, 6.5, 5, sRail, FK_CorrugatedSteel);
+	pcModel->Box(7.5, 0, 4.7, 8, 6.5, 5, sRail, FK_CorrugatedSteel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on them is at their ends, so that there's room in the middle to come out of the door and stand.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBalconies(CModels* pcModels)
 {
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("scrap balcony", 1, 1, 2);
 	AddScrapBalcony(pcModel, 0);
-	pcModel->Cylinder(2, 1.8, 2.2, .9, .5, 5, Rgb(122, 96, 70), FK_PlanterBox);
-	pcModel->Room(1, 1, 5, 3, 3, 7, FK_Leaves);
-	AddStandingPlant(pcModel, "small clipped box", SPoint(1.8, 2.2, 4.8), 1);
-	pcModel->Box(5, 1, .5, 7, 3, 5.2, Rgb(96, 88, 66), FK_CardboardBox);
+	pcModel->Cylinder(2, 1.6, 4.1, .9, .5, 5, Rgb(122, 96, 70), FK_PlanterBox);
+	pcModel->Room(1, 3, 5, 3, 5, 7, FK_Leaves);
+	AddStandingPlant(pcModel, "small clipped box", SPoint(1.5, 4.2, 4.8), 1);
+	pcModel->Box(5.6, 1, .5, 7.5, 3, 5.2, Rgb(96, 88, 66), FK_CardboardBox);
 
 	pcModel = pcModels->Add("scrap balcony washing", 1, 1, 2);
 	AddScrapBalcony(pcModel, 2);
-	pcModel->Wire(SPoint(.4, 3.8, 4), SPoint(.4, 3.8, 11), gsSteel, FK_Pole, 2);
-	pcModel->Wire(SPoint(7.6, 3.8, 4), SPoint(7.6, 3.8, 11), gsSteel, FK_Pole, 2);
-	pcModel->Wire(SPoint(.4, 3.8, 10.8), SPoint(7.6, 3.8, 10.8), Rgb(150, 156, 144), FK_Pole);
-	AddCloth(pcModel, .9, 1.9, 4, 10.7, 4, Rgb(150, 142, 120));
-	AddCloth(pcModel, 3.2, 1.5, 4, 10.7, 3, Rgb(146, 84, 66));
-	AddCloth(pcModel, 5.2, 2, 4, 10.7, 4.8, Rgb(76, 104, 116));
+	pcModel->Wire(SPoint(.4, 5.8, 4), SPoint(.4, 5.8, 11), gsSteel, FK_Pole, 2);
+	pcModel->Wire(SPoint(7.6, 5.8, 4), SPoint(7.6, 5.8, 11), gsSteel, FK_Pole, 2);
+	pcModel->Wire(SPoint(.4, 5.8, 10.8), SPoint(7.6, 5.8, 10.8), Rgb(150, 156, 144), FK_Pole);
+	AddCloth(pcModel, .9, 1.9, 6, 10.7, 4, Rgb(150, 142, 120));
+	AddCloth(pcModel, 3.2, 1.5, 6, 10.7, 3, Rgb(146, 84, 66));
+	AddCloth(pcModel, 5.2, 2, 6, 10.7, 4.8, Rgb(76, 104, 116));
+
+	pcModel = pcModels->Add("balcony", 1, 1, 2);
+	AddHomeBalcony(pcModel);
+
+	pcModel = pcModels->Add("balcony plants", 1, 1, 2);
+	AddHomeBalcony(pcModel);
+	pcModel->Box(.6, 2.4, .9, 2.4, 6.2, 3.4, Rgb(104, 82, 62), FK_PlanterBox);
+	pcModel->Room(0, 2, 3, 3, 6, 8, FK_Leaves);
+	AddStandingPlant(pcModel, "clipped box", SPoint(1.6, 4.9, 3.3), 1);
+	AddStandingPlant(pcModel, "small clipped box", SPoint(1.5, 3, 3.3), 1);
+	pcModel->Cylinder(2, 6.1, 5, .8, .9, 2.8, Rgb(132, 88, 64), FK_PlanterBox);
+	pcModel->Room(5, 4, 3, 7, 6, 6, FK_Leaves);
+	AddStandingPlant(pcModel, "small clipped box", SPoint(6.1, 5, 2.7), 1);
+
+	pcModel = pcModels->Add("balcony washing", 1, 1, 2);
+	AddHomeBalcony(pcModel);
+	pcModel->Wire(SPoint(.4, 6.8, 5), SPoint(.4, 6.8, 11), gsSteel, FK_Pole, 2);
+	pcModel->Wire(SPoint(7.6, 6.8, 5), SPoint(7.6, 6.8, 11), gsSteel, FK_Pole, 2);
+	pcModel->Wire(SPoint(.4, 6.8, 10.8), SPoint(7.6, 6.8, 10.8), Rgb(150, 156, 144), FK_Pole);
+	AddCloth(pcModel, .9, 1.6, 7, 10.7, 3.8, Rgb(156, 146, 124));
+	AddCloth(pcModel, 2.9, 1.6, 7, 10.7, 4.8, Rgb(84, 104, 124));
+	AddCloth(pcModel, 4.9, .9, 7, 10.7, 3, Rgb(138, 84, 78));
+	AddCloth(pcModel, 6, 1.3, 7, 10.7, 4.2, Rgb(104, 124, 96));
+
+	pcModel = pcModels->Add("balcony cooler", 1, 1, 2);
+	AddHomeBalcony(pcModel);
+	pcModel->Box(.6, 1.4, .9, 2.6, 5.8, 6, [](const SPoint& p, const SPoint& n)
+	{
+		if ((n.x > .5) && (p.z > 1.6) && (p.z < 5.4) && (p.y > 2) && (p.y < 5.2))
+		{
+			return (PyMod(p.z, .8) < .3) ? Rgb(44, 54, 50) : Rgb(92, 106, 94);
+		}
+		return Rgb(122, 134, 118);
+	}, FK_MachineRoomAirConditioner);
+	pcModel->Wire(SPoint(6.2, 6.7, 5), SPoint(6.2, 6.7, 6.6), gsSteel, FK_SteelGirder, 2);
+	pcModel->Cylinder(1, 6.2, 7.4, 1.5, 6.3, 6.8, [](const SPoint& p, const SPoint& n)
+	{
+		return ((n.y > .5) && (fabs(p.x - 6.2) + fabs(p.z - 7.4) < .5)) ? Rgb(70, 78, 70) : Rgb(144, 154, 130);
+	}, FK_MicrowaveDish);
 }
 
 
@@ -502,7 +578,7 @@ static void MakeSlumRoofs(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 void AddSlumWallModels(CModels* pcModels)
 {
-	MakeScrapBalconies(pcModels);
+	MakeBalconies(pcModels);
 	MakeWallLadder(pcModels);
 	MakeMeterTangle(pcModels);
 	MakeScrapAwnings(pcModels);

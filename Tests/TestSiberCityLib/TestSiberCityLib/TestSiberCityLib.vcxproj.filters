@@ -75,6 +75,9 @@
     <ClCompile Include="TestFireEscapes.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestBalconies.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestShacks.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

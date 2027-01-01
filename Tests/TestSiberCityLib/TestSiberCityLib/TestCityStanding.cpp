@@ -132,6 +132,7 @@ static bool FindSeat(CCityGrid* pcGrid, SRoomSpot* psSpot, SInt32Vec3* psCorner,
 					(psSpot->sBody.x >= psCorner->x * WALK_UNITS) && (psSpot->sBody.x <= (psCorner->x + psSize->x) * WALK_UNITS) &&
 					(psSpot->sBody.y >= psCorner->y * WALK_UNITS) && (psSpot->sBody.y <= (psCorner->y + psSize->y) * WALK_UNITS))
 				{
+					GetWholeThing(pcGrid->GetPropTable(), psProp->uiProp, GetPropTurn(psProp), psCorner, psSize);		//Nobody goes through the rest of their own bed.
 					return true;
 				}
 				psProp++;

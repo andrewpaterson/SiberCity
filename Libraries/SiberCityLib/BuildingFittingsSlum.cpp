@@ -208,7 +208,14 @@ void CBuildingFittings::FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iS
 	{
 		if (iChance < gasStackFittings[ui].iOf)
 		{
-			mcHanger.Hang(&sWall, gasStackFittings[ui].iUp, gasStackFittings[ui].uiProp);
+			if (IsBalcony(gasStackFittings[ui].uiProp))
+			{
+				HangBalcony(x, y, eSide, iStorey, gasStackFittings[ui].uiProp);
+			}
+			else
+			{
+				mcHanger.Hang(&sWall, gasStackFittings[ui].iUp, gasStackFittings[ui].uiProp);
+			}
 			break;
 		}
 		iChance -= gasStackFittings[ui].iOf;

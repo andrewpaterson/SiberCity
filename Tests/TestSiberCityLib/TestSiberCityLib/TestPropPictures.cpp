@@ -257,6 +257,8 @@ void TestPropsDrawn(void)
 	size			uiPicture;
 	size			uiDrawn;
 	int32			i;
+	int32			x;
+	int32			y;
 
 	cPatterns.Init();
 	AssertTrue(PR_Max * PATTERN_TURNS <= 14 * 800);		//As many as there's room for on the ground.
@@ -274,7 +276,12 @@ void TestPropsDrawn(void)
 
 	for (i = 0; i < PR_Max * PATTERN_TURNS; i++)
 	{
-		cGrid.PutProp(17 + i % 20 + i / 800 * 20, 17 + i / 20 % 40, 0, (uint16)(i / PATTERN_TURNS), (uint8)(i % PATTERN_TURNS));
+		x = 17 + i % 20 + i / 800 * 20;
+		y = 17 + i / 20 % 40;
+		if ((abs(x - y) > 1) || (x + y <= 48))		//Nothing stands before the one that's looked at below: the others of its turns are drawn.
+		{
+			cGrid.PutProp(x, y, 0, (uint16)(((x == 24) && (y == 24)) ? PR_Machine : (i / PATTERN_TURNS)), (uint8)(i % PATTERN_TURNS));
+		}
 	}
 	pArea->Show(sMiddle, 1);
 	AssertTrue(pArea->NumDrawn() > uiDrawn + 80);

@@ -1360,7 +1360,7 @@ void TestPropsOfCity(void)
 		iHung += aiProps[PR_BigScreen + i * 2];
 	}
 	AssertTrue(iHung > 2);
-	for (i = PR_Balcony; i <= PR_LoadingDock; i++)
+	for (i = PR_Gallery; i <= PR_LoadingDock; i++)
 	{
 		AssertTrue(aiProps[i] > 0);
 	}

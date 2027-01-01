@@ -34,7 +34,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 void	AddPotDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SGrownPot* psPot, const char* szBuilder, const char* szWork);
 bool	MakePot(const SGrownPot* psPot, const char* szWork);		//False if it couldn't be, and it says why.
 void	GetPotFile(CChars* pszDest, const char* szPlant);			//Initialises it.
-bool	MakeBalcony(void);											//Puts them on the picture of the balcony that has nothing on it.
 
 
 #endif // __POT_PLANTS_H__

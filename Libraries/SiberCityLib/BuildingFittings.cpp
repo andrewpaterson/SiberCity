@@ -472,16 +472,18 @@ bool CBuildingFittings::HasRoomForFlight(int32 x, int32 y, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there might be a door out to one in place of a window: into a room that isn't a cell, where nothing's in the way of it.
+// Whether there might be a door out to one in place of a window: into a room that isn't a cell, where nothing's in the way of it.  A game cell has one
+// at most, so the other side of a corner that has one can't.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingFittings::CanHaveEscapeDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 {
-	uint16	uiRoom;
-	uint8	uiKind;
+	SBuildingFeatures	sFeatures;
+	uint16				uiRoom;
+	uint8				uiKind;
 
 	uiRoom = mpcRooms->GetRoomAt(x, y, iStorey);
-	if ((uiRoom == CITY_NONE) || !mpcBuildings->CanMakeSolid(x, y, eSide, iStorey))
+	if ((uiRoom == CITY_NONE) || !mpcBuildings->CanMakeSolid(x, y, eSide, iStorey) || !mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures) || (sFeatures.uiOpening == WO_Door) || ((sFeatures.uiBlank & (1 << eSide)) != 0))
 	{
 		return false;
 	}
@@ -529,6 +531,22 @@ void CBuildingFittings::PutFireEscape(int32 x, int32 y, ECitySide eSide)
 	{
 		mcHanger.Hang(x, y, eSide, 0, STOREY_HEIGHT - mpcGrid->GetPropTable()->Get(PR_DropLadder)->iHeight, PR_DropLadder);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With a door out to it where there was a window.  False if there can't be one, or there's no room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HangBalcony(int32 x, int32 y, ECitySide eSide, int32 iStorey, uint16 uiProp)
+{
+	if (!mcHanger.CanHang(x, y, eSide, iStorey, 0, uiProp) || !CanHaveEscapeDoor(x, y, eSide, iStorey))
+	{
+		return false;
+	}
+	mpcBuildings->PutDoor(x, y, eSide, iStorey);
+	return mcHanger.Hang(x, y, eSide, iStorey, 0, uiProp);
 }
 
 

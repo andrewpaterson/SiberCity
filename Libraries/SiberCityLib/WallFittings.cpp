@@ -229,8 +229,8 @@ void CWallFittings::WetUnder(const SWallCell* psWall)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Balconies one over another, as far apart all along the wall, and coolers
-// under some of the windows between them.
+// Balconies one over another, as far apart all along the wall, each with a door out to it from the room behind, and coolers
+// under some of the windows between them.  There's none where there can't be a door.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWallFittings::FitHomeWall(const SWallCell* psWall)
@@ -247,7 +247,7 @@ void CWallFittings::FitHomeWall(const SWallCell* psWall)
 		uiProp = (iChance < 60) ? (uint16)PR_BalconyPlants : uiProp;
 		uiProp = (iChance < 38) ? (uint16)PR_BalconyWashing : uiProp;
 		uiProp = (iChance < 18) ? (uint16)PR_BalconyCooler : uiProp;
-		mpcHanger->Hang(psWall, 0, uiProp);
+		mpcFittings->HangBalcony(psWall->x, psWall->y, psWall->eSide, psWall->iStorey, uiProp);
 	}
 	else if (iChance < 14)
 	{

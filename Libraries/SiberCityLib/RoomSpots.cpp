@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
+#define BALCONY_FLOOR	4	//Quarters of a fine cell from the bottom of one to where somebody stands.
 #define QUARTER			(WALK_UNITS / 4)
 #define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
 #define STEP_OFF_FAR	9					//The same, from the middle of a seat or a bed to where it's got off to,
@@ -453,6 +454,7 @@ void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
 				}
 				psProp++;
 			}
+			AddBalconies(pasDest, x, y, psRoom->uiStorey);
 		}
 	}
 	AddFloor(pasDest, psRoom);
@@ -732,6 +734,56 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 		if (gasSpotKinds[ui].uiProp == uiProp)
 		{
 			AddKind(pasDest, psProp, sCorner, &gasSpotKinds[ui]);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Out on each balcony that there's a door to from a game cell of the room.  They go as far as the door, and stand in the middle of it when they're on it,
+// looking out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::AddBalconies(CArrayTemplate<SRoomSpot>* pasDest, int32 x, int32 y, int32 iStorey)
+{
+	SRoomSpot	sSpot;
+	SCityProp*	psProp;
+	SInt32Vec3	sCorner;
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sStand;
+	size		uiProps;
+	uint8		uiTurn;
+	int32		iFloor;
+	int32		iSide;
+
+	iFloor = mpcGrid->GetStoreyHeight(x, y, iStorey);
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(x, y, (ECitySide)iSide);
+		if (!mpcGrid->IsInside(sBeside.x, sBeside.y))
+		{
+			continue;
+		}
+		uiTurn = (uint8)GetOppositeSide((ECitySide)iSide);
+		for (uiProps = mpcGrid->GetProps(sBeside.x, sBeside.y, &psProp); uiProps > 0; uiProps--, psProp++)
+		{
+			if (!IsBalcony(psProp->uiProp) || (GetPropTurn(psProp) != uiTurn))
+			{
+				continue;
+			}
+			sCorner = mpcGrid->GetPropPlace(sBeside.x, sBeside.y, psProp);
+			if ((sCorner.z != iFloor) || !mcFloor.FindStand(GetBesideWall(SInt32Vec2(x, y), (ECitySide)iSide, -2), &sStand, true))
+			{
+				continue;
+			}
+			InitSpot(&sSpot, muiRoom, psProp->uiProp, SU_In);
+			sSpot.uiAt = CPA_Balcony;
+			sSpot.uiFacing = (uint8)iSide;
+			sSpot.uiBodyFacing = (uint8)iSide;
+			sSpot.sBody = GetOnThing(sCorner, mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn], uiTurn, 0, 0, BALCONY_FLOOR);
+			sSpot.sPlace = MakeCityPlace(sStand, iStorey);
+			pasDest->Add(&sSpot);
 		}
 	}
 }
