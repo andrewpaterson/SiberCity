@@ -321,7 +321,8 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(pPeople->NumOut() > 20);
 
 	//Whoever's come into the building they're going to over a walkway goes the rest of the way unseen.  Whoever's been told to go
-	//elsewhere this minute, and hasn't had their turn to set off, sets off as soon as they're read.
+	//elsewhere this minute, and hasn't had their turn to set off, sets off as soon as they're read,
+	//unless they're there already, as whoever drives for their work is.
 	uiOut = 0;
 	for (uiWho = 0; uiWho < pPeople->NumWhos(); uiWho++)
 	{
@@ -329,7 +330,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 		{
 			uiOut += psParts->pcWays->IsSameLot(pPeople->GetPlace(uiWho), pPeople->GetWalkers()->Get(uiWho)->sGoal) ? 0 : 1;
 		}
-		else if (pPeople->IsWell(uiWho) && pPeople->IsGoing(uiWho))
+		else if (pPeople->IsWell(uiWho) && pPeople->IsGoing(uiWho) && !pPeople->GetPlace(uiWho).Is(pPeople->GetSteps()->Get(uiWho)->sPlace))
 		{
 			uiOut += psParts->pcWays->IsSameLot(pPeople->GetPlace(uiWho), pPeople->GetSteps()->Get(uiWho)->sPlace) ? 0 : 1;
 		}
