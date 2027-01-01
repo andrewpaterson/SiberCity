@@ -84,6 +84,9 @@ protected:
 	void			AddWayOut(SFireEscape* psEscape, SInt32Vec2 sEnd);
 	int32			FindIndex(SInt32Vec2 sFine);
 	bool			CanStepTo(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool			IsOnSteps(SInt32Vec2 sFine);
+	int32			GetHigh(SInt32Vec2 sFine);
+	bool			IsClearOnSteps(SInt32Vec2 sFine);
 	bool			IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 };
 

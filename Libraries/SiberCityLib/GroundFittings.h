@@ -62,6 +62,9 @@ protected:
 	CPropPlacer			mcPlacer;
 	CCityTrees*			mpcTrees;
 	CArrayTemplate<SGroundBank>	masBanks;	//By game cell, while they're being put.
+	CArrayTemplate<uint8>		mauiBarriers;	//By game cell, while gates are being put: what's along its sides.
+	size						muiGates;		//Those put,
+	size						muiGateSteps;	//and how many of them got steps of their own.
 
 public:
 	void		Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid, CCityTrees* pcTrees);
@@ -69,6 +72,7 @@ public:
 
 	void		PutBanks(void);
 	void		PutThings(void);
+	size		PutGates(size* puiSteps);
 	void		PutEdges(void);
 	void		PutLying(void);
 
@@ -84,7 +88,19 @@ protected:
 	uint16		GetTree(int32 x, int32 y);
 	uint16		GetShrub(int32 x, int32 y);
 	uint16		GetHedge(int32 x, int32 y);
+	void		PutGateFor(SInt32Vec2 sFoot);
+	bool		CanStepInYard(SInt32Vec2 sFrom, SInt32Vec2 sTo, ECitySide eSide);
+	bool		PutGate(SInt32Vec2 sCell, ECitySide eSide);
+	bool		PutStepsUp(SInt32Vec2 sCell, ECitySide eUp, int32 iUp);
+	int32		GetFeetHeight(SInt32Vec2 sFine);
+	bool		IsClearGround(int32 x, int32 y);
+	bool		IsGateNear(SInt32Vec2 sCell);
+	bool		IsForAnybody(int32 x, int32 y);
+	bool		IsWater(int32 x, int32 y);
+	bool		HasBarrierBetween(SInt32Vec2 sCell, ECitySide eSide);
+	bool		HasBarrier(int32 x, int32 y, ECitySide eSide);
 	void		PutEdge(int32 x, int32 y, ECitySide eSide);
+	uint16		GetEdgeAt(int32 x, int32 y, ECitySide eSide);
 	void		PutDropRail(int32 x, int32 y, ECitySide eSide);
 	bool		HasOnlyRailings(int32 x, int32 y);
 	void		PutFootBridges(void);

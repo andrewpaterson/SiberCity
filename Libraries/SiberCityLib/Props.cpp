@@ -712,6 +712,7 @@ uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
 //////////////////////////////////////////////////////////////////////////
 bool IsBank(uint16 uiProp) { return (uiProp >= PR_BankGrass2) && (uiProp <= PR_BankPath8); }
 bool IsGrassBank(uint16 uiProp) { return ((uiProp >= PR_BankGrass2) && (uiProp < PR_BankRubble2)) || ((uiProp >= PR_BankSteps2) && (uiProp <= PR_BankPath8) && ((uiProp - PR_BankSteps2) % 3 != 1)); }
+bool IsStepBank(uint16 uiProp) { return (uiProp >= PR_BankSteps2) && (uiProp <= PR_BankPath8); }
 bool IsLargeTree(uint16 uiProp) { return (uiProp >= PR_PlaneLush) && (uiProp < PR_TreeStump); }
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
 bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }

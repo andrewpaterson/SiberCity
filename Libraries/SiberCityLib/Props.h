@@ -1461,6 +1461,7 @@ bool	IsFloodlight(uint16 uiProp);	//One of those that shines one way, forwards a
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsBank(uint16 uiProp);
 bool	IsGrassBank(uint16 uiProp);		//Some of it is grass, green or dry.
+bool	IsStepBank(uint16 uiProp);		//It has steps up it, or a path that feet have made.
 bool	IsLargeTree(uint16 uiProp);		//A part of one that isn't for a pavement, in any size and health.
 bool	IsHung(uint16 uiProp);
 bool	IsWeed(uint16 uiProp);

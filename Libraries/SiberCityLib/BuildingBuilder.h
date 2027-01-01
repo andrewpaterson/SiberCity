@@ -33,6 +33,7 @@ enum EWallChange
 	WC_Solid,		//It has none of its windows, as something large is on it.
 	WC_Fan,			//It has a fan in place of its window, and is as it was otherwise.
 	WC_Door,		//Or a door, out to a fire escape.
+	WC_Gate,		//A way through whatever's along that side of a yard: a gate in its fence, or nothing where a hedge, a rail or a wall would be.
 };
 
 
@@ -79,11 +80,15 @@ public:
 	void			PutFan(int32 x, int32 y, int32 iStorey);
 	void			PutDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void			ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, EWallChange eChange);
+	void			PutGate(int32 x, int32 y, ECitySide eSide);
+	bool			HasGate(int32 x, int32 y, ECitySide eSide);
+	bool			IsByGate(int32 x, int32 y);
 
 protected:
 	void			BuildColumn(int32 x, int32 y);
 	STurnedPattern	GetMade(int32 x, int32 y, SBuildingFeatures* psFeatures);
 	uint8			GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures);
+	bool			HasOwnGate(int32 x, int32 y, ECitySide eSide);
 	void			PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
 	void			PutDesk(int32 x, int32 y, int32 iLevel);
 	void			PutLooseChair(int32 x, int32 y, int32 iLevel);

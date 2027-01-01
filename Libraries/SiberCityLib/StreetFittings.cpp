@@ -604,7 +604,7 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 ui
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::IsFree(int32 x, int32 y)
 {
-	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && IsEmpty(x, y) && !IsBeforeStairs(x, y);
+	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && IsEmpty(x, y) && !IsBeforeStairs(x, y) && !mpcBuildings->IsByGate(x, y);
 }
 
 

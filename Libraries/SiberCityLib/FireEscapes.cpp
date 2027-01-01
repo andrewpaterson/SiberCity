@@ -19,11 +19,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "BuildingPlan.h"
 #include "CityGrid.h"
 #include "FineKind.h"
 #include "FireEscapes.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
+#include "TableRows.h"
 
 
 #define ESCAPE_ACROSS	224		//Fine cells each way that a way out from its foot is looked for in.
@@ -251,11 +253,80 @@ int32 CFireEscapes::FindIndex(SInt32Vec2 sFine)
 //////////////////////////////////////////////////////////////////////////
 bool CFireEscapes::CanStepTo(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 {
-	if (!mpcGrid->IsInside(sTo.x >> PATTERN_SHIFT, sTo.y >> PATTERN_SHIFT) || (mpcWays->GetRoomAt(MakeCityPlace(sTo, 0)) != CITY_NONE) || !mpcPaths->GetRoom()->IsClear(sTo.x, sTo.y))
+	if (!mpcGrid->IsInside(sTo.x >> PATTERN_SHIFT, sTo.y >> PATTERN_SHIFT) || (mpcWays->GetRoomAt(MakeCityPlace(sTo, 0)) != CITY_NONE) || !(IsOnSteps(sTo) ? IsClearOnSteps(sTo) : mpcPaths->GetRoom()->IsClear(sTo.x, sTo.y)))
 	{
 		return false;
 	}
-	return abs(mpcPaths->GetRoom()->GetSurface(sFrom.x, sFrom.y) - mpcPaths->GetRoom()->GetSurface(sTo.x, sTo.y)) <= WALK_STEP_HEIGHT * WALK_UNITS;
+	return abs(GetHigh(sFrom) - GetHigh(sTo)) <= WALK_STEP_HEIGHT * WALK_UNITS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a fine cell is in a game cell that steps or a bank go up: whoever has come down gets up or down a bank with no steps too, as they must
+// where it's to a yard's gate and its steps would be seen from behind.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFireEscapes::IsOnSteps(SInt32Vec2 sFine)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsSteps(psProp->uiProp) || IsBank(psProp->uiProp))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How high somebody's feet are at a fine cell, in WALK_UNITS: on the ground, or on the step that's there.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFireEscapes::GetHigh(SInt32Vec2 sFine)
+{
+	int32	iSurface;
+	int32	iHigh;
+	int32	iTop;
+
+	iSurface = mpcPaths->GetRoom()->GetSurface(sFine.x, sFine.y);
+	if (!IsOnSteps(sFine))
+	{
+		return iSurface;
+	}
+	iHigh = (iSurface + WALK_UNITS / 2) / WALK_UNITS;
+	for (iTop = iHigh + DOOR_HIGHEST; (iHigh < iTop) && IsFineKindSolid(mpcGrid->GetKind(sFine.x, sFine.y, iHigh)); iHigh++)
+	{
+	}
+	return iHigh * WALK_UNITS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for somebody on a step, as CFootRoom::IsClear finds it on the ground: the next step up is no more in the way than a kerb.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFireEscapes::IsClearOnSteps(SInt32Vec2 sFine)
+{
+	static const int32	aaiPlaces[][2] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+	size				ui;
+	int32				iFeet;
+
+	iFeet = GetHigh(sFine) / WALK_UNITS;
+	for (ui = 0; ui < NUM_ROWS(aaiPlaces); ui++)
+	{
+		if (mpcGrid->HasSolid(sFine.x + aaiPlaces[ui][0], sFine.y + aaiPlaces[ui][1], iFeet + 1, PERSON_HEIGHT - 1))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 
@@ -284,9 +355,9 @@ bool CFireEscapes::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	for (i = 1; i <= iSteps; i++)
 	{
 		sNext.Init(sFrom.x + GetPart(sTo.x - sFrom.x, i, iSteps), sFrom.y + GetPart(sTo.y - sFrom.y, i, iSteps));
-		if (((sNext.x != sAt.x) || (sNext.y != sAt.y)) && !CanStepTo(sAt, sNext))
+		if (((sNext.x != sAt.x) || (sNext.y != sAt.y)) && (!CanStepTo(sAt, sNext) || IsOnSteps(sNext) || IsOnSteps(sAt)))
 		{
-			return false;
+			return false;		//Steps are gone down one at a time, so that feet are on each.
 		}
 		sAt = sNext;
 	}
@@ -402,7 +473,7 @@ void CFireEscapes::AddWayIn(CArrayTemplate<SInt32Vec3>* pasDest, size uiEscape)
 	for (ui = psEscape->uiPlaces; ui > 0; ui--)
 	{
 		sFine = *masOut.Get((size)psEscape->uiFirst + ui - 1);
-		sPlace = GetFineMiddle(sFine, mpcPaths->GetRoom()->GetSurface(sFine.x, sFine.y));
+		sPlace = GetFineMiddle(sFine, GetHigh(sFine));
 		pasDest->Add(&sPlace);
 	}
 }
@@ -441,7 +512,7 @@ void CFireEscapes::GetWayDown(CArrayTemplate<SInt32Vec3>* pasDest, size uiEscape
 	for (ui = 0; ui < psEscape->uiPlaces; ui++)
 	{
 		sFine = *masOut.Get(psEscape->uiFirst + ui);
-		sDoor = GetFineMiddle(sFine, mpcPaths->GetRoom()->GetSurface(sFine.x, sFine.y));
+		sDoor = GetFineMiddle(sFine, GetHigh(sFine));
 		pasDest->Add(&sDoor);
 	}
 	asUp.Kill();

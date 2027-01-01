@@ -123,14 +123,26 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 	{
 		return false;
 	}
-	if ((psDest->uiPart != BP_Storey) || masSolid.IsEmpty() || !*mabSolid.Get((size)y * mpcLayout->GetWidth() + x))
+	if (((psDest->uiPart != BP_Storey) && (psDest->uiPart != BP_Yard)) || masSolid.IsEmpty() || !*mabSolid.Get((size)y * mpcLayout->GetWidth() + x))
 	{
 		return true;
 	}
 	for (ui = 0; ui < masSolid.NumElements(); ui++)
 	{
 		psSolid = masSolid.Get(ui);
-		if ((psSolid->x == x) && (psSolid->y == y) && (psSolid->iStorey == iLevel / LEVELS_IN_STOREY))
+		if ((psSolid->x == x) && (psSolid->y == y) && (psSolid->uiChange == WC_Gate))
+		{
+			//The first of them, if a yard's cell has two, as a pattern has one.
+			for (iSide = 0; (iSide < CS_Max) && (psDest->uiPart == BP_Yard) && (psDest->uiOpening != WO_Door); iSide++)
+			{
+				if ((psSolid->iSides & psDest->uiWalls & (1 << iSide)) != 0)
+				{
+					psDest->uiOpening = WO_Door;
+					psDest->uiSide = (uint8)iSide;
+				}
+			}
+		}
+		else if ((psDest->uiPart == BP_Storey) && (psSolid->x == x) && (psSolid->y == y) && (psSolid->iStorey == iLevel / LEVELS_IN_STOREY))
 		{
 			psDest->uiBlank = (uint8)(psDest->uiBlank | ((psSolid->uiChange == WC_Solid) ? (psSolid->iSides & psDest->uiWalls) : 0));
 			psDest->uiFront = (uint8)((psSolid->uiChange == WC_Fan) ? (uint8)WF_Fan : psDest->uiFront);
@@ -227,6 +239,90 @@ void CBuildingBuilder::ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides,
 		GetFeatures(x, y, iStorey * LEVELS_IN_STOREY + i, &sFeatures);
 		mpcGrid->SetPattern(x, y, mpcGrid->GetStoreyLevel(x, y, iStorey) + i, GetMade(x, y, &sFeatures));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A way through on that side of a yard's game cell, to the ground beside it.  If its fence is there that has a gate from now on; what's put along the
+// edges of lots later leaves a gap for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::PutGate(int32 x, int32 y, ECitySide eSide)
+{
+	SBuildingFeatures	sFeatures;
+	SSolidWall			sSolid;
+
+	sSolid.x = x;
+	sSolid.y = y;
+	sSolid.iStorey = 0;
+	sSolid.iSides = 1 << eSide;
+	sSolid.uiChange = WC_Gate;
+	masSolid.Add(&sSolid);
+	*mabSolid.Get((size)y * mpcLayout->GetWidth() + x) = true;
+	if (GetFeatures(x, y, 0, &sFeatures) && (sFeatures.uiPart == BP_Yard) && (sFeatures.uiOpening == WO_Door) && (sFeatures.uiSide == eSide))
+	{
+		mpcGrid->SetPattern(x, y, mpcGrid->GetGroundLevel(x, y), GetMade(x, y, &sFeatures));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::HasOwnGate(int32 x, int32 y, ECitySide eSide)
+{
+	SSolidWall*	psSolid;
+	size		ui;
+
+	if (!mpcLayout->IsInside(x, y) || masSolid.IsEmpty() || !*mabSolid.Get((size)y * mpcLayout->GetWidth() + x))
+	{
+		return false;
+	}
+	for (ui = 0; ui < masSolid.NumElements(); ui++)
+	{
+		psSolid = masSolid.Get(ui);
+		if ((psSolid->x == x) && (psSolid->y == y) && (psSolid->uiChange == WC_Gate) && ((psSolid->iSides & (1 << eSide)) != 0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's one between a game cell and the one on that side of it, whichever of them it was put on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::HasGate(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(x, y, eSide);
+	return HasOwnGate(x, y, eSide) || HasOwnGate(sBeside.x, sBeside.y, GetOppositeSide(eSide));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one's gone through from there or to there, so that nothing's to stand on it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::IsByGate(int32 x, int32 y)
+{
+	int32	iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if (HasGate(x, y, (ECitySide)iSide))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

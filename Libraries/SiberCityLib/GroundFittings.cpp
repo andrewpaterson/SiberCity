@@ -22,6 +22,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "TableRows.h"
 #include "GroundFittings.h"
+#include "FineKind.h"
+#include "FireEscapes.h"
+#include "FootPaths.h"
+#include "IndoorWays.h"
 
 
 #define BRIDGE_SAVES	4		//Game cells that one over a pond has to spare whoever goes over it and not round.
@@ -37,6 +41,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LINE_REACH			5		//How many game cells from a line banks are concrete.
 #define TREE_KINDS			11
 #define DEALER_PRICES		3		//Game cells from one price to the next in a car dealer's yard.
+#define YARD_ACROSS			224		//Fine cells each way that a way out of a yard is looked for in, as many as CFireEscapes looks in.
+#define YARD_KNOWN			0x80	//In mauiBarriers, with a bit for each ECitySide that has one: they've been found,
+#define YARD_REACHED		0x40	//and the way out that's being looked for has come to the game cell.
+#define GATE_IN				2		//Fine cells from a game cell's edge that the ground's height is taken at for a gate, clear of what's along the edge.
 
 
 //Each kind's first picture, at its best.  Those that there are two of are as likely again.
@@ -91,6 +99,7 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 	mpcGrid = pcGrid;
 	mpcTrees = pcTrees;
 	masBanks.Init();
+	mauiBarriers.Init();
 	mcPlacer.Init(pcGrid);
 }
 
@@ -102,6 +111,7 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 void CGroundFittings::Kill(void)
 {
 	mcPlacer.Kill();
+	mauiBarriers.Kill();
 	masBanks.Kill();
 	mpcTrees = NULL;
 	mpcGrid = NULL;
@@ -585,6 +595,404 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A way out of each yard that a fire escape comes down in and that's shut in all round: whoever has come down has to be able to go on to the
+// street.  Once every building has what hangs on it and the yards have what stands in them, and before anything's put along the edges of the lots.
+// How many gates were put, and how many of them got steps of their own.
+//
+//////////////////////////////////////////////////////////////////////////
+size CGroundFittings::PutGates(size* puiSteps)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	ECitySide	eWall;
+	int32		x;
+	int32		y;
+
+	muiGates = 0;
+	muiGateSteps = 0;
+	mauiBarriers.ReInit();
+	mauiBarriers.AddNum((size)mpcLayout->GetWidth() * mpcLayout->GetDepth());
+	mauiBarriers.Zero();
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (psProp->uiProp == PR_FireEscapeFoot)
+				{
+					eWall = (ECitySide)GetPropTurn(psProp);
+					PutGateFor(GetFlightFoot(GetBeside(x, y, eWall), GetOppositeSide(eWall)));
+				}
+			}
+		}
+	}
+	mauiBarriers.ReInit();
+	*puiSteps = muiGateSteps;
+	return muiGates;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From the fine cell that a flight comes down to, over the yard and whatever other it's open to, as CFireEscapes looks for the way out.  If none of
+// that gets to where anybody walks, the first game cell come to that has only a fence or the like between it and such ground gets a gate there,
+// if nothing stands in it or beyond it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutGateFor(SInt32Vec2 sFoot)
+{
+	CArrayTemplate<SInt32Vec2>	asQueue;
+	CArrayTemplate<SInt32Vec2>	asCells;	//The game cells come to, in the order that they were.
+	CArrayTemplate<uint8>		auiReached;
+	SInt32Vec2					sCorner;
+	SInt32Vec2					sAt;
+	SInt32Vec2					sNext;
+	SInt32Vec2					sCell;
+	size						ui;
+	int32						iSide;
+	int32						iIndex;
+	bool						bOut;
+
+	sCorner.Init(sFoot.x - YARD_ACROSS / 2, sFoot.y - YARD_ACROSS / 2);
+	auiReached.Init();
+	auiReached.AddNum(YARD_ACROSS * YARD_ACROSS);
+	auiReached.Zero();
+	asQueue.Init();
+	asQueue.Add(&sFoot);
+	*auiReached.Get((YARD_ACROSS / 2) * YARD_ACROSS + YARD_ACROSS / 2) = 1;
+	asCells.Init();
+	bOut = false;
+	for (ui = 0; (ui < asQueue.NumElements()) && !bOut; ui++)
+	{
+		sAt = *asQueue.Get(ui);
+		sCell.Init(sAt.x >> PATTERN_SHIFT, sAt.y >> PATTERN_SHIFT);
+		bOut = IsForAnybody(sCell.x, sCell.y);
+		if ((*mauiBarriers.Get((size)sCell.y * mpcLayout->GetWidth() + sCell.x) & YARD_REACHED) == 0)
+		{
+			*mauiBarriers.Get((size)sCell.y * mpcLayout->GetWidth() + sCell.x) |= YARD_REACHED;
+			asCells.Add(&sCell);
+			bOut = bOut || IsGateNear(sCell);
+		}
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sNext = GetSideStep((ECitySide)iSide);
+			sNext.Init(sAt.x + sNext.x, sAt.y + sNext.y);
+			iIndex = ((sNext.x < sCorner.x) || (sNext.y < sCorner.y) || (sNext.x >= sCorner.x + YARD_ACROSS) || (sNext.y >= sCorner.y + YARD_ACROSS)) ? -1 : ((sNext.y - sCorner.y) * YARD_ACROSS + sNext.x - sCorner.x);
+			if ((iIndex >= 0) && (*auiReached.Get(iIndex) == 0) && CanStepInYard(sAt, sNext, (ECitySide)iSide))
+			{
+				*auiReached.Get(iIndex) = 1;
+				asQueue.Add(&sNext);
+			}
+		}
+	}
+	for (ui = 0; (ui < asCells.NumElements()) && !bOut; ui++)
+	{
+		sCell = *asCells.Get(ui);
+		for (iSide = 0; (iSide < CS_Max) && !bOut; iSide++)
+		{
+			bOut = PutGate(sCell, (ECitySide)iSide);
+		}
+	}
+	for (ui = 0; ui < asCells.NumElements(); ui++)
+	{
+		sCell = *asCells.Get(ui);
+		*mauiBarriers.Get((size)sCell.y * mpcLayout->GetWidth() + sCell.x) &= (uint8)~YARD_REACHED;
+	}
+	asCells.Kill();
+	asQueue.Kill();
+	auiReached.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a game cell of a yard has a gate already, or the next one of the same lot on any side has: one with steps is filled by them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::IsGateNear(SInt32Vec2 sCell)
+{
+	SInt32Vec2	sBeside;
+	int32		iSide;
+
+	if (mpcBuildings->IsByGate(sCell.x, sCell.y))
+	{
+		return true;
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+		if (mpcLayout->IsInside(sBeside.x, sBeside.y) && (mpcLayout->GetLotAt(sBeside.x, sBeside.y) == mpcLayout->GetLotAt(sCell.x, sCell.y)) && mpcBuildings->IsByGate(sBeside.x, sBeside.y))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody in a yard can go from a fine cell to the next one on that side of it: there's room for them, it isn't a building, a road, water or a
+// drop, and nothing is or will be along the edge between.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::CanStepInYard(SInt32Vec2 sFrom, SInt32Vec2 sTo, ECitySide eSide)
+{
+	static const int32	aaiPlaces[][2] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+	SInt32Vec2			sWas;
+	SInt32Vec2			sCell;
+	size				ui;
+	int32				iFeet;
+
+	sWas.Init(sFrom.x >> PATTERN_SHIFT, sFrom.y >> PATTERN_SHIFT);
+	sCell.Init(sTo.x >> PATTERN_SHIFT, sTo.y >> PATTERN_SHIFT);
+	if ((sCell.x != sWas.x) || (sCell.y != sWas.y))
+	{
+		if (!mpcLayout->IsInside(sCell.x, sCell.y) || mpcPlan->IsBuilt(sCell.x, sCell.y, 0) || (mpcLayout->GetGround(sCell.x, sCell.y) <= CG_Street) || IsWater(sCell.x, sCell.y))
+		{
+			return false;
+		}
+		if (HasBarrierBetween(sWas, eSide))
+		{
+			return false;
+		}
+	}
+	iFeet = GetFeetHeight(sTo);
+	if (abs(iFeet - GetFeetHeight(sFrom)) > WALK_STEP_HEIGHT)
+	{
+		return false;
+	}
+	for (ui = 0; ui < NUM_ROWS(aaiPlaces); ui++)
+	{
+		if (mpcGrid->HasSolid(sTo.x + aaiPlaces[ui][0], sTo.y + aaiPlaces[ui][1], iFeet + 1, PERSON_HEIGHT - 1))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How high somebody's feet are at a fine cell of the ground, in fine cells, as CFootRoom will find it, but for the slope within a cell.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CGroundFittings::GetFeetHeight(SInt32Vec2 sFine)
+{
+	int32	iFeet;
+
+	iFeet = mpcGrid->GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) + 1;
+	return iFeet + (IsFineKindSolid(mpcGrid->GetKind(sFine.x, sFine.y, iFeet)) ? 1 : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a game cell is flat and nothing stands on it: what's hung on a wall beside it isn't in anybody's way, but for a fire escape.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::IsClearGround(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	if (!mpcLayout->IsInside(x, y) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT))
+	{
+		return false;
+	}
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (!IsHung(psProp->uiProp) || ((psProp->uiProp >= PR_FireEscape) && (psProp->uiProp <= PR_DropLadder)))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One on that side of a yard's game cell, out to where anybody walks, if there can be.  Where feet are as high on both sides, or a step off it,
+// only a fence or what's to be along the edge is between and nothing stands in either cell.  Where they're higher on one side, steps go up from the
+// lower, and there has to be ground at their foot that's come to from the yard, or that's anybody's and clear.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::PutGate(SInt32Vec2 sCell, ECitySide eSide)
+{
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sLow;
+	SInt32Vec2	sFoot;
+	ECitySide	eUp;
+	int32		iHigh;
+	int32		iDrop;
+
+	sBeside = GetBeside(sCell.x, sCell.y, eSide);
+	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || !IsForAnybody(sBeside.x, sBeside.y) || mpcBuildings->IsByGate(sCell.x, sCell.y))
+	{
+		return false;
+	}
+	iHigh = Greater(GetFeetHeight(GetBesideWall(sCell, eSide, -GATE_IN)), GetFeetHeight(GetBesideWall(sCell, eSide, GATE_IN + 1)));
+	iDrop = GetFeetHeight(GetBesideWall(sCell, eSide, -GATE_IN)) - GetFeetHeight(GetBesideWall(sCell, eSide, GATE_IN + 1));
+	if (abs(iDrop) <= WALK_STEP_HEIGHT)
+	{
+		if (!IsClearGround(sCell.x, sCell.y) || !IsClearGround(sBeside.x, sBeside.y) || !HasBarrierBetween(sCell, eSide))
+		{
+			return false;
+		}
+	}
+	else
+	{
+		sLow = (iDrop > 0) ? sBeside : sCell;
+		eUp = (iDrop > 0) ? GetOppositeSide(eSide) : eSide;
+		sFoot = GetBeside(sLow.x, sLow.y, GetOppositeSide(eUp));
+		if (!IsClearGround((iDrop > 0) ? sCell.x : sBeside.x, (iDrop > 0) ? sCell.y : sBeside.y) || !mpcLayout->IsInside(sFoot.x, sFoot.y) ||
+			(mpcGrid->GetSlope(sFoot.x, sFoot.y) != SLOPE_FLAT) || (mpcGrid->GetGroundHeight(sFoot.x, sFoot.y) != mpcGrid->GetGroundHeight(sLow.x, sLow.y)))
+		{
+			return false;
+		}
+		if ((iDrop > 0) ? (!IsForAnybody(sFoot.x, sFoot.y) || !IsClearGround(sFoot.x, sFoot.y)) : ((*mauiBarriers.Get(mpcLayout->GetCellIndex(sFoot.x, sFoot.y)) & YARD_REACHED) == 0))
+		{
+			return false;
+		}
+		if (!PutStepsUp(sLow, eUp, iHigh - mpcGrid->GetGroundHeight(sLow.x, sLow.y) - PROP_FOOT))
+		{
+			return false;
+		}
+	}
+	mpcBuildings->PutGate(sCell.x, sCell.y, eSide);
+	muiGates++;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Steps in a game cell up to the higher ground on that side of it, which is iUp fine cells over where they stand.  A bank that's there gets them, if
+// it's a straight one up that side: its cells are the same with them, so it's changed where it is.  One whose steps would be seen from behind is left as
+// it is, as PutBank leaves it, and is gone up all the same.  If nothing stands there, steps as a door has are put.  False if there can't be any, or
+// they'd stop more than a step off the top.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::PutStepsUp(SInt32Vec2 sCell, ECitySide eUp, int32 iUp)
+{
+	static const uint16	auiSteps[] = {PR_StepsTwo, PR_StepsFour, PR_StepsSix, PR_StepsEight};
+	static_assert(NUM_ROWS(auiSteps) == DOOR_HIGHEST / DOOR_STEP_HEIGHT, "Steps for each height that a gate may have them.");
+	SCityProp*			psProp;
+	SCityProp*			psBank;
+	size				uiProps;
+	int32				iBank;
+	int32				iRise;
+
+	psBank = NULL;
+	for (uiProps = mpcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		psBank = IsBank(psProp->uiProp) ? psProp : psBank;
+	}
+	if (psBank == NULL)
+	{
+		if (!IsClearGround(sCell.x, sCell.y) || (iUp < DOOR_STEP_HEIGHT) || (iUp > DOOR_HIGHEST) ||
+			!mcPlacer.Put(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, auiSteps[iUp / DOOR_STEP_HEIGHT - 1], (uint8)eUp))
+		{
+			return false;
+		}
+		muiGateSteps++;
+		return true;
+	}
+	if ((mpcGrid->GetProps(sCell.x, sCell.y, &psProp) != 1) || (GetPropTurn(psBank) != eUp))
+	{
+		return false;
+	}
+	iBank = psBank->uiProp - PR_BankGrass2;
+	iRise = IsStepBank(psBank->uiProp) ? ((psBank->uiProp - PR_BankSteps2) / BANK_WAYS) : (iBank % BANK_HEIGHTS);
+	if ((!IsStepBank(psBank->uiProp) && ((iBank / BANK_HEIGHTS) % BANK_SHAPES != 0)) || (abs(iUp - (iRise + BANK_LOWEST)) > WALK_STEP_HEIGHT))
+	{
+		return false;
+	}
+	if (!IsStepBank(psBank->uiProp) && !IsSeenSide(eUp))
+	{
+		psBank->uiProp = (uint16)(((iBank / (BANK_SHAPES * BANK_HEIGHTS) <= BF_Dry) ? PR_BankSteps2 : PR_BankStepsConcrete2) + iRise * BANK_WAYS);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pavement, an alley, or the ground of a park or of a yard that buildings share.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::IsForAnybody(int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+
+	psLot = mpcLayout->GetLotAt(x, y);
+	if (psLot == NULL)
+	{
+		return (mpcLayout->GetGround(x, y) == CG_Pavement) || (mpcLayout->GetGround(x, y) == CG_Alley);
+	}
+	return mpcOpen->IsOpen(x, y) && ((psLot->eUse == LU_Yard) || (psLot->eUse == LU_Park)) && !IsWater(x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::IsWater(int32 x, int32 y) { return (mpcLayout->GetLotAt(x, y) != NULL) && mpcOpen->IsOpen(x, y) && (mpcOpen->GetCell(x, y)->uiYard == YK_Water); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a fence, or there will be something, along the edge between a game cell and the one on that side of it, and no gate in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasBarrierBetween(SInt32Vec2 sCell, ECitySide eSide)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(sCell.x, sCell.y, eSide);
+	return !mpcBuildings->HasGate(sCell.x, sCell.y, eSide) && (HasBarrier(sCell.x, sCell.y, eSide) || HasBarrier(sBeside.x, sBeside.y, GetOppositeSide(eSide)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a lot's open ground has a fence along that side, or is to have something else along it: of the sides of a game cell with nothing on it,
+// the first that PutEdges comes to.  Each game cell's are found once.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasBarrier(int32 x, int32 y, ECitySide eSide)
+{
+	SBuildingFeatures	sFeatures;
+	uint8*				puiBarriers;
+	int32				iSide;
+	bool				bEdge;
+
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetLotAt(x, y) == NULL) || !mpcOpen->IsOpen(x, y))
+	{
+		return false;
+	}
+	puiBarriers = mauiBarriers.Get((size)y * mpcLayout->GetWidth() + x);
+	if ((*puiBarriers & YARD_KNOWN) == 0)
+	{
+		mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
+		*puiBarriers |= (uint8)(YARD_KNOWN | (sFeatures.uiWalls & ((1 << CS_Max) - 1)));
+		bEdge = false;
+		for (iSide = 0; (iSide < CS_Max) && !bEdge; iSide++)
+		{
+			bEdge = GetEdgeAt(x, y, (ECitySide)iSide) != PR_Max;
+			*puiBarriers |= (uint8)(bEdge ? (1 << iSide) : 0);
+		}
+	}
+	return (*puiBarriers & (1 << eSide)) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutEdges(void)
@@ -631,6 +1039,10 @@ void CGroundFittings::PutDropRail(int32 x, int32 y, ECitySide eSide)
 		return;
 	}
 	if ((mpcLayout->GetGround(x, y) != CG_Pavement) && ((mpcLayout->GetGround(x, y) != CG_Lot) || IsLineUse(mpcLayout->GetLotAt(x, y)->eUse) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y)))
+	{
+		return;
+	}
+	if (mpcBuildings->HasGate(x, y, eSide))
 	{
 		return;
 	}
@@ -731,11 +1143,25 @@ bool CGroundFittings::PutFootBridge(size uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along a lot's own edge, but for where a path or a way in goes through it.
-// At the top of a drop there's a rail even in a yard, and where a hedge would have paving to grow out of.
+// Along a lot's own edge, but for where a path, a way in or a gate goes through it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
+{
+	if (!mpcBuildings->HasGate(x, y, eSide))
+	{
+		Put(x, y, GetEdgeAt(x, y, eSide), (uint8)eSide);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What goes along that side of a cell of open ground, or PR_Max for nothing.
+// At the top of a drop there's a rail even in a yard, and where a hedge would have paving to grow out of.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CGroundFittings::GetEdgeAt(int32 x, int32 y, ECitySide eSide)
 {
 	SBuildingFeatures	sFeatures;
 	SLayoutLot*			psLot;
@@ -750,12 +1176,12 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 	sStep = GetSideStep(eSide);
 	if (!mpcLayout->IsInside(x + sStep.x, y + sStep.y) || (mpcPlan->GetStoreys(x + sStep.x, y + sStep.y) > 0) || (mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot == uiLot))
 	{
-		return;
+		return PR_Max;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
 	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y) || mpcGrid->HasProps(x, y))
 	{
-		return;
+		return PR_Max;
 	}
 
 	//Beside a road that a car park's cars come in by there's nothing.
@@ -768,17 +1194,17 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 	}
 	else if (!bDrop && ((eEdge == OE_None) || (sFeatures.uiYard == YK_Path) || ((psLot->eUse == LU_CarPark) && (eSide == psLot->eFront)) || ((uiNext != CITY_NONE) && (uiNext < uiLot) && (mpcOpen->GetEdge(uiNext) != OE_None))))
 	{
-		return;
+		return PR_Max;
 	}
 	if ((eEdge == OE_Hedge) && IsHardGround(mpcGrid->GetGroundKind(x, y)))
 	{
 		if (!bDrop)
 		{
-			return;
+			return PR_Max;
 		}
 		eEdge = OE_Railing;
 	}
-	Put(x, y, GetEdgeProp(eEdge, x, y), (uint8)eSide);
+	return GetEdgeProp(eEdge, x, y);
 }
 
 
@@ -819,7 +1245,7 @@ void CGroundFittings::PutLying(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (IsBare(x, y) && (mpcPlan->GetStoreys(x, y) == 0))
+			if (IsBare(x, y) && (mpcPlan->GetStoreys(x, y) == 0) && !IsGateNear(SInt32Vec2(x, y)))
 			{
 				PutLyingThing(x, y);
 			}

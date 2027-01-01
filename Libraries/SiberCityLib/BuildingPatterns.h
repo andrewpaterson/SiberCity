@@ -266,7 +266,7 @@ struct SBuildingFeatures
 	uint8	uiUpper;		//The upper of a storey's two levels.
 	uint8	uiWalls;		//The sides with an outside wall, or a roof's parapet, or a yard's fence.
 	uint8	uiBlank;		//Those of them another building is against.  A yard's: those that a line's painted along.  A saw-toothed roof's: its teeth's ends.
-	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
+	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.  A yard's is WO_Door if the fence on uiSide has a gate.
 	uint8	uiSide;
 	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one, and LIFT_GOODS for such a lift.
 	uint8	uiThing;		//ERoofThing, EIndoorThing, EYardThing or EStairKind by the part.
@@ -282,6 +282,7 @@ struct SBuildingFeatures
 
 #define BUILDING_WAY_SHIFT	4
 #define BUILDING_CORNER		0x40	//With no inside wall of its own, but those of the game cells to its north and west meet at its corner.
+#define GATE_LEAF			5	//Fine cells that the leaf of a gate in a yard's fence is long.
 #define ROOF_TERRACE		1	//With a fence round it.
 #define LIFT_GOODS			1	//With wide doors in a yellow frame.
 #define SHACK_ROOF_LOW		2	//Fine cells from a shack's ceiling to over the lowest of its roof,

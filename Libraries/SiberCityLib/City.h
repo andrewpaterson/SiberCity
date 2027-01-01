@@ -34,6 +34,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SCityMade
 {
 	size	uiDoorsCutOff;			//Those the ground outside is too high or too low for.
+	size	uiYardGates;			//Those put in yards that a fire escape comes down in, to let whoever has out,
+	size	uiGateSteps;			//and how many of them got steps such as a door has.
 	size	uiFurnishings;			//What stands in its rooms.
 	size	uiCrossingsBlocked;		//Parts of walkways and bridges that something was in the way of.
 	size	uiServiceVehicles;		//The city's own, parked where they belong.

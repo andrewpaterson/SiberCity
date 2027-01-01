@@ -120,6 +120,72 @@ static void TestEscapeShapes(STestCity* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A yard that one comes down in and that's shut in all round has a gate put in its fence, with steps where the ground outside is higher or lower, so
+// that more than two of three that have a flight can be gone down: fewer could without the gates.  Some go out by the steps of a gate or by a bank.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestEscapeGates(STestCity* psCity)
+{
+	CArrayTemplate<SInt32Vec3>	asWay;
+	CCityGrid*					pcGrid;
+	SCityProp*					psProp;
+	size						uiProps;
+	size						uiEscape;
+	size						ui;
+	int32						iFlights;
+	int32						iStorey;
+	int32						iBySteps;
+	int32						x;
+	int32						y;
+	bool						bSteps;
+
+	pcGrid = psCity->cCity.GetGrid();
+	iFlights = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				iFlights += (psProp->uiProp == PR_FireEscapeFoot) ? 1 : 0;
+			}
+		}
+	}
+
+	asWay.Init();
+	iBySteps = 0;
+	for (uiEscape = 0; uiEscape < psCity->cRoutes.GetEscapes()->NumEscapes(); uiEscape++)
+	{
+		for (iStorey = 1; (iStorey < 32) && ((psCity->cRoutes.GetEscapes()->Get(uiEscape)->uiDoors & (1u << iStorey)) == 0); iStorey++)
+		{
+		}
+		if (iStorey == 32)
+		{
+			continue;
+		}
+		psCity->cRoutes.GetEscapes()->GetWayDown(&asWay, uiEscape, iStorey);
+		bSteps = false;
+		for (ui = 0; ui < asWay.NumElements(); ui++)
+		{
+			for (uiProps = pcGrid->GetProps(asWay.Get(ui)->x / (WALK_UNITS * PATTERN_SIZE), asWay.Get(ui)->y / (WALK_UNITS * PATTERN_SIZE), &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				bSteps = bSteps || IsSteps(psProp->uiProp) || IsBank(psProp->uiProp);
+			}
+		}
+		iBySteps += bSteps ? 1 : 0;
+	}
+	asWay.Kill();
+	gcLogger.Info2(IntToString((int32)psCity->cCity.GetMade()->uiYardGates), " yards got a gate, ", IntToString((int32)psCity->cCity.GetMade()->uiGateSteps), " of them with steps of its own; ",
+		IntToString((int32)psCity->cRoutes.GetEscapes()->NumEscapes()), " of ", IntToString(iFlights), " flights can be gone down, ", IntToString(iBySteps), " by steps or a bank", NULL);
+	AssertTrue(psCity->cCity.GetMade()->uiYardGates > 3);
+	AssertTrue(psCity->cCity.GetMade()->uiGateSteps <= psCity->cCity.GetMade()->uiYardGates);
+	AssertTrue((int32)psCity->cRoutes.GetEscapes()->NumEscapes() * 3 > iFlights * 2);
+	AssertTrue(iBySteps > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The line down one is over the steps and the gratings all the way, and through none of them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -467,6 +533,7 @@ void TestFireEscapes(void)
 
 	InitTestCity(&sCity, 1, ESCAPE_CITY, ESCAPE_CITY);
 	TestEscapeShapes(&sCity);
+	TestEscapeGates(&sCity);
 	TestEscapeLines(&sCity);
 	TestEscapeWalks(&sCity);
 	TestEscapeCompany(&sCity);

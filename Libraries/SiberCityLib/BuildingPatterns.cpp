@@ -830,6 +830,21 @@ static void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A gate in a yard's fence, which stands open: its leaf is swung back into the yard from the post that the fence's own pole is, and people go through
+// between that and the other post.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFenceGate(SFinePattern* psPattern, ECitySide eSide)
+{
+	FillSide(psPattern, eSide, 0, 1, 0, 1, 2, 8, FK_Pole);
+	FillSide(psPattern, eSide, 0, 1, 1, GATE_LEAF + 1, 2, 7, FK_ChainLinkFence);
+	FillSide(psPattern, eSide, 0, 1, GATE_LEAF, GATE_LEAF + 1, 2, 7, FK_Pole);
+	FillSide(psPattern, eSide, PATTERN_SIZE - 1, PATTERN_SIZE, 0, 1, 2, 8, FK_Pole);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's under it is seen where the ground drops beside it: concrete if it's hard, down to the wall that holds it up, or else earth.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -858,7 +873,11 @@ static void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		{
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 1, 2, 1, 2, FK_PaintedRoadLine);
 		}
-		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
+		if (((psFeatures->uiWalls & (1 << iSide)) != 0) && (psFeatures->uiOpening == WO_Door) && (psFeatures->uiSide == iSide))
+		{
+			MakeFenceGate(psPattern, (ECitySide)iSide);
+		}
+		else if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 2, 8, FK_ChainLinkFence);
 			FillSide(psPattern, (ECitySide)iSide, 0, 1, 0, 1, 2, 8, FK_Pole);

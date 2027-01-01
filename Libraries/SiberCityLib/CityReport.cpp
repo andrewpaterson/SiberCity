@@ -228,6 +228,7 @@ void ReportHills(CCity* pcCity, CChars* pszDest)
 	pszDest->Append(", the highest at ")->Append(sHills.sHighest.x)->Append(", ")->Append(sHills.sHighest.y);
 	pszDest->Append("\n")->Append((uint64)sHills.uiDoorsCutOff)->Append(" of ")->Append((uint64)sHills.uiDoors)->Append(" doors and ");
 	pszDest->Append((uint64)sHills.uiYardsCutOff)->Append(" of ")->Append((uint64)sHills.uiYards)->Append(" yards can't be walked to; ");
-	pszDest->Append((uint64)sHills.uiSteps)->Append(" doors have steps up to them and ")->Append((uint64)pcCity->GetMade()->uiDoorsCutOff)->Append(" need some and have none\n");
+	pszDest->Append((uint64)(sHills.uiSteps - pcCity->GetMade()->uiGateSteps))->Append(" doors have steps up to them and ")->Append((uint64)pcCity->GetMade()->uiDoorsCutOff)->Append(" need some and have none\n");
+	pszDest->Append((uint64)pcCity->GetMade()->uiYardGates)->Append(" yards that a fire escape comes down in have a gate put in to let out of them\n");
 }
 

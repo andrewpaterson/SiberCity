@@ -176,6 +176,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cGroups.FitRoofs();
 	cGroups.FitGrounds();
 	cGroups.Kill();
+	psMade->uiYardGates = cGroundFittings.PutGates(&psMade->uiGateSteps);
 	cGroundFittings.PutEdges();
 	asBays.Init();
 	cStreetFittings.FitAll(&cOpen, &asBays);
