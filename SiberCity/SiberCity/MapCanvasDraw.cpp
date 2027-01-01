@@ -41,6 +41,7 @@ void CMapCanvasDraw::Init(ARGB32 sBackground)
 	msReach.Init(0, 0);
 	msScroll.Init(0, 0);
 	mbHeld = false;
+	mbPulled = false;
 	mbNew = true;
 
 	PostInit();
@@ -59,6 +60,7 @@ void CMapCanvasDraw::Class(void)
 	U_Data(SInt32Vec2, msReach);
 	U_Data(SInt32Vec2, msScroll);
 	U_Bool(mbHeld);
+	U_Bool(mbPulled);
 	U_Bool(mbNew);
 }
 
@@ -166,6 +168,10 @@ bool CMapCanvasDraw::Scroll(Ptr<CCanvas> pCanvas)
 	{
 		sScroll.Init(GetMapScroll(msMark.x, sMap.x, sSpace.x), GetMapScroll(msMark.y, sMap.y, sSpace.y));
 	}
+	else if (mbPulled)
+	{
+		sScroll.Init(PullMapScroll(msScroll.x, sMap.x, sSpace.x), PullMapScroll(msScroll.y, sMap.y, sSpace.y));	//The canvas may be another size.
+	}
 	else if (mbHeld)
 	{
 		sScroll.Init(KeepMapScroll(msScroll.x, msMark.x, sMap.x, sSpace.x), KeepMapScroll(msScroll.y, msMark.y, sMap.y, sSpace.y));
@@ -200,11 +206,12 @@ void CMapCanvasDraw::InvalidateMark(Ptr<CCanvas> pCanvas)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// pCanvas is the one it's drawn in.
+// pCanvas is the one it's drawn in.  Somebody who's followed takes the mark along (not bByHand), and a map that's been pulled stays as it is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 sReach)
+void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 sReach, bool bByHand)
 {
+	mbPulled = mbPulled && (!bByHand || ((sMark.x == msMark.x) && (sMark.y == msMark.y)));
 	if ((sMark.x != msMark.x) || (sMark.y != msMark.y) || (sReach.x != msReach.x) || (sReach.y != msReach.y))
 	{
 		InvalidateMark(pCanvas);
@@ -224,10 +231,32 @@ void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapCanvasDraw::SetHeld(bool bHeld) { mbHeld = bHeld; }
+void CMapCanvasDraw::SetHeld(bool bHeld)
+{
+	mbHeld = bHeld;
+	mbPulled = mbPulled && !bHeld;
+}
 void CMapCanvasDraw::Forget(void)
 {
 	msMark.Init(-1, -1);
 	mbNew = true;
+	mbPulled = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has a cell of the map at the canvas's upper left, or as near to it as the map's edges let it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapCanvasDraw::Pull(Ptr<CCanvas> pCanvas, SInt32Vec2 sScroll)
+{
+	mbPulled = true;
+	if ((sScroll.x != msScroll.x) || (sScroll.y != msScroll.y))
+	{
+		msScroll = sScroll;
+		Scroll(pCanvas);
+		pCanvas->Invalidate();
+	}
 }
 

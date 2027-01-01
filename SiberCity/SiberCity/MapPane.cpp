@@ -44,6 +44,7 @@ void CMapPane::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, CCityView* p
 	mpcLayers = NULL;
 	msPressed.Init(0, 0);
 	msDown.Init(0, 0);
+	msPulled.Init(0, 0);
 	mbDragged = false;
 	meColours = eColours;
 	mbDrawn = false;
@@ -75,6 +76,7 @@ void CMapPane::Class(void)
 	U_Pointer(mpcCity);
 	U_Pointer(mpcLayers);
 	U_Data(SInt32Vec2, msPressed);
+	U_Data(SInt32Vec2, msPulled);
 	U_Data(SInt32Vec2, msDown);
 	U_Bool(mbDragged);
 	U_Enum(meColours);
@@ -98,6 +100,9 @@ void CMapPane::AddMap(Ptr<CWindowTheme> pTheme)
 	mpMap->AddInputAction(CIC_ContDragSelect, this, &CMapPane::MapDragged);
 	mpMap->AddInputAction(CIC_ExecuteComponent, this, &CMapPane::LetGo);
 	mpMap->AddInputAction(CIC_StopDragSelect, this, &CMapPane::DragStopped);
+	mpMap->AddInputAction(CIC_StartDragScroll, this, &CMapPane::MapGrabbed);
+	mpMap->AddInputAction(CIC_ContDragScroll, this, &CMapPane::MapPulled);
+	mpMap->AddInputAction(CIC_StopDragScroll, this, &CMapPane::MapReleased);
 	mpMap->AddInputAction(IAF_Wheel, NULL, this, &CMapPane::WheelTurned);
 	AddComponent(mpMap, 0, 0, 1, 1, 1, 1);
 }
@@ -216,7 +221,7 @@ void CMapPane::ShowView(SInt32Vec2 sArea)
 	}
 	if (mbDrawn)
 	{
-		mpMapDraw->SetMark(mpMap, mpcView->GetMiddle(), GetAreaReach(sArea));
+		mpMapDraw->SetMark(mpMap, mpcView->GetMiddle(), GetAreaReach(sArea), !mpcChoice->IsFollowing());
 	}
 }
 
@@ -259,6 +264,21 @@ void CMapPane::MapDragged(int x, int y)
 //
 //////////////////////////////////////////////////////////////////////////
 void CMapPane::GoTo(int32 x, int32 y) { mpcView->MoveTo(SInt32Vec2(msPressed.x + x, msPressed.y + y), SInt32Vec2(0, 0)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The middle button's gone down.  What's under the pointer stays under it, so more of the map's seen with the view where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapPane::MapGrabbed(int x, int y)
+{
+	msPulled = mpMapDraw->GetScroll();
+	msPulled.Init(msPulled.x + x, msPulled.y + y);
+	mpMap->SetCursor(NC_Move);
+}
+void CMapPane::MapPulled(int x, int y) { mpMapDraw->Pull(mpMap, SInt32Vec2(msPulled.x - x, msPulled.y - y)); }
+void CMapPane::MapReleased(int x, int y) { mpMap->SetCursor(NC_Arrow); }
 
 
 //////////////////////////////////////////////////////////////////////////

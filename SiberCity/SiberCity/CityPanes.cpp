@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 	"Click on someone: what they're doing and why.\n" \
 	"Drag the map, or the street with the middle\n" \
 	"button, or cursor keys: move.\n" \
+	"Middle button on the map: see more of it.\n" \
 	"Wheel, gauge, or Page Up, Page Down: storeys.\n" \
 	"F: follow who's under the pointer.\n" \
 	"G: go to something that's going on.\n" \

@@ -116,6 +116,21 @@ void TestViewFitStayScroll(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Pulled by hand it goes anywhere on the map, whatever's marked, and one with room to spare stays in the middle.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestViewFitPullScroll(void)
+{
+	AssertInt(192, PullMapScroll(192, 576, 192));
+	AssertInt(0, PullMapScroll(-30, 576, 192));
+	AssertInt(384, PullMapScroll(500, 576, 192));
+	AssertInt(0, PullMapScroll(40, 576, 576));
+	AssertInt(-12, PullMapScroll(40, 576, 600));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A game cell's picture is 80 pixels wide and its ground 40 high.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -140,6 +155,7 @@ void TestViewFit(void)
 	TestViewFitScroll();
 	TestViewFitKeepScroll();
 	TestViewFitStayScroll();
+	TestViewFitPullScroll();
 	TestViewFitReach();
 
 	TestStatistics();

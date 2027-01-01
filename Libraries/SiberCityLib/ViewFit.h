@@ -42,6 +42,9 @@ int32	KeepMapScroll(int32 iScroll, int32 iMark, int32 iMap, int32 iShown);
 //at a time.
 int32	StayMapScroll(int32 iScroll, int32 iMark, int32 iMap, int32 iShown);
 
+//Where it's pulled to by hand, which is no further than an edge of the map.
+int32	PullMapScroll(int32 iScroll, int32 iMap, int32 iShown);
+
 //How far an area reaches on the map from its middle: x along the city's diagonal that goes across the screen, and y along the
 //one that goes down it, in steps of a game cell along both its sides.
 SInt32Vec2	GetAreaReach(SInt32Vec2 sArea);
