@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/OwnedVehicles.h"
+#include "SiberCityLib/TrafficLights.h"
 #include "SiberCityLib/VehicleColours.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -104,14 +105,37 @@ static int32 CountOffLane(CCityTraffic* pcTraffic)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's been let into a junction, or is in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLetIn(SCityVehicle* psVehicle) { return (psVehicle->uiLane != CITY_NONE) && (psVehicle->bLetIn || psVehicle->bCrossing); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the lights before it, or that it has just gone by, are red.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAtRed(CCityTraffic* pcTraffic, SCityVehicle* psVehicle)
+{
+	STrafficLane*	psLane;
+
+	psLane = pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane);
+	return (psLane->uiTo != CITY_NONE) && (pcTraffic->GetLights()->Get(pcTraffic->GetNetwork()->GetJunction(psLane->uiTo), (ECitySide)psLane->uiSide) == TL_Red);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // So many trips a few at a time between the same places, with their lights on or not.  Returns how many ticks they take in all.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32* piMadeWay)
+static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32* piMadeWay, int32* piOnRed)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CArrayTemplate<int32>	aiBegan;		//By vehicle: when it set off, or -1.
 	CArrayTemplate<uint8>	auiTaken;		//By place.
+	CArrayTemplate<uint8>	auiLetIn;		//By vehicle.
 	CCityTraffic*			pcTraffic;
 	SCityVehicle*			psVehicle;
 	COwnedVehicles*			pcOwned;
@@ -134,6 +158,7 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 	uiPlaces = pcCity->GetGrid()->GetParking()->NumElements();
 	InitFilled(&aiBegan, pcTraffic->NumVehicles(), (int32)-1);
 	InitFilled(&auiTaken, uiPlaces, (uint8)0);
+	InitFilled(&auiLetIn, pcTraffic->NumVehicles(), (uint8)0);
 	for (ui = 0; ui < pcOwned->NumVehicles(); ui++)
 	{
 		*auiTaken.Get(pcOwned->Get(ui)->uiPlace) = 1;
@@ -169,6 +194,8 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 			//A bus goes to the side for its stop too, and an ambulance to stand in the road, for nobody.
 			psVehicle = pcTraffic->GetVehicle(ui);
 			*piMadeWay += (psVehicle->bMakesWay && (psVehicle->uiLane != CITY_NONE) && !pcTraffic->IsUrgent(psVehicle) && !pcTraffic->GetTrips()->IsStanding(psVehicle) && (pcTraffic->GetUrgent()->FindWayMade(psVehicle) > 0)) ? 1 : 0;
+			*piOnRed += ((*aiBegan.Get(ui) >= 0) && (*auiLetIn.Get(ui) == 0) && IsLetIn(psVehicle) && IsAtRed(pcTraffic, psVehicle)) ? 1 : 0;
+			*auiLetIn.Get(ui) = IsLetIn(psVehicle) ? 1 : 0;
 			if ((*aiBegan.Get(ui) >= 0) && pcTraffic->GetTrips()->IsThere((uint16)ui))
 			{
 				iThere++;
@@ -182,6 +209,7 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 	}
 	AssertInt(TEST_CALLS_TRIPS, iThere);
 	AssertInt(0, iOffLane);
+	auiLetIn.Kill();
 	auiTaken.Kill();
 	aiBegan.Kill();
 	pSimulation = NULL;
@@ -192,7 +220,7 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 //////////////////////////////////////////////////////////////////////////
 //
 // An ambulance is there much sooner with its lights on.  Others go to one side for it without anything touching, and nobody does for
-// one that has them off.
+// one that has them off.  It goes on when they're red, if nothing's in its way, and that one waits for green.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestLightsOn(CCity* pcCity)
@@ -206,22 +234,30 @@ static void TestLightsOn(CCity* pcCity)
 	int32		iMadeWay;
 	int32		iNone;
 	int32		iTouchingOther;
+	int32		iOnRedLit;
+	int32		iOnRed;
+	int32		iOnRedOther;
 
+	iOnRedOther = 0;
+	iOnRedLit = 0;
+	iOnRed = 0;
 	iTouchingOther = 0;
 	iTouchingLit = 0;
 	iTouching = 0;
 	iMadeWay = 0;
 	iNone = 0;
-	iLit = DriveTrips(pcCity, BEACON_RED, &iTouchingLit, &iMadeWay);
-	iOut = DriveTrips(pcCity, BEACON_OUT, &iTouching, &iNone);
+	iLit = DriveTrips(pcCity, BEACON_RED, &iTouchingLit, &iMadeWay, &iOnRedLit);
+	iOut = DriveTrips(pcCity, BEACON_OUT, &iTouching, &iNone, &iOnRed);
 	gcLogger.Info2(IntToString(TEST_CALLS_TRIPS), " trips took ", IntToString(iLit / TEST_CALLS_TRIPS), " ticks each with lights on and ", IntToString(iOut / TEST_CALLS_TRIPS), " without; others made way for ", IntToString(iMadeWay),
-		" ticks; touching: ", IntToString(iTouchingLit), " and ", IntToString(iTouching), NULL);
+		" ticks; touching: ", IntToString(iTouchingLit), " and ", IntToString(iTouching), "; let into a junction on red: ", IntToString(iOnRedLit), " and ", IntToString(iOnRed), NULL);
 	AssertTrue(iLit * 5 < iOut * 4);
+	AssertTrue(iOnRedLit > 0);
+	AssertInt(0, iOnRed);
 	for (uiSeed = TEST_CALLS_SEED + 1; (iMadeWay == 0) && (uiSeed < TEST_CALLS_SEED + TEST_CALLS_TOWNS); uiSeed++)
 	{
 		cOther.Init();		//Nobody happens to be before it in one town in three.
 		MakeCity(&cOther, uiSeed, 256, 256);
-		DriveTrips(&cOther, BEACON_RED, &iTouchingOther, &iMadeWay);
+		DriveTrips(&cOther, BEACON_RED, &iTouchingOther, &iMadeWay, &iOnRedOther);
 		cOther.Kill();
 	}
 	AssertTrue(iMadeWay > 0);
