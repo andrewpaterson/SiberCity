@@ -696,6 +696,9 @@
     <ClCompile Include="CitySimulation.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="SavedCity.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityTally.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -1746,6 +1749,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CitySimulation.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="SavedCity.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityTally.h">

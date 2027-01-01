@@ -106,6 +106,7 @@
     <ClCompile Include="SightBlobs.cpp" />
     <ClCompile Include="CityTour.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
+    <ClCompile Include="SavedCity.cpp" />
     <ClCompile Include="CityTally.cpp" />
     <ClCompile Include="CityTogether.cpp" />
     <ClCompile Include="CityAppointments.cpp" />
@@ -446,6 +447,7 @@
     <ClInclude Include="SightBlobs.h" />
     <ClInclude Include="CityTour.h" />
     <ClInclude Include="CitySimulation.h" />
+    <ClInclude Include="SavedCity.h" />
     <ClInclude Include="CityTally.h" />
     <ClInclude Include="CityTraffic.h" />
     <ClInclude Include="DriveWays.h" />
