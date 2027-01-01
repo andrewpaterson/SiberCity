@@ -1,0 +1,89 @@
+Status: not started 2027-01-01 — planned, with the user's seven decisions; nothing is built
+Next: stage 1, the window and its cards
+Waiting on the user: a go to build
+
+# SiberCity: 40 faults and missing features
+
+Numbers follow your list's order. Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **[new]** a missing feature. I read the code of `main` at fa08be9e, looked at the pictures, and took snapshots of a build from today.
+
+**Look first:** two items were built just before your list: picnic seats (31 December, 23:52) and shack eaves (1 January, 03:20). The game in `build/SiberCityRelease` is from 30 December. If you run that one, build today's `main` and look at 16 and 34 again.
+
+## Your decisions (1 January 2027)
+- **A. PixelLab:** one batch near the end, with models standing in until then. Both gang men cost about 160 generations, by the README's figures.
+- **B. Bathers:** they lie along the bath's length, in the water to the shoulders.
+- **C. Planters:** a smaller block of planters, each the size it is now.
+- **D. Jaywalking:** real accidents, as a step of their own after the other items (stage 9).
+- **E. Building names:** only big buildings get made-up names. I take that as hotels, offices and blocks of flats. The rest are described by type.
+- **F. Beds:** 9 or 10 fine cells long, with rooms made bigger to match, and a bigger city if that's needed (stage 2).
+- **G. Bakkie:** an empty load bed at first.
+
+## What has to come before what
+- Bed length sets room size, room size sets building size, and that sets the city's size. Everything placed or tuned to a city comes after (stage 2 before 3 to 9).
+- Lobbies (1) come before lift doors are painted (5). Steps (32) come before closed fences (33), or parks could be shut off. Removing entrances (29, 30) makes the room for neon (20).
+- Seats in queues (35) come before the bank's benches (6), and table spacing (7) before new card games (8).
+- Jaywalking (11) and the bakkie (14) come before accidents. All shapes are final before PixelLab paints them.
+- Stages 1, 6 and 7 depend on nothing and can move if you want something sooner.
+
+## Stage 1: the window and its cards (needs nothing)
+- **2 Tower tops [sure]:** the view's middle can't leave the city, and `RaiseTall` puts the six tallest buildings nearest the far corner. A 20-storey tower is 1,920 pixels high. Let drags and keys go up past the edge (`AreaDragged` throws away `psPast`), as far as the buildings rise.
+- **21 Minimap [new]:** bind the middle drag in `CMapPane::AddMap`. The map then stays where it's put until it's left-clicked or the view moves.
+- **26 Meters [sure]:** stamina, safety and health have no bar; add a third row. Also a bug: `GetBreathMost` (CityGaits.cpp:85) takes stamina from the rested and the fed, not the tired and the hungry. Mend that first.
+- **15 Room descriptions [sure]:** `CSubjectCard::MakeRoom` never mentions the building. Add "3rd of 5 storeys, Marula Court, a block of flats", or "ground floor of a shop" where there's no name, for things in rooms too. Names come from the lot and the city's seed, so nothing is saved.
+- **31 Work tab [new]:** job, employer, boss, colleagues, hours, pay, journey and lateness marks. It shows school for children, the gang and role for gang members, the sentence for prisoners, and "Retired" or "No work".
+
+## Stage 2: floor space (every city changes, so it's done once and early)
+- **10 Beds [sure]:** sleepers are placed at the bed's middle and too high, and the bed is 7 fine cells long for a person of about 8. Make beds 10 long and set the sleeper once, lower and further down. A 10 long bed takes two game cells, and two-cell things can't stand along walls today (`FindWallPlaces` skips them), so that comes first. It covers home, hotel, ward, dormitory and prison beds.
+- **Bigger rooms:** most bedrooms are 2 or 3 cells wide, and a flat's depth is what's left behind its hall. Bedrooms, hotel rooms, wards and cells get a cell more where a bed needs it, and homes and lots grow to fit.
+- **1 Lobbies [new]:** a building has one door, one lift and one stair for each unit, and about 20 places in the code assume so. From 4 storeys: two or three double doors into a lobby, two lifts (three from 10 storeys) and two stairs where they fit. People choose the lift with the shortest wait.
+- **City size:** it's 576 cells a side (1 km), and places can be numbered up to 1,024. I grow it until as many people live there as now, about 13,900 in city 1. My guess is about 640. I measure starting time, tick time and memory before and after, and show you the numbers.
+
+## Stage 3: the outsides and walls of buildings (needs stage 2's buildings)
+- **12 Balconies [sure]:** they're hung on any wall with no door. Hang them only where a door fits, 7 deep (now 5), with a place to stand or smoke.
+- **16 Shack roofs [likely]:** the eaves are one fine cell out, thin and grey. Make them two or three out, thicker, in the roof's colour, with corners. Stack homes' roofs really are inset, so they get eaves too.
+- **17 Roof lights [sure]:** roof glass finds no room, so single cells blink on random timers or never change. Tie each pane to the room under it, so a room's glass switches as one block.
+- **5 Flat indoor walls [sure]:** street doors, shutters, lift doors and wall lamps are one plain colour from inside. Use the outside paintings where they exist and paint the rest.
+
+## Stage 4: streets and parks (needs stage 2's city; one remake of the reference logs)
+- **29, 30 Subway and basement entrances [sure]:** both are only ornaments. Remove them with their models, pictures and rules. Neon totems and map stands take the space.
+- **32 Railings across steps [sure]:** `PutDropRail` and `GetEdgeAt` don't ask whether steps are there. Make them ask, and let people walk up those steps, which their routes refuse today.
+- **33 Broken park fences [sure]:** anything in an edge cell removes that piece of fence, and corners always lack a side. Keep the outer ring clear and add corner pieces. Check that every park can still be walked into.
+- **9 Planters [sure]:** one plan fills the whole park, all with one species. Limit it to a block in the middle, with two or three similar species.
+- **20 Neon [new]:** two to four standing signs in each park (a tree, a fish, a moon, an entrance arch), one colour to a park. Then station and bus stop totems, car park arrows, food stalls, hand-made tubes in the slum, and tubes under bridges. Glow costs drawing time, so I measure as I add.
+- **22 Scooters [sure]:** a scooter is exactly one cell long and places are on neighbouring cells. Park two abreast, then leave a cell empty. Narrow pavements have room for single file only.
+
+## Stage 5: seats and rooms (needs stage 2's rooms)
+- **35 Seats [sure]:** shop, bank and clinic queues always stand, so waiting benches stay empty. Let them sit. Add seats to barrel tables, bus shelters, roof loungers, couches and high chairs. Remove what still has no use, and test every seat.
+- **34 Picnic tables [likely]:** they have four seats, but people take the nearest seat of any kind. Make them prefer a table with company, and add picnics for two to four.
+- **3 Bathers [sure]:** they sit as on a chair, on top of the water and across the bath. Turn them along it, sink them, and cut them off at the rim.
+- **7 Card tables [sure]:** `GetSpreadWorth` prefers distance but has no least. Ask for a whole game cell between tables, and keep the lender and the borrower at one table.
+- **8 Card room [new]:** pool (the table exists, but nobody can play), pinball and game cabinets, then dominoes, dice or roulette, and mechanical one-armed bandits. Also low lamps, floor neon, a jukebox, a fish tank and wall pictures.
+- **6 Bank [new]:** a loan desk, clerks behind the counter, a manager's office, customers at the slip desks and benches, and a guard's cash round. The vault door goes in the vault's doorway, which is the hard part. Robberies must still work.
+
+## Stage 6: things in use (one way to show a thing running, engaged or sold out, used by all)
+- **39 Washers and dryers [new]:** nothing is ever "running", and nobody can use a dryer. Add a running state, a drying step, turning drums, and a slight shake where the drum isn't seen.
+- **23 Alley toilets [sure]:** the door is only painted on, and people vanish through it. Add open, half-open and engaged pictures, and a step inside.
+- **24 Vending machines [new]:** they sell one endless meal. Give each a stock, a choice, a price, a dark window when it's sold out, and deliveries. Suggested: noodles, soup and canned coffee; soda, soy milk and beer; crisps, sweets, cigarettes, batteries, cassettes and umbrellas.
+- **38 Standing fan [sure]:** `FindHead` takes the middle of the whole cage, which is about 1.4 pixels off the hub. Correct it for each turn.
+
+## Stage 7: the wind
+- **25 Grass [sure]:** it needs 8.5 m/s to lean fully, and the wind is mostly 3 to 6. Lower that to about 5, let it bend further, and use 12 steps, not 6.
+- **19 Garbage bags [new]:** piles rustle, and single bags roll in strong wind.
+- **18 Litter [new]:** about 200 scraps near the view, blown by the street wind, gathering at kerbs and fences, and fewer after a collection. They're only drawn, never saved.
+
+## Stage 8: people and vehicles in the street
+- **11 Jaywalking [sure]:** only runners cross against the light, and only runners, the late and the bold cross elsewhere. Let about 80% of the bold, 70% of the hurried and 35% of the rest do it when there's a gap. Never children or the old. Vehicles brake for them, and nobody's hit until stage 9.
+- **28 Gangs together [sure]:** each goes out at a time of their own, and walking together ignores the gang. Make crews of two to four who meet and set off together, in pairs first, then three and four. Crews may fight more, so I compare the numbers.
+- **14 Cyber-bakkie [new]:** a new vehicle kind with body, doors, inside and headlights and an empty bed, for homes and workshops. TrafficStress must pass.
+- **13 Car on blocks [sure]:** it's a crude model of its own. Make it from a real car's picture, without wheels and on blocks. The burnt car is as crude, so I do it the same way.
+
+## Stage 9: real accidents, then the paintings
+- **11 part 2 [new]:** a misjudged gap can end in a vehicle hitting somebody: the knock, the injury, the ambulance and the stopped traffic. Ambulances and injuries exist; the collision and its pictures don't. TrafficStress has to tell a meant collision from a fault. I bring you how often and how badly before I build it.
+- **36 Row boat triangle [sure]:** the bow's deck is a parallelogram where a triangle was meant (OutdoorModels.cpp:2033).
+- **40 Fish stall [sure]:** it's modelled and painted as sheet steel. Give it striped cloth, as the market tables have.
+- **27 Gang members [sure]:** the jacket's colour is patchy and changes as they walk, pieces are loose, and the men are too wide standing. Clean all four in code and show you, then PixelLab repaints the two men.
+- **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures, which I take your side lights to be), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men, and the pictures an accident needs.
+
+## How I'd work
+- Paintings go on `PixelLabList.txt`. Each stage ends working and committed item by item; I push nothing.
+- Each item gets a test, and runs only the suites it can touch. The whole set and a Windows build come once, at the end.
+- I show you before and after pictures or films for 1, 3, 10, 11, 18, 20, 25 and 27.
