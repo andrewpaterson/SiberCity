@@ -388,7 +388,8 @@ static void MakeBars(SFinePattern* psPattern, ECitySide eSide, int32 iBottom)
 //
 // The walls between rooms, a fine cell thick, up to an outside wall and not
 // through it.  A door is as wide as an outside one, and shut unless it's
-// only a way.
+// only a way.  Where two meet at the corner of a game cell that has neither
+// there's a post of the same, clear of an outside wall and a stair.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -399,6 +400,7 @@ static void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 	int32		iBottom;
 	int32		iFrom;
 	int32		iTo;
+	int32		z;
 
 	bUpper = psFeatures->uiUpper != 0;
 	iBottom = bUpper ? 0 : FLOOR_SURFACE_Z + 1;
@@ -420,6 +422,13 @@ static void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 		if ((psFeatures->uiBars & (1 << iSide)) != 0)
 		{
 			MakeBars(psPattern, eSide, iBottom);
+		}
+	}
+	for (z = iBottom; (z < PATTERN_SIZE) && ((psFeatures->uiInside & BUILDING_CORNER) != 0); z++)
+	{
+		if (psPattern->auiKinds[GetFineIndex(0, 0, z)] == FK_Air)
+		{
+			psPattern->auiKinds[GetFineIndex(0, 0, z)] = ((psFeatures->uiBars & BUILDING_CORNER) != 0) ? (uint16)FK_CellBars : gauiFinishKinds[psFeatures->uiFinish];
 		}
 	}
 }

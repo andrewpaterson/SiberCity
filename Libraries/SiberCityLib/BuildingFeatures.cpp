@@ -272,6 +272,7 @@ bool CBuildingFeatures::GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 {
 	const SRoomKind*	psKind;
 	SRoomCell*			psCell;
+	bool				bBars;
 	int32				iSide;
 
 	psCell = (mpcRooms != NULL) ? mpcRooms->GetCell(x, y, iStorey) : NULL;
@@ -284,6 +285,12 @@ bool CBuildingFeatures::GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	psDest->uiInsideDoor = (uint8)(psCell->uiDoors >> ROOM_DOOR_SHIFT);
 	psDest->uiFinish = (psCell->uiWalls != 0) ? psKind->uiFinish : (uint8)0;
 	psDest->uiBars = GetBars(x, y, iStorey, psCell);
+	if (HasWallCorner(x, y, iStorey, psCell, &bBars))
+	{
+		psDest->uiInside |= BUILDING_CORNER;
+		psDest->uiFinish = psKind->uiFinish;
+		psDest->uiBars |= bBars ? BUILDING_CORNER : 0;
+	}
 	psDest->uiFloor = (psDest->uiPart == BP_Storey) ? ((psDest->uiUpper == 0) ? psKind->uiFloor : (uint8)0) : psDest->uiFloor;	//A stair's is what's round it.
 	for (iSide = 0; (iSide < CS_Max) && (psDest->uiPart == BP_Storey) && (psDest->uiOpening == WO_Window); iSide++)
 	{
@@ -332,6 +339,30 @@ uint8 CBuildingFeatures::GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psC
 		}
 	}
 	return uiBars;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the west wall of the game cell to its north and the north wall of the one to its west meet at its corner, and it has neither
+// itself: the fine cell that they'd meet in is its own.  It's of bars if they both are.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFeatures::HasWallCorner(int32 x, int32 y, int32 iStorey, SRoomCell* psCell, bool* pbBars)
+{
+	SRoomCell*	psNorth;
+	SRoomCell*	psWest;
+
+	*pbBars = false;
+	psNorth = mpcRooms->GetCell(x, y - 1, iStorey);
+	psWest = mpcRooms->GetCell(x - 1, y, iStorey);
+	if ((psCell->uiWalls != 0) || (psNorth == NULL) || (psWest == NULL) || (psNorth->uiRoom == CITY_NONE) || (psWest->uiRoom == CITY_NONE) ||
+		((psNorth->uiWalls & (1 << CS_West)) == 0) || ((psWest->uiWalls & (1 << CS_North)) == 0))
+	{
+		return false;
+	}
+	*pbBars = ((GetBars(x, y - 1, iStorey, psNorth) & (1 << CS_West)) != 0) && ((GetBars(x - 1, y, iStorey, psWest) & (1 << CS_North)) != 0);
+	return true;
 }
 
 

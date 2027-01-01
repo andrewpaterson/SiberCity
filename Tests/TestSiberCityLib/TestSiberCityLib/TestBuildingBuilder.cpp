@@ -1434,6 +1434,47 @@ static void TestCellsWalls(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a wall between rooms meets another there's no gap between them, whichever game cell the corner's in.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWallCorners(CCity* pcCity)
+{
+	SRoomCell*	psNorth;
+	SRoomCell*	psWest;
+	int32		iStorey;
+	int32		iCorners;
+	int32		iGaps;
+	int32		x;
+	int32		y;
+	int32		z;
+
+	iCorners = 0;
+	iGaps = 0;
+	for (y = 1; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 1; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			for (iStorey = 0; pcCity->GetRooms()->GetCell(x, y, iStorey) != NULL; iStorey++)
+			{
+				psNorth = pcCity->GetRooms()->GetCell(x, y - 1, iStorey);
+				psWest = pcCity->GetRooms()->GetCell(x - 1, y, iStorey);
+				if ((pcCity->GetRooms()->GetCell(x, y, iStorey)->uiRoom == CITY_NONE) || (psNorth == NULL) || (psWest == NULL) || ((psNorth->uiWalls & (1 << CS_West)) == 0) || ((psWest->uiWalls & (1 << CS_North)) == 0))
+				{
+					continue;
+				}
+				iCorners++;
+				z = pcCity->GetGrid()->GetGroundHeight(x, y) + iStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PATTERN_SIZE / 2;
+				iGaps += (pcCity->GetGrid()->GetPatternKind(x * PATTERN_SIZE, y * PATTERN_SIZE, z) == FK_Air) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iCorners > 1000);
+	AssertInt(0, iGaps);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every cell of a police station has bars on a side.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1475,6 +1516,7 @@ void TestCellsHaveBars(void)
 	AssertTrue(iCells >= 8);
 	AssertInt(iCells, iBarred);
 	TestCellsWalls(&cCity);
+	TestWallCorners(&cCity);
 	CheckRuns(&cCity);
 	cCity.Kill();
 }

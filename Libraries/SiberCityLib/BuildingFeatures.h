@@ -67,6 +67,7 @@ protected:
 	void		GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	bool		GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	uint8		GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psCell);
+	bool		HasWallCorner(int32 x, int32 y, int32 iStorey, SRoomCell* psCell, bool* pbBars);
 	bool		HasDoubleDoor(int32 x, int32 y);
 	bool		HasGlassDoor(int32 x, int32 y);
 	bool		HasWallPipe(int32 x, int32 y);

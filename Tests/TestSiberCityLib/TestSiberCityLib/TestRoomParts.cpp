@@ -271,6 +271,31 @@ static void TestRoomPartsSteps(ECitySide eFoot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Only the fine cell where the next ones' walls meet, and it's cut off as low as they are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartsCorner(void)
+{
+	SFinePattern	sRoom;
+	SFinePattern	sPart;
+
+	MakeTestRoom(&sRoom, 0, BUILDING_CORNER);
+	AssertInt(FK_InsideTile, sRoom.auiKinds[GetFineIndex(0, 0, FLOOR_SURFACE_Z + 1)]);
+	AssertInt(PATTERN_SIZE - 1, GetTop(&sRoom, 0, 0));
+	AssertInt(FLOOR_SURFACE_Z, GetTop(&sRoom, 1, 0));
+	AssertInt(FLOOR_SURFACE_Z, GetTop(&sRoom, 0, 1));
+	AssertBool(true, HasRoomPart(&sRoom, RP_Cut));
+	MakeRoomPart(&sPart, &sRoom, RP_Cut);
+	AssertInt(FLOOR_SURFACE_Z + 2, GetTop(&sPart, 0, 0));
+
+	//An outside wall that's there already stays.
+	MakeTestRoom(&sRoom, 1 << CS_North, BUILDING_CORNER);
+	AssertBool(false, sRoom.auiKinds[GetFineIndex(0, 0, 5)] == FK_InsideTile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomParts(void)
@@ -280,6 +305,7 @@ void TestRoomParts(void)
 	TestRoomPartsWalls();
 	TestRoomPartsCutTops();
 	TestRoomPartsHas();
+	TestRoomPartsCorner();
 	TestRoomPartsSteps(CS_South);
 	TestRoomPartsSteps(CS_East);
 
