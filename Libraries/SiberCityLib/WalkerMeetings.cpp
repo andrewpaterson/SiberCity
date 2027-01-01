@@ -332,7 +332,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 		psPassing->uiHeld = 0;
 		if ((psPassing->sAside.x == 0) && (psPassing->sAside.y == 0))
 		{
-			if (!mpcWalkers->GetRoadside()->IsHeldInMiddle(psWalker, iPace) && !mpcWalkers->GetRoadside()->IsBeforeVehicle(psWalker))
+			if (!psWalker->bStill && !mpcWalkers->GetRoadside()->IsHeldInMiddle(psWalker, iPace) && !mpcWalkers->GetRoadside()->IsBeforeVehicle(psWalker))
 			{
 				mpcWalkers->Walk(psWalker, iPace);
 			}
@@ -394,13 +394,13 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	}
 	if ((psPassing->uiRoadside == RO_None) && mpcWalkers->GetWayRooms()->IsInWall(psWalker, SInt32Vec3(sLine.x + sGo.x, sLine.y + sGo.y, sLine.z), sAside))
 	{
-		sAside = ComeOver(psPassing->sAside, mpcWalkers->GetPace(psWalker));
+		sAside = ComeOver(psPassing->sAside, psWalker->bStill ? GetPassOver(mpcWalkers->GetPace(psWalker), false) : mpcWalkers->GetPace(psWalker));		//Whoever stands there only shifts.
 		if ((psPassing->sAside.x != 0) || (psPassing->sAside.y != 0))
 		{
 			sGo.Init(0, 0, 0);
 			iPace = 0;
 			bWaits = true;
-			bComesOver = true;
+			bComesOver = !psWalker->bStill;
 		}
 	}
 	if (!mpcWalkers->GetPassing()->CanMove(uiWho, SInt32Vec3(sLine.x + sGo.x + sAside.x, sLine.y + sGo.y + sAside.y, sLine.z), &uiBy))

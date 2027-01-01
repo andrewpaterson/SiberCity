@@ -1450,7 +1450,7 @@ bool CCityWalkers::GoAlone(SCityWalker* psWalker)
 	}
 
 	iPace = GetPace(psWalker);
-	if ((iPace <= 0) || (psWalker->sPassing.sAside.x != 0) || (psWalker->sPassing.sAside.y != 0) || (GetLongerWay(GetFlat(psWalker->sNext), GetFlat(psWalker->sPlace)) <= iPace) || mcRoadside.IsUrgent(psWalker) || mcPassing.IsWalker(GetWho(psWalker)) || mcRoadside.IsBeforeVehicle(psWalker))
+	if ((iPace <= 0) || psWalker->bStill || (psWalker->sPassing.sAside.x != 0) || (psWalker->sPassing.sAside.y != 0) || (GetLongerWay(GetFlat(psWalker->sNext), GetFlat(psWalker->sPlace)) <= iPace) || mcRoadside.IsUrgent(psWalker) || mcPassing.IsWalker(GetWho(psWalker)) || mcRoadside.IsBeforeVehicle(psWalker))
 	{
 		return false;
 	}
