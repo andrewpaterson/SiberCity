@@ -565,15 +565,32 @@ static void AddPost(CSolids* pcParts, float64 x, float64 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Canvas in wide stripes that have faded, with a seam between them.  It sags a little between its poles.
+//
+//////////////////////////////////////////////////////////////////////////
+#define CANVAS_STRIPE	1.3
+static SPaint DrawCanvas(float64 u, float64 v)
+{
+	SPaint	sColour;
+
+	sColour = (PyMod(u, 2 * CANVAS_STRIPE) < CANVAS_STRIPE) ? Rgb(150, 143, 121) : Rgb(68, 94, 106);
+	sColour = (PyMod(u, CANVAS_STRIPE) < .12) ? Times(sColour, .86) : sColour;
+	return Times(sColour, 1 - .1 * sin(v * 1.1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its front edge, that hangs down in a scallop to a stripe.
 //
 //////////////////////////////////////////////////////////////////////////
 static SPaint DrawDrape(float64 u, float64 v)
 {
-	if ((v < .5) && (fabs(PyMod(u, 2.6) - 1.3) > 1.0 - v))
+	if (v < .55 * fabs(PyMod(u, CANVAS_STRIPE) - CANVAS_STRIPE / 2) * 2)
 	{
 		return Open();
 	}
-	return (PyMod(u, 2.6) < .2) ? Rgb(44, 70, 72) : Rgb(58, 90, 90);
+	return Times(DrawCanvas(u, 0), (v > 1.25) ? .7 : .84);
 }
 
 
@@ -1997,8 +2014,8 @@ static void MakeFishStall(CModels* pcModels, CPythonRandom* pcRandom)
 		}
 	}
 	pcModel->Box(1, .8, 0, 15, 1.1, 9, Rgb(40, 54, 56), FK_CorrugatedSteel);
-	pcModel->Picture(SPoint(.2, 7.2, 9), SPoint(15.8, 7.2, 9), SPoint(.2, .6, 11), [](float64 u, float64 v) { return (PyMod(u, 2.6) < .25) ? Rgb(50, 78, 78) : Rgb(62, 96, 94); }, FK_PatchedSheet);
-	pcModel->Picture(SPoint(.2, 7.25, 7.6), SPoint(15.8, 7.25, 7.6), SPoint(.2, 7.25, 9), DrawDrape);
+	pcModel->Picture(SPoint(.2, 7.2, 9), SPoint(15.8, 7.2, 9), SPoint(.2, .6, 11), DrawCanvas, FK_PatchedSheet)->LeaveUnpainted();
+	pcModel->Picture(SPoint(.2, 7.25, 7.6), SPoint(15.8, 7.25, 7.6), SPoint(.2, 7.25, 9), DrawDrape)->LeaveUnpainted();
 	pcModel->Box(2, 2.6, 7.2, 14, 3, 7.7, Rgb(176, 236, 238), FK_FluorescentTube)->Keep();
 	pcModel->Box(12.6, 6.4, 0, 15.2, 7.8, 1.6, Rgb(120, 132, 128), FK_CardboardBox);
 	pcModel->Box(12.8, 6.6, 1.6, 15, 7.6, 1.7, Rgb(186, 202, 200));

@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 8 are built
-Next: the accidents (11 part 2), and then 40, 27 and the signals that work (4); questions 1 to 9 are answered
+Next: the accidents (11 part 2), and then 27 and the signals that work (4); questions 1 to 9 are answered
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -134,6 +134,7 @@ None is open.  Answered on 1 January 2027:
 - **36 Row boat triangle [sure]:** the bow's deck is a parallelogram where a triangle was meant (OutdoorModels.cpp:2033).
   - Built 2027-01-01: the boat has a real hull now, with overlapping planks, a bow that comes to a point, three seats, oars and a bailing bucket. Its repainting is in the PixelLab batch.
 - **40 Fish stall [sure]:** it's modelled and painted as sheet steel. Give it cloth in faded bone and sea blue stripes (question 9), as the market tables have.
+  - Built 2027-01-01: its awning is canvas in faded bone and sea blue stripes, with a scalloped edge.
 - **27 Gang members [sure]:** the jacket's colour is patchy and changes as they walk, pieces are loose, and the men are too wide standing. Clean all four in code and show you, then PixelLab repaints the two men.
 - **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures; they also work and glow, question 8), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men, and the pictures an accident needs.
 
