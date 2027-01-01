@@ -84,6 +84,15 @@ static bool HasNewPost(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPos
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where somebody's household lives, or BEHAVIOUR_NONE for the dead, who are of none.  Everybody's day has run for over an hour before the
+// city's first seen, and now and then somebody's been killed in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 GetDwellingOf(CCityBehaviour* pcPeople, uint16 uiWho) { return (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) ? pcPeople->GetHouseholdOf(uiWho)->uiDwelling : (uint16)BEHAVIOUR_NONE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Some moved home for the work they have now, all of a household or one by themselves, and it isn't far from there.  Nobody else moved.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -103,7 +112,7 @@ static void CheckMoved(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPos
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		bAlone = pcPeople->GetCouples()->FindMove(uiWho) != NULL;
-		uiHome = bAlone ? pcPeople->GetCouples()->GetMoveTo(uiWho) : pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
+		uiHome = bAlone ? pcPeople->GetCouples()->GetMoveTo(uiWho) : GetDwellingOf(pcPeople, uiWho);
 		if (uiHome == *pauiHomes->Get(uiWho))
 		{
 			continue;
@@ -145,7 +154,7 @@ static void TestHiredNear(CCityBehaviour* pcPeople)
 	{
 		uiHeld = pcPeople->GetPerson(ui)->uiPost;
 		auiBefore.Add(&uiHeld);
-		uiHeld = pcPeople->GetHouseholdOf(ui)->uiDwelling;
+		uiHeld = GetDwellingOf(pcPeople, ui);
 		auiHomes.Add(&uiHeld);
 	}
 	aiMoney.Init();
@@ -208,7 +217,7 @@ static void TestFilledFromAfar(CCityBehaviour* pcPeople)
 	{
 		uiHeld = pcPeople->GetPerson(ui)->uiPost;
 		auiPosts.Add(&uiHeld);
-		uiHeld = (pcPeople->GetCouples()->FindMove(ui) != NULL) ? pcPeople->GetCouples()->GetMoveTo(ui) : pcPeople->GetHouseholdOf(ui)->uiDwelling;
+		uiHeld = (pcPeople->GetCouples()->FindMove(ui) != NULL) ? pcPeople->GetCouples()->GetMoveTo(ui) : GetDwellingOf(pcPeople, ui);
 		auiHomes.Add(&uiHeld);
 	}
 	iFilled = 0;
