@@ -34,7 +34,10 @@ struct SWindowNow
 	uint32	uiMoved;		//The tick that it was last opened or shut.
 	bool	bOpen;
 	bool	bBarred;		//Those who have it have put bars on it since the city was made.
+	uint16	uiPad;
 };
+
+DATA_OF_FIXED_WIDTH(SWindowNow, 8);
 
 
 //Which of a city's windows are open, and which have had bars put on.
@@ -44,13 +47,13 @@ protected:
 	CCityWindows*				mpcWindows;		//Not held.
 	CArrayTemplate<SWindowNow>	masNow;
 	CArrayTemplate<uint16>		mauiOpenIn;		//By room, how many are.
-	CArrayTemplate<uint8>		mauiSaved;		//Only between Read and Make.
+	CArrayTemplate<SWindowNow>	masSaved;		//Only between Read and Make.
 
 public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CCityWindows* pcWindows, size uiRooms, uint32 uiTick);		//All shut, or as they were read.
+	void			Make(CCityWindows* pcWindows, size uiRooms, uint32 uiTick);		//All shut, or as they were read, uiTick being the same clock's.
 	bool			Write(CObjectWriter* pcFile);
 	bool			Read(CObjectReader* pcFile);
 

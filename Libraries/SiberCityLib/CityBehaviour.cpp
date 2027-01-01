@@ -66,6 +66,8 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	PreInit();
 	CPersonWorld::Init(uiPeople, psParts->pcCity->GetSeed(), (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
 	mpStepper = pStepper;
+	muiTicks = 0;
+	muiMinuteAt = 0;
 	InitUnsaved();
 	masRecords.Init();
 	masHolders.Init();
@@ -139,7 +141,7 @@ void CCityBehaviour::NewTopics(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What isn't saved, but for mcLayers, that saves itself.
+// What isn't saved, and what Load reads for itself.  The fields of Class are read before Load, so none of them is set here.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::InitUnsaved(void)
@@ -151,8 +153,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mcFights.Init();
 	mcShown.Init();
 	masNow.Init();
-	muiTicks = 0;
-	muiMinuteAt = 0;
 	mcLayers.Init();
 	mcRoomsNow.Init(this);
 	mcRoomAir.Init(this);
@@ -418,6 +418,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed, msParts.pcThreads);
 	mcOutsiders.Make(msParts.pcCity->GetGrid());
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
+	mcStanding.SetTick(muiTicks);
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
 	mcShown.Make(this);

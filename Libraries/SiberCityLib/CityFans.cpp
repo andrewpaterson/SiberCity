@@ -457,11 +457,11 @@ void CFansNow::Init(void)
 {
 	mpcFans = NULL;
 	masNow.Init();
-	mauiSaved.Init();
+	masSaved.Init();
 }
 void CFansNow::Kill(void)
 {
-	mauiSaved.Kill();
+	masSaved.Kill();
 	masNow.Kill();
 	mpcFans = NULL;
 }
@@ -496,18 +496,23 @@ void CFansNow::Make(CCityFans* pcFans, uint32 uiTick)
 	bool		bSaved;
 
 	mpcFans = pcFans;
-	bSaved = mauiSaved.NumElements() == pcFans->NumFans();
+	bSaved = masSaved.NumElements() == pcFans->NumFans();
 	masNow.ReInit();
 	for (ui = 0; ui < pcFans->NumFans(); ui++)
 	{
 		psNow = masNow.Add();
-		psNow->bOn = bSaved && (*mauiSaved.Get(ui) != 0);
+		if (bSaved)
+		{
+			*psNow = *masSaved.Get(ui);
+			continue;
+		}
+		psNow->bOn = false;
 		psNow->uiMoved = uiTick;
-		psNow->uiSpeed = (uint16)(psNow->bOn ? GetFanFastest((uint32)ui, pcFans->Get(ui)->uiKind) : 0);
+		psNow->uiSpeed = 0;
 		psNow->uiAt = (uint32)((ui * 99991) % (FAN_ROUND * FAN_SWEEP));
 		psNow->uiPad = 0;
 	}
-	mauiSaved.ReInit();
+	masSaved.ReInit();
 }
 
 
@@ -516,21 +521,8 @@ void CFansNow::Make(CCityFans* pcFans, uint32 uiTick)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFansNow::Write(CObjectWriter* pcFile)
-{
-	size	ui;
-	bool	bResult;
-
-	mauiSaved.ReInit();
-	for (ui = 0; ui < masNow.NumElements(); ui++)
-	{
-		*mauiSaved.Add() = masNow.Get(ui)->bOn ? 1 : 0;
-	}
-	bResult = mauiSaved.Write(pcFile);
-	mauiSaved.ReInit();
-	return bResult;
-}
-bool CFansNow::Read(CObjectReader* pcFile) { return mauiSaved.Read(pcFile); }
+bool CFansNow::Write(CObjectWriter* pcFile) { return masNow.Write(pcFile); }
+bool CFansNow::Read(CObjectReader* pcFile) { return masSaved.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

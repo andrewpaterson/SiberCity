@@ -309,6 +309,11 @@ static void TestPeopleSaved(SCityParts* psParts)
 	float32				fOutside;
 	uint32				uiHungry;
 	uint16				uiWho;
+	uint32				uiTicks;
+	uint32				uiOpened;		//When the window was,
+	uint32				uiSwitched;		//and the fan.
+	int32				iOpen;
+	int32				iSpeed;
 	bool				bRefused;
 	int32				i;
 
@@ -319,6 +324,26 @@ static void TestPeopleSaved(SCityParts* psParts)
 		pPeople->Tick();
 	}
 	AssertTrue(pPeople->NumOut() > 20);
+	uiOpens = 0;
+	while (psParts->pcCity->GetWindows()->Get(uiOpens)->uiOpens == 0)
+	{
+		uiOpens++;
+	}
+	pPeople->GetWindows()->Open(uiOpens, true, pPeople->GetTicks());
+	pPeople->GetWindows()->Bar(uiOpens + 1);
+	pPeople->GetRoomAir()->SwitchFan(5, true);
+	for (i = 0; i < 5; i++)
+	{
+		pPeople->Tick();		//Neither has got as far as it goes, and it's in the middle of a minute.
+	}
+	uiTicks = pPeople->GetTicks();
+	uiOpened = pPeople->GetWindows()->GetMoved(uiOpens);
+	uiSwitched = pPeople->GetFans()->GetMoved(5);
+	iOpen = pPeople->GetWindows()->GetOpen(uiOpens, uiTicks);
+	iSpeed = pPeople->GetFans()->GetSpeed(5, uiTicks);
+	AssertInt(12, pPeople->GetTicksInMinute());
+	AssertTrue((iOpen > 0) && (iOpen < WINDOW_OPEN));
+	AssertTrue((iSpeed > 0) && (iSpeed < GetFanFastest(5, pPeople->GetFans()->GetFans()->Get(5)->uiKind)));
 
 	//Whoever's come into the building they're going to over a walkway goes the rest of the way unseen.  Whoever's been told to go
 	//elsewhere this minute, and hasn't had their turn to set off, sets off as soon as they're read,
@@ -339,14 +364,6 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(uiVisitors > 10);
 	pPeople->GetVisitors()->GetVisitor(3)->uiVisit = VS_Coming;		//On a train, that isn't saved.
 	pPeople->GetVisitors()->GetVisitor(4)->uiUntil = 1001;
-	uiOpens = 0;
-	while (psParts->pcCity->GetWindows()->Get(uiOpens)->uiOpens == 0)
-	{
-		uiOpens++;
-	}
-	pPeople->GetWindows()->Open(uiOpens, true, pPeople->GetTicks());
-	pPeople->GetWindows()->Bar(uiOpens + 1);
-	pPeople->GetRoomAir()->SwitchFan(5, true);
 	fOutside = pPeople->GetAir()->GetOutside();
 	pPeople->GetAir()->SetDegrees(7, 31.5f);
 	pPeople->GetAir()->SetSmoke(7, 0.25f);
@@ -370,12 +387,16 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertFalse(bRefused);
 	AssertTrue(pPeople.IsNotNull());
 	pPeople->GoOn(psParts);
+	AssertInt(uiTicks, pPeople->GetTicks());
+	AssertInt(12, pPeople->GetTicksInMinute());
 	AssertTrue(pPeople->GetWindows()->IsOpen(uiOpens));
-	AssertInt(WINDOW_OPEN, pPeople->GetWindows()->GetOpen(uiOpens, pPeople->GetTicks()));
+	AssertInt(uiOpened, pPeople->GetWindows()->GetMoved(uiOpens));
+	AssertInt(iOpen, pPeople->GetWindows()->GetOpen(uiOpens, pPeople->GetTicks()));
 	AssertFalse(pPeople->GetWindows()->IsOpen(uiOpens + 1));
 	AssertTrue(pPeople->GetWindows()->IsBarred(uiOpens + 1));
 	AssertTrue(pPeople->GetFans()->IsOn(5));
-	AssertInt(GetFanFastest(5, pPeople->GetFans()->GetFans()->Get(5)->uiKind), pPeople->GetFans()->GetSpeed(5, pPeople->GetTicks()));
+	AssertInt(uiSwitched, pPeople->GetFans()->GetMoved(5));
+	AssertInt(iSpeed, pPeople->GetFans()->GetSpeed(5, pPeople->GetTicks()));
 	AssertFloat(31.5f, pPeople->GetAir()->GetDegrees(7), 4);
 	AssertFloat(fOutside, pPeople->GetAir()->GetOutside(), 5);
 	AssertFloat(0.25f, pPeople->GetAir()->GetSmoke(7), 4);

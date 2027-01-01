@@ -25,10 +25,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowOpening.h"
 
 
-#define SAVED_OPEN		0x01
-#define SAVED_BARRED	0x02
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -39,7 +35,7 @@ void CWindowsNow::Init(void)
 	mpcWindows = NULL;
 	masNow.Init();
 	mauiOpenIn.Init();
-	mauiSaved.Init();
+	masSaved.Init();
 }
 
 
@@ -50,7 +46,7 @@ void CWindowsNow::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CWindowsNow::Kill(void)
 {
-	mauiSaved.Kill();
+	masSaved.Kill();
 	mauiOpenIn.Kill();
 	masNow.Kill();
 	mpcWindows = NULL;
@@ -65,6 +61,7 @@ void CWindowsNow::Kill(void)
 void CWindowsNow::Make(CCityWindows* pcWindows, size uiRooms, uint32 uiTick)
 {
 	SWindowNow*	psNow;
+	uint16*		puiOpenIn;
 	uint32		ui;
 	bool		bSaved;
 
@@ -74,19 +71,23 @@ void CWindowsNow::Make(CCityWindows* pcWindows, size uiRooms, uint32 uiTick)
 	mauiOpenIn.ReInit();
 	mauiOpenIn.AddNum(uiRooms);
 	mauiOpenIn.Zero();
-	bSaved = mauiSaved.NumElements() == masNow.NumElements();
+	bSaved = masSaved.NumElements() == masNow.NumElements();
 	for (ui = 0; ui < masNow.NumElements(); ui++)
 	{
 		psNow = masNow.Get(ui);
+		if (bSaved)
+		{
+			*psNow = *masSaved.Get(ui);
+			puiOpenIn = mauiOpenIn.Get(pcWindows->Get(ui)->uiRoom);
+			*puiOpenIn = (uint16)(*puiOpenIn + (psNow->bOpen ? 1 : 0));
+			continue;
+		}
 		psNow->uiMoved = uiTick - WINDOW_OPEN;
 		psNow->bOpen = false;
-		psNow->bBarred = bSaved && ((*mauiSaved.Get(ui) & SAVED_BARRED) != 0);
-		if (bSaved && ((*mauiSaved.Get(ui) & SAVED_OPEN) != 0))
-		{
-			Open(ui, true, uiTick - WINDOW_OPEN);
-		}
+		psNow->bBarred = false;
+		psNow->uiPad = 0;
 	}
-	mauiSaved.ReInit();
+	masSaved.ReInit();
 }
 
 
@@ -95,23 +96,8 @@ void CWindowsNow::Make(CCityWindows* pcWindows, size uiRooms, uint32 uiTick)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWindowsNow::Write(CObjectWriter* pcFile)
-{
-	SWindowNow*	psNow;
-	size		ui;
-	bool		bResult;
-
-	mauiSaved.ReInit();
-	for (ui = 0; ui < masNow.NumElements(); ui++)
-	{
-		psNow = masNow.Get(ui);
-		*mauiSaved.Add() = (uint8)((psNow->bOpen ? SAVED_OPEN : 0) | (psNow->bBarred ? SAVED_BARRED : 0));
-	}
-	bResult = mauiSaved.Write(pcFile);
-	mauiSaved.ReInit();
-	return bResult;
-}
-bool CWindowsNow::Read(CObjectReader* pcFile) { return mauiSaved.Read(pcFile); }
+bool CWindowsNow::Write(CObjectWriter* pcFile) { return masNow.Write(pcFile); }
+bool CWindowsNow::Read(CObjectReader* pcFile) { return masSaved.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

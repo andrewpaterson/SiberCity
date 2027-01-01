@@ -117,6 +117,8 @@ struct SFanNow
 	uint8	uiPad;
 };
 
+DATA_OF_FIXED_WIDTH(SFanNow, 12);
+
 
 //Which of them are on, and how far round they are.
 class CFansNow
@@ -124,13 +126,13 @@ class CFansNow
 protected:
 	CCityFans*				mpcFans;		//Not held.
 	CArrayTemplate<SFanNow>	masNow;
-	CArrayTemplate<uint8>	mauiSaved;		//Only between Read and Make.
+	CArrayTemplate<SFanNow>	masSaved;		//Only between Read and Make.
 
 public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityFans* pcFans, uint32 uiTick);		//All off, or as they were read.
+	void		Make(CCityFans* pcFans, uint32 uiTick);		//All off, or as they were read, uiTick being the same clock's.
 	bool		Write(CObjectWriter* pcFile);
 	bool		Read(CObjectReader* pcFile);
 
