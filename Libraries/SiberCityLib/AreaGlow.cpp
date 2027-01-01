@@ -43,6 +43,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LAMP_OVER			1		//Fine cells over the middle of a lamp's light that it still lights.
 #define LAMPS_IN_ROW		64		//At most, that light any of the one row.
 #define LAMP_WHITENESS		20		//Of 100, as SCREEN_WHITENESS.
+#define GLOW_MOST_BEAM		200		//What a floodlight lights something right in front of it by.
+#define BEAM_EDGE			108		//The cosine of how far a floodlight's beam goes to each side, squared, of 256: 50 degrees, and
+#define BEAM_WHOLE			166		//within 36 degrees all of it is there.
 #define SCREEN_REACH		9		//In fine cells: 2 m, and one more for each
 #define SCREEN_REACH_LIT	30		//pixels of it.
 #define SCREEN_BRIGHTEST	140		//Of 100: how bright a frame may be next to how it was painted.
@@ -153,7 +156,18 @@ SSignLight* CAreaGlow::GetSign(size uiPicture)
 	{
 		psSign->bLooked = true;
 		psSign->uiFront = uiPicture;
-		if ((psProp != NULL) && (IsNeon(psProp->uiProp) || (GetLampReach(psProp->uiProp) > 0)))
+		if ((psProp != NULL) && IsFloodlight(psProp->uiProp))
+		{
+			if (IsSeenSide(psProp->uiTurn))
+			{
+				psSign->uiFront = mpcStore->NumPatternPictures() + mpcStore->GetPropPictures()->Find(psProp->uiProp, (uint8)((psProp->uiTurn + PATTERN_TURNS / 2) % PATTERN_TURNS));
+			}
+			LookAt(psSign, psSign->uiFront, &mpcStore->GetProp(psSign->uiFront)->cColours);
+			TurnRound(psSign, uiPicture);
+			psSign->bBeam = true;
+			psSign->iMost = GLOW_MOST_BEAM;
+		}
+		else if ((psProp != NULL) && (IsNeon(psProp->uiProp) || (GetLampReach(psProp->uiProp) > 0)))
 		{
 			LookAt(psSign, uiPicture, &psProp->cColours);
 		}
@@ -453,6 +467,23 @@ void CAreaGlow::TurnRound(SSignLight* psSign, size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far in front of it something is, that's so far from it along x + y and x - y.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetInFront(const SSignLight* psSign, int32 iNear, int32 iAside)
+{
+	switch (psSign->uiTurn)
+	{
+	case CS_North:	return (iNear - iAside) / 2;
+	case CS_South:	return (iAside - iNear) / 2;
+	case CS_East:	return -(iNear + iAside) / 2;
+	default:		return (iNear + iAside) / 2;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whatever is on the area or near it, if it's lit as it was painted.  sFine is where in the city it is, and sCell its game cell and
 // its level from the ground.  A screen lights nothing until its uiCells say what its room is.
 //
@@ -460,12 +491,14 @@ void CAreaGlow::TurnRound(SSignLight* psSign, size uiPicture)
 void CAreaGlow::Add(size uiPicture, SInt32Vec2 sPlace, SInt32Vec3 sFine, int32 iGround, SInt32Vec3 sCell)
 {
 	SAreaLight	sLight;
+	SSignLight*	psSign;
 
 	if ((sPlace.x < -GLOW_BESIDE) || (sPlace.y < -GLOW_BESIDE) || (sPlace.x > miWidth + GLOW_BESIDE) || (sPlace.y > miHeight + GLOW_BESIDE))
 	{
 		return;
 	}
-	if (GetSign(uiPicture)->bLit)
+	psSign = GetSign(uiPicture);
+	if (psSign->bLit)
 	{
 		sLight.uiPicture = uiPicture;
 		sLight.sPlace = sPlace;
@@ -476,6 +509,14 @@ void CAreaGlow::Add(size uiPicture, SInt32Vec2 sPlace, SInt32Vec3 sFine, int32 i
 		sLight.uiY = (uint16)sCell.y;
 		sLight.uiLevel = (uint16)sCell.z;
 		sLight.iFrame = -1;
+		sLight.uiBeforeX = GLOW_ROOM_BEFORE;
+		sLight.uiBeforeY = GLOW_ROOM_BEFORE;
+		if (psSign->bBeam)
+		{
+			//Most of what it lights is in front of it.
+			sLight.uiBeforeX = (uint8)(GLOW_ROOM_BEFORE - GetInFront(psSign, GLOW_ROOM_BEAM, GLOW_ROOM_BEAM));
+			sLight.uiBeforeY = (uint8)(GLOW_ROOM_BEFORE - GetInFront(psSign, GLOW_ROOM_BEAM, -GLOW_ROOM_BEAM));
+		}
 		sLight.uiCells = 0;
 		sLight.uiSouth = 0;
 		sLight.uiEast = 0;
@@ -512,18 +553,26 @@ void CAreaGlow::MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far in front of it something is, that's so far from it along x + y and x - y.
+// How much of a floodlight's beam is on something, of 256.  It points forwards and down by as much, and what's iFar from it, squared,
+// is in it by how far along that it is: none of it is on what's more than BEAM_EDGE to one side, and all of it within BEAM_WHOLE.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetInFront(const SSignLight* psSign, int32 iNear, int32 iAside)
+static int32 GetInBeam(const SSignLight* psSign, int32 iNear, int32 iAside, int32 iHigh, int32 iFar)
 {
-	switch (psSign->uiTurn)
+	int32	iAlong;
+	int32	iCosine;		//Squared, of 256.
+
+	iAlong = GetInFront(psSign, iNear, iAside) - iHigh;
+	if ((iAlong <= 0) || (iFar <= 0))
 	{
-	case CS_North:	return (iNear - iAside) / 2;
-	case CS_South:	return (iAside - iNear) / 2;
-	case CS_East:	return -(iNear + iAside) / 2;
-	default:		return (iNear + iAside) / 2;
+		return 0;
 	}
+	iCosine = (int32)((int64)iAlong * iAlong * 128 / iFar);
+	if (iCosine <= BEAM_EDGE)
+	{
+		return 0;
+	}
+	return (int32)Lesser(256, (iCosine - BEAM_EDGE) * 256 / (BEAM_WHOLE - BEAM_EDGE));
 }
 
 
@@ -609,7 +658,8 @@ int32 CAreaGlow::GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y)
 		return 0;
 	}
 	iFade = (psReach->iSquare - iFar) / ((psReach->iSquare >> 8) + 1);
-	return (iFade * iFade >> 8) * psSign->iMost >> 8;
+	iFade = (iFade * iFade >> 8) * psSign->iMost >> 8;
+	return psSign->bBeam ? iFade * GetInBeam(psSign, iNear, iAside, iHigh, iFar) >> 8 : iFade;
 }
 
 
@@ -660,8 +710,8 @@ void CAreaGlow::SetReach(SGlowReach* psReach, SAreaLight* psLight, SSignLight* p
 		sFrom.x = psSign->iDepth * GLOW_PARTS / DEPTH_UNITS;
 		sFrom.y = (mpcStore->GetProp(psLight->uiPicture)->sCorner.x + psSign->sMiddle.x) * GLOW_PARTS / GLOW_CELL_WIDTH;
 		iHigh = (sFrom.x * GLOW_CELL_WIDTH / 2 - (mpcStore->GetProp(psLight->uiPicture)->sCorner.y + psSign->sMiddle.y) * GLOW_PARTS) / FINE_HEIGHT;
-		psReach->sRoom.x = (psLight->sFine.x - (psLight->uiX - GLOW_ROOM_BEFORE) * PATTERN_SIZE) * GLOW_PARTS + (sFrom.x + sFrom.y) / 2;
-		psReach->sRoom.y = (psLight->sFine.y - (psLight->uiY - GLOW_ROOM_BEFORE) * PATTERN_SIZE) * GLOW_PARTS + (sFrom.x - sFrom.y) / 2;
+		psReach->sRoom.x = (psLight->sFine.x - (psLight->uiX - psLight->uiBeforeX) * PATTERN_SIZE) * GLOW_PARTS + (sFrom.x + sFrom.y) / 2;
+		psReach->sRoom.y = (psLight->sFine.y - (psLight->uiY - psLight->uiBeforeY) * PATTERN_SIZE) * GLOW_PARTS + (sFrom.x - sFrom.y) / 2;
 		psReach->iFloor = -(iHigh + psLight->iGround * GLOW_PARTS) - GLOW_PARTS;
 		psReach->iCeiling = psReach->iFloor + (LEVELS_IN_STOREY * PATTERN_SIZE - 1) * GLOW_PARTS;
 	}

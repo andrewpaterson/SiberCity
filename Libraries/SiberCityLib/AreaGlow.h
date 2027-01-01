@@ -27,8 +27,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define GLOW_PIXELS		64	//The most that LightPixels lights at once.
-#define GLOW_ROOM		8	//Game cells each way, from GLOW_ROOM_BEFORE less than its own.
+#define GLOW_ROOM		8	//Game cells each way, from GLOW_ROOM_BEFORE less than its own,
 #define GLOW_ROOM_BEFORE	4
+#define GLOW_ROOM_BEAM		3	//or this many further the way a floodlight points.
 
 
 //What a sign or a screen gives off, found once from its picture, and once from each frame of one that changes.
@@ -38,6 +39,7 @@ struct SSignLight
 	bool		bLit;
 	bool		bScreen;		//It lights only the room it's in, and isn't seen in the ground.
 	bool		bLamp;			//It lights what's lower than it all round, but not the insides of buildings, and only in the dark hours.
+	bool		bBeam;			//A lamp that shines one way, forwards and down, whether or not its face is seen.
 	size		uiFront;		//The picture that shows what's lit.  A screen that's seen from behind isn't on its own.
 	int64		iBright;		//How bright all of a screen's lit pixels are between them.
 	int32		iFrames;		//How many frames it has been looked at in: 0 before it's first seen to change.
@@ -66,6 +68,8 @@ struct SAreaLight
 	uint16		uiY;
 	uint16		uiLevel;
 	int32		iFrame;			//Which it shows, or -1 if that hasn't been said: it's as it was painted.
+	uint8		uiBeforeX;		//How many game cells before its own the first of uiCells is, each way.
+	uint8		uiBeforeY;
 	uint64		uiCells;		//Of the GLOW_ROOM by GLOW_ROOM game cells round it, a bit for each that a screen lights, or for a lamp each that's outside.
 	uint64		uiSouth;		//Those of them whose south side is an outside wall, or for a lamp of the others, and
 	uint64		uiEast;			//whose east side is.

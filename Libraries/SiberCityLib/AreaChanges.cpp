@@ -169,7 +169,8 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game cells round a lamp that no room's in, and the walls of the others that are lit from there.
+// The game cells round a lamp that no room's in, a building's yard as well as the street, and the walls of the others that are lit
+// from there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::FindOutside(SAreaLight* psLight)
@@ -186,16 +187,16 @@ void CAreaChanges::FindOutside(SAreaLight* psLight)
 	psLight->uiEast = 0;
 	for (i = 0; i < GLOW_ROOM * GLOW_ROOM; i++)
 	{
-		x = psLight->uiX - GLOW_ROOM_BEFORE + i % GLOW_ROOM;
-		y = psLight->uiY - GLOW_ROOM_BEFORE + i / GLOW_ROOM;
+		x = psLight->uiX - psLight->uiBeforeX + i % GLOW_ROOM;
+		y = psLight->uiY - psLight->uiBeforeY + i / GLOW_ROOM;
 		uiBit = 1ULL << i;
-		if (mpcRooms->GetCell(x, y, iStorey) == NULL)
+		if (mpcRooms->GetRoomAt(x, y, iStorey) == CITY_NONE)
 		{
 			psLight->uiCells |= uiBit;
 			continue;
 		}
-		psLight->uiSouth |= (mpcRooms->GetCell(x, y + 1, iStorey) == NULL) ? uiBit : 0;
-		psLight->uiEast |= (mpcRooms->GetCell(x + 1, y, iStorey) == NULL) ? uiBit : 0;
+		psLight->uiSouth |= (mpcRooms->GetRoomAt(x, y + 1, iStorey) == CITY_NONE) ? uiBit : 0;
+		psLight->uiEast |= (mpcRooms->GetRoomAt(x + 1, y, iStorey) == CITY_NONE) ? uiBit : 0;
 	}
 }
 
@@ -221,8 +222,8 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 	psLight->uiEast = 0;
 	for (i = 0; i < GLOW_ROOM * GLOW_ROOM; i++)
 	{
-		x = psLight->uiX - GLOW_ROOM_BEFORE + i % GLOW_ROOM;
-		y = psLight->uiY - GLOW_ROOM_BEFORE + i / GLOW_ROOM;
+		x = psLight->uiX - psLight->uiBeforeX + i % GLOW_ROOM;
+		y = psLight->uiY - psLight->uiBeforeY + i / GLOW_ROOM;
 		uiBit = 1ULL << i;
 		if (mpcRooms->GetRoomAt(x, y, iStorey) == uiRoom)
 		{

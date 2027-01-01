@@ -787,10 +787,24 @@ int32 GetLampReach(uint16 uiProp)
 	case PR_ShackLamps:
 		return 12;
 
+	case PR_LightMast:
+		return 44;
+
+	case PR_TrestleLamp:
+		return 26;
+
 	default:
 		return 0;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A building site's, on its mast or its trestle.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsFloodlight(uint16 uiProp) { return (uiProp == PR_LightMast) || (uiProp == PR_TrestleLamp); }
 
 
 //////////////////////////////////////////////////////////////////////////

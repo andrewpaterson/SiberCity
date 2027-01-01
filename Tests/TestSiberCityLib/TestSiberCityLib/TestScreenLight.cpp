@@ -392,7 +392,85 @@ static void TestLampsShine(CCity* pcCity, CPictureStore* pcStore)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In a city they light the street and the fronts of what's beside it, and not the insides of rooms.  With the lamps off again it all looks
+// A building site's floodlight lights the ground in front of it and none of what's behind, whichever way it's turned: its face is only
+// seen from two of the four.  It's off by day as the other lamps are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFloodlightsShineOneWay(CCity* pcCity, CPictureStore* pcStore)
+{
+	static const uint16	auiLamps[] = {PR_LightMast, PR_TrestleLamp};
+	static const int32	aaiFront[PATTERN_TURNS][2] = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};		//By CS_North, CS_East, CS_South and CS_West.
+	CAreaGlow			cGlow;
+	SPropPicture*		psPicture;
+	SSignLight*			psLamp;
+	SInt32Vec2			sCorner;
+	SInt32Vec2			sAt;
+	ARGB32				sColour;
+	size				uiPicture;
+	size				ui;
+	uint8				uiTurn;
+	int32				iAside;
+	int32				iHigh;
+	int32				iDepth;
+	int32				iAhead;
+	int32				iFurther;
+	int32				iReach;
+	int32				i;
+
+	cGlow.Init(pcStore, pcCity->GetGrid()->GetPropTable(), TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
+	sCorner.Init(TEST_SCREEN_WIDTH / 2, TEST_SCREEN_HEIGHT / 2);
+	iDepth = (800 + 800) * DEPTH_UNITS;
+	for (ui = 0; ui < NUM_ROWS(auiLamps); ui++)
+	{
+		iReach = GetLampReach(auiLamps[ui]);
+		AssertTrue(IsFloodlight(auiLamps[ui]) && (iReach > 0));
+		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+		{
+			uiPicture = pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(auiLamps[ui], uiTurn);
+			psPicture = pcStore->GetProp(uiPicture);
+			cGlow.Clear();
+			cGlow.SetLamps(true);
+			cGlow.Add(uiPicture, SInt32Vec2(sCorner.x + psPicture->sCorner.x, sCorner.y + psPicture->sCorner.y), SInt32Vec3(800, 800, 0), 0, SInt32Vec3(100, 100, 0));
+			AssertSize(1, cGlow.NumLights());
+			cGlow.GetLight(0)->uiCells = UINT64_MAX;
+			psLamp = cGlow.GetSignNow(cGlow.GetLight(0));
+			AssertTrue(psLamp->bLamp && psLamp->bBeam && psLamp->bLit);
+			AssertInt(uiTurn, psLamp->uiTurn);
+			iAside = (psPicture->sCorner.x + psLamp->sMiddle.x) / 5;
+			sAt.Init((psLamp->iDepth / DEPTH_UNITS + iAside) / 2, (psLamp->iDepth / DEPTH_UNITS - iAside) / 2);
+			iHigh = (psLamp->iDepth / DEPTH_UNITS * 5 / 2 - psPicture->sCorner.y - psLamp->sMiddle.y) / FINE_HEIGHT;
+			AssertTrue((iHigh >= 6) && (iHigh <= 20));
+			cGlow.FindReaches();
+
+			//On the ground, as far in front of it as it's up, and further.
+			iAhead = GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiFront[uiTurn][0] * iHigh, sAt.y + aaiFront[uiTurn][1] * iHigh, 0, &sColour);
+			iFurther = GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiFront[uiTurn][0] * (iReach * 2 / 3), sAt.y + aaiFront[uiTurn][1] * (iReach * 2 / 3), 0, &sColour);
+			AssertTrue(iAhead > 20);
+			AssertTrue((iFurther > 0) && (iFurther < iAhead));
+			AssertTrue(Get8BitRedColour(sColour) >= Get8BitBlueColour(sColour));
+			AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x - aaiFront[uiTurn][0] * iHigh, sAt.y - aaiFront[uiTurn][1] * iHigh, 0, &sColour));
+			AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x - aaiFront[uiTurn][0] * 4, sAt.y - aaiFront[uiTurn][1] * 4, 0, &sColour));
+			for (i = -1; i <= 1; i += 2)
+			{
+				//To each side of it there's none, and to each side of where it points there's less.
+				AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiFront[uiTurn][1] * i * iHigh * 2, sAt.y + aaiFront[uiTurn][0] * i * iHigh * 2, 0, &sColour));
+				AssertTrue(GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiFront[uiTurn][0] * iHigh + aaiFront[uiTurn][1] * i * iHigh, sAt.y + aaiFront[uiTurn][1] * iHigh + aaiFront[uiTurn][0] * i * iHigh, 0, &sColour) < iAhead);
+			}
+			AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiFront[uiTurn][0] * 4, sAt.y + aaiFront[uiTurn][1] * 4, iHigh + 5, &sColour));
+			cGlow.SetLamps(false);
+			cGlow.FindReaches();
+			AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiFront[uiTurn][0] * iHigh, sAt.y + aaiFront[uiTurn][1] * iHigh, 0, &sColour));
+		}
+	}
+	AssertFalse(IsFloodlight(PR_LampPost));
+	AssertFalse(IsFloodlight(PR_LightTower));
+	cGlow.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In a city they light the street, the yards and the fronts of what's beside them, and not the insides of rooms.  With the lamps off again it all looks
 // as it did.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -407,12 +485,15 @@ static void TestLampsInCity(CCity* pcCity, CPictureStore* pcStore)
 	int32					iLamps;
 	int32					iLit;
 	int32					iInside;
+	int32					iYards;		//Game cells of a building's lot that nothing's built on, which are lit as the street is.
 	int32					iWalls;
 	int32					i;
 	int32					iCell;
+	SInt32Vec2				sCell;
 
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
 	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
+	iYards = 0;
 	iLamps = 0;
 	iLit = 0;
 	iInside = 0;
@@ -432,7 +513,12 @@ static void TestLampsInCity(CCity* pcCity, CPictureStore* pcStore)
 			iWalls += ((psLight->uiSouth | psLight->uiEast) != 0) ? 1 : 0;
 			for (iCell = 0; iCell < GLOW_ROOM * GLOW_ROOM; iCell++)
 			{
-				iInside += (((psLight->uiCells >> iCell) & 1) != 0) && (pcCity->GetRooms()->GetCell(psLight->uiX - GLOW_ROOM_BEFORE + iCell % GLOW_ROOM, psLight->uiY - GLOW_ROOM_BEFORE + iCell / GLOW_ROOM, psLight->uiLevel / LEVELS_IN_STOREY) != NULL) ? 1 : 0;
+				sCell.Init(psLight->uiX - psLight->uiBeforeX + iCell % GLOW_ROOM, psLight->uiY - psLight->uiBeforeY + iCell / GLOW_ROOM);
+				if (((psLight->uiCells >> iCell) & 1) != 0)
+				{
+					iInside += (pcCity->GetRooms()->GetRoomAt(sCell.x, sCell.y, psLight->uiLevel / LEVELS_IN_STOREY) != CITY_NONE) ? 1 : 0;
+					iYards += (pcCity->GetRooms()->GetCell(sCell.x, sCell.y, psLight->uiLevel / LEVELS_IN_STOREY) != NULL) ? 1 : 0;
+				}
 			}
 		}
 		pArea->Draw();
@@ -449,8 +535,9 @@ static void TestLampsInCity(CCity* pcCity, CPictureStore* pcStore)
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiOff));
 		auiOff.Kill();
 	}
-	gcLogger.Info2("Lamps ", IntToString(iLamps), " lit ", IntToString(iLit), " pixels, ", IntToString(iWalls), " of them the front of something", NULL);
+	gcLogger.Info2("Lamps ", IntToString(iLamps), " lit ", IntToString(iLit), " pixels, ", IntToString(iWalls), " of them the front of something, and ", IntToString(iYards), " game cells of yards", NULL);
 	AssertTrue(iLamps >= 12);
+	AssertTrue(iYards > 0);
 	AssertTrue(iLit > iLamps * 1000);
 	AssertTrue(iWalls > 0);
 	AssertInt(0, iInside);
@@ -482,6 +569,7 @@ void TestScreenLight(void)
 	TestScreensTurn(&cCity, &cStore, PR_Jukebox);
 	TestScreensInCity(&cCity, &cStore);
 	TestLampsShine(&cCity, &cStore);
+	TestFloodlightsShineOneWay(&cCity, &cStore);
 	TestLampsInCity(&cCity, &cStore);
 	cStore.Kill();
 	cCity.Kill();
