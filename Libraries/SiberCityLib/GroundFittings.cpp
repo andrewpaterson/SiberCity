@@ -24,7 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundFittings.h"
 
 
-#define BANK_HEIGHTS		4		//2, 4, 6 and 8 fine cells.
+#define BANK_LOWEST			2		//Fine cells.  Ground that's only one higher has none.
+#define BANK_HEIGHTS		(BANK_RISE - BANK_LOWEST + 1)
 #define BANK_SHAPES			4		//Along a side, round the outside of a corner, round its inside, and level.
 #define BANK_STEPS			7		//Of a hundred straight ones that are grass or would be, how many have steps up them if they're seen from in front,
 #define BANK_PATHS			9		//and how many a path that feet have made.
@@ -269,7 +270,7 @@ bool CGroundFittings::FindBank(int32 x, int32 y, SGroundBank* psDest)
 	{
 		sStep = GetSideStep((ECitySide)i);
 		aiRises[i] = GetRise(x, y, x + sStep.x, y + sStep.y);
-		if (aiRises[i] >= 2)
+		if (aiRises[i] >= BANK_LOWEST)
 		{
 			iHigh++;
 			iSide = i;
@@ -282,17 +283,17 @@ bool CGroundFittings::FindBank(int32 x, int32 y, SGroundBank* psDest)
 	if (iHigh == 2)
 	{
 		//The one of the two that's next after the other, going round from north by east.
-		iSide = (aiRises[GetSideAfter(iSide)] >= 2) ? GetSideAfter(iSide) : iSide;
+		iSide = (aiRises[GetSideAfter(iSide)] >= BANK_LOWEST) ? GetSideAfter(iSide) : iSide;
 		iShape = 2;
 		iRise = Lesser(aiRises[iSide], aiRises[GetSideBefore(iSide)]);
-		bBank = iRise >= 2;
+		bBank = iRise >= BANK_LOWEST;
 	}
 	else if (iHigh > 2)
 	{
 		//A hole, which is filled to the lowest of what's round it.
 		for (i = 0; i < CS_Max; i++)
 		{
-			iRise = (aiRises[i] >= 2) ? Lesser(iRise, aiRises[i]) : iRise;
+			iRise = (aiRises[i] >= BANK_LOWEST) ? Lesser(iRise, aiRises[i]) : iRise;
 		}
 		iShape = 3;
 		bBank = true;
@@ -304,7 +305,7 @@ bool CGroundFittings::FindBank(int32 x, int32 y, SGroundBank* psDest)
 			sStep = GetSideStep((ECitySide)i);
 			sNext = GetSideStep(GetSideBefore(i));
 			iRise = GetRise(x, y, x + sStep.x + sNext.x, y + sStep.y + sNext.y);
-			if (iRise >= 2)
+			if (iRise >= BANK_LOWEST)
 			{
 				bBank = true;
 				iSide = i;
@@ -338,7 +339,7 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 	eGrown = GetBankFace(x, y);
 	eFace = psBank->bPaved ? BF_Concrete : eGrown;
 	iChance = GetChance(x, y, CH_BankThing);
-	iRise = psBank->uiRise / 2 - 1;
+	iRise = psBank->uiRise - BANK_LOWEST;
 	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + psBank->uiShape) * BANK_HEIGHTS + iRise);
 	if ((psBank->uiShape == 0) && (eGrown == BF_Grass) && (iChance < BANK_STEPS) && !IsSeenSide(psBank->uiSide))
 	{

@@ -30,6 +30,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BANK_SURFACES	2		//The most that its top is: a corner's and a nook's fold.
 #define BANK_NEAR		.001	//How far apart two heights are that are the same.
 #define BANK_SIDES		4
+#define BANK_HEIGHTS	7
 #define BANK_SIDE_LIGHT	.9		//Of its top's.
 
 
@@ -59,7 +60,7 @@ enum EBankModelFace
 const char* const	gaszBankShapes[] = {"bank", "bank corner", "bank nook", "bank fill"};
 const char* const	gaszBankFaces[] = {"grass", "dry", "rubble", "concrete"};
 const uint16		gauiBankKinds[] = {FK_Grass, FK_Grass, FK_Earth, FK_Concrete};
-const int32			gaiBankHeights[] = {2, 4, 6, 8};
+const int32			gaiBankHeights[BANK_HEIGHTS] = {2, 3, 4, 5, 6, 7, 8};
 
 const SPaint	gsBankGrass = {46, 78, 58, false};
 const SPaint	gsBankDry = {82, 80, 53, false};
@@ -452,7 +453,7 @@ void AddBankModels(CModels* pcModels)
 	{
 		for (sBank.iShape = 0; sBank.iShape < BS_NumShapes; sBank.iShape++)
 		{
-			for (i = 0; i < 4; i++)
+			for (i = 0; i < BANK_HEIGHTS; i++)
 			{
 				sBank.iHigh = gaiBankHeights[i];
 				AddBank(AddBankModel(pcModels, gaszBankShapes[sBank.iShape], gaszBankFaces[iFace], sBank.iHigh), iFace, sBank);
@@ -460,7 +461,7 @@ void AddBankModels(CModels* pcModels)
 		}
 	}
 	sBank.iShape = BS_Bank;
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < BANK_HEIGHTS; i++)
 	{
 		sBank.iHigh = gaiBankHeights[i];
 		AddBankSteps(pcModels, BF_Grass, sBank);

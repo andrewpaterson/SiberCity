@@ -585,7 +585,7 @@ static void TestHedgesAndShrubs(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A bank up from paving to paving is concrete.
+// A bank up from paving to paving is concrete.  A straight one's as high as the ground behind it, so that none of that shows over it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPavedBanks(CCity* pcCity)
@@ -602,6 +602,9 @@ static void TestPavedBanks(CCity* pcCity)
 	int32		iConcrete;
 	int32		iOthers;
 	int32		iWrong;
+	int32		iRise;
+	int32		iHigh;
+	int32		iLow;		//Lower than what's behind them.
 	int32		x;
 	int32		y;
 	bool		bHard;
@@ -611,6 +614,7 @@ static void TestPavedBanks(CCity* pcCity)
 	iConcrete = 0;
 	iOthers = 0;
 	iWrong = 0;
+	iLow = 0;
 	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
 		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
@@ -622,12 +626,15 @@ static void TestPavedBanks(CCity* pcCity)
 					uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
 					sStep = GetSideStep((ECitySide)uiTurn);
 					sBefore = GetSideStep(GetSideBefore(uiTurn));
-					iShape = (psProp->uiProp < PR_BankSteps2) ? (psProp->uiProp - PR_BankGrass2) / 4 % 4 : 0;
+					iShape = (psProp->uiProp < PR_BankSteps2) ? (psProp->uiProp - PR_BankGrass2) / (PR_BankCornerGrass2 - PR_BankGrass2) % 4 : 0;
 					bHard = IsHardGround(pcCity->GetGrid()->GetGroundKind(x, y));
 					bHard = bHard && ((iShape == 1) || IsHardGround(pcCity->GetGrid()->GetGroundKind(x + sStep.x, y + sStep.y)));
 					bHard = bHard && ((iShape != 2) || IsHardGround(pcCity->GetGrid()->GetGroundKind(x + sBefore.x, y + sBefore.y)));
 					bHard = bHard && ((iShape != 1) || IsHardGround(pcCity->GetGrid()->GetGroundKind(x + sStep.x + sBefore.x, y + sStep.y + sBefore.y)));
 					iWay = (psProp->uiProp >= PR_BankSteps2) ? (psProp->uiProp - PR_BankSteps2) % 3 : 2;
+					iHigh = 2 + ((psProp->uiProp < PR_BankSteps2) ? (psProp->uiProp - PR_BankGrass2) % (PR_BankCornerGrass2 - PR_BankGrass2) : (psProp->uiProp - PR_BankSteps2) / 3);
+					iRise = pcCity->GetGrid()->GetGroundHeight(x + sStep.x, y + sStep.y) - pcCity->GetGrid()->GetGroundHeight(x, y);
+					iLow += ((iShape == 0) && (iHigh != Lesser(iRise, 8))) ? 1 : 0;
 					iBehind += ((iWay != 2) && (uiTurn != CS_North) && (uiTurn != CS_West)) ? 1 : 0;
 					iSteps += (iWay == 1) ? 1 : 0;
 					if (((psProp->uiProp >= PR_BankConcrete2) && (psProp->uiProp < PR_BankSteps2)) || (iWay == 1))
@@ -645,6 +652,7 @@ static void TestPavedBanks(CCity* pcCity)
 		}
 	}
 	AssertInt(0, iWrong);
+	AssertInt(0, iLow);
 	AssertInt(0, iBehind);
 	AssertTrue(iSteps > 5);
 	AssertTrue(iConcrete > 200);

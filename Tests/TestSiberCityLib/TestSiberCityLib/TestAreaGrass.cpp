@@ -36,7 +36,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define GRASS_ALONE_AT		40		//from here right and down.
 #define GRASS_UNDER			0x11223344
 #define GRASS_LATER			20000
-#define GRASS_BANKS			40		//32 plain ones, and four each with steps and with a path.
+#define GRASS_BANKS			70		//56 plain ones, and seven each with steps and with a path.
 #define BANK_LEAST_BLADES	10		//On any bank with grass, seen from anywhere.
 #define BANK_LEAST_OVER		10		//Pixels of them over its top.
 
