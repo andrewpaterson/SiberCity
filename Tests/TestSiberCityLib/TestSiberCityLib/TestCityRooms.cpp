@@ -22,12 +22,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/BuildingBuilder.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/RoomDivider.h"
+#include "SiberCityLib/RoomFurnisher.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
 
 #define WALK_STOREYS	48
+#define TEST_STUDIO_MOST	24
 
 
 //Where someone has got to in one building, starting at its doors: in it, or on its roofs and what's open of its lot.
@@ -497,6 +499,107 @@ static void TestCityRoomsDivided(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Places to sleep in a room.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountSleepers(CCity* pcCity, size uiRoom)
+{
+	SCityRoom*	psRoom;
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iCount;
+	int32		x;
+	int32		y;
+
+	iCount = 0;
+	psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			if (pcCity->GetRooms()->GetCell(x, y, psRoom->uiStorey)->uiRoom != uiRoom)
+			{
+				continue;
+			}
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				iCount += (psProp->uiLevel == pcCity->GetGrid()->GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY) ? GetBedPlaces(psProp->uiProp) : 0;
+			}
+		}
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A studio that's far bigger than its furniture has a bedroom, which is where it's slept in, and its other room isn't.  One that's small
+// is all one room.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBigStudios(void)
+{
+	CCity		cCity;
+	SCityHome*	psHome;
+	SCityRoom*	psRoom;
+	size		uiHome;
+	size		uiRoom;
+	int32		iDivided;
+	int32		iBig;			//Still one room.
+	int32		iSmall;
+	int32		iWrong;
+	int32		iSleepers;
+	int32		iDays;
+	int32		iBedrooms;
+	int32		iSeed;
+
+	iDivided = 0;
+	iBig = 0;
+	iSmall = 0;
+	iWrong = 0;
+	for (iSeed = 1; iSeed <= 2; iSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, iSeed, 384, 320);
+		for (uiHome = 0; uiHome < cCity.GetRooms()->NumHomes(); uiHome++)
+		{
+			psHome = cCity.GetRooms()->GetHome(uiHome);
+			if (psHome->uiKind != HK_Studio)
+			{
+				continue;
+			}
+			iDays = 0;
+			iBedrooms = 0;
+			for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
+			{
+				psRoom = cCity.GetRooms()->GetRoom(uiRoom);
+				if (psRoom->uiHome != uiHome)
+				{
+					continue;
+				}
+				iSleepers = CountSleepers(&cCity, uiRoom);
+				iDays += (psRoom->uiKind == RK_OpenPlan) ? 1 : 0;
+				iBedrooms += (psRoom->uiKind == RK_Bedroom) ? 1 : 0;
+				iWrong += ((psRoom->uiKind == RK_OpenPlan) && (iSleepers != 0)) ? 1 : 0;
+				iWrong += (((psRoom->uiKind == RK_Bedroom) || (psRoom->uiKind == RK_Studio)) && (iSleepers < psHome->uiBeds)) ? 1 : 0;
+				iBig += ((psRoom->uiKind == RK_Studio) && (psRoom->uiCells > TEST_STUDIO_MOST)) ? 1 : 0;
+				iSmall += ((psRoom->uiKind == RK_Studio) && (psRoom->uiCells <= TEST_STUDIO_MOST)) ? 1 : 0;
+			}
+			iWrong += ((iDays != iBedrooms) || (iDays > 1)) ? 1 : 0;
+			iDivided += iDays;
+		}
+		cCity.Kill();
+	}
+	gcLogger.Info2(IntToString(iDivided), " studios have a bedroom, ", IntToString(iBig), " big ones don't and ", IntToString(iSmall), " are small", NULL);
+	AssertInt(0, iWrong);
+	AssertTrue(iSmall > 500);
+	AssertTrue(iDivided > 40);
+	AssertTrue(iBig * 8 < iDivided);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityRooms(void)
@@ -513,6 +616,7 @@ void TestCityRooms(void)
 	TestCityRoomsOfCity(7, &iSwitchrooms);
 	AssertTrue(iSwitchrooms > 0);
 	TestCityRoomsDivided();
+	TestBigStudios();
 
 	TestStatistics();
 }

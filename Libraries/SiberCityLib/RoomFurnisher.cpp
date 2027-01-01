@@ -312,8 +312,12 @@ size CRoomFurnisher::NumThings(void) const { return muiThings; }
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsSleptIn(uint8 uiKind)
+static bool IsSleptIn(uint8 uiKind, uint8 uiHomeKind)
 {
+	if ((uiKind == RK_OpenPlan) && (uiHomeKind == HK_Studio))
+	{
+		return false;	//It has a bedroom.
+	}
 	return (uiKind == RK_Bedroom) || (uiKind == RK_Studio) || (uiKind == RK_OpenPlan) || (uiKind == RK_Shack) || (uiKind == RK_Pods) || (uiKind == RK_Bunks) || (uiKind == RK_Squat);
 }
 
@@ -534,7 +538,7 @@ void CRoomFurnisher::FurnishHome(size uiHome)
 	iRooms = 0;
 	for (uiRoom = psHome->uiFirstRoom; uiRoom < uiEnd; uiRoom++)
 	{
-		iRooms += ((mpcRooms->GetRoom(uiRoom)->uiHome == uiHome) && IsSleptIn(mpcRooms->GetRoom(uiRoom)->uiKind)) ? 1 : 0;
+		iRooms += ((mpcRooms->GetRoom(uiRoom)->uiHome == uiHome) && IsSleptIn(mpcRooms->GetRoom(uiRoom)->uiKind, psHome->uiKind)) ? 1 : 0;
 	}
 	iAll = 0;
 	for (uiRoom = psHome->uiFirstRoom; uiRoom < uiEnd; uiRoom++)
@@ -544,7 +548,7 @@ void CRoomFurnisher::FurnishHome(size uiHome)
 			continue;
 		}
 		iBeds = 0;
-		if (IsSleptIn(mpcRooms->GetRoom(uiRoom)->uiKind))
+		if (IsSleptIn(mpcRooms->GetRoom(uiRoom)->uiKind, psHome->uiKind))
 		{
 			iBeds = Greater((psHome->uiBeds - iAll + iRooms - 1) / iRooms, 1);
 			iRooms--;

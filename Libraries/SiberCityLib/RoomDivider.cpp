@@ -31,6 +31,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CUT_STEP_LEAST		2		//by this many game cells at least,
 #define CUT_SNAP_SHARE		3		//if that takes no more than one in this many of a slab's game cells from it.
 #define SLIVER_LONGEST		1		//Game cells of a slab in a line that go to the slab beside them.
+#define STUDIO_MOST			24		//Game cells of a studio that's all one room: a bigger one has a bedroom.
+#define STUDIO_SLABS		3		//A bedroom is about one in this many of it.
+#define BEDROOM_MOST		20		//Game cells.
+#define BEDROOM_WINDOW		1000	//What a window to the outside is worth to where the bedroom is, and
+#define BEDROOM_WAY			20		//what each side that it has against the way takes from that.
 #define SLAB_NONE			INT16_MIN
 
 
@@ -45,7 +50,7 @@ struct SRoomMost
 //What a room of each of these has for the most part doesn't go by how big it is, so that one that's far bigger is nearly bare.  Each was
 //measured over seven towns: the most is about the size that the floor is still as full as the kind's rooms usually are.  A kind that's
 //filled in rows, as a factory's floor and a warehouse are, is as full however big it is and isn't here, and nor are the rooms of flats
-//and houses, which are the home cutter's to lay out.
+//and houses, which are the home cutter's to lay out.  A studio isn't one either: it's made into two rooms of other kinds (CutBedroom).
 static const SRoomMost	gasRoomMosts[] =
 {
 	{RK_Squat,		64},
@@ -115,6 +120,10 @@ void CRoomDivider::Divide(void)
 	ui = 0;
 	while (ui < mpcStorey->GetRooms()->NumElements())
 	{
+		if (IsBigStudio((uint16)(PC_Room + ui)))
+		{
+			CutBedroom((uint16)(PC_Room + ui));
+		}
 		psRoom = mpcStorey->GetRooms()->Get(ui);
 		iMost = GetRoomMost(psRoom->uiKind);
 		if ((iMost != 0) && (psRoom->uiHome != CITY_NONE) && (iTries < DIVIDER_PARTS_MOST) && (mpcStorey->CountCells((uint16)(PC_Room + ui)) > iMost) && DivideRoom((uint16)(PC_Room + ui), iMost))
@@ -175,6 +184,182 @@ bool CRoomDivider::DivideRoom(uint16 uiCell, int32 iMost)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomDivider::IsBigStudio(uint16 uiCell)
+{
+	SPlanRoom*	psRoom;
+
+	psRoom = mpcStorey->GetRooms()->Get(uiCell - PC_Room);
+	return (psRoom->uiKind == RK_Studio) && (psRoom->uiHome != CITY_NONE) && (mpcPlanner->GetCityRooms()->GetHome(psRoom->uiHome)->uiKind == HK_Studio) && (mpcStorey->CountCells(uiCell) > STUDIO_MOST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of the parts that a studio's cut into is its bedroom, and all the others are still one room, with its kitchen.  It stays a studio if
+// there's none that would do.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomDivider::CutBedroom(uint16 uiCell)
+{
+	SPlanRoom	sRoom;
+	int32		iBedroom;
+	int32		x;
+	int32		y;
+
+	CutAcross(uiCell, STUDIO_SLABS);
+	FindParts();
+	while (JoinSmallest(PART_LEAST))
+	{
+	}
+	iBedroom = FindBedroom(uiCell);
+	if (iBedroom == -1)
+	{
+		return;
+	}
+	mpcStorey->GetRooms()->Get(uiCell - PC_Room)->uiKind = RK_OpenPlan;
+	sRoom = *mpcStorey->GetRooms()->Get(uiCell - PC_Room);
+	sRoom.uiKind = RK_Bedroom;
+	sRoom.bReached = false;
+	mpcStorey->AddRoomAfter(uiCell, &sRoom);
+	for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
+		{
+			if (GetPart(x, y) == iBedroom)
+			{
+				mpcStorey->Set(x, y, (uint16)(uiCell + 1));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The best of the parts, or -1 if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomDivider::FindBedroom(uint16 uiCell)
+{
+	int32	iPart;
+	int32	iBest;
+	int32	iWorth;
+	int32	iMost;
+
+	iBest = -1;
+	iMost = INT32_MIN;
+	for (iPart = 0; iPart < miParts; iPart++)
+	{
+		if ((miParts < 2) || (maiCells[iPart] > BEDROOM_MOST) || !IsRestJoined(iPart))
+		{
+			continue;
+		}
+		iWorth = GetBedroomWorth(uiCell, iPart);
+		if (iWorth > iMost)
+		{
+			iMost = iWorth;
+			iBest = iPart;
+		}
+	}
+	return iBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One with a window, away from the way, that leaves about two in three of the studio.  INT32_MIN if the rest would have no side against the
+// way and this has, as whoever comes in would come into the bedroom.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomDivider::GetBedroomWorth(uint16 uiCell, int32 iPart)
+{
+	SInt32Vec2	sStep;
+	uint16		uiBeside;
+	int32		iSide;
+	int32		iWays;		//Sides of this part against the way,
+	int32		iOthers;	//and of the rest.
+	int32		x;
+	int32		y;
+	bool		bWindow;
+
+	iWays = 0;
+	iOthers = 0;
+	bWindow = false;
+	for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
+		{
+			for (iSide = 0; (iSide < CS_Max) && (GetPart(x, y) >= 0); iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				uiBeside = mpcStorey->Get(x + sStep.x, y + sStep.y);
+				iWays += ((uiBeside == PC_Way) && (GetPart(x, y) == iPart)) ? 1 : 0;
+				iOthers += ((uiBeside == PC_Way) && (GetPart(x, y) != iPart)) ? 1 : 0;
+				bWindow = bWindow || ((uiBeside == PC_Outside) && (GetPart(x, y) == iPart));
+			}
+		}
+	}
+	if ((iWays > 0) && (iOthers == 0))
+	{
+		return INT32_MIN;
+	}
+	return (bWindow ? BEDROOM_WINDOW : 0) - iWays * BEDROOM_WAY - abs(maiCells[iPart] * STUDIO_SLABS - mpcStorey->CountCells(uiCell));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether all the other parts are beside each other without it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomDivider::IsRestJoined(int32 iPart)
+{
+	SInt32Vec2	sStep;
+	uint32		uiJoined;		//A bit for each part that's been got to.
+	int32		iOther;
+	int32		iSide;
+	int32		iJoined;
+	int32		x;
+	int32		y;
+	bool		bMore;
+
+	uiJoined = 1u << ((iPart == 0) ? 1 : 0);
+	do
+	{
+		bMore = false;
+		for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
+			{
+				for (iSide = 0; (iSide < CS_Max) && (GetPart(x, y) >= 0) && ((uiJoined >> GetPart(x, y)) & 1); iSide++)
+				{
+					sStep = GetSideStep((ECitySide)iSide);
+					iOther = GetPart(x + sStep.x, y + sStep.y);
+					if ((iOther >= 0) && (iOther != iPart) && !((uiJoined >> iOther) & 1))
+					{
+						uiJoined |= 1u << iOther;
+						bMore = true;
+					}
+				}
+			}
+		}
+	}
+	while (bMore);
+
+	iJoined = 0;
+	for (iOther = 0; iOther < miParts; iOther++)
+	{
+		iJoined += ((uiJoined >> iOther) & 1) ? 1 : 0;
+	}
+	return iJoined == miParts - 1;
 }
 
 

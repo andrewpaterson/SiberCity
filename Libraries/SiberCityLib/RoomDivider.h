@@ -35,6 +35,8 @@ class CRoomPlanner;
 //that's a whole office floor, a turbine hall, a bathhouse's baths.  Each part is a room of the same kind, and of the same home or firm,
 //so that there's a door from one to the next and whatever is counted by the firm still is.
 //
+//A studio that's far bigger than its furniture has a bedroom cut from it in the same way, and the rest is where it's lived in by day.
+//
 //A room is cut straight across its longer side, into as many parts of about the same size as bring each down to its kind's most.  Where
 //the stair or another room is in the way, what's on either side of that is a part of its own.
 class CRoomDivider
@@ -60,6 +62,11 @@ public:
 
 protected:
 	bool	DivideRoom(uint16 uiCell, int32 iMost);
+	bool	IsBigStudio(uint16 uiCell);
+	void	CutBedroom(uint16 uiCell);
+	int32	FindBedroom(uint16 uiCell);
+	int32	GetBedroomWorth(uint16 uiCell, int32 iPart);
+	bool	IsRestJoined(int32 iPart);
 	void	CutAcross(uint16 uiCell, int32 iSlabs);
 	void	Measure(uint16 uiCell);
 	void	FindCuts(int32* paiCuts, int32 iSlabs);
