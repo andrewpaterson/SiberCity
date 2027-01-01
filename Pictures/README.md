@@ -133,7 +133,8 @@ first again. Each has to go on into itself from side to side, as it's repeated a
 is the flat picture with its columns slid up or down, so what's painted is seen pixel for pixel.
 
 A tile of ground is 80 by 40, named by its kind's words, and fills the corners outside the diamond with what the next
-tiles have there. It's repeated everywhere, so it must be nearly plain.
+tiles have there. It's repeated everywhere, so it must be nearly plain. `gutter` and `alley gutter` are made by `PaintCity grounds gutters`,
+and only the fine cell along each of their sides is seen.
 
 A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt, a yard's concrete, an alley, waste ground or a
 roof painted together, with cracks, repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a

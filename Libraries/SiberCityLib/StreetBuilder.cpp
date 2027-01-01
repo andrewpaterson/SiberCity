@@ -121,7 +121,7 @@ void MakeAlley(SStreetFeatures* psFeatures, SFinePattern* psGround)
 {
 	FillPattern(psGround, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z, FK_Asphalt);
 	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z + 1, FK_Cobble);
-	FillSide(psGround, (ECitySide)psFeatures->uiLineSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_Gutter);
+	FillSide(psGround, (ECitySide)psFeatures->uiLineSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_AlleyGutter);
 }
 
 

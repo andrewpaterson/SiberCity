@@ -59,7 +59,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_CrossingStripe,					"crossing stripe",					84,	104,	95,	FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_ConcreteKerb,					"concrete kerb",					59,	78,	78,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
 	{FK_DroppedKerb,					"dropped kerb",						51,	69,	71,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
-	{FK_Gutter,							"gutter",							9,		13,		19,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Gutter,							"gutter",							84,		99,		96,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_PavingSlab,						"paving slab",						40,	57,	61,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
 	{FK_TactilePaving,					"tactile paving",					66,	82,	75,		FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 2},
 	{FK_Cobble,							"cobble",							17,		25,		31,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
@@ -333,6 +333,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_RustedShackSheet,				"shack wall of rusted corrugated sheets",	112,	70,		50,		FC_Wall,		KIND_SOLID, 0},
 	{FK_ShackRoof,						"shack roof of corrugated sheets",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
 	{FK_ShackRoofAcross,				"shack roof of corrugated sheets across",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
+	{FK_AlleyGutter,					"alley gutter",						19,		27,		32,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 

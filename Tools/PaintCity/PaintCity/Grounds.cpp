@@ -63,6 +63,12 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TREAD_HIGH		40
 #define TREAD_STEP		6		//Rows of a tread's edge to a step.
 
+#define TILE_WIDE		80		//A tile of ground: one game cell.
+#define TILE_HIGH		40
+#define TILE_CELLS		8
+#define GUTTER_ROWS		5		//Of pixels across a gutter, which is a fine cell wide.
+#define GUTTER_PIECE	4		//Fine cells to a piece of a road's gutter, as its kerb's are.
+
 
 static const char* const	gaszSlabs[] =
 {
@@ -132,6 +138,26 @@ static const SStairPaint	gasStairPaints[] =
 {
 	{"concrete",	"worn concrete",	{.92, .8, 0},	.8,	{.8, .75, 0}},
 	{"steel",		"steel",			{.86, .75, 0},	1,	{.9, .75, 0}},
+};
+
+
+//A gutter's pieces, and how bright each row of pixels across one is, from the side of its game cell.
+struct SGutterPaint
+{
+	const char*	szName;
+	SPaint		sColour;
+	int32		iPiece;			//Fine cells.
+	float64		fJoint;			//How bright the joint between two is.
+	float64		fUneven;		//How much darker than another a piece of it may be.
+	float64		afRows[GUTTER_ROWS];
+};
+
+
+//A road's is pale concrete, in the kerb's shadow where they meet.  An alley's is a worn channel of dark setts with water in the middle.
+static const SGutterPaint	gasGutters[] =
+{
+	{"gutter",			{84, 99, 96, false},	GUTTER_PIECE,	.74,	.08,	{.62, .9, 1, 1.05, .94}},
+	{"alley gutter",	{19, 27, 32, false},	1,				.66,	.22,	{1.2, .95, .8, .95, 1.2}},
 };
 
 
@@ -827,11 +853,91 @@ static bool DrawTin(int iArguments, char** aszArguments)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A pixel of a gutter, fAlong its game cell's side and fIn from it, in fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintGutter(const SGutterPaint* psGutter, float64 fAlong, float64 fIn)
+{
+	const float64	afMarks[TILE_CELLS] = {0, .7, .2, 1, .4, .1, .8, .3};
+	float64			fBright;
+	int32			iRow;
+	int32			iCell;
+
+	iRow = Lesser((int32)(fIn * GUTTER_ROWS), GUTTER_ROWS - 1);
+	iCell = Lesser((int32)fAlong, TILE_CELLS - 1);
+	fBright = psGutter->afRows[iRow] * (1 - psGutter->fUneven * afMarks[iCell]);
+	if (fmod(fAlong, psGutter->iPiece) < 1.0 / GUTTER_ROWS)
+	{
+		fBright *= psGutter->fJoint;
+	}
+	return Times(psGutter->sColour, fBright);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tile has a gutter along each of its sides, as a game cell may have one along any of them.  The rest of it is never seen.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawGutter(const SGutterPaint* psGutter)
+{
+	CSheet	cTile;
+	float64	fAcross;
+	float64	fDown;
+	float64	u;
+	float64	v;
+	float64	fFromU;
+	float64	fFromV;
+	bool	bResult;
+	int32	x;
+	int32	y;
+
+	cTile.Init(TILE_WIDE, TILE_HIGH);
+	for (y = 0; y < TILE_HIGH; y++)
+	{
+		for (x = 0; x < TILE_WIDE; x++)
+		{
+			fAcross = (x + .5 - TILE_WIDE / 2) / 5;
+			fDown = (y + .5) / 2.5;
+			u = fmod((fDown + fAcross) / 2 + TILE_CELLS, TILE_CELLS);		//What's past its corners is the next tile's.
+			v = fmod((fDown - fAcross) / 2 + TILE_CELLS, TILE_CELLS);
+			fFromU = PyLesser(u, TILE_CELLS - u);
+			fFromV = PyLesser(v, TILE_CELLS - v);
+			cTile.SetPaint(x, y, (fFromU < fFromV) ? PaintGutter(psGutter, v, fFromU) : PaintGutter(psGutter, u, fFromV));
+		}
+	}
+	bResult = SaveGround(&cTile, PICTURES_FOLDER "Grounds/", psGutter->szName, ".png");
+	cTile.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawGutters(int iArguments, char** aszArguments)
+{
+	bool	bResult;
+	size	ui;
+
+	bResult = true;
+	for (ui = 0; bResult && (ui < sizeof(gasGutters) / sizeof(SGutterPaint)); ui++)
+	{
+		bResult = DrawGutter(&gasGutters[ui]);
+	}
+	return bResult;
+}
+
+
 static const SCommand	gasGroundCommands[] =
 {
 	{"grass",	0,	DrawGrass,	"",				"the slabs of grass, with the turf that's painted in " PLANTS_FOLDER},
 	{"water",	0,	DrawWater,	"",				"the slabs of the canal's water, drawn"},
 	{"tin",		0,	DrawTin,	"",				"the slabs of the slum's roofs, drawn"},
+	{"gutters",	0,	DrawGutters,	"",			"the tiles of a road's gutter and an alley's, drawn"},
 	{"guides",	1,	DrawGuides,	"<strip.png>",	"\"feature <name> guide.png\" of each slab and cliff as it is now, to paint"},
 	{"finish",	0,	Finish,		"",				"the slabs and cliffs, from their guides and what's painted.  Which take and how much of it shows is in features.json"},
 	{"plain",	0,	FinishPlain,	"",			"gravel, workshops' glass and sheet roofs, and the motorway's concrete, from what's painted in " PLAIN_FOLDER},

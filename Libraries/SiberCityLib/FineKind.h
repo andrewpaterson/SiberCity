@@ -355,6 +355,8 @@ enum EFineKind
 	FK_ShackRoof,
 	FK_ShackRoofAcross,
 
+	FK_AlleyGutter,			//Down the middle of an alley.  A road's is FK_Gutter.
+
 	FK_Max,
 };
 

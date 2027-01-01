@@ -150,7 +150,7 @@ void TestStreetCells(void)
 	AssertInt(FK_Asphalt, sGround.cGrid.GetKind(x, 23 * 8 + 1, ROAD_SURFACE_Z));
 	AssertInt(FK_Earth, sGround.cGrid.GetKind(4, 4, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_Cobble, sGround.cGrid.GetKind(40 * 8 + 1, 60 * 8, PAVEMENT_SURFACE_Z));
-	AssertInt(FK_Gutter, sGround.cGrid.GetKind(41 * 8, 60 * 8, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_AlleyGutter, sGround.cGrid.GetKind(41 * 8, 60 * 8, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_DroppedKerb, sGround.cGrid.GetKind(40 * 8 + 1, 27 * 8, PAVEMENT_SURFACE_Z));
 
 	//There's no gutter where the kerb's dropped, for the alley or a crossing.
