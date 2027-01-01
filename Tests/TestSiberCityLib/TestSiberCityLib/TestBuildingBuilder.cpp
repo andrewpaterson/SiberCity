@@ -1480,6 +1480,63 @@ static void TestWallCorners(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's glass in a wall that's seen from one side, whose next fine cell to the left, seen from there, is bare wall or nothing at all.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBareGlass(CCityGrid* pcGrid, int32 x, int32 y, int32 z, int32 iStepX, int32 iStepY, int32* piGlass)
+{
+	uint16	uiKind;
+
+	uiKind = pcGrid->GetPatternKind(x, y, z);
+	if (((uiKind != FK_GlassPane) && (uiKind != FK_LitGlassPane) && (uiKind != FK_BlindLitGlassPane)) || (pcGrid->GetPatternKind(x + iStepX, y + iStepY, z) != FK_Air))
+	{
+		return false;
+	}
+	(*piGlass)++;
+	uiKind = pcGrid->GetPatternKind(x - iStepY, y + iStepX, z);
+	return (uiKind == FK_Concrete) || (uiKind == FK_GlazedTile) || (uiKind == FK_RibbedConcrete) || (uiKind == FK_Air);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A band of windows has a frame at both of its ends, in buildings and in the bridges between them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBandsEnd(CCity* pcCity)
+{
+	CCityGrid*	pcGrid;
+	int32		iGlass;
+	int32		iBare;
+	int32		iLevel;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	pcGrid = pcCity->GetGrid();
+	iGlass = 0;
+	iBare = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			for (iLevel = 0; iLevel < pcGrid->GetLevels(x, y); iLevel++)
+			{
+				for (i = 0; i < PATTERN_SIZE; i++)
+				{
+					iBare += IsBareGlass(pcGrid, x * PATTERN_SIZE + i, (y + 1) * PATTERN_SIZE - 1, iLevel * PATTERN_SIZE, 0, 1, &iGlass) ? 1 : 0;
+					iBare += IsBareGlass(pcGrid, (x + 1) * PATTERN_SIZE - 1, y * PATTERN_SIZE + i, iLevel * PATTERN_SIZE, 1, 0, &iGlass) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertTrue(iGlass > 10000);
+	AssertInt(0, iBare);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every cell of a police station has bars on a side.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1522,6 +1579,7 @@ void TestCellsHaveBars(void)
 	AssertInt(iCells, iBarred);
 	TestCellsWalls(&cCity);
 	TestWallCorners(&cCity);
+	TestBandsEnd(&cCity);
 	CheckRuns(&cCity);
 	cCity.Kill();
 }

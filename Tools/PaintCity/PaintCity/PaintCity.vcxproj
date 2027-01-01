@@ -212,6 +212,7 @@
     <ClCompile Include="CarInsides.cpp" />
     <ClCompile Include="CarrierSheets.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
+    <ClCompile Include="WallBands.cpp" />
     <ClCompile Include="WallComposer.cpp" />
     <ClCompile Include="SlumWalls.cpp" />
     <ClCompile Include="ShotMarks.cpp" />

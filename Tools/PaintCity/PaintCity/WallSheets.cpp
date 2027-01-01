@@ -41,9 +41,21 @@ static const SFloat64Vec3	gasContainerTints[WALL_TAKES] = {SFloat64Vec3(0, 0, 0)
 
 static const SWallStyle	gasWallStyles[] =
 {
-	{"concrete slab", true}, {"glass tower", false}, {"rusted sheet", true}, {"riveted panels", true}, {"panel block", true}, {"glazed tile", true}, {"sheet steel", true}, {"armoured hall", true},
-	{"capsule shell", true}, {"ribbed concrete", true}, {"patched sheet", true}, {"works panels", false},
-	{"container wall", true, true, gasContainerTints}, {"welded plate", true, true}, {"old capsule", true, true},
+	{"concrete slab",		true,	false,	NULL,				BF_Slab},
+	{"glass tower",			false,	false,	NULL,				BF_None},
+	{"rusted sheet",		true,	false,	NULL,				BF_None},
+	{"riveted panels",		true,	false,	NULL,				BF_None},
+	{"panel block",			true,	false,	NULL,				BF_None},
+	{"glazed tile",			true,	false,	NULL,				BF_Tile},
+	{"sheet steel",			true,	false,	NULL,				BF_None},
+	{"armoured hall",		true,	false,	NULL,				BF_None},
+	{"capsule shell",		true,	false,	NULL,				BF_None},
+	{"ribbed concrete",		true,	false,	NULL,				BF_Cast},
+	{"patched sheet",		true,	false,	NULL,				BF_None},
+	{"works panels",		false,	false,	NULL,				BF_None},
+	{"container wall",		true,	true,	gasContainerTints,	BF_None},
+	{"welded plate",		true,	true,	NULL,				BF_None},
+	{"old capsule",			true,	true,	NULL,				BF_None},
 };
 
 

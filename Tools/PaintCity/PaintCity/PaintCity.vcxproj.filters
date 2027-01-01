@@ -423,6 +423,9 @@
     <ClCompile Include="TreeShaper.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="WallBands.cpp">
+      <Filter>Source\Walls</Filter>
+    </ClCompile>
     <ClCompile Include="WallComposer.cpp">
       <Filter>Source\Walls</Filter>
     </ClCompile>

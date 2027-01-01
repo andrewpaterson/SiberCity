@@ -139,10 +139,11 @@ static void AddStyleBox(SGlazing* psDest, uint8 uiStyle)
 //////////////////////////////////////////////////////////////////////////
 //
 // What a level of a storey has: GZ_None if there's nothing to see through.  A shop's shutter is over its glass, so it has some
-// whether it's down or not.  A wall of glass is the same whatever a building's layout has on it, but for a fan's panel.
+// whether it's down or not.  A wall of glass is the same whatever a building's layout has on it, but for a fan's panel.  Where a band ends on
+// its left there's some of its frame there.
 //
 //////////////////////////////////////////////////////////////////////////
-void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper)
+void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper, bool bBandEnd)
 {
 	psDest->Init();
 	if ((eOpening != WO_Shop) && (eOpening != WO_Window))
@@ -182,6 +183,10 @@ void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFr
 		default:
 			break;
 		}
+	}
+	if (bBandEnd && (psDest->eGlazing == GZ_Band))
+	{
+		psDest->asBoxes[0].uiLeft = BAND_FRAME;
 	}
 	psDest->uiStyle = uiStyle;
 	psDest->bLit = IsLitFront((uint8)eFront);

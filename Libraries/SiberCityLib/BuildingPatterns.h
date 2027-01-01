@@ -277,6 +277,7 @@ struct SBuildingFeatures
 	uint8	uiFinish;		//EInsideFinish.
 	uint8	uiFloor;		//EInsideFloor.
 	uint8	uiBars;			//Those inside walls that are bars, with their doors, and BUILDING_CORNER if it is: a cell's.
+	uint8	uiBandEnds;		//The outside walls whose band of windows (WS_Ribbon) ends in it, on the left seen from outside.
 };
 
 

@@ -138,6 +138,10 @@ static const SFrontPair		gasFrontPairs[] =
 };
 
 
+//What a band of windows has in it.
+static const EWallFront		gaeBandFronts[] = {WF_Dark, WF_Lit, WF_Blind};
+
+
 //Where each style's fan was painted: its middle from the upper left of the storey, and how far its blades reach.
 struct SFanPlace
 {
@@ -172,7 +176,7 @@ static const SFanPlace		gasFanPlaces[] =
 // One of a sheet's storeys facing south, its lower or upper level.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeFacadePattern(SFinePattern* psDest, uint8 uiStyle, const SFacadeStorey* psStorey, bool bUpper)
+static void MakeFacadePattern(SFinePattern* psDest, uint8 uiStyle, const SFacadeStorey* psStorey, bool bUpper, bool bBandEnd = false)
 {
 	SBuildingFeatures	sFeatures;
 
@@ -185,6 +189,7 @@ static void MakeFacadePattern(SFinePattern* psDest, uint8 uiStyle, const SFacade
 	sFeatures.uiOpening = (uint8)((psStorey->eOpening == WO_Blank) ? WO_Window : psStorey->eOpening);
 	sFeatures.uiSide = CS_South;
 	sFeatures.uiFront = (uint8)psStorey->eFront;
+	sFeatures.uiBandEnds = bBandEnd ? sFeatures.uiWalls : 0;
 	MakeBuildingPattern(&sFeatures, psDest);
 }
 
@@ -689,6 +694,10 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacade
 		{
 			PaintAs(aauiWindows[gasFrontPairs[i].eLit][iLevel], aauiWindows[gasFrontPairs[i].eDark][iLevel]);
 		}
+		for (i = 0; i < (int32)NUM_ROWS(gaeBandFronts); i++)
+		{
+			AddBandEnd(uiStyle, gaeBandFronts[i], iLevel == 1, aauiWindows[gaeBandFronts[i]][iLevel]);
+		}
 	}
 }
 
@@ -923,6 +932,46 @@ void CFacades::PaintShopFront(size uiFacade)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The left end of a band of windows, from one that goes on there: its frame is what's on its right, the other way round.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddBandEnd(uint8 uiStyle, EWallFront eFront, bool bUpper, size uiFacade)
+{
+	SFacadeStorey	sStorey;
+	SFinePattern	sPattern;
+	SFacade			sFacade;
+	ARGB32*			pasRow;
+	int32			iSheet;
+	int32			x;
+	int32			y;
+
+	if ((uiFacade == SIZE_MAX) || (gasBuildingStyles[uiStyle].eWindow != WS_Ribbon))
+	{
+		return;
+	}
+	sFacade = *masFacades.Get(uiFacade);
+	for (y = sFacade.sGlazing.asBoxes[0].uiTop - sFacade.sGlazing.uiFirst; y < sFacade.sGlazing.asBoxes[0].uiEnd - sFacade.sGlazing.uiFirst; y++)
+	{
+		for (iSheet = 0; (iSheet < LOOK_SHEETS) && (y >= 0) && (y < FACADE_HEIGHT); iSheet++)
+		{
+			pasRow = &sFacade.aasPixels[iSheet][y * FACADE_WIDTH];
+			for (x = 0; x < BAND_FRAME; x++)
+			{
+				pasRow[x] = pasRow[FACADE_WIDTH - 1 - x];
+			}
+		}
+	}
+	sStorey.eOpening = WO_Window;
+	sStorey.eFront = eFront;
+	MakeFacadePattern(&sPattern, uiStyle, &sStorey, bUpper, true);
+	GetFacadeKinds(&sPattern, CS_South, sFacade.auiKinds);
+	FindGlazing(&sFacade.sGlazing, uiStyle, WO_Window, eFront, bUpper, true);
+	masFacades.Add(&sFacade);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a side's seen through, and where: a painted wall with windows, or a saw-toothed roof's glass.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1054,14 +1103,36 @@ static bool IsSameBetweenEnds(const uint16* puiLeft, const uint16* puiRight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a side has glass right up to its left end, as a band of windows that goes on there has.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsGlassAtEnd(const uint16* puiKinds)
+{
+	int32	z;
+
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		if (GetFineKind(puiKinds[z * PATTERN_SIZE])->eClass == FC_Glass)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The painted side that's this one, or NULL.  At a building's corner the
 // end of a side belongs to the wall round the corner, so one that's only
-// different there will do if none is exactly the same.
+// different there will do if none is exactly the same: if there's one, one
+// that has glass up to its left end if this has.
 //
 //////////////////////////////////////////////////////////////////////////
 const SFacade* CFacades::Find(const uint16* puiKinds)
 {
-	size	ui;
+	const SFacade*	psOther;
+	size			ui;
 
 	for (ui = 0; ui < masFacades.NumElements(); ui++)
 	{
@@ -1070,14 +1141,19 @@ const SFacade* CFacades::Find(const uint16* puiKinds)
 			return masFacades.Get(ui);
 		}
 	}
+	psOther = NULL;
 	for (ui = 0; ui < masFacades.NumElements(); ui++)
 	{
 		if (IsSameBetweenEnds(masFacades.Get(ui)->auiKinds, puiKinds))
 		{
-			return masFacades.Get(ui);
+			if (IsGlassAtEnd(masFacades.Get(ui)->auiKinds) == IsGlassAtEnd(puiKinds))
+			{
+				return masFacades.Get(ui);
+			}
+			psOther = (psOther == NULL) ? masFacades.Get(ui) : psOther;
 		}
 	}
-	return NULL;
+	return psOther;
 }
 
 

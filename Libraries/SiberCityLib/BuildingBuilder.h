@@ -86,6 +86,9 @@ public:
 
 protected:
 	void			BuildColumn(int32 x, int32 y);
+	void			RemakeBands(int32 x, int32 y, int32 iStorey);
+	bool			GetWallFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
+	uint8			GetBandEnds(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psFeatures);
 	STurnedPattern	GetMade(int32 x, int32 y, SBuildingFeatures* psFeatures);
 	uint8			GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures);
 	bool			HasOwnGate(int32 x, int32 y, ECitySide eSide);

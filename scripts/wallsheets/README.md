@@ -23,6 +23,11 @@ painted into sheets that go together. It's run from the repository's own folder.
 `walls finish` (`WallComposer.cpp`) finds a style's plain wall among its cells, evens out its light, makes rust into steel, and
 puts each piece on it, so that a sheet has one wall all over and a storey goes on into the next.
 
+`concrete slab`, `glazed tile` and `ribbed concrete` have windows in a band, whose frame was painted black. It's drawn instead
+(`WallBands.cpp`), out of what the wall is made of and from its colour: jointed slabs, a row of tiles or smooth concrete. The pairs of
+windows on their sheets of more have the same. A game cell has the frame on the right of its glass only; the game makes the left end
+of a band from that (`CFacades::AddBandEnd`).
+
 ## Doors
 
 A building's doors slide, so none has hinges or a handle, and there's nothing across where two leaves meet. Three more sheets of

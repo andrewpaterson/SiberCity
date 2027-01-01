@@ -44,6 +44,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CELL_BOARDED		5		//Of a sheet of more.
 #define CELL_CABLES			3
 
+#define BAND_TOP			30		//A cell's rows that its band of windows is in, frame and all.
+#define BAND_END			60
+
 
 struct SPaintCell
 {
@@ -131,6 +134,7 @@ protected:
 	void	BoardUp(void);
 	void	JoinCables(void);
 	void	Tint(SWallPainting* psPainting);
+	void	DrawBand(SWallPainting* psPainting, int32 iCell, bool bPair);
 };
 
 
@@ -1038,6 +1042,30 @@ void CWallComposer::Tint(SWallPainting* psPainting)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The frame of a band of windows is drawn, like the wall that it's in, and there's only wall round that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWallComposer::DrawBand(SWallPainting* psPainting, int32 iCell, bool bPair)
+{
+	int32	xCell;
+	int32	yCell;
+	int32	x;
+	int32	y;
+
+	FindWallCell(&xCell, &yCell, iCell);
+	for (y = 0; y < WALL_CELL_HIGH; y++)
+	{
+		for (x = 0; (x < WALL_CELL_WIDE) && ((y < BAND_TOP) || (y >= BAND_END)); x++)
+		{
+			psPainting->cFinished.SetPaint(xCell + x, yCell + y, msBase.aasPaints[y][x]);
+		}
+	}
+	DrawWallBand(&psPainting->cFinished, iCell, mpsStyle->eBand, bPair, GetMean(&msBase));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::Compose(void)
@@ -1081,6 +1109,15 @@ void CWallComposer::Compose(void)
 		Tint(&msMore);
 	}
 	Tint(&msFirst);
+	if (mpsStyle->eBand != BF_None)
+	{
+		for (i = 0; i < 3; i++)
+		{
+			DrawBand(&msFirst, i, false);
+		}
+		DrawBand(&msMore, 6, true);
+		DrawBand(&msMore, 7, true);
+	}
 }
 
 

@@ -162,9 +162,11 @@ bool IsLitFront(uint8 uiFront)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A band's frame is on the right of each game cell, seen from outside, so the next one's is what's on the left of it.  Where there's none
+// next to it, it has one there as well.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, EWallFront eFront)
+static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, EWallFront eFront, bool bBandEnd)
 {
 	uint16	uiGlass;
 	int32	iBottom;
@@ -197,7 +199,7 @@ static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, E
 		break;
 	case WS_Ribbon:
 		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, iTop, psStyle->uiFrame);
-		FillSide(psPattern, eSide, 1, 8, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), uiGlass);
+		FillSide(psPattern, eSide, 1, bBandEnd ? 7 : 8, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), uiGlass);
 		break;
 	case WS_Curtain:
 		FillSide(psPattern, eSide, 0, 8, 0, 1, bUpper ? 0 : 2, PATTERN_SIZE, uiGlass);
@@ -350,7 +352,7 @@ static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		}
 		else
 		{
-			MakeWindow(psPattern, psStyle, eSide, bUpper, (EWallFront)psFeatures->uiFront);
+			MakeWindow(psPattern, psStyle, eSide, bUpper, (EWallFront)psFeatures->uiFront, (psFeatures->uiBandEnds & iMask) != 0);
 		}
 	}
 }

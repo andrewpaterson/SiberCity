@@ -69,7 +69,7 @@ void CTestFlat::DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow)
 // How many of a storey's pixels are glass.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountGlass(uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, EGlazing eExpected)
+static int32 CountGlass(uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, EGlazing eExpected, bool bBandEnd = false)
 {
 	SGlazing	sGlazing;
 	int32		iGlass;
@@ -79,7 +79,7 @@ static int32 CountGlass(uint8 uiStyle, EWallOpening eOpening, EWallFront eFront,
 	iGlass = 0;
 	for (iLevel = 0; iLevel < 2; iLevel++)
 	{
-		FindGlazing(&sGlazing, uiStyle, eOpening, eFront, iLevel == 1);
+		FindGlazing(&sGlazing, uiStyle, eOpening, eFront, iLevel == 1, bBandEnd);
 		AssertInt(eExpected, sGlazing.eGlazing);
 		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT / 2; i++)
 		{
@@ -99,6 +99,8 @@ void TestWindowGlazing(void)
 {
 	AssertInt(35 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Dark, GZ_Band));
 	AssertInt(35 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Blind, GZ_Band));
+	AssertInt(30 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Lit, GZ_Band, true));
+	AssertInt(20 * 18, CountGlass(BS_RivetedPanels, WO_Window, WF_Lit, GZ_Small, true));		//It's in no band.
 	AssertInt(35 * 84, CountGlass(BS_GlassTower, WO_Window, WF_Lit, GZ_Office));
 	AssertInt(35 * 84, CountGlass(BS_WorksPanels, WO_Window, WF_Pipe, GZ_Works));
 	AssertInt(0, CountGlass(BS_WorksPanels, WO_Window, WF_Fan, GZ_None));		//It's in a panel.

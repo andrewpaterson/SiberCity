@@ -113,7 +113,7 @@ void CBuildingBuilder::Build(void)
 // What it is, with nothing in those of its walls that have been made solid.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest)
+bool CBuildingBuilder::GetWallFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest)
 {
 	SSolidWall*	psSolid;
 	size		ui;
@@ -156,6 +156,68 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 			}
 		}
 	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a side of a game cell has some of its style's band of windows, or a pair of them, whose frame is as wide as the game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasBand(const SBuildingFeatures* psFeatures, int32 iSide)
+{
+	if ((psFeatures->uiPart != BP_Storey) || (gasBuildingStyles[psFeatures->uiStyle].eWindow != WS_Ribbon) || ((psFeatures->uiWalls & ~psFeatures->uiBlank & (1 << iSide)) == 0) ||
+		((psFeatures->uiOpening != WO_Window) && (psFeatures->uiSide == iSide)))
+	{
+		return false;
+	}
+	return (psFeatures->uiFront == WF_Dark) || (psFeatures->uiFront == WF_Lit) || (psFeatures->uiFront == WF_Blind) || (psFeatures->uiFront == WF_Pair) || (psFeatures->uiFront == WF_PairLit);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of its sides with a band of windows that doesn't go on to the left, seen from outside.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetBandEnds(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psFeatures)
+{
+	SBuildingFeatures	sBesideFeatures;
+	SInt32Vec2			sBeside;
+	uint8				uiEnds;
+	int32				iSide;
+
+	uiEnds = 0;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if (!HasBand(psFeatures, iSide))
+		{
+			continue;
+		}
+		sBeside = GetBeside(x, y, (ECitySide)GetSideAfter(iSide));
+		if (!mpcPlan->IsBuilt(sBeside.x, sBeside.y, iLevel / LEVELS_IN_STOREY) || !mpcPlan->IsSameUnit(x, y, sBeside.x, sBeside.y) || !GetWallFeatures(sBeside.x, sBeside.y, iLevel, &sBesideFeatures) ||
+			(sBesideFeatures.uiStyle != psFeatures->uiStyle) || !HasBand(&sBesideFeatures, iSide))
+		{
+			uiEnds |= 1 << iSide;
+		}
+	}
+	return uiEnds;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As that, and where its bands of windows end.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest)
+{
+	if (!GetWallFeatures(x, y, iLevel, psDest))
+	{
+		return false;
+	}
+	psDest->uiBandEnds = GetBandEnds(x, y, iLevel, psDest);
 	return true;
 }
 
@@ -238,6 +300,37 @@ void CBuildingBuilder::ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides,
 	{
 		GetFeatures(x, y, iStorey * LEVELS_IN_STOREY + i, &sFeatures);
 		mpcGrid->SetPattern(x, y, mpcGrid->GetStoreyLevel(x, y, iStorey) + i, GetMade(x, y, &sFeatures));
+	}
+	RemakeBands(x, y, iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of the game cells beside one whose wall has changed, as they may end there now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::RemakeBands(int32 x, int32 y, int32 iStorey)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
+	int32				iSide;
+	int32				i;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(x, y, (ECitySide)iSide);
+		if (!mpcPlan->IsBuilt(sBeside.x, sBeside.y, iStorey) || !mpcPlan->IsSameUnit(x, y, sBeside.x, sBeside.y))
+		{
+			continue;
+		}
+		for (i = 0; i < LEVELS_IN_STOREY; i++)
+		{
+			if (GetFeatures(sBeside.x, sBeside.y, iStorey * LEVELS_IN_STOREY + i, &sFeatures) && (sFeatures.uiBandEnds != 0))
+			{
+				mpcGrid->SetPattern(sBeside.x, sBeside.y, mpcGrid->GetStoreyLevel(sBeside.x, sBeside.y, iStorey) + i, GetMade(sBeside.x, sBeside.y, &sFeatures));
+			}
+		}
 	}
 }
 

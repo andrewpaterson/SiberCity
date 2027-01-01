@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GLASS_WIDTH		40		//A storey of a wall, a game cell of it, seen from straight in front.
 #define GLASS_HEIGHT	96
 #define GLASS_BOXES		2		//The most windows there are side by side in that.
+#define BAND_FRAME		5		//How wide a band of windows' frame is between two game cells.
 
 
 //The sorts of window, by what their panes are like.
@@ -94,7 +95,7 @@ struct SWallGlass
 };
 
 
-void	FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper);
+void	FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper, bool bBandEnd = false);
 bool	FindRoofGlazing(SGlazing* psDest, const uint16* puiKinds);
 
 

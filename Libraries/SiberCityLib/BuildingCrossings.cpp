@@ -497,7 +497,10 @@ static bool PutBridgeCell(CCityGrid* pcGrid, CBuildingBuilder* pcBuildings, cons
 	SBuildingFeatures	sEnd;
 	SFinePattern		sPattern;
 	STurnedPattern		sMade;
+	SInt32Vec2			sBeside;
+	uint8				uiBandEnds;
 	int32				iFirst;		//Of the levels.
+	int32				iSide;
 	int32				i;
 
 	iFirst = pcGrid->GetStoreyLevel(sCell.x, sCell.y, psCrossing->uiStorey);
@@ -506,6 +509,15 @@ static bool PutBridgeCell(CCityGrid* pcGrid, CBuildingBuilder* pcBuildings, cons
 		return false;
 	}
 	pcBuildings->GetFeatures(psCrossing->asEnds[0].x, psCrossing->asEnds[0].y, psCrossing->uiStorey * LEVELS_IN_STOREY, &sEnd);
+	uiBandEnds = 0;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)GetSideAfter(iSide));
+		for (i = 0; i < 2; i++)
+		{
+			uiBandEnds |= ((sBeside.x == psCrossing->asEnds[i].x) && (sBeside.y == psCrossing->asEnds[i].y)) ? (1 << iSide) : 0;
+		}
+	}
 	for (i = 0; i <= LEVELS_IN_STOREY; i++)
 	{
 		memset(&sFeatures, 0, sizeof(SBuildingFeatures));
@@ -516,6 +528,7 @@ static bool PutBridgeCell(CCityGrid* pcGrid, CBuildingBuilder* pcBuildings, cons
 		sFeatures.uiOpening = WO_Window;
 		sFeatures.uiFront = (uint8)((i < LEVELS_IN_STOREY) ? WF_Lit : 0);
 		sFeatures.uiFloor = IL_Tread;
+		sFeatures.uiBandEnds = uiBandEnds;
 		MakeBuildingPattern(&sFeatures, &sPattern);
 		sMade = pcGrid->GetPatterns()->Add(&sPattern);
 		sMade.uiLook = pcBuildings->GetPlan()->GetUnit(psCrossing->asEnds[0].x, psCrossing->asEnds[0].y)->uiLook;

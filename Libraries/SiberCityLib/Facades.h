@@ -170,6 +170,7 @@ protected:
 	void			AddShutter(uint8 uiStyle, CColourPicture* pacPainted, size uiStorey);
 	void			PaintAs(size uiFacade, size uiOther);
 	void			PaintShopFront(size uiFacade);
+	void			AddBandEnd(uint8 uiStyle, EWallFront eFront, bool bUpper, size uiFacade);
 	ARGB32			GetPixel(const SFacade* psFacade, int32 iSheet, int32 iAcross, int32 iDown, const SFacadeLook* psLook);
 	bool			GetFanPixel(size uiFacade, int32 iSheet, int32 iAcross, int32 iDown, int32 iTurn, ARGB32* psDest);
 	void			AddGrounds(const char* szDirectory);

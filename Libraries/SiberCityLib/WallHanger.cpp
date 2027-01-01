@@ -495,7 +495,7 @@ void CWallHanger::GetGlass(int32 x, int32 y, ECitySide eSide, int32 iLevel, SGla
 	{
 		return;
 	}
-	FindGlazing(psDest, sFeatures.uiStyle, (sFeatures.uiSide == eSide) ? (EWallOpening)sFeatures.uiOpening : WO_Window, (EWallFront)sFeatures.uiFront, (iLevel % LEVELS_IN_STOREY) != 0);
+	FindGlazing(psDest, sFeatures.uiStyle, (sFeatures.uiSide == eSide) ? (EWallOpening)sFeatures.uiOpening : WO_Window, (EWallFront)sFeatures.uiFront, (iLevel % LEVELS_IN_STOREY) != 0, (sFeatures.uiBandEnds & (1 << eSide)) != 0);
 }
 
 

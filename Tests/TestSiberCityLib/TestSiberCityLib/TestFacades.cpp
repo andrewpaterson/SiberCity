@@ -739,6 +739,67 @@ void TestYardSides(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a band of windows ends on its left it has the frame that it has on its right, the other way round, and less glass.  It's still that
+// one where the wall round a corner has its end, and one that goes on isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBandEnds(void)
+{
+	CFacades			cFacades;
+	SBuildingFeatures	sFeatures;
+	SFinePattern		sPattern;
+	const SFacade*		psOn;
+	const SFacade*		psEnd;
+	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32				iWrong;
+	int32				x;
+	int32				z;
+
+	EmptyFacadePictures();
+	SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gasBuildingStyles[BS_ConcreteSlab].szName);
+	cFacades.Init(TEST_FACADE_PICTURES);
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Storey;
+	sFeatures.uiStyle = BS_ConcreteSlab;
+	sFeatures.uiUpper = 1;
+	sFeatures.uiWalls = 1 << CS_South;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	GetFacadeKinds(&sPattern, CS_South, auiKinds);
+	AssertInt(FK_GlassPane, auiKinds[0]);
+	AssertInt(FK_WindowFrame, auiKinds[PATTERN_SIZE - 1]);
+	psOn = cFacades.Find(auiKinds);
+
+	sFeatures.uiBandEnds = sFeatures.uiWalls;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	GetFacadeKinds(&sPattern, CS_South, auiKinds);
+	AssertInt(FK_WindowFrame, auiKinds[0]);
+	AssertInt(FK_GlassPane, auiKinds[1]);
+	psEnd = cFacades.Find(auiKinds);
+	AssertBool(true, (psOn != NULL) && (psEnd != NULL) && (psOn != psEnd));
+	AssertInt(0, psOn->sGlazing.asBoxes[0].uiLeft);
+	AssertInt(BAND_FRAME, psEnd->sGlazing.asBoxes[0].uiLeft);
+	AssertInt(psOn->sGlazing.asBoxes[0].uiRight, psEnd->sGlazing.asBoxes[0].uiRight);
+
+	iWrong = 0;
+	for (x = 0; x < FACADE_WIDTH; x++)
+	{
+		iWrong += (psEnd->aasPixels[0][40 * FACADE_WIDTH + x] != psOn->aasPixels[0][40 * FACADE_WIDTH + ((x < BAND_FRAME) ? (FACADE_WIDTH - 1 - x) : x)]) ? 1 : 0;
+		iWrong += (psEnd->aasPixels[0][10 * FACADE_WIDTH + x] != psOn->aasPixels[0][10 * FACADE_WIDTH + x]) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		auiKinds[z * PATTERN_SIZE] = FK_RollerShutter;
+	}
+	AssertBool(true, cFacades.Find(auiKinds) == psEnd);
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestFacades(void)
@@ -758,6 +819,7 @@ void TestFacades(void)
 	TestFacadeSheets();
 	TestWallTints();
 	TestYardSides();
+	TestBandEnds();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
