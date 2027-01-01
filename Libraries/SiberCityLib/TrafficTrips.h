@@ -88,6 +88,7 @@ public:
 	SCityTrip*		Get(uint16 uiVehicle);
 	bool			IsThere(uint16 uiVehicle);
 	bool			IsStanding(const SCityVehicle* psVehicle);
+	bool			IsComingOut(const SCityVehicle* psVehicle);
 	bool			IsStandingIn(uint16 uiPlace);
 	void			End(uint16 uiVehicle);
 	bool			IsOnLastLane(SCityVehicle* psVehicle);
@@ -117,6 +118,8 @@ protected:
 	void			ComeOut(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	int32			GetEnd(SCityTrip* psTrip);
 	bool			HasRoomToTurnIn(SCityVehicle* psVehicle, SDriveEnd* psEnd);
+	bool			IsStoodInWay(SCityVehicle* psVehicle, SDriveEnd* psEnd);
+	bool			IsHeldAside(SCityVehicle* psVehicle);
 	void			AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void			DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void			GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);

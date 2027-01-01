@@ -47,6 +47,7 @@ public:
 	void	ComeOver(SCityVehicle* psVehicle);
 	uint8	GetTurned(SCityVehicle* psVehicle);
 	int32	GetRoomTo(SCityVehicle* psVehicle);
+	int32	GetRoomIn(uint16 uiLane);
 	bool	IsClearOf(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	bool	IsAny(void);
 	bool	IsNear(SCityVehicle* psVehicle);

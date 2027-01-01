@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CHANGE_TO				(12 * TRAFFIC_CELL)	//and how much of it is left at least: enough to be all in the other one by its end.
 #define CHANGE_BACK_TO			(24 * TRAFFIC_CELL)	//And for whoever only means to go past somebody, to have done that.
 #define CHANGE_ACROSS			2		//How much further it goes on than to the side.
-#define CHANGE_CLEAR			80		//Between it and what it leaves behind it in its old lane, side by side.
+#define CHANGE_CLEAR			200		//Between it and what it leaves behind it in its old lane, side by side: its tail is out to there while its nose is turned.
 #define CHANGE_APART			(10 * TRAFFIC_CELL)	//Nobody changes this near another that does, or a scooter between the lanes,
 #define CHANGE_URGENT			(40 * TRAFFIC_CELL)	//or one with its lights on.
 #define OVERTAKE_SEEN			(8 * TRAFFIC_CELL)	//Whoever's slower is this near, and what it takes to brake,
@@ -479,6 +479,27 @@ int32 CTrafficOvertaking::GetRoomTo(SCityVehicle* psVehicle)
 		iRoom = Lesser(iRoom, GetGap(psVehicle->uiKind, psOther->uiKind, mpcTraffic->GetTrips()->GetTail(psOther) - psVehicle->iAlong));
 	}
 	return Greater(iRoom, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From the start of a lane to the first that's still partly in it, or INT32_MAX.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CTrafficOvertaking::GetRoomIn(uint16 uiLane)
+{
+	SCityVehicle*	psOther;
+	size			ui;
+	int32			iRoom;
+
+	iRoom = INT32_MAX;
+	for (ui = 0; ui < mauiChanging.NumElements(); ui++)
+	{
+		psOther = mpcTraffic->GetVehicle(*mauiChanging.Get(ui));
+		iRoom = (GetLaneLeft(psOther) == uiLane) ? Lesser(iRoom, psOther->iAlong - gasVehicleKinds[psOther->uiKind].iLength / 2) : iRoom;
+	}
+	return iRoom;
 }
 
 

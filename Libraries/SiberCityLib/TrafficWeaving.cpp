@@ -158,6 +158,26 @@ bool CTrafficWeaving::GetExtent(SCityVehicle* psVehicle, SCityVehicle* psBeside,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far it is to another that comes out into its lane, or changes to or from that, and will be across where this one goes.  INT32_MAX if that one doesn't.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CTrafficWeaving::GetRoomToOneAcross(SCityVehicle* psVehicle, SCityVehicle* psOther)
+{
+	bool	bChanges;
+	bool	bComesOut;
+
+	bChanges = psOther->bChangesLane && (psOther->uiLane != CITY_NONE) && ((psOther->uiLane == psVehicle->uiLane) || (mpcNetwork->GetLane(psOther->uiLane)->uiBeside == psVehicle->uiLane));
+	bComesOut = (psOther->uiLane == psVehicle->uiLane) && mpcTraffic->GetTrips()->IsComingOut(psOther);
+	if (!bChanges && !bComesOut)
+	{
+		return INT32_MAX;
+	}
+	return mpcTraffic->GetTrips()->GetTail(psOther) - psVehicle->iAlong - (gasVehicleKinds[psVehicle->uiKind].iLength + gasVehicleKinds[psOther->uiKind].iLength) / 2 - WEAVE_STOP;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How far it can go beside the line, with what it covers from where it is over to iTo kept clear.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -169,6 +189,7 @@ int32 CTrafficWeaving::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
 	SLaneExtent		sOther;
 	size			ui;
 	int32			iRoom;
+	int32			iOut;
 
 	psLane = mpcNetwork->GetLane(psVehicle->uiLane);
 	GetExtent(psVehicle, psVehicle, &sOwn);
@@ -186,10 +207,12 @@ int32 CTrafficWeaving::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
 		{
 			continue;
 		}
-		if (mpcTraffic->IsBus(psOther) && !psOther->bMakesWay && (psOther->uiLane == psVehicle->uiLane) && mpcTraffic->IsTurning(psOther) && (psOther->bCrossing || (psLane->iLength - psOther->iAlong < WEAVE_BUS)) && (sOther.iBack >= sOwn.iFront))
+		if (mpcTraffic->IsBus(psOther) && (!psOther->bMakesWay || psOther->bLetIn) && (psOther->uiLane == psVehicle->uiLane) && mpcTraffic->IsTurning(psOther) && (psOther->bCrossing || (psLane->iLength - psOther->iAlong < WEAVE_BUS)) && (sOther.iBack >= sOwn.iFront))
 		{
 			sOther.iRight = Lesser(sOther.iRight, sOwn.iRight);		//Its tail's to swing out.
 		}
+		iOut = GetRoomToOneAcross(psVehicle, psOther);
+		iRoom = (iOut >= GetBrakingFar(psVehicle->iSpeed) - psVehicle->iSpeed) ? Lesser(iRoom, iOut) : iRoom;		//Or else it's by before that one's there.
 		if ((sOther.iBack + sOther.iFront > sOwn.iBack + sOwn.iFront) && (sOther.iRight < sOwn.iLeft) && (sOther.iLeft > sOwn.iRight))
 		{
 			iRoom = Lesser(iRoom, sOther.iBack - sOwn.iFront - WEAVE_STOP);
@@ -291,6 +314,10 @@ bool CTrafficWeaving::CanWeave(SCityVehicle* psVehicle)
 	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
 	{
 		psOther = mpcTraffic->GetVehicle(ui);
+		if (Absolute(GetRoomToOneAcross(psVehicle, psOther)) < WEAVE_LOOK)
+		{
+			return false;
+		}
 		if ((psOther != psVehicle) && mpcTraffic->IsAbout(psOther) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < WEAVE_LOOK) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < WEAVE_LOOK) && GetExtent(psOther, psVehicle, &sOther) &&
 			(sOther.iFront > sOwn.iBack - WEAVE_BEHIND) && (sOther.iBack < sOwn.iFront + TRAFFIC_CELL) && (sOther.iLeft > sOwn.iRight - WEAVE_ASIDE - WEAVE_CLEAR) && (sOther.iRight < sOwn.iRight - WEAVE_ASIDE / 2))
 		{

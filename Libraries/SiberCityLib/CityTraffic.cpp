@@ -729,8 +729,9 @@ bool CCityTraffic::HasRoom(uint16 uiLane, int32 iLength)
 	if (psLane->uiLast != CITY_NONE)
 	{
 		psVehicle = GetVehicle(psLane->uiLast);
-		iRoom = psVehicle->iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2;
+		iRoom = mcTrips.GetTail(psVehicle) - gasVehicleKinds[psVehicle->uiKind].iLength / 2;
 	}
+	iRoom = Lesser(iRoom, mcOvertaking.GetRoomIn(uiLane));
 	if (psLane->uiFrom != CITY_NONE)
 	{
 		psJunction = mcNetwork.GetJunction(psLane->uiFrom);

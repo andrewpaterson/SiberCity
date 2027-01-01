@@ -61,6 +61,7 @@ public:
 	void	Kill(void);
 
 	void	FindAll(void);
+	int32	GetRoomToOneAcross(SCityVehicle* psVehicle, SCityVehicle* psOther);
 	int32	GetRoomBeside(SCityVehicle* psVehicle, int32 iTo);
 	bool	CanWeave(SCityVehicle* psVehicle);
 	void	Start(SCityVehicle* psVehicle);

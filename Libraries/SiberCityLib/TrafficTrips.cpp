@@ -171,6 +171,7 @@ SCityVehicle* CTrafficTrips::GetDriven(size uiTrip) { return mpcTraffic->GetVehi
 SCityTrip* CTrafficTrips::Get(uint16 uiVehicle) { return GetOf(mpcTraffic->GetVehicle(uiVehicle)); }
 bool CTrafficTrips::IsThere(uint16 uiVehicle) { return (Get(uiVehicle)->uiState == TS_There) || (Get(uiVehicle)->uiState == TS_Standing); }
 bool CTrafficTrips::IsStanding(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && ((GetOf(psVehicle)->uiState == TS_Standing) || (GetOf(psVehicle)->uiState == TS_SettingOff)); }
+bool CTrafficTrips::IsComingOut(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (GetOf(psVehicle)->uiState == TS_ComingOut); }
 bool CTrafficTrips::IsStandingIn(uint16 uiPlace) { return mcDriveWays.GetEnd(uiPlace)->bInRoad && (FindStanding(uiPlace) != NULL); }
 void CTrafficTrips::End(uint16 uiVehicle) { Get(uiVehicle)->uiState = TS_None; }
 bool CTrafficTrips::IsOnLastLane(SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (GetOf(psVehicle)->auiLanes[GetOf(psVehicle)->uiAt + 1] == CITY_NONE); }
@@ -812,6 +813,36 @@ int32 CTrafficTrips::GetTail(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the one behind it stands on its way off the road if it backs in.  Whoever comes up behind leaves room for that, but one that had pulled over to
+// let it by was there before it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::IsStoodInWay(SCityVehicle* psVehicle, SDriveEnd* psEnd)
+{
+	SCityVehicle*	psOther;
+
+	if (!psEnd->bBacked || (psVehicle->uiBehind == CITY_NONE))
+	{
+		return false;
+	}
+	psOther = mpcTraffic->GetVehicle(psVehicle->uiBehind);
+	return psOther->iAlong + gasVehicleKinds[psOther->uiKind].iLength / 2 > psEnd->iAlong - TRIP_TURNS_WIDE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one with its lights on is still to go by it, or does now.  It'd turn off from the middle of its lane, that it's out of for that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::IsHeldAside(SCityVehicle* psVehicle)
+{
+	return mpcTraffic->GetLights()->IsAnyUrgent() && !mpcTraffic->IsUrgent(psVehicle) && (mpcTraffic->GetUrgent()->FindWayMade(psVehicle) > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the one that's ahead of it stands clear of its way off the road, and so does any that's still partly in its lane.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -825,7 +856,11 @@ bool CTrafficTrips::HasRoomToTurnIn(SCityVehicle* psVehicle, SDriveEnd* psEnd)
 	{
 		return false;
 	}
-	if (psEnd->bBacked || (psVehicle->uiAhead == CITY_NONE))
+	if (psEnd->bBacked)
+	{
+		return !IsStoodInWay(psVehicle, psEnd);
+	}
+	if (psVehicle->uiAhead == CITY_NONE)
 	{
 		return true;
 	}
@@ -837,7 +872,7 @@ bool CTrafficTrips::HasRoomToTurnIn(SCityVehicle* psVehicle, SDriveEnd* psEnd)
 //////////////////////////////////////////////////////////////////////////
 //
 // On the lane that the place it goes to is by: it comes to the kerb there, or has its way in kept for it and turns in when nobody's on
-// the pavement.
+// the pavement.  It drives round again at once if somebody stands where it'd back in, as they can't go on while it waits.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTrafficTrips::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
@@ -889,7 +924,7 @@ void CTrafficTrips::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 		}
 	}
 	psTrip->iWaited++;
-	if ((iFar <= 0) && psTrip->bMarked && (psTrip->iWaited > TRIP_ASKED) && HasRoomToTurnIn(psVehicle, psEnd) && !IsAnybodyOn(&psTrip->sWay))
+	if ((iFar <= 0) && psTrip->bMarked && (psTrip->iWaited > TRIP_ASKED) && HasRoomToTurnIn(psVehicle, psEnd) && !IsAnybodyOn(&psTrip->sWay) && !IsHeldAside(psVehicle))
 	{
 		HoldPeople(&psTrip->sWay, true);
 		psTrip->bOver = true;
@@ -898,7 +933,7 @@ void CTrafficTrips::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 		psVehicle->bOffRoad = true;
 		psVehicle->iSpeed = 0;
 	}
-	else if ((iFar <= 0) && (psTrip->iWaited > TRIP_WAITS_MOST))
+	else if ((iFar <= 0) && ((psTrip->iWaited > TRIP_WAITS_MOST) || ((psTrip->iWaited > TRIP_ASKED) && IsStoodInWay(psVehicle, psEnd))))
 	{
 		DriveRound(psVehicle, psTrip);
 	}
