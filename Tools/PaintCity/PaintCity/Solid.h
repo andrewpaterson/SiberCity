@@ -53,6 +53,7 @@ public:
 	uint16	muiKind;	//EFineKind its fine cells are of, or FK_Air if it has none.
 	bool	mbKeep;		//Lit, and never painted over.
 	bool	mbUnpainted;	//Put in since its model was painted, so that what's painted there isn't of it.
+	bool	mbPlainEdge;	//Has no outline, as more of it goes on from there in the next game cell.
 	bool	mbSoft;		//Somebody sits or stands on it, and none of them is to sink into it.
 	bool	mbTurned;	//Round an upright line through mfTurnX and mfTurnY.
 
@@ -69,6 +70,7 @@ public:
 	CSolid*			Turn(float64 fDegrees, float64 x, float64 y);
 	CSolid*			Keep(bool bKeepIt = true);
 	CSolid*			LeaveUnpainted(void);
+	CSolid*			LeaveEdge(void);
 	CSolid*			Soften(void);
 	SFloat64Vec3	GetTurned(const SFloat64Vec3& p, bool bBack, bool bDirection) const;
 	bool			Cast(SSolidSeen* psSeen, const SFloat64Vec3& o, const SFloat64Vec3& d) const;

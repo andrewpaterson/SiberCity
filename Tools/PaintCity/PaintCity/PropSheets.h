@@ -50,7 +50,7 @@ struct SSheetPlan
 bool	HasSides(SDrawnModel* psDrawn);																//SDrawnModel's bSided, before anything's painted on its views.
 void	PlanPropSheet(SSheetPlan* psDest, SDrawnModel* psDrawn, int32 iPart);
 
-void	OutlineView(CModelView* pcView);															//Darkens its edge, but for what's lit and wires.
+void	OutlineView(CModelView* pcView);															//Darkens its edge, but for what's lit, wires and banks.
 void	PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintings* pcPaintings);	//What it is in the end, its outline too.
 void	PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings, CSheet* pcBlades);			//All its views, or the pictures of a plant. A bank's blades of grass go on pcBlades, if it isn't NULL.
 

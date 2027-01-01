@@ -73,6 +73,7 @@ void CModelView::Init(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom)
 		psPixel->bSeen = false;
 		psPixel->bKeep = false;
 		psPixel->bUnpainted = false;
+		psPixel->bPlainEdge = false;
 		psPixel->bWire = false;
 		psPixel->bStays = false;
 		psPixel->bTurned = false;
@@ -863,6 +864,7 @@ void CModel::SetPixel(SViewPixel* psPixel, const SPaint& sColour, const SFloat64
 	psPixel->bSeen = true;
 	psPixel->bKeep = pcSolid->mbKeep;
 	psPixel->bUnpainted = pcSolid->mbUnpainted;
+	psPixel->bPlainEdge = pcSolid->mbPlainEdge;
 	psPixel->bWire = pcSolid->IsWire();
 	psPixel->bStays = (pcSolid->muiKind == FK_Weed) || (pcSolid->muiKind == FK_PlanterBox);
 	psPixel->bTurned = pcSolid->mbTurned;

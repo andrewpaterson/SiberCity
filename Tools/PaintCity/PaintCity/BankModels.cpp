@@ -342,7 +342,7 @@ static void AddLumps(CSolids* pcParts, const SBank& sBank)
 //////////////////////////////////////////////////////////////////////////
 static void AddBank(CSolids* pcParts, int32 iFace, const SBank& sBank)
 {
-	pcParts->Add(new(malloc(sizeof(CBankSolid))) CBankSolid(sBank, iFace, gauiBankKinds[iFace]));
+	pcParts->Add(new(malloc(sizeof(CBankSolid))) CBankSolid(sBank, iFace, gauiBankKinds[iFace]))->LeaveEdge();
 	if (iFace == BF_Rubble)
 	{
 		AddLumps(pcParts, sBank);

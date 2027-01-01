@@ -40,7 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GRASS_GUST			1.9f		//and how much more in the middle of one.
 #define EDGE_LEAST_UP		3			//Rows over its foot that a blade has at least, to be one of those along an edge.
 #define EDGE_ROWS			3			//Pixels that their feet are along.
-#define CREST_GROUND		2			//Pixels down from the top of a bank to its grass, past its outline.
+#define CREST_GROUND		2			//Pixels down from the top of a bank to its grass.
 #define CREST_LEVEL			2			//Fine cells: ground that's less than so much higher or lower than a bank's top goes on from it.
 #define LEAN_PARTS			256
 #define BEND_PARTS			256

@@ -187,6 +187,7 @@ static SPaint GetPainted(SPropPainting* psPainting, int32 x, int32 y)
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsPaintable(const SViewPixel* psPixel) { return psPixel->bSeen && !psPixel->bKeep && !psPixel->bWire; }
+static bool IsOutlined(CModelView* pcView, int32 x, int32 y) { return pcView->IsEdge(x, y) && !pcView->Get(x, y)->bPlainEdge; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -282,7 +283,7 @@ void OutlineView(CModelView* pcView)
 		for (x = pcView->GetLeft(); x < pcView->GetRight(); x++)
 		{
 			psPixel = pcView->Get(x, y);
-			if (IsPaintable(psPixel) && pcView->IsEdge(x, y))
+			if (IsPaintable(psPixel) && IsOutlined(pcView, x, y))
 			{
 				psPixel->sColour = GetOutline(psPixel->sColour);
 			}
@@ -414,7 +415,7 @@ static SPaint PaintAgain(CModelView* pcView, SPropPainting* psPainting, int32 x,
 		fLighter = GetLighterRound(pcView, psPainting, x, y);
 		sPaint = Rgb(ClampByte((int32)(sModel.r * fLighter)), ClampByte((int32)(sModel.g * fLighter)), ClampByte((int32)(sModel.b * fLighter)));
 	}
-	if (pcView->IsEdge(x, y))
+	if (IsOutlined(pcView, x, y))
 	{
 		sPaint = GetDarker(sPaint, Rgb(sOutlined.r + 8, sOutlined.g + 8, sOutlined.b + 8));
 	}
@@ -466,10 +467,10 @@ void PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintin
 			sPaint = psPixel->sColour;
 			if (IsPaintable(psPixel))
 			{
-				sPaint = pcView->IsEdge(x, y) ? GetOutline(sPaint) : sPaint;
+				sPaint = IsOutlined(pcView, x, y) ? GetOutline(sPaint) : sPaint;
 				if ((psPainting != NULL) && !psPixel->bUnpainted && IsPainted(psPainting, x, y))
 				{
-					sPaint = psPainting->bAgain ? PaintAgain(pcView, psPainting, x, y, sPaint, fWeight) : PaintFirst(GetPainted(psPainting, x, y), psPixel->sColour, fWeight, pcView->IsEdge(x, y));
+					sPaint = psPainting->bAgain ? PaintAgain(pcView, psPainting, x, y, sPaint, fWeight) : PaintFirst(GetPainted(psPainting, x, y), psPixel->sColour, fWeight, IsOutlined(pcView, x, y));
 				}
 			}
 			asPaints.Add(&sPaint);

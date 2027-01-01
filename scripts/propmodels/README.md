@@ -93,7 +93,8 @@ those are from how the models look, before they're painted, and says so in PropB
 model or taken off one, and then `props finish`, or the city won't take the sheet as it's not the size it should be.
 
 How much of a painting shows is in `PropPainter.cpp`: `gasFirstWeights` and `gasAgainWeights`, for those that aren't like the
-rest, and `gasUnpainted`, whose first paintings aren't used in some turns. The things in its `gaszCut` have the outline they
+rest, and `gasUnpainted`, whose first paintings aren't used in some turns. A bank has no outline (`LeaveEdge`), as the next
+piece of it goes on from there. The things in its `gaszCut` have the outline they
 were painted with: what PixelLab left clear round them, inside their model's outline, isn't in their pictures. What's lit and
 wires always stay.
 
