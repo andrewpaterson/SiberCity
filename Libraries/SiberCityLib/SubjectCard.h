@@ -32,7 +32,7 @@ class CSubjectCard
 public:
 	CChars		szName;		//Such as "Taxi" or "Office desk".
 	CCardText	cDoing;		//Such as "Parked" or who drives it, for a thing where it is, or for a room how warm it is there.
-	CCardText	cOwner;		//With what else there is to say of whose it is, and who may use it.
+	CCardText	cOwner;		//With which building it's in, what else there is to say of whose it is, and who may use it.
 
 	void	Init(void);
 	void	Kill(void);
@@ -44,6 +44,7 @@ public:
 protected:
 	void	MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace);
 	void	MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCityProp* psProp);
+	void	AddWhere(CCityBehaviour* pcPeople, SPlace sPlace);
 	void	AddMade(CCityBehaviour* pcPeople, uint16 uiArea);
 	void	AddProtection(CCityBehaviour* pcPeople, uint16 uiArea);
 	void	AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken);
@@ -51,6 +52,7 @@ protected:
 };
 
 
+void		AppendBuilding(CChars* pszDest, CCityBehaviour* pcPeople, SPlace sPlace);
 void		AppendVehicleName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiVehicle);
 const char*	GetUsePhrase(EWhoMayUse eWho);
 void		AppendPropName(CChars* pszDest, const char* szName);

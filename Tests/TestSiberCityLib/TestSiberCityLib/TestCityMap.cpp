@@ -288,7 +288,7 @@ static void AssertMapTip(const char* szExpected, CCity* pcCity, CCityLayers* pcL
 	CChars	szTip;
 
 	szTip.Init();
-	AppendCityMapTip(&szTip, pcCity->GetLayout(), sCell, eColours, pcLayers);
+	AppendCityMapTip(&szTip, pcCity, sCell, eColours, pcLayers);
 	AssertString(szExpected, szTip.Text());
 	szTip.Kill();
 }
@@ -328,7 +328,7 @@ void TestCityMapTips(void)
 		for (sCell.x = 0; sCell.x < pcLayout->GetWidth(); sCell.x++)
 		{
 			szTip.Init();
-			AppendCityMapTip(&szTip, pcLayout, sCell, CMC_District, &cLayers);
+			AppendCityMapTip(&szTip, &cCity, sCell, CMC_District, &cLayers);
 			iSilent += szTip.Empty() ? 1 : 0;
 			bStreet = bStreet || szTip.Equals("Street");
 			bPavement = bPavement || szTip.Equals("Pavement");
@@ -365,7 +365,7 @@ void TestCityMapTips(void)
 	//Nothing's happened in it yet.
 	sCell.Init(0, pcLayout->GetRoads()->Get(0)->cRect.GetTop() + gasRoadKinds[CG_Arterial].iPavement);
 	szTip.Init();
-	AppendCityMapTip(&szTip, pcLayout, sCell, CMC_Crime, &cLayers);
+	AppendCityMapTip(&szTip, &cCity, sCell, CMC_Crime, &cLayers);
 	AssertTrue(szTip.EndsWith("\nCrime: none"));
 	szTip.Kill();
 	cLayers.Kill();

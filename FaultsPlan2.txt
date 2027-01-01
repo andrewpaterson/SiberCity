@@ -1,5 +1,5 @@
-Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is under way
-Next: 15 room descriptions and 31 the work tab, then stage 2
+Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is built
+Next: stage 2, floor space: 10 beds first
 Waiting on the user: nothing holds the work up; "Questions for you" has what was decided meanwhile
 
 # SiberCity: 40 faults and missing features
@@ -20,6 +20,7 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 ## Questions for you
 None of these holds anything up.  Each says what I did meanwhile.
 1. **26 Meters:** from how tired or hungry should somebody run for a shorter time? I took the lowest three eighths of the bar (below 95 of 255), which is about where the bar turns amber.
+2. **15 Names:** which buildings are big enough for a name? I took flats, offices and hotels of 4 storeys or more.
 
 ## What has to come before what
 - Bed length sets room size, room size sets building size, and that sets the city's size. Everything placed or tuned to a city comes after (stage 2 before 3 to 9).
@@ -36,7 +37,9 @@ None of these holds anything up.  Each says what I did meanwhile.
 - **26 Meters [sure]:** stamina, safety and health have no bar; add a third row. Also a bug: `GetBreathMost` (CityGaits.cpp:85) takes stamina from the rested and the fed, not the tired and the hungry. Mend that first.
   - Built 2027-01-01: the third row is Stamina, Safety and Health. Stamina is the breath they've now, of what they'd have rested and fed, so the tired and hungry never have it full; the ill have none. The tired and the hungry have two thirds of their breath each now, and the rested and fed all of it.
 - **15 Room descriptions [sure]:** `CSubjectCard::MakeRoom` never mentions the building. Add "3rd of 5 storeys, Marula Court, a block of flats", or "ground floor of a shop" where there's no name, for things in rooms too. Names come from the lot and the city's seed, so nothing is saved.
+  - Built 2027-01-01: "On the 3rd floor of Silver Heights, a block of flats with 13 storeys", or "In a warehouse", on the cards of rooms and of things in them. Flats, offices and hotels from 4 storeys have names; the map's tip and the city's pane have them too.
 - **31 Work tab [new]:** job, employer, boss, colleagues, hours, pay, journey and lateness marks. It shows school for children, the gang and role for gang members, the sentence for prisoners, and "Retired" or "No work".
+  - Built 2027-01-01: `CWorkCard`. Lateness isn't told until somebody's first day there is over. Colleagues are named up to twelve, the highest first.
 
 ## Stage 2: floor space (every city changes, so it's done once and early)
 - **10 Beds [sure]:** sleepers are placed at the bed's middle and too high, and the bed is 7 fine cells long for a person of about 8. Make beds 10 long and set the sleeper once, lower and further down. A 10 long bed takes two game cells, and two-cell things can't stand along walls today (`FindWallPlaces` skips them), so that comes first. It covers home, hotel, ward, dormitory and prison beds.

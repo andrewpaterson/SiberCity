@@ -19,8 +19,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
+#include "BuildingNames.h"
 #include "CardText.h"
 #include "GangNames.h"
+#include "City.h"
 #include "CityMap.h"
 #include "ColourPicture.h"
 #include "TableRows.h"
@@ -580,17 +582,42 @@ static void AppendMapPlace(CChars* pszDest, CCityLayout* pcLayout, SInt32Vec2 sC
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A line with the name of one of the big buildings that have one.
 //
 //////////////////////////////////////////////////////////////////////////
-void AppendCityMapTip(CChars* pszDest, CCityLayout* pcLayout, SInt32Vec2 sCell, ECityMapColours eColours, CCityLayers* pcLayers)
+void AppendLotName(CChars* pszDest, CCity* pcCity, uint16 uiLot)
 {
-	uint8	uiGang;
+	SLayoutLot*	psLot;
+	CChars		szName;
 
-	if (pcLayout->GetCell(sCell.x, sCell.y) == NULL)
+	psLot = (uiLot != CITY_NONE) ? pcCity->GetLayout()->GetLots()->Get(uiLot) : NULL;
+	if ((psLot != NULL) && HasBuildingName((uint8)psLot->eUse, psLot->iStoreys))
+	{
+		szName.Init();
+		AppendBuildingName(&szName, pcCity->GetSeed(), uiLot, (uint8)psLot->eUse, psLot->iStoreys);
+		AppendCapital(pszDest, szName.Text());
+		pszDest->Append("\n");
+		szName.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendCityMapTip(CChars* pszDest, CCity* pcCity, SInt32Vec2 sCell, ECityMapColours eColours, CCityLayers* pcLayers)
+{
+	SLayoutCell*	psCell;
+	uint8			uiGang;
+
+	psCell = pcCity->GetLayout()->GetCell(sCell.x, sCell.y);
+	if (psCell == NULL)
 	{
 		return;
 	}
-	AppendMapPlace(pszDest, pcLayout, sCell);
+	AppendLotName(pszDest, pcCity, psCell->uiLot);
+	AppendMapPlace(pszDest, pcCity->GetLayout(), sCell);
 	if (eColours == CMC_Gangs)
 	{
 		uiGang = pcLayers->GetGang(sCell);

@@ -168,7 +168,7 @@ bool CMapPane::GetToolTip(CChars* pszDest)
 	sCell = mpMapDraw->GetScroll();
 	sCell.x += sPointer.x - mpMap->GetPosition().x;
 	sCell.y += sPointer.y - mpMap->GetPosition().y;
-	AppendCityMapTip(pszDest, mpcCity->GetLayout(), sCell, meColours, mpcLayers);
+	AppendCityMapTip(pszDest, mpcCity, sCell, meColours, mpcLayers);
 	return !pszDest->Empty();
 }
 

@@ -63,7 +63,8 @@ uint32		GetCityMapChanges(ECityMapColours eColours, CCityLayers* pcLayers);
 
 //What's at a game cell, for whoever points at it: what it is and how high, what it's among, and what the map's colours say of it.  Nothing's
 //added for one that's off the map.
-void		AppendCityMapTip(CChars* pszDest, CCityLayout* pcLayout, SInt32Vec2 sCell, ECityMapColours eColours, CCityLayers* pcLayers);
+void		AppendLotName(CChars* pszDest, CCity* pcCity, uint16 uiLot);
+void		AppendCityMapTip(CChars* pszDest, CCity* pcCity, SInt32Vec2 sCell, ECityMapColours eColours, CCityLayers* pcLayers);
 
 extern const char* const	gaszMapColourNames[CMC_Max];
 

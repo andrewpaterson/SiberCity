@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/PersonCard.h"
 #include "SiberCityLib/SubjectCard.h"
+#include "SiberCityLib/WorkCard.h"
 #include "WindowLib/Button.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/FlowContainer.h"
@@ -45,7 +46,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //Someone has a picture of them with a bar for each of their needs under it, and for their stamina, safety and health, full for one
 //that's met and amber and then red as it runs low.  Beside them are a button that follows them and one for what they know and own; what they're doing, why, and what's
-//bothering them; and under that a page each for who they are, their home and their money.  A vehicle has only what it's doing
+//bothering them; and under that a page each for who they are, their work, their home and their money.  A vehicle has only what it's doing
 //and whose it is.
 //
 //Whoever and wherever can be gone to is a link (GetGoToEvent).  Showing the same again changes nothing, so the page that's shown
@@ -74,6 +75,7 @@ protected:
 	Ptr<CFlowContainer>		mpTraits;
 	CChars					mszTraits;			//Those that there are labels for.
 	Ptr<CLinkText>			mpJob;
+	Ptr<CCardPage>			mpWork;
 	Ptr<CCardPage>			mpHome;
 	Ptr<CCardPage>			mpMoney;
 	Ptr<CLinkText>			mpVehicleDoing;
@@ -105,6 +107,8 @@ protected:
 	void				ShowNeeds(CPersonCard* pcCard);
 	void				ShowAbout(CPersonCard* pcCard);
 	void				ShowTraits(CPersonCard* pcCard);
+	void				ShowWork(CPersonCard* pcCard, CCityBehaviour* pcPeople);
+	void				AddPerson(Ptr<CCardPage> pPage, CRichBlock* pcBlock, CCityBehaviour* pcPeople, uint16 uiWho, const char* szWhat);
 	void				ShowHome(CPersonCard* pcCard, CCityBehaviour* pcPeople);
 	void				ShowMoney(CPersonCard* pcCard);
 	void				AddMoneyRow(CRichBlock* pcTable, const char* szWhat, int32 iRands, bool bBold);

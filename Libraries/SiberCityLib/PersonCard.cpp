@@ -561,32 +561,43 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 //////////////////////////////////////////////////////////////////////////
 void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
 {
+	size	uiStart;
+
+	if (pcPeople->GetPrison()->Find(uiWho) != NULL)
+	{
+		uiStart = cReason.StartSentence();
+		cReason.Add("There ");
+		AppendSentence(&cReason.szText, pcPeople, uiWho);
+		cReason.EndSentence(uiStart);
+	}
+}
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Such as "for burglary, and out in 3 days", of somebody who's in prison.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendSentence(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
+{
 	static const char*	aszCrimes[CK_Num] = { "picking pockets", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber", "making a shop pay", "letting a family's people go for money", "robbing somebody at home", "robbing a bank" };
 	SPrisoner*			psPrisoner;
-	size				uiStart;
 	int32				iDays;
 
 	psPrisoner = pcPeople->GetPrison()->Find(uiWho);
-	if (psPrisoner == NULL)
-	{
-		return;
-	}
 	iDays = (int16)(psPrisoner->uiOut - pcPeople->GetDay());
-	uiStart = cReason.StartSentence();
-	cReason.szText.Append("There for ")->Append(aszCrimes[psPrisoner->uiKind])->Append(", and out ");
+	pszDest->Append("for ")->Append(aszCrimes[psPrisoner->uiKind])->Append(", and out ");
 	if (iDays <= 0)
 	{
-		cReason.szText.Append("today");
+		pszDest->Append("today");
 	}
 	else if (iDays == 1)
 	{
-		cReason.szText.Append("tomorrow");
+		pszDest->Append("tomorrow");
 	}
 	else
 	{
-		cReason.szText.Append("in ")->Append(iDays)->Append(" days");
+		pszDest->Append("in ")->Append(iDays)->Append(" days");
 	}
-	cReason.EndSentence(uiStart);
 }
 
 
@@ -850,7 +861,6 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 
 
 //////////////////////////////////////////////////////////////////////////
-//
 //
 //
 //////////////////////////////////////////////////////////////////////////

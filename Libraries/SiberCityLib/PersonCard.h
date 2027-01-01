@@ -128,6 +128,7 @@ protected:
 const char*	GetTaskPhrase(uint16 uiTask, bool bGoing);
 const char*	GetHomePhrase(uint8 uiHomeKind);
 const char*	GetTiePhrase(uint8 uiTie);
+void		AppendSentence(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho);
 void		AddPool(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho);
 void		AddSharedWith(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho);
 

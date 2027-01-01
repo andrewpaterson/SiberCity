@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <ctype.h>
 #include <string.h>
 #include "BelongingsCard.h"
+#include "BuildingNames.h"
 #include "Carriers.h"
 #include "City.h"
 #include "CityHomes.h"
@@ -194,12 +195,61 @@ void CSubjectCard::MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace)
 	szAir.Append((pcPeople->GetAir()->GetRoomSmoke(uiRoom) > AIR_TOO_SMOKY) ? ", smoky" : "");
 	cDoing.Add(szAir.Text());
 	szAir.Kill();
+	AddWhere(pcPeople, sPlace);
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetAt(sPlace));
 	uiArea = pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace);
 	AddMade(pcPeople, uiArea);
 	AddProtection(pcPeople, uiArea);
 	AddUse(pcPeople, uiArea, false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A line of its own, before whose it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSubjectCard::AddWhere(CCityBehaviour* pcPeople, SPlace sPlace)
+{
+	AppendBuilding(&cOwner.szText, pcPeople, sPlace);
+	cOwner.Add(cOwner.Empty() ? "" : "\n");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which building somewhere indoors is in and how high up in it, such as "On the 3rd floor of Marula Court, a block of flats with 5 storeys", or
+// "In a warehouse".
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendBuilding(CChars* pszDest, CCityBehaviour* pcPeople, SPlace sPlace)
+{
+	SCityLot*	psLot;
+	uint16		uiLot;
+
+	uiLot = pcPeople->GetParts()->pcWays->GetLotOf(sPlace);
+	if (uiLot == CITY_NONE)
+	{
+		return;
+	}
+	psLot = pcPeople->GetParts()->pcCity->GetRecords()->GetLot(uiLot);
+	pszDest->Append((psLot->uiStoreys > 1) ? "On " : "In ");
+	if (psLot->uiStoreys > 1)
+	{
+		AppendStorey(pszDest, GetPlaceStorey(sPlace), psLot->uiStoreys);
+		pszDest->Append(" of ");
+	}
+	if (HasBuildingName(psLot->uiUse, psLot->uiStoreys))
+	{
+		AppendBuildingName(pszDest, pcPeople->GetParts()->pcCity->GetSeed(), uiLot, psLot->uiUse, psLot->uiStoreys);
+		pszDest->Append(", ");
+	}
+	AppendBuildingKind(pszDest, psLot->uiUse, psLot->uiStoreys);
+	if (psLot->uiStoreys > 1)
+	{
+		pszDest->Append(" with ")->Append((int32)psLot->uiStoreys)->Append(" storeys");
+	}
 }
 
 
@@ -225,6 +275,7 @@ void CSubjectCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SC
 	{
 		cDoing.Add("In the ");
 		cDoing.Add(gasRoomKinds[pcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiKind].szName);
+		AddWhere(pcPeople, sPlace);
 	}
 	else if (GetPlaceStorey(sPlace) > 0)
 	{

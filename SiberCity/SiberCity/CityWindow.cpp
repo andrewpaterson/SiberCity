@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/Timer.h"
+#include "SiberCityLib/BuildingNames.h"
 #include "SiberCityLib/CardText.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
@@ -803,7 +804,14 @@ void CCityWindow::ShowStatus(void)
 	if ((psCell != NULL) && (psCell->uiLot != CITY_NONE))
 	{
 		psLot = mcCity.GetLayout()->GetLots()->Get(psCell->uiLot);
-		szStatus.Append(gaszLotUseNames[psLot->eUse]);
+		if (HasBuildingName((uint8)psLot->eUse, psLot->iStoreys))
+		{
+			AppendBuildingName(&szStatus, mcCity.GetSeed(), psCell->uiLot, (uint8)psLot->eUse, psLot->iStoreys);
+		}
+		else
+		{
+			szStatus.Append(gaszLotUseNames[psLot->eUse]);
+		}
 		if (psLot->iStoreys > 0)
 		{
 			szStatus.Append(", ")->Append(psLot->iStoreys)->Append((psLot->iStoreys == 1) ? " storey" : " storeys");

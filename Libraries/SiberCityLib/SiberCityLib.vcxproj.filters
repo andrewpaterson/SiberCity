@@ -1188,6 +1188,12 @@
     <ClCompile Include="PersonCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
+    <ClCompile Include="WorkCard.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingNames.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
     <ClCompile Include="PersonDescription.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
@@ -2181,6 +2187,12 @@
       <Filter>Source\Cards</Filter>
     </ClInclude>
     <ClInclude Include="PersonCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingNames.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
     <ClInclude Include="PersonDescription.h">

@@ -93,6 +93,7 @@ void CPersonPane::Class(void)
 	M_Pointer(mpTraits);
 	U_String(mszTraits);
 	M_Pointer(mpJob);
+	M_Pointer(mpWork);
 	M_Pointer(mpHome);
 	M_Pointer(mpMoney);
 	M_Pointer(mpVehicleDoing);
@@ -146,10 +147,13 @@ void CPersonPane::AddPersonPart(void)
 	mpMood = MakeText(0.0f, false, TC_Warning);
 	OTMallocHeld<CTabbedContainer>(mpTabs, mpWindow, mpTheme);
 	mpTabs->SetAlignment(CSH_Stretch, CSV_Stretch);
+	OTMallocHeld<CCardPage>(mpWork, mpWindow, mpTheme, mpFamily);
+	mpWork->GetGoToEvent()->Add(this, &CPersonPane::LinkPressed);
 	OTMallocHeld<CCardPage>(mpHome, mpWindow, mpTheme, mpFamily);
 	mpHome->GetGoToEvent()->Add(this, &CPersonPane::LinkPressed);
 	OTMallocHeld<CCardPage>(mpMoney, mpWindow, mpTheme, mpFamily);
 	mpTabs->AddTab("About", MakeAbout());
+	mpTabs->AddTab("Work", mpWork);
 	mpTabs->AddTab("Home", mpHome);
 	mpTabs->AddTab("Money", mpMoney);
 
@@ -353,6 +357,7 @@ void CPersonPane::ShowPerson(CPersonCard* pcCard, CCityBehaviour* pcPeople, bool
 	mpMood->Show(&pcCard->cMood, mpTheme->GetColour((pcCard->eMood == CMD_Angry) ? TC_Failure : TC_Warning));
 	ShowNeeds(pcCard);
 	ShowAbout(pcCard);
+	ShowWork(pcCard, pcPeople);
 	ShowHome(pcCard, pcPeople);
 	ShowMoney(pcCard);
 }
@@ -398,7 +403,7 @@ void CPersonPane::ShowNeeds(CPersonCard* pcCard)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The hours and the wage are lines under the job.
+// There's more of their job on a page of its own.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonPane::ShowAbout(CPersonCard* pcCard)
@@ -419,10 +424,7 @@ void CPersonPane::ShowAbout(CPersonCard* pcCard)
 
 	ShowTraits(pcCard);
 
-	cText.Init();
-	pcCard->AddPost(&cText);
-	mpJob->Show(&cText);
-	cText.Kill();
+	mpJob->Show(&pcCard->cJob);
 }
 
 
@@ -462,11 +464,86 @@ void CPersonPane::ShowTraits(CPersonCard* pcCard)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CPersonPane::ShowWork(CPersonCard* pcCard, CCityBehaviour* pcPeople)
+{
+	CWorkCard		cWork;
+	SCardColleague*	psColleague;
+	SCardFact*		psFact;
+	CRichBlock*		pcBlock;
+	CChars			szMore;
+	size			ui;
+
+	cWork.Init();
+	cWork.Make(pcPeople, pcCard);
+	mpWork->Begin();
+	if (!cWork.cWork.Empty())
+	{
+		mpWork->AddCard(mpWork->AddParagraph(), &cWork.cWork);
+	}
+	if (!cWork.cWhere.Empty())
+	{
+		mpWork->AddCard(mpWork->AddParagraph(), &cWork.cWhere, true);
+	}
+	pcBlock = (cWork.asFacts.NumElements() > 0) ? mpWork->AddTable() : NULL;
+	for (ui = 0; ui < cWork.asFacts.NumElements(); ui++)
+	{
+		psFact = cWork.asFacts.Get(ui);
+		mpWork->AddRow(pcBlock, psFact->szWhat, psFact->szValue.Text(), false);
+	}
+	if (!cWork.cMore.Empty())
+	{
+		mpWork->AddCard(mpWork->AddParagraph(), &cWork.cMore);
+	}
+	if (cWork.iColleagues > 0)
+	{
+		pcBlock = mpWork->AddParagraph();
+		mpWork->AddDim(pcBlock, cWork.szColleagues);
+		for (ui = 0; ui < cWork.asColleagues.NumElements(); ui++)
+		{
+			psColleague = cWork.asColleagues.Get(ui);
+			AddPerson(mpWork, pcBlock, pcPeople, psColleague->uiWho, psColleague->szJob);
+		}
+		if (cWork.iColleagues > (int32)cWork.asColleagues.NumElements())
+		{
+			szMore.Init("\nand ");
+			szMore.Append(cWork.iColleagues - (int32)cWork.asColleagues.NumElements())->Append(" more");
+			mpWork->AddDim(pcBlock, szMore.Text());
+			szMore.Kill();
+		}
+	}
+	mpWork->End();
+	cWork.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A line with a link to somebody, and what they are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPane::AddPerson(Ptr<CCardPage> pPage, CRichBlock* pcBlock, CCityBehaviour* pcPeople, uint16 uiWho, const char* szWhat)
+{
+	CChars	szName;
+
+	szName.Init();
+	AppendPersonName(&szName, pcPeople, uiWho);
+	pPage->AddText(pcBlock, "\n");
+	pPage->AddLink(pcBlock, szName.Text(), RL_Person, uiWho);
+	szName.Set("   ");
+	szName.Append(szWhat);
+	pPage->AddDim(pcBlock, szName.Text());
+	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CPersonPane::ShowHome(CPersonCard* pcCard, CCityBehaviour* pcPeople)
 {
 	SCardMember*	psMember;
 	CRichBlock*		pcBlock;
-	CChars			szName;
 	size			ui;
 
 	mpHome->Begin();
@@ -481,14 +558,7 @@ void CPersonPane::ShowHome(CPersonCard* pcCard, CCityBehaviour* pcPeople)
 	for (ui = 0; ui < pcCard->asMembers.NumElements(); ui++)
 	{
 		psMember = pcCard->asMembers.Get(ui);
-		szName.Init();
-		AppendPersonName(&szName, pcPeople, psMember->uiWho);
-		mpHome->AddText(pcBlock, "\n");
-		mpHome->AddLink(pcBlock, szName.Text(), RL_Person, psMember->uiWho);
-		szName.Set("   ");
-		szName.Append(psMember->szTie);
-		mpHome->AddDim(pcBlock, szName.Text());
-		szName.Kill();
+		AddPerson(mpHome, pcBlock, pcPeople, psMember->uiWho, psMember->szTie);
 	}
 	if (!pcCard->cPartner.Empty())
 	{

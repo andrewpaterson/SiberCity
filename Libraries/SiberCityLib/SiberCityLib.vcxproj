@@ -129,6 +129,8 @@
     <ClCompile Include="MoverOrder.cpp" />
     <ClCompile Include="MoverPlaces.cpp" />
     <ClCompile Include="PersonCard.cpp" />
+    <ClCompile Include="WorkCard.cpp" />
+    <ClCompile Include="BuildingNames.cpp" />
     <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPrison.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
@@ -471,6 +473,8 @@
     <ClInclude Include="MoverOrder.h" />
     <ClInclude Include="MoverPlaces.h" />
     <ClInclude Include="PersonCard.h" />
+    <ClInclude Include="WorkCard.h" />
+    <ClInclude Include="BuildingNames.h" />
     <ClInclude Include="Valuables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />

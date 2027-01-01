@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/BuildingNames.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/DeathsCard.h"
@@ -29,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
 #include "SiberCityLib/SubjectCard.h"
+#include "SiberCityLib/WorkCard.h"
 #include "TestCityHelpers.h"
 
 
@@ -37,6 +39,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CARDS_TIMES		4
 #define CARDS_MINUTES	100		//Between each of those.
 #define CARDS_LOGGED	150		//One in so many people.
+#define CARDS_ROOMS		7		//One in so many rooms.
 #define CARDS_DYING		4		//How many die for the card of them,
 #define CARDS_DYING_NEXT	53	//and how far apart their numbers are.
 #define CARDS_IN_VEHICLE	2	//Game cells from the nose of one to its middle, at most.
@@ -473,6 +476,173 @@ static void TestMoneyAndVehicles(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What everybody does: each has work, school, a gang, a pension or nothing, with colleagues of the same place, and whoever goes to prison is said
+// to be there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWorkCards(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CPersonCard				cCard;
+	CWorkCard				cWork;
+	SPost*					psPost;
+	uint16					uiWho;
+	size					ui;
+	int32					iWrong;
+	int32					iRetired;
+	int32					iPosts;
+	int32					iUnder;
+	int32					iGangs;
+	int32					iNone;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CARDS_FROM, CARDS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	cCard.Init();
+	cWork.Init();
+	iWrong = 0;
+	iRetired = 0;
+	iPosts = 0;
+	iUnder = 0;
+	iGangs = 0;
+	iNone = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		cCard.Make(pcPeople, uiWho);
+		cWork.Make(pcPeople, &cCard);
+		iWrong += cWork.cWork.Empty() ? 1 : 0;
+		iWrong += CheckText(pcPeople, &cWork.cWork) + CheckText(pcPeople, &cWork.cWhere) + CheckText(pcPeople, &cWork.cMore);
+		iRetired += cWork.cWork.szText.Equals("Retired") ? 1 : 0;
+		iNone += cWork.cWork.szText.Equals("No work") ? 1 : 0;
+		iGangs += (pcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) ? 1 : 0;
+		iWrong += (cWork.asColleagues.NumElements() != (size)Lesser(cWork.iColleagues, CARD_COLLEAGUES)) ? 1 : 0;
+		if (pcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE)
+		{
+			iWrong += (cWork.iColleagues != pcPeople->GetGangs()->Count(pcPeople->GetGangs()->GetOf(uiWho)) - 1) ? 1 : 0;
+			continue;
+		}
+		if (pcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE)
+		{
+			iWrong += (cWork.iColleagues != 0) ? 1 : 0;
+			continue;
+		}
+		iPosts++;
+		iUnder += cWork.cMore.szText.Contains("Under ") ? 1 : 0;
+		psPost = pcPeople->GetWork()->GetOf(uiWho);
+		iWrong += (cWork.asFacts.NumElements() != (size)(2 + ((psPost->uiWage > 0) ? 1 : 0) + ((psPost->uiMarks != POST_MARKS_NEW) ? 1 : 0))) ? 1 : 0;
+		for (ui = 0; ui < cWork.asColleagues.NumElements(); ui++)
+		{
+			iWrong += ((cWork.asColleagues.Get(ui)->uiWho == uiWho) || (pcPeople->GetWork()->GetOf(cWork.asColleagues.Get(ui)->uiWho)->uiWorkplace != psPost->uiWorkplace)) ? 1 : 0;
+		}
+		if (uiWho % CARDS_LOGGED == 0)
+		{
+			gcLogger.Info2(cWork.cWork.szText.Text(), " / ", cWork.cWhere.szText.Text(), " / ", cWork.cMore.szText.Text(), " / ", cWork.asFacts.Get(0)->szValue.Text(), " / ", cWork.asFacts.Tail()->szValue.Text(), NULL);
+		}
+	}
+	gcLogger.Info2(IntToString(iPosts), " have a post, ", IntToString(iUnder), " of them under somebody, ", IntToString(iGangs), " are in gangs, ", IntToString(iRetired), " are retired and ", IntToString(iNone), " have no work", NULL);
+	AssertInt(0, iWrong);
+	AssertTrue(iPosts > 100);
+	AssertTrue(iUnder > 0);
+	AssertTrue(iRetired > 0);
+	cWork.Kill();
+	cCard.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A building's told of by what it is, by its name if it's one of the big ones, and by how high up in it a room is.  A name's the same each time, and
+// not that of the buildings next to it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBuildingsTold(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CSubjectCard			cCard;
+	SChosenThing			sChosen;
+	SCityLot*				psLot;
+	SCityRoom*				psRoom;
+	CChars					szName;
+	CChars					szNext;
+	CChars					szStorey;
+	size					ui;
+	int32					iNamed;
+	int32					iPlain;
+	int32					iTop;
+	bool					bNamed;
+	int32					iWrong;
+
+	szStorey.Init();
+	AppendStorey(&szStorey, 0, 1);
+	szStorey.Append(", ");
+	AppendStorey(&szStorey, 2, 20);
+	szStorey.Append(", ");
+	AppendStorey(&szStorey, 11, 20);
+	szStorey.Append(", ");
+	AppendStorey(&szStorey, 13, 20);
+	szStorey.Append(", ");
+	AppendStorey(&szStorey, 19, 20);
+	AssertString("the ground floor, the 2nd floor, the 11th floor, the 13th floor, the top floor", szStorey.Text());
+	szStorey.Kill();
+	AssertTrue(HasBuildingName(LU_Hotel, NAMED_STOREYS));
+	AssertFalse(HasBuildingName(LU_Hotel, NAMED_STOREYS - 1));
+	AssertFalse(HasBuildingName(LU_Warehouse, 20));
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CARDS_FROM, CARDS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	cCard.Init();
+	iNamed = 0;
+	iPlain = 0;
+	iWrong = 0;
+	iTop = 0;
+	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui += CARDS_ROOMS)
+	{
+		psRoom = pcCity->GetRooms()->GetRoom(ui);
+		if (psRoom->uiLot == CITY_NONE)
+		{
+			continue;
+		}
+		psLot = pcCity->GetRecords()->GetLot(psRoom->uiLot);
+		szName.Init();
+		szNext.Init();
+		AppendBuildingName(&szName, pcCity->GetSeed(), psRoom->uiLot, psLot->uiUse, psLot->uiStoreys);
+		AppendBuildingName(&szNext, pcCity->GetSeed(), (uint16)(psRoom->uiLot + 1), psLot->uiUse, psLot->uiStoreys);
+		iWrong += szName.Equals(szNext) ? 1 : 0;
+		sChosen.Init();
+		sChosen.bAny = true;
+		sChosen.bRoom = true;
+		sChosen.sPlace = MakeCityPlace(SInt32Vec2(psRoom->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + PATTERN_SIZE / 2), psRoom->uiStorey);
+		if (pcPeople->GetRoomAt(sChosen.sPlace) != CITY_NONE)
+		{
+			cCard.MakeThing(pcPeople, &sChosen);
+			bNamed = cCard.cOwner.szText.Contains(szName.Text());
+			iNamed += bNamed ? 1 : 0;
+			iPlain += bNamed ? 0 : 1;
+			iTop += cCard.cOwner.szText.StartsWith("On the top floor of ") ? 1 : 0;
+			iWrong += (bNamed == HasBuildingName(psLot->uiUse, psLot->uiStoreys)) ? 0 : 1;
+			iWrong += (cCard.cOwner.szText.StartsWith("On the ground floor of ") == ((psRoom->uiStorey == 0) && (psLot->uiStoreys > 1))) ? 0 : 1;
+			iWrong += (cCard.cOwner.szText.StartsWith("In a ") == (psLot->uiStoreys <= 1)) ? 0 : 1;
+			if (ui / CARDS_ROOMS % CARDS_LOGGED == 0)
+			{
+				gcLogger.Info2(cCard.szName.Text(), ": ", cCard.cOwner.szText.Text(), NULL);
+			}
+		}
+		szNext.Kill();
+		szName.Kill();
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iNamed > 0);
+	AssertTrue(iPlain > 0);
+	AssertTrue(iTop > 0);
+	cCard.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those who die one after the other are on it, the last first, with the names and places that they had.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -558,6 +728,8 @@ void TestCityCards(void)
 	MakeCity(&cCity, 2, 192, 160);
 	TestPeoplesCards(&cCity);
 	TestMoneyAndVehicles(&cCity);
+	TestWorkCards(&cCity);
+	TestBuildingsTold(&cCity);
 	TestDeathsCard(&cCity);
 	cCity.Kill();
 
