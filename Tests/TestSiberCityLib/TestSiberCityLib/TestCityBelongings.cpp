@@ -147,7 +147,7 @@ static void CheckShown(CCityBehaviour* pcPeople)
 			bThere = (psThing->psProp->uiState & PROP_GONE) == 0;
 			iThere += bThere ? 1 : 0;
 			iGone += bThere ? 0 : 1;
-			iWrong += ((uiHousehold != BEHAVIOUR_NONE) && (bThere != ((uiHas & ((uint64)1 << psThing->uiThing)) != 0))) ? 1 : 0;
+			iWrong += (bThere != ((uiHas & ((uint64)1 << psThing->uiThing)) != 0)) ? 1 : 0;
 		}
 	}
 	gcLogger.Info2(IntToString(iThere), " things are seen in people's homes and ", IntToString(iGone), " places are empty", NULL);

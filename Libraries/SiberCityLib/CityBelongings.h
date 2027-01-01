@@ -42,6 +42,7 @@ public:
 	bool	IsFor(uint16 uiWho, uint8 uiThing) override;
 	uint32	FindShelf(SPlace sPlace) override;
 	void	Changed(uint16 uiHousehold) override;
+	void	HomeLeft(uint16 uiDwelling) override;
 	bool	IsBroken(uint32 uiItem) override;
 	bool	Mend(uint16 uiWho) override;
 	bool	MayGetHome(uint16 uiWho, uint8 uiThing, uint8 uiSize) override;
