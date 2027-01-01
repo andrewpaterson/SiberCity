@@ -356,7 +356,7 @@ static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 				AssertInt(0, iOutsiders);
 			}
 		}
-		else if ((iParked < TEST_CAR_PARKED) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car))
+		else if ((iParked < TEST_CAR_PARKED) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car) && !pcPeople->GetVehicles()->IsOutside(pcPeople->GetVehicles()->Get(uiOwned)))
 		{
 			auiParked[iParked++] = uiOwned;
 		}

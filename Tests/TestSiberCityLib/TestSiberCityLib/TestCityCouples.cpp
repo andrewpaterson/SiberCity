@@ -151,6 +151,7 @@ static int32 CountWrong(CCitySimulation* pcSimulation)
 	int32					iPeople;
 	int32					iWrong;
 	bool					bGrown;
+	bool					bVisitor;
 
 	pcPeople = pcSimulation->GetBehaviour();
 	pcHouseholds = pcPeople->GetHouseholds();
@@ -161,7 +162,9 @@ static int32 CountWrong(CCitySimulation* pcSimulation)
 		psHousehold = pcHouseholds->Get(ui);
 		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
 		{
-			iWrong += ((psHousehold->uiPeople != 0) || (psHousehold->iMoney != 0)) ? 1 : 0;
+			bVisitor = (psHousehold->uiPeople == 1) && (pcPeople->GetVisitors()->Find(psHousehold->uiFirst) != NULL);
+			iWrong += (!bVisitor && ((psHousehold->uiPeople != 0) || (psHousehold->iMoney != 0))) ? 1 : 0;
+			iPeople += bVisitor ? 1 : 0;
 			continue;
 		}
 		psArea = pcSimulation->GetHomes()->GetArea(psHousehold->uiDwelling);

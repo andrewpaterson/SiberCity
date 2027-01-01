@@ -150,6 +150,10 @@ static void TestDoorsShared(CCity* pcCity)
 	iShut = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
+		if (!pcPeople->HasHome(uiWho))
+		{
+			continue;		//They're visitors.
+		}
 		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
 		iSharing += (psArea->uiShared != BEHAVIOUR_NONE) ? 1 : 0;
 		iShut += CountShut(pcPeople, uiWho, psArea->uiShared);
@@ -184,6 +188,7 @@ static void TestDoorsKnown(CCity* pcCity)
 	CBelongingsCard			cCard;
 	uint16					uiWho;
 	uint16					uiFriend;
+	uint16					uiNeighbour;
 	uint16					uiUnit;
 	uint16					uiCode;
 	int32					iHomes;
@@ -201,6 +206,11 @@ static void TestDoorsKnown(CCity* pcCity)
 	uiFriend = BEHAVIOUR_NONE;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
+		uiNeighbour = (uint16)((uiWho + 500) % pcPeople->NumWhos());
+		if (!pcPeople->HasHome(uiWho) || !pcPeople->HasHome(uiNeighbour))
+		{
+			continue;		//One of them's a visitor.
+		}
 		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
 		iHomes += pcCodes->HasLock(psArea->uiHome) ? 1 : 0;
 		iShutOut += pcPeople->GetDoors()->KnowsCode(uiWho, psArea->uiHome) ? 0 : 1;
@@ -209,7 +219,7 @@ static void TestDoorsKnown(CCity* pcCity)
 			uiUnit = pcPeople->GetDoors()->GetUnitAt(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
 			iShutOut += ((uiUnit != CITY_NONE) && !pcPeople->GetDoors()->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
 		}
-		uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature((uint16)((uiWho + 500) % pcPeople->NumWhos()))->uiHome)->uiHome;
+		uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiNeighbour)->uiHome)->uiHome;
 		if (pcCodes->HasLock(uiUnit) && (uiUnit != psArea->uiHome) && !pcPeople->GetDoors()->IsLetInAnywhere(uiWho))		//As the police and medics are.
 		{
 			iStrangers++;

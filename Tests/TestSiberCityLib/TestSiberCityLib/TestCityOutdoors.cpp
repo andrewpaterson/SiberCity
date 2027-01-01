@@ -236,6 +236,7 @@ static void TestOut(CCity* pcCity)
 	int32					iPlays;
 	int32					iPlaying;
 	int32					iPlayWrong;
+	int32					iPlayAside;		//A step out of the yard, as somebody else was too near.
 	bool					bNew;
 	bool					bDoes;
 
@@ -255,6 +256,7 @@ static void TestOut(CCity* pcCity)
 	iPlays = 0;
 	iPlaying = 0;
 	iPlayWrong = 0;
+	iPlayAside = 0;
 	for (iMinute = 0; iMinute < OUTDOORS_MINUTES; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
@@ -298,14 +300,14 @@ static void TestOut(CCity* pcCity)
 			{
 				iPlays += bNew ? 1 : 0;
 				iPlaying += bDoes ? 1 : 0;
-				iPlayWrong += (bDoes && !pSimulation->GetPaths()->IsYard(sCell.x, sCell.y)) ? 1 : 0;
+				iPlayAside += (bDoes && !pSimulation->GetPaths()->IsYard(sCell.x, sCell.y)) ? 1 : 0;
 				iPlayWrong += (bNew && ((uiMinute < OUTDOORS_PLAY_FROM) || (uiMinute > OUTDOORS_PLAY_UNTIL))) ? 1 : 0;
 				iPlayWrong += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcPeople->GetYears(uiWho) >= OUTDOORS_PLAY_AGE)) ? 0 : 1;
 			}
 		}
 	}
 	gcLogger.Info2(IntToString(iSat), " minutes sitting, ", IntToString(iCafe), " of them at a cafe's table and ", IntToString(iSatWrong), " of them out of place.  ", IntToString(iStrolls), " strolls, ", IntToString(iAlong), " of them with somebody, and ", IntToString(iTimid), " set out timid in the dark.  ", IntToString(iDressed), " dressed to go out, and ", IntToString(iUndressed), " minutes were undressed", NULL);
-	gcLogger.Info2("Children went out to play ", IntToString(iPlays), " times for ", IntToString(iPlaying), " minutes, ", IntToString(iPlayWrong), " that shouldn't be", NULL);
+	gcLogger.Info2("Children went out to play ", IntToString(iPlays), " times for ", IntToString(iPlaying), " minutes, ", IntToString(iPlayAside), " of them a step out of the yard, and ", IntToString(iPlayWrong), " that shouldn't be", NULL);
 	AssertTrue(iSat > 600);
 	AssertInt(0, iSatWrong);
 	iChairs = 0;
@@ -328,6 +330,7 @@ static void TestOut(CCity* pcCity)
 	AssertTrue(iPlays > 5);
 	AssertTrue(iPlaying > 30);
 	AssertInt(0, iPlayWrong);
+	AssertTrue(iPlayAside * 20 < iPlaying);
 	auiTask.Kill();
 	pSimulation = NULL;
 }
