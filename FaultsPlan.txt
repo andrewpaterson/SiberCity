@@ -1,6 +1,6 @@
 Status: all 72 items are built (36 has a model until PixelLab paints it); so are the user's answers of 2027-01-01
-Next: the big studios, once the user says so
-Waiting on the user: a go for dividing and furnishing the big studios, under "Asked last"
+Next: nothing
+Waiting on the user: nothing
 All 164 suites pass on Linux, in one run of everything together. Nothing has been built or run on Windows
 
 # SiberCity: faults and missing features (72 items)
@@ -235,7 +235,7 @@ Gone through 2027-01-01 at the user's asking: 14 were settled by what was done m
 ## Asked last
 The user's answers of 2027-01-01.
 - The small prison cells: two prisoners in each, as it's built.  Nothing to build.
-- Big rooms in flats: divide them and furnish them.  About 400 of 3,900 studios are 25 to 47 cells and sparse: each gets a bedroom of its own, and both rooms have furniture enough for their size.  Not built: it waits for the user's go.
+- Big rooms in flats: divide them and furnish them.  About 400 of 3,900 studios are 25 to 47 cells and sparse: each gets a bedroom of its own, and both rooms have furniture enough for their size.  Built 2027-01-01 (CRoomDivider::CutBedroom): of 191 over 24 cells in three towns 180 have a bedroom, and the 11 that are too short to divide have more furniture. Nobody has less room to live in, and there are as many homes and beds as before. Furniture stood on 9% of their floor and stands on about 20% of the day rooms' and 15% of the bedrooms'.
 - A roof that can't have a door has no garden, as it's built.  Nothing to build.
 
 ## Found by the last whole run
@@ -243,3 +243,6 @@ The user's answers of 2027-01-01.
 - Somebody who stands to look at something by a wall, with others close, had their way's length go up while they stood: a child beside another slid for it, and nobody took them to be standing. It only goes up now when they do step back from the wall (CWalkerMeetings::WalkAmong).
 - TestAreaChanges counted the pixels that change and didn't know that signs light what's round them. It asks now that nothing else changes: not one pixel does.
 - TestCityCrimes has 28 muggings, not 14, and wants more than a third to come off: over nine towns seven in ten do, but 13 of 28 in its own. TestTrafficWeaving wants one ambulance of three to arrive in its two crowded towns: 120 scooters, far more than a town has, go before a car at a light for minutes.
+- The run with the studios divided found three more. The game crashed if something big waited at a warehouse for somebody who had died or left: it's for no household now, and whoever loads a van there throws it away (CSentThings::IsSent and PutInVan).
+- Somebody who stopped to talk just as they came out from beside a wall went their last step over at a walk while they were drawn standing. They only shift now, and nobody who stands to look or talk walks on where nobody's looking (CWalkerMeetings::WalkAmong, CCityWalkers::GoAlone).
+- TestCityPastimes plays its chess in a town with about 70 games: in one with 8 it was chance whether they played for long enough, before the studios too. TestWindowClimbs takes whoever stands to be where their place is: a burglar's way there may have ended out of sight, a step short of the window.
