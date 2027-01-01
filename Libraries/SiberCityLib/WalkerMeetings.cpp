@@ -234,7 +234,7 @@ SInt32Vec2 CWalkerMeetings::Glide(SCityWalker* psWalker, int32 iPace)
 		iAside = GetPassTo(psPassing, psPassing->iLane, psRoom->iLeft, psRoom->iRight, psRoom->iRoad);
 		bRoad = psPassing->uiRoadside == RO_Out;
 		bLast = (size)psWalker->uiRoute + 1 >= psWalker->asRoute.NumElements();
-		for (ui = Lesser(uiNum, uiNow + LANE_ROOM_LOOK); ui > uiNow; ui--)
+		for (ui = (size)Lesser((int32)uiNum, (int32)uiNow + LANE_ROOM_LOOK); ui > uiNow; ui--)
 		{
 			psRoom = psWalker->asRoom.Get(ui - 1);
 			iLeft = psRoom->iLeft;

@@ -749,7 +749,7 @@ void CAreaGrass::LeanCell(size uiCell)
 			psLean->iDown = 0;
 			continue;
 		}
-		fPart = fLean * (float32)M_SQRT1_2 / fSpeed;
+		fPart = fLean * (1.0f / N_SQRT2) / fSpeed;
 		psLean->iAcross = (int16)floorf((sWind.x - sWind.y) * fPart * LEAN_PARTS + .5f);
 		psLean->iDown = (int16)floorf(((sWind.x + sWind.y) * fPart / 2 + fLean * fLean * GRASS_LOWER) * LEAN_PARTS + .5f);
 	}

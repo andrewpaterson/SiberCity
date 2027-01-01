@@ -567,7 +567,7 @@ static void TestAerialsBend(CHangingFixture* pcFixture)
 			cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), false);
 			for (uiLayer = 1; uiLayer < (size)pcFixture->mcView.NumLayers(); uiLayer++)
 			{
-				psLayer = pcFixture->mcView.Get(uiLayer);
+				psLayer = pcFixture->mcView.Get((int32)uiLayer);
 				AssertInt((ui == 0) ? SWH_Whip : SWH_Mast, psLayer->eHold);
 				fTop = 0.0f;
 				fFoot = 0.0f;
@@ -577,7 +577,7 @@ static void TestAerialsBend(CHangingFixture* pcFixture)
 					for (uiCorner = 0; uiCorner < psLayer->masCorners.NumElements(); uiCorner++)
 					{
 						psCorner = psLayer->masCorners.Get(uiCorner);
-						sMoved = cSprings.GetMoved(uiLayer, psCorner);
+						sMoved = cSprings.GetMoved((int32)uiLayer, psCorner);
 						fTop += (psCorner->fWeight > 0.7f) ? sMoved.x : 0.0f;
 						fFoot = (psCorner->fWeight == 0.0f) ? fmaxf(fFoot, sMoved.Magnitude()) : fFoot;
 					}

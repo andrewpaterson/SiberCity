@@ -951,7 +951,7 @@ void CHangingCutter::SetCanopyCorners(SSwayLayer* psLayer, size uiPart)
 			psCorner->fHigh = psPart->fTop + fUp;
 			psCorner->fAcross = atan2f(sFrom.y, sFrom.x);
 			psCorner->fLean = 0.0f;
-			psCorner->fWeight = fminf(1.0f, sFrom.SquareMagnitude() / (fRadius * fRadius));
+			psCorner->fWeight = fminf(1.0f, (float32)(sFrom.SquareMagnitude() / (fRadius * fRadius)));
 		}
 	}
 }

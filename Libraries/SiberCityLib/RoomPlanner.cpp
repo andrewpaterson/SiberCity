@@ -466,7 +466,7 @@ void CRoomPlanner::WriteRooms(void)
 		{
 			psHome = mpcRooms->GetHome(sRoom.uiHome);
 			psHome->uiFirstRoom = (psHome->uiFirstRoom == CITY_NONE) ? uiRoom : psHome->uiFirstRoom;
-			psHome->uiRooms = (uint16)(uiRoom - psHome->uiFirstRoom + 1);
+			psHome->uiRooms = (uint8)(uiRoom - psHome->uiFirstRoom + 1);
 			psHome->uiBeds = (uint8)CountBeds(&sRoom, psHome->uiBeds);
 		}
 	}

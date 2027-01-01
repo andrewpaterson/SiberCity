@@ -756,7 +756,7 @@ static void TestStraightOverOpenGround(STestCity* psCity)
 	AssertInt(0, iLost);
 	for (i = 0; i < 2; i++)
 	{
-		gcLogger.Info2("Over ", aszKinds[i], " open ground: ", IntToString(aiWays[i]), " ways, ", IntToString((int32)(aiWalked[i] * 1000 / Greater(aiStraight[i], (int64)1))), " thousandths of the straight line", NULL);
+		gcLogger.Info2("Over ", aszKinds[i], " open ground: ", IntToString(aiWays[i]), " ways, ", IntToString((int32)(aiWalked[i] * 1000 / ((aiStraight[i] > 0) ? aiStraight[i] : 1))), " thousandths of the straight line", NULL);
 		AssertTrue(aiWays[i] > TEST_OPEN_WAYS / 4);
 		AssertTrue(aiWalked[i] * 100 <= aiStraight[i] * 106);
 	}

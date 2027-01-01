@@ -30,8 +30,8 @@ class CAreaMovers;
 class CCityAir;
 class CCityBehaviour;
 class CCitySimulation;
+class SFloat32Vec2;
 struct SAreaPicture;
-struct SFloat32Vec2;
 struct SPropFire;
 struct SPropPicture;
 
