@@ -1,5 +1,5 @@
-Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 8 and the code of stage 9 are built
-Next: a Windows build and landing stage 9; then the PixelLab batch, once question 10 is answered
+Status: built, all but the PixelLab paintings — on local main since 2027-01-02, not pushed; every suite passes, and the tests build for Windows
+Next: the PixelLab batch of stage 9, once question 10 is answered
 Waiting on the user: question 10, how PixelLab is to be reached from this computer
 
 # SiberCity: 40 faults and missing features
