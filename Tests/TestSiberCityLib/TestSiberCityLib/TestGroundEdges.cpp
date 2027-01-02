@@ -216,6 +216,68 @@ static void TestRockInSoil(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A cave that's a box has its far walls and its floor in what they're of, and not its near walls, its roof or any of the ground past them.  The
+// grass over it isn't a cave, nor is a cellar with a wall round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCave(void)
+{
+	CPatternTable	cTable;
+	CCityGrid		cGrid;
+	CGroundEdges	cEdges;
+	EGroundEdge		eExpected;
+	bool			bInX;
+	bool			bInY;
+	int32			iWrong;
+	int32			iShown;
+	int32			iLevel;
+	int32			x;
+	int32			y;
+
+	//Six game cells each way and two levels high, with a level of ground over it, and one under it.
+	InitGrass(&cGrid, &cTable);
+	DigCave(&cGrid, SInt32Vec3(11 * PATTERN_SIZE, 11 * PATTERN_SIZE, GROUND_LOWEST - 2 * PATTERN_SIZE), SInt32Vec3(3 * PATTERN_SIZE, 3 * PATTERN_SIZE, PATTERN_SIZE), true);
+	cEdges.Init(&cGrid);
+	AssertInt(4, cGrid.GetGroundLevel(11, 11));
+	AssertTrue(cEdges.IsHollow(11 * PATTERN_SIZE, 11 * PATTERN_SIZE, GROUND_LOWEST - 2 * PATTERN_SIZE));
+	AssertFalse(cEdges.IsHollow(11 * PATTERN_SIZE, 11 * PATTERN_SIZE, GROUND_LOWEST - 1));
+	AssertFalse(cEdges.IsHollow(11 * PATTERN_SIZE, 11 * PATTERN_SIZE, GROUND_LOWEST + PATTERN_SIZE));
+	iWrong = 0;
+	iShown = 0;
+	for (y = 7; y <= 14; y++)
+	{
+		for (x = 7; x <= 14; x++)
+		{
+			for (iLevel = 0; iLevel < 4; iLevel++)
+			{
+				bInX = (x >= 8) && (x < 14);
+				bInY = (y >= 8) && (y < 14);
+				eExpected = GE_None;
+				if ((iLevel == 1) || (iLevel == 2))
+				{
+					eExpected = (bInY && (x == 7)) || (bInX && (y == 7)) ? GE_FarWall : GE_None;
+					eExpected = (bInY && (x == 14)) || (bInX && (y == 14)) ? GE_NearWall : eExpected;
+					eExpected = (!bInX && !bInY) ? (((x == 14) && (y == 14)) ? GE_NearCorner : GE_FarCorner) : eExpected;
+				}
+				else if (bInX && bInY)
+				{
+					eExpected = (iLevel == 0) ? GE_Floor : GE_Roof;
+				}
+				iWrong += (cEdges.Find(x, y, iLevel) == eExpected) ? 0 : 1;
+				iShown += cEdges.IsShown(x, y, iLevel) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertInt(6 * 6 + 2 * (6 + 6 + 3), iShown);
+	cEdges.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A whole city's canal: all of its bed, its west and north walls, and of its east and south ones none but where they turn.  Its
 // water's top is a storey under its banks, which nothing else is.
 //
@@ -309,6 +371,7 @@ void TestGroundEdges(void)
 	TestTrough();
 	TestCorners();
 	TestRockInSoil();
+	TestCave();
 	TestCanalEdges(1, 512, 512);
 
 	ObjectsKill();

@@ -70,6 +70,121 @@ bool CGroundEdges::IsMade(int32 x, int32 y, int32 iLevel)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's natural ground in a column's own level, and not only under all of its levels.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundEdges::HasNatural(int32 x, int32 y, int32 iLevel)
+{
+	const SFinePattern*	psPattern;
+	size				ui;
+
+	psPattern = mpcGrid->GetPatterns()->Get(mpcGrid->GetPattern(x, y, iLevel).uiPattern);
+	for (ui = 0; ui < PATTERN_CELLS; ui++)
+	{
+		if (IsNaturalKind(psPattern->auiKinds[ui]))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's more air at the top of a level than at its bottom, as there is where some of a floor's in it, and not a roof.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundEdges::IsDugFromTop(int32 x, int32 y, int32 iLevel)
+{
+	const SFinePattern*	psPattern;
+	size				uiTop;
+	size				ui;
+	int32				iMore;
+
+	psPattern = mpcGrid->GetPatterns()->Get(mpcGrid->GetPattern(x, y, iLevel).uiPattern);
+	uiTop = PATTERN_CELLS - PATTERN_SIZE * PATTERN_SIZE;
+	iMore = 0;
+	for (ui = 0; ui < PATTERN_SIZE * PATTERN_SIZE; ui++)
+	{
+		iMore += (psPattern->auiKinds[uiTop + ui] == FK_Air) ? 1 : 0;
+		iMore -= (psPattern->auiKinds[ui] == FK_Air) ? 1 : 0;
+	}
+	return iMore > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's air that has the ground over it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundEdges::IsHollow(int32 iFineX, int32 iFineY, int32 iFineZ)
+{
+	int32	x;
+	int32	y;
+
+	x = iFineX >> PATTERN_SHIFT;
+	y = iFineY >> PATTERN_SHIFT;
+	return mpcGrid->IsInside(x, y) && (iFineZ < mpcGrid->GetGroundHeight(x, y)) && (mpcGrid->GetPatternKind(iFineX, iFineY, iFineZ) == FK_Air);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where natural ground is by a cave, by the fine cells that are against it: a room's wall is between it and the ground, and the room
+// isn't a cave.  What's over any of it is its roof, whatever's beside that, and a floor comes before a near wall, as what's uneven has some of the cave beside it as well as over it.
+//
+//////////////////////////////////////////////////////////////////////////
+EGroundEdge CGroundEdges::FindCave(int32 x, int32 y, int32 iLevel)
+{
+	int32	iWest;
+	int32	iNorth;
+	int32	iEast;
+	int32	iSouth;
+	int32	iMiddleX;
+	int32	iMiddleY;
+	int32	iBottom;
+	int32	iMiddle;
+
+	iWest = x * PATTERN_SIZE - 1;
+	iNorth = y * PATTERN_SIZE - 1;
+	iEast = (x + 1) * PATTERN_SIZE;
+	iSouth = (y + 1) * PATTERN_SIZE;
+	iMiddleX = x * PATTERN_SIZE + EDGE_MIDDLE;
+	iMiddleY = y * PATTERN_SIZE + EDGE_MIDDLE;
+	iBottom = mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE;
+	iMiddle = iBottom + EDGE_MIDDLE;
+	if (IsHollow(iMiddleX, iMiddleY, iBottom - 1) || (IsHollow(iMiddleX, iMiddleY, iBottom) && !IsHollow(iMiddleX, iMiddleY, iBottom + PATTERN_SIZE - 1)))
+	{
+		return GE_Roof;
+	}
+	if (IsHollow(iMiddleX, iSouth, iMiddle) || IsHollow(iEast, iMiddleY, iMiddle))
+	{
+		return GE_FarWall;
+	}
+	if (IsHollow(iMiddleX, iMiddleY, iBottom + PATTERN_SIZE))
+	{
+		return GE_Floor;
+	}
+	if (IsHollow(iMiddleX, iNorth, iMiddle) || IsHollow(iWest, iMiddleY, iMiddle))
+	{
+		return GE_NearWall;
+	}
+	if (IsHollow(iEast, iSouth, iMiddle) || IsHollow(iEast, iNorth, iMiddle) || IsHollow(iWest, iSouth, iMiddle))
+	{
+		return GE_FarCorner;
+	}
+	if (IsDugFromTop(x, y, iLevel))
+	{
+		return GE_Floor;	//Only at a corner.
+	}
+	return IsHollow(iWest, iNorth, iMiddle) ? GE_NearCorner : GE_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A wall is one by what's beside it, before what's under it: the foot of a near wall has ground under it too.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -80,7 +195,7 @@ EGroundEdge CGroundEdges::Find(int32 x, int32 y, int32 iLevel)
 
 	if (!IsMade(x, y, iLevel))
 	{
-		return GE_None;
+		return HasNatural(x, y, iLevel) ? FindCave(x, y, iLevel) : GE_None;
 	}
 	iBottom = mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE;
 	iMiddle = iBottom + EDGE_MIDDLE;

@@ -196,6 +196,86 @@ static void TestCanalArea(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's nothing but the ground under so many game cells each way.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsUndug(CCityGrid* pcGrid, int32 x, int32 y, int32 iCells)
+{
+	int32	i;
+
+	for (i = 0; i < iCells * iCells; i++)
+	{
+		if ((pcGrid->GetGroundLevel(x + i % iCells, y + i / iCells) != 0) || (pcGrid->GetSlope(x + i % iCells, y + i / iCells) != SLOPE_FLAT))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A cave under a city is what's against it of the ground that it's in, each part in its own colours, and nothing else is there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCaveArea(void)
+{
+	CCity			cCity;
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	CColourPicture	cExpected;
+	SAreaPicture*	psShown;
+	SSeenCell		sSeen;
+	SInt32Vec2		sMiddle;
+	int32			iGround;
+	int32			iShown;
+	int32			iKinds;
+	size			ui;
+	int32			i;
+	bool			abKinds[FK_Max];
+
+	cCity.Init();
+	MakeCity(&cCity, 1, 256, 256);
+	for (i = 24 * 256 + 24; !IsUndug(cCity.GetGrid(), i % 256, i / 256, 16); i++)
+	{
+	}
+	sMiddle.Init(i % 256 + 8, i / 256 + 8);
+	iGround = cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y);
+	DigCave(cCity.GetGrid(), SInt32Vec3(sMiddle.x * PATTERN_SIZE, sMiddle.y * PATTERN_SIZE, iGround - 36), SInt32Vec3(50, 38, 26), false);
+	cCity.GetPictures()->Gather(cCity.GetGrid());
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_WIDTH, TEST_HEIGHT);
+	pArea->Show(sMiddle, 1 - LEVELS_IN_STOREY);
+	iShown = DrawExpectedGround(cCity.GetGrid(), &cStore, pArea, -1, &cExpected);
+	AssertTrue(iShown > 60);
+	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
+	AssertTrue(cExpected.Save("Output" _FS_ "Cave.png"));
+	cExpected.Kill();
+
+	memset(abKinds, 0, sizeof(abKinds));
+	for (ui = 0; ui < pArea->NumShown(); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		if (cStore.FindSeenCell(&sSeen, psShown->uiPicture, SInt32Vec2(PICTURE_WIDTH / 2, PICTURE_HEIGHT / 2)))
+		{
+			abKinds[sSeen.uiKind] = IsNaturalKind(sSeen.uiKind);
+		}
+	}
+	iKinds = 0;
+	for (i = 0; i < FK_Max; i++)
+	{
+		iKinds += abKinds[i] ? 1 : 0;
+	}
+	AssertTrue(iKinds >= 3);
+	pArea = NULL;
+	cStore.Kill();
+	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaUnderGround(void)
@@ -205,6 +285,7 @@ void TestAreaUnderGround(void)
 	ImageChannelDescriptorInit();
 
 	TestCanalArea();
+	TestCaveArea();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

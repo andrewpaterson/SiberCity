@@ -736,3 +736,64 @@ int32 CountCanalFaults(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 iSkipped,
 	return iFaults;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a fine place is in a cave: a box of that reach each way from its middle, or an egg of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInCave(SInt32Vec3 sMiddle, SInt32Vec3 sReach, bool bBox, int32 x, int32 y, int32 z)
+{
+	float32	fX;
+	float32	fY;
+	float32	fZ;
+
+	fX = (x + 0.5f - sMiddle.x) / sReach.x;
+	fY = (y + 0.5f - sMiddle.y) / sReach.y;
+	fZ = (z + 0.5f - sMiddle.z) / sReach.z;
+	return bBox ? ((fabsf(fX) < 1.0f) && (fabsf(fY) < 1.0f) && (fabsf(fZ) < 1.0f)) : (fX * fX + fY * fY + fZ * fZ < 1.0f);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Digs a cave, in fine cells, under columns that have nothing under them: each that it's in or beside gets the ground there as levels of its
+// own, from the top down to a level under the cave's, with the cave's air in them.
+//
+//////////////////////////////////////////////////////////////////////////
+void DigCave(CCityGrid* pcGrid, SInt32Vec3 sMiddle, SInt32Vec3 sReach, bool bBox)
+{
+	SFinePattern	sPattern;
+	STurnedPattern	asLevels[GROUND_LEVELS_MOST];
+	int32			iLevels;
+	int32			iLevel;
+	int32			iBottom;
+	int32			x;
+	int32			y;
+	int32			i;
+	int32			iFineX;
+	int32			iFineY;
+	int32			iFineZ;
+
+	for (y = (sMiddle.y - sReach.y) / PATTERN_SIZE - 1; y <= (sMiddle.y + sReach.y - 1) / PATTERN_SIZE + 1; y++)
+	{
+		for (x = (sMiddle.x - sReach.x) / PATTERN_SIZE - 1; x <= (sMiddle.x + sReach.x - 1) / PATTERN_SIZE + 1; x++)
+		{
+			iLevels = Lesser((pcGrid->GetBase(x, y) - (sMiddle.z - sReach.z) + PATTERN_SIZE - 1) / PATTERN_SIZE + 1, GROUND_LEVELS_MOST);
+			iBottom = pcGrid->GetBase(x, y) - iLevels * PATTERN_SIZE;
+			for (iLevel = 0; iLevel < iLevels; iLevel++)
+			{
+				for (i = 0; i < PATTERN_CELLS; i++)
+				{
+					iFineX = x * PATTERN_SIZE + i % PATTERN_SIZE;
+					iFineY = y * PATTERN_SIZE + i / PATTERN_SIZE % PATTERN_SIZE;
+					iFineZ = iBottom + iLevel * PATTERN_SIZE + i / (PATTERN_SIZE * PATTERN_SIZE);
+					sPattern.auiKinds[i] = IsInCave(sMiddle, sReach, bBox, iFineX, iFineY, iFineZ) ? (uint16)FK_Air : pcGrid->GetPatternKind(iFineX, iFineY, iFineZ);
+				}
+				asLevels[iLevel] = pcGrid->GetPatterns()->Add(&sPattern);
+			}
+			pcGrid->SetFoundation(x, y, iLevels, asLevels);
+		}
+	}
+}
+

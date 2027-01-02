@@ -1,5 +1,5 @@
-Status: in progress 2027-01-02 - the canal (C1 to C4), heights of 16 bits (G1), CCityGround (G2) and the layers (G3) are built
-Next: G4, caves in the view, then B1 and B2. My questions are at the end
+Status: in progress 2027-01-02 - the canal (C1 to C4) and the ground (G1 to G4) are built, and the basements are next
+Next: B1, storeys under the ground, then B2. My questions are at the end
 
 SiberCity Underground Plan: what's in the ground, the canal's real shape, basements, and looking at them
 ========================================================================================================
@@ -183,7 +183,7 @@ What's drawn
   and 2 are drawn where the canal turns. In city 2 it's 9,304, 1,014, and 1,012 of 1,014. The beams of bridges are left
   out.
 - It's asked of the grid alone, so whatever's put down there later is drawn with no new code.
-- A cave needs air under a column's ground, which nothing makes yet, and the layers' colours. It's G4.
+- A cave is air under a column's ground, which nothing makes yet but the tests. It's drawn in the layers' colours.
 
 As a dollhouse
 - The far sides and the floor are drawn, and the near sides and the roof are left out, so that everything's looked into.
@@ -229,6 +229,9 @@ Built
    longer. What's made up is 8 to 38 fine cells of clay, half as much on the highest land, with silt and sand within 56 game
    cells of the canal. The water's at the canal's surface beside it, and rises half as fast as the land.
    D's pane has "Under it" and "Water".
+10. G4: CGroundEdges has a cave's far walls and its floor, and leaves out its near walls and its roof. Whoever makes a cave
+   puts the ground round it in the columns, a game cell of it each way, as that's what there are pictures of. There's only
+   one in the tests, which is underground-cave.png in ~/tmp.
 
 The steps
 =========

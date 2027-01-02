@@ -142,6 +142,7 @@ void AssertSection(CCityFile* pcFile, uint16 uiSection, CArrayTemplate<M>* pasEx
 
 
 void ClearParked(CCity* pcCity, COwnedVehicles* pcVehicles);
+void DigCave(CCityGrid* pcGrid, SInt32Vec3 sMiddle, SInt32Vec3 sReach, bool bBox);
 
 
 #endif // __TEST_CITY_HELPERS_H__
