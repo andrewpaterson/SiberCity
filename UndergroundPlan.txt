@@ -1,0 +1,206 @@
+Status: in progress 2027-01-02 - steps 1 and 2, the room underneath and the canal, are built and in test, not committed
+Next: step 3, CCityGround. Or step 6, the view under the ground, which can be tried on the canal now
+
+SiberCity Underground Plan: what's in the ground, the canal's real shape, basements, and looking at them
+========================================================================================================
+
+What it is
+----------
+- The ground gets insides: layers of soil, clay, gravel and rock, by the fine cell.
+- The canal gets a real shape under its water: concrete walls and a concrete bottom.
+- Buildings get basements, and there's a view of what's under the ground.
+- A geological simulator will generate the landscape that the city sits on. It doesn't exist yet, so this plan says
+  what the city asks of the ground, and the simulator answers that when it comes.
+- Each step is tested and committed by itself, and not pushed.
+
+What I've decided
+-----------------
+- The canal has concrete walls and a concrete bottom (2027-01-02).
+- Basements are planned together with it, and not added afterwards.
+- No underground garages (2027-01-02).
+- The view under the ground is a dollhouse one, and shows only the edges of things where they meet natural ground. So a
+  cave or the canal is drawn, and a rock in soil is left out (2027-01-02).
+- Everything here keeps the geological simulator in mind.
+Everything else is proposed, and what matters most of it is under "Questions".
+
+What there was before step 1 (checked in the code, 2027-01-02)
+--------------------------------------------------------------
+- Nothing is made below the ground. A pattern of ground is one fine cell deep under its surface, and below that
+  CCityGrid::GetPatternKind says FK_Earth, however deep. None of it is stored.
+- Where the ground drops, the higher game cell has foundation levels under it (CGroundMaker::SetFoundation): a retaining
+  wall, rock or the canal's wall. They only go down to the lower ground.
+- The canal's water is one fine cell deep, 22 cm, over one of earth. Its walls stop at the water. Its game cells are at
+  height 0, and a column's height can't be less.
+- The city's lowest ground is at 16 fine cells (GROUND_LOWEST), which is one storey over 0. So as it is there's no room
+  for a basement with a floor there, nor for a deeper canal.
+- A column already knows how many of its levels are under the ground (GetGroundLevel): up to 15, which is 7 storeys.
+  That's what basements need, and the format of a column doesn't change for them.
+- Storeys are counted from 0 at the ground, in a uint8 in the file. About 1,000 lines in 94 files name one.
+- Boilers and bins are in rooms on the ground storey.
+- The land is a smooth curve through random hills, pulled down to the canal, the railway and the motorway
+  (CGroundMaker::GetLand). Only two places in the code ask for it, both in CGroundMaker, so it's easily replaced.
+
+Counted in city 1, made by a MakeCity of 2026-12-29 (file version 56, where it's 81 now), so it may be a little out:
+- 598 buildings, 118 of them of 4 storeys or more, and the land 14 m from its lowest to its highest.
+
+Heights
+=======
+In fine cells of 21.875 cm, with a storey of 16 and GROUND_LOWEST at 64 in place of 16:
+
+	                                before  since step 2
+	The bottom of the file          0       0
+	Floor of a third basement       -       16      At the city's lowest ground.  Higher ground has more under it.
+	The canal's bed, its bottom     0       32
+	The canal's bed, its top        1       38
+	The canal's water, its top      2       50
+	The quays, their top            18      66
+	The lowest ground               16      64
+	The highest ground              80      128
+	The motorway's road             64      112
+
+- So there are three storeys under the lowest ground, with 16 left under them for a slab, its footings and the ground.
+- A height is 8 bits. 255 less 64 leaves room for 191 of relief, which is 42 m, where the city has 14 m now.
+- The simulator may well want more than 42 m. Then each region has a height of its own that its columns' are over, 16
+  bits in SCityRegionEntry or beside it. That isn't built here, but nothing new may keep a height over the whole city's
+  0 in 8 bits. See question 4.
+
+The ground, and what the simulator will give
+============================================
+What the city asks of the ground is one class, CCityGround, and nothing else in the city knows where the answers are from:
+- how high the land is at a place, before anything's built (what GetLand says now);
+- what the ground is at a depth under that;
+- how high the water in the ground stands.
+
+- First it's answered from the hills there are now and a few made-up layers. Later the simulator's results are read in
+  its place.
+- All of it is worked out in whole numbers, so that it's the same on any machine, and from the seed and the place alone.
+- It's asked before the city's laid out. Now the layout comes first and the land is bent to it, which has to be able to
+  turn round: a canal goes where the land is low, and tall buildings where the rock is near. This plan only makes that
+  possible. Roads, lots and lines go on being laid out as they are until the simulator is there.
+- What the city does to the ground is kept apart from what it was: cuttings, fill under roads and lots, and what's dug
+  out. So the same land can have another city on it.
+
+The layers, from the top:
+- fill: what the city was built up on, with rubble in it. Thicker where a lot was raised;
+- topsoil, where nothing's paved: a fine cell or two;
+- clay, or silt and sand near the canal, as low ground is where water has left it;
+- gravel;
+- broken rock, and then whole rock.
+
+- New fine kinds are FK_Fill, FK_Topsoil, FK_Clay, FK_Silt, FK_Sand, FK_BrokenRock and FK_Bedrock, at the end of the
+  list, as a finished picture is found by its kinds' numbers. FK_Gravel is there. All are FC_Ground on the boards.
+- In the file it's a new section: for every 8 by 8 game cells how thick each layer is, and how high the water stands.
+  Six to eight bytes each is about 40 KB for city 1, against a file of 15 MB. Between those it's a smooth curve, with a
+  little roughness that's worked out and not kept.
+- No pattern has any of this in it. GetPatternKind asks for it where it now says FK_Earth.
+- What kinds there are is a table, so that the simulator can have others, with no code changed.
+
+The canal
+=========
+- Water 12 fine cells deep, 2.6 m: enough for a barge. It's as deep in the basin and under the bridges.
+- A concrete bed six fine cells thick, 1.3 m, from one wall to the other, with the ground under it. It was to be two, but
+  then there'd be ground in its lowest pattern, and no pattern is to have any (see "The layers").
+- Walls of concrete from the coping down as far as the bed's bottom, a game cell thick. What's over the water looks as it
+  did.
+- From over the ground it hardly looks different, as the water isn't seen through. The view under the ground shows all of
+  it.
+- The water's surface stays one fine cell over its column's ground, so boats, barges and CFootRoom::IsWater go on working.
+  The cell under it is water too, where it was earth. Ponds stay as they are.
+- What's under the water's top isn't drawn from over the ground, so it costs nothing to draw. The grid is told the height
+  that nothing's seen below (CCityGrid::SetHidden), and the view under the ground will have to go past it.
+- Outfalls in its walls, where drains come out, would suit it. They're with the drains, under "Later".
+
+Basements
+=========
+How they're kept
+- Storeys under the ground are -1, -2 and -3, and the ground's stays 0, so whatever is about the ground storey or those
+  over it stays right. A storey in the file is an int8.
+- A building's basement is in its columns' foundation levels, two to a storey.
+- SRoomCore gets its lowest storey, as it has iStoreys, and stairs and lifts go down to it. The lifts' calls are a bit
+  for each storey of 32: 20 and 3 fit, counted from the lowest.
+- Where there's a basement its walls hold up the ground, and a retaining wall isn't needed there as well.
+
+What's in them
+- Apartments: boiler, bins, meters, and a store for each of some homes. The boiler and the bins come down from the
+  ground storey, which leaves more of that for a lobby or a flat.
+- Offices: archives, post room, plant.
+- Data halls: cables, batteries and cooling for the machines over them. They're hot and heavy, so that's where it goes.
+- Hotels: laundry, stores, kitchen. Clinics: stores and a mortuary. Police stations: cells and evidence.
+- Banks: the vault.
+- Shops: a stockroom, and some bars, clubs and games halls that are only a stair down from the street.
+- None under stacks, prisons, factories' floors, sheds, or anything that's the railway's or the motorway's.
+
+Where they are
+- By a table, by use and storeys: how likely one is, and how many storeys of it.
+- Less where rock is near the top, and none deeper than the water in the ground without a pump room, a sump and damp on
+  the walls. So the simulator's ground changes the city and isn't only looked at.
+- None within 3 game cells of the canal's water, its quay, as its wall is there.
+- None goes out past its own building's walls, so nothing's ever under a street, until there's something for that.
+
+The view under the ground
+=========================
+What's drawn
+- Natural ground never is, whatever it's of. It's left empty, as the air is, with the dark behind it.
+- What is drawn is the surface where natural ground stops and something else begins: the canal's walls and bed, a
+  basement's walls and floor, a foundation, and the sides, floor and roof of a cave, which is where ground meets air.
+- Where one natural ground meets another nothing's drawn: a rock in soil, or clay over gravel. Fill counts as natural
+  for this, or it'd be drawn under every street.
+- So the rule for a face is that one of the two fine cells at it is natural ground and the other isn't. It's asked of the
+  fine cells alone, so whatever's put down there later, or dug out by the simulator, is drawn with no new code.
+- The layers aren't seen in it, then, but as the surface of a cave, which has the colour of what it's in.
+
+As a dollhouse
+- The far sides and the floor are drawn, and the near sides and the roof are left out, so that everything's looked into.
+  That's how a storey that's opened is drawn now: its far walls whole and its near ones cut off low.
+- The canal is a trough then, its far wall and its bed in sight. See question 2 for its water.
+- The basement storey that's opened also has its rooms, its things and whoever's in it, as any storey does. Other
+  basements are only their shells. This is my reading of the rule, as inside walls don't meet the ground.
+- The streets and the buildings over the ground aren't drawn, as they'd cover it.
+
+Getting there
+- It's further down the same way: Page Down, the wheel or the gauge, from the ground storey to -1, -2 and -3. Each cuts
+  everything off at the top of that storey.
+- Only what's near enough to be seen is looked at, and the faces of a game cell are found once and kept. What's all
+  ground costs nothing.
+- From over the ground, levels that can't be seen mustn't cost anything either. Those under the canal's water are left out
+  since step 2, by their height (CCityGrid::GetHiddenLevels). Basements under higher ground need a rule of their own.
+- Basements have no windows, so their lights are on whenever anybody's there.
+
+The steps
+=========
+1. Room underneath: GROUND_LOWEST is 64, and the file has a new version. Nothing else changes: the same city looks the
+   same, which is the test.
+   Built 2027-01-02: cities 1 and 2 have the same counts, maps and pictures as before, but for where each thing that
+   sways is in its swing, as that goes by its height (CSwaySprings::GetOwn). The file is version 82.
+2. The canal: its bed, its depth and its walls, under the bridges and in the basin too. Tests: every cell of its water
+   is 12 deep over concrete, and walled in with no gap.
+   Built 2027-01-02: that's so in three planned cities and a whole one (CountCanalFaults). City 1's basin and a bridge
+   look as they did, and at the city's edge there's water where a strip of earth was. It adds 66 KB to city 1's file.
+3. CCityGround, with the hills that there are. Every height in the city is as before.
+4. The layers: the new kinds, the section in the file, and GetPatternKind's answer. D's pane says what's in the ground.
+5. Storeys under 0: the counting, the file, the rooms, stairs, lifts and people's ways, with a boiler room under one
+   kind of building to try it with.
+6. The view under the ground. It can be tried on the canal as soon as 2 is built, and comes before 5 if it's wanted
+   sooner. Tests, with ground that's made up for them: a cave is drawn and so is the canal, and a rock in soil isn't.
+7. Basements for every use, furnished, with their jobs moved down and what they need to be walked to.
+8. The W65C816: what of this its file keeps. The classes are enough for all of it, so nothing should be lost.
+5 is the riskiest, as it's in the most code. 1 to 4 don't need it.
+
+Later, each on my word
+----------------------
+- Drains and sewers under the streets, with outfalls in the canal's walls.
+- Tunnels for cables, steam and pneumatic tubes between data halls and what they serve. They suit the setting.
+- An underground railway. Its entrances were taken out as they led nowhere (FaultsPlan2 29 and 30), and could come back.
+- Sunken ways in and underpasses.
+- Caves, old workings and mines, which are the simulator's to put there. The view draws them with nothing added.
+
+Questions
+=========
+None of them holds up steps 1 to 4. The first answer is the one proposed.
+1. How deep may the city go? (a) Three storeys. (b) More, for tunnels, with GROUND_LOWEST at 96 or 128.
+   It costs relief: 35 m or 28 m is left of the 42. Changing it later only means making cities again.
+2. What of the canal's water is drawn in the view under the ground? (a) None, so that its bed and walls are seen.
+   (b) Its surface, as over the ground, which hides the bed. (c) Only a line on the walls where it comes up to.
+3. Basements with a way in from the street, for bars and clubs? (a) Yes, a few in shopping and nightlife streets. (b) No.
+4. How much relief will the simulator's landscape have? It's for its own plan. If it's over 42 m, regions get heights of
+   their own before the simulator is joined on, and it's less work the earlier that's known.
