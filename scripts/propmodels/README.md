@@ -30,7 +30,7 @@ do, and so does each of its first words.
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
 | `vehicles carriers` | What people are seen riding in, all twelve ways round: its inside, `Pictures/Vehicles/<name> inside.png`, from a model, how near each pixel of that is, `<name> inside near.png`, and its outside, `<name>.png`, which is `painted/<name>.png` with its windows cut out, and again with its doors open, `<name> doors.png`. Of cars, vans, trucks and the like, only what's seen through their glass, `<name> inside.png`, and its `<name> inside near.png` |
 | `vehicles van [guide.png]` | The enforcers' van, all twelve ways round, `Pictures/Vehicles/armoured van.png`: a model of flat faces with `painted/armoured van painted.png` laid on it, which has the four ways along the roads, and then made darker. Its star and its lamps are drawn. With a file's name, only the guide that was painted over. Run `vehicles doors` and `vehicles carriers` after it |
-| `vehicles bakkie [guide.png]` | The bakkie, all twelve ways round, `Pictures/Vehicles/bakkie.png`: a model of flat faces, as the enforcers' van, drawn as it's modelled, as it hasn't been painted. With a file's name, only the guide to paint over. Run `vehicles doors` and `vehicles carriers` after it |
+| `vehicles bakkie [guide.png]` | The bakkie, all twelve ways round, `Pictures/Vehicles/bakkie.png`: a model of flat faces, as the enforcers' van, with `painted/bakkie painted.png` laid on it and then made darker. With a file's name, only the guide that was painted over. Run `vehicles doors` and `vehicles carriers` after it |
 | `vehicles police` | The police car, all twelve ways round, `Pictures/Vehicles/police car.png`: `painted/police car.png` with the law's star on each front door. Run `vehicles doors` after it |
 | `train [folder]` | The railway's trains, all twelve ways round, before their windows are cut out: `painted/train ....png`. Run `vehicles carriers` after it |
 
@@ -106,6 +106,20 @@ A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroup
 `gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. What hangs on a wall is put there by
 `BuildingFittings.cpp`. What hangs has two turns and comes before `PR_PlaneLush`, and its name goes in `gaszHung` in
 `PropSheets.cpp`, as only two of its turns are seen.
+
+### What to say to PixelLab
+
+For a sheet of props, `edit` with the guide as its start and `no_background = false`. These words kept everything in its place (2027-01-02):
+
+> isometric pixel art sheet of beds, on a dark plain background, in the style of the strip of night city at the top. Keep every object exactly
+> where it is, with its outline, parts, size, direction and colours. Do not add, move, turn or overlap anything. Crisp dark edges, few clean
+> details, large plain areas, muted colours, no shadows on the ground, no text.
+
+- Say what the things are in a word or two, `beds` or `metal balconies`. What's described is painted again as it's described: a narrow bunk got rails, and
+  oars that were named were drawn twice.
+- Don't speak of what isn't wanted: `no orange outlines` gave everything one, and `wear` gave rust.
+- Two takes with different seeds are usually enough. A sheet can be put together from both, as everything is in the same place on each.
+- Things that it adds where the sheet's empty don't matter, as only what's in `where.json` is read.
 
 ## Trees in Layers
 

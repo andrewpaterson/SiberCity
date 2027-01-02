@@ -25,6 +25,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Bakkie.h"
 
 
+#define BAKKIE_PAINTED		PAINTED_FOLDER "bakkie painted.png"
+
+#define BAKKIE_DARK			.74			//Of how light it was painted, which makes its body the sand that it's modelled in.
+
 //A wedge with a cab for two, and an open bed behind it between two sails that come down from the roof.
 //In fine cells: along it from its middle to its front, across it from its middle to its right, and up from the road.
 #define BAKKIE_BACK			-7.7
@@ -106,6 +110,8 @@ protected:
 	void	AddFront(void);
 	void	AddBack(void);
 	void	AddPane(const SPaint& sPaint, float64 fNearer, float64 fLow, float64 fHigh, float64 fFrom, float64 fTo);
+
+	SPaint	Finish(const SPaint& sPaint, int32 iSurface) override;
 };
 
 
@@ -122,6 +128,13 @@ void CBakkie::Init(void)
 	AddFront();
 	AddBack();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CBakkie::Finish(const SPaint& sPaint, int32 iSurface) { return Times(sPaint, BAKKIE_DARK); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -289,7 +302,7 @@ bool DrawBakkie(int iArguments, char** aszArguments)
 	bool	bResult;
 
 	cBakkie.Init();
-	bResult = cBakkie.Save(VK_Bakkie, (iArguments > 0) ? aszArguments[0] : NULL);
+	bResult = ((iArguments > 0) || cBakkie.Load(BAKKIE_PAINTED)) && cBakkie.Save(VK_Bakkie, (iArguments > 0) ? aszArguments[0] : NULL);
 	cBakkie.Kill();
 	return bResult;
 }

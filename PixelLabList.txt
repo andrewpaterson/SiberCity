@@ -20,20 +20,19 @@ Must be redrawn
 - The welding bench and its torch (the user's decision, 2026-12-31). The torch has to come apart from the bench, as it's
   only lit while somebody welds, and the sparks are drawn in code over it. Seen from four sides: about 4 pictures of the
   bench and 4 of the torch.
-- The street lights, all three designs (the user's decision, 2026-12-31). The first has no model, and its four turns don't
-  match. Each has its hood over the road, not the pavement, and its lamp's glass apart from the post, so that it's lit in
-  the dark hours and out by day. Seen from four sides: about 12 pictures, and 12 of the glass.
+- The street lights (the user's decision, 2026-12-31): the glass of each lamp apart from its post, so that it's lit in the dark
+  hours and out by day. The second design was painted on 2027-01-02, and the third before. The first still has only its model.
+  Seen from four sides: 4 pictures of the first, and 12 of the glass.
 - The wedge saloon's outside (the user's decision, 2026-12-31). Its rear side window is broken stripes of glass and body
   in the fourth picture of the four-way sheet and in the eight-way sheet's second row, so the pillar behind the back door
   is partly missing. The pillars have to be whole, and dark enough not to be cut out as glass. 4 and 8 pictures.
 - An ordinary lift's car, and a goods lift's (the user's decision, 2026-12-31). Only the glass lift's car is drawn now. It's
   seen through its open doors from the south and the east, with room for riders to be drawn in it: about 4 pictures.
-- A market table with an awning, and an umbrella for a café or a market (the user's decision, 2026-12-31). The cloth of
-  each has to come apart from its poles and table, as it moves in the wind. The table's lamp and goods stay as they are.
-  About 3 props, each from four sides: about 12 pictures.
-- The supermarket and the toy shop (the user's decision, 2026-12-31): a neon sign for each, and for the supermarket
-  shelves of food, a cold cabinet, a till with keys, a segment display and a belt, and a bay of trolleys; for the toy shop
-  shelves and a display of toys. About 10 props, each from four sides: about 40 pictures. Models stand in for all but the signs.
+- A market table with an awning (the user's decision, 2026-12-31). The cloth has to come apart from its poles and table, as it
+  moves in the wind. The table's lamp and goods stay as they are. Seen from four sides: about 4 pictures. The umbrellas over a
+  café's table and a market's fruit were painted on 2027-01-02.
+- The supermarket's and the toy shop's neon signs (the user's decision, 2026-12-31), one for each. They have the signs other
+  shops have. Their shelves, tills, vegetables, trolley bay and toys were painted on 2027-01-02. About 2 pictures.
 - The shopping trolley as it's pushed (the user's decision, 2026-12-31): empty, part full and full, without the rubbish
   that the one in the street has. Seen from four sides: 12 pictures.
 - What people hold (the user's decision, 2026-12-31): a ball, a doll and a tin robot that's wound up for children, and a
@@ -45,20 +44,6 @@ Must be redrawn
   as they move with whoever sits on them. About 4 pictures of each, and 2 of the seat.
 - The bins in the street, in the parks and in rooms (the user's decision, 2026-12-31): each empty and full, as they fill
   and the truck empties them. Three bins from four sides: about 24 pictures.
-- The beds (the user's decision, 2027-01-01; FaultsPlan2.txt, item 10): all are longer now, so that somebody fits in one, and the
-  old paintings were of short ones. Four single beds, a double, a big one, a bunk, a mattress, a hospital's, a cell's and a
-  prison's. Each is two pieces that are painted as one, seen from four sides: 44 pictures.
-- The balconies (the user's decision, 2027-01-01; FaultsPlan2.txt, item 12): all are deeper now, and each has a door behind it. The
-  plain one, and those with plants, washing and a cooler, have only a model. So have the two of scrap, as their paintings
-  were of shallow ones. Six from the two sides a wall's seen from: 12 pictures.
-- The bakkie (the user's decision, 2027-01-01; FaultsPlan2.txt, item 14): it has only a model of flat faces, which looks right beside
-  the cars. `PaintCity vehicles bakkie <guide.png>` makes the guide to paint over. Seen from four sides: 4 pictures.
-- The rowing boat (the user's decision, 2027-01-01; FaultsPlan2.txt, items 36 and 37): it has a real hull now, which the old painting
-  was not of. Planks that overlap, three seats, oars and a bailing bucket. Two pieces that are painted as one, seen from four
-  sides: 4 pictures.
-- The railway signals (the user's decision, 2027-01-01; FaultsPlan2.txt, item 4): a tall post with a hooded head, a red lamp under a
-  green one, two small holes at its back that they're seen through, and a number. Both lamps stay lit in the painting, as the
-  game puts out the one that isn't. Seen from four sides: 4 pictures.
 - The two men of the gangs (the user's decision, 2027-01-01; FaultsPlan2.txt, item 27). Their jackets are evenly coloured in code
   now, but both are too wide where they stand: 17 and 19 pixels, where a worker is 13. The second needs a black jacket and
   lighter skin, as both were painted the same brown, and his hands can't be told from his sleeves. Both in every pose, walk, run
@@ -112,24 +97,8 @@ Pull SiberCity and CommonLibraries, side by side, and build PaintCity there: Too
 have to be made with that build. It's run from SiberCity's own folder. scripts/README.md is about driving PixelLab, and
 scripts/propmodels/README.md and scripts/peoplepainted/README.md about the pictures.
 
-Guides for the things of FaultsPlan2.txt, whose shapes are final. The names and the commands were tried on 2027-01-02, with
-the Linux build. ":12" after a name asks for its backs:
-
-  PaintCity props guides "beds" Pictures/Concept/Strip.png "mattress" "single bed" "single bed 2" "single bed 3" "single bed 4"
-    "double bed" "big bed" "bunk bed" "hospital bed" "cell bunk" "prison bunk"
-  PaintCity props guides "beds backs" Pictures/Concept/Strip.png and the same names, each with ":12"
-  PaintCity props guides "balconies" Pictures/Concept/Strip.png "balcony" "balcony plants" "balcony washing" "balcony cooler"
-    "scrap balcony" "scrap balcony washing"
-  PaintCity props guides "boat and signal" Pictures/Concept/Strip.png "rowing boat" "rail signal"
-  PaintCity props guides "boat and signal backs" Pictures/Concept/Strip.png "rowing boat:12" "rail signal:12"
-  PaintCity vehicles bakkie <guide.png>
-  PaintCity people guide pairs gangman, and gangman2: then the steps of "Somebody new" in scripts/peoplepainted/README.md
-
-Each command of props guides writes scripts/propmodels/painted/<tag> a guide.png, then b and on. Save what PixelLab makes of one
-beside it as <tag> a painted.png, and run "props finish" with the things' names.
-
+- What to say to PixelLab's `edit` for a sheet of props is in scripts/propmodels/README.md, "What to say to PixelLab".
 - This works on a fresh clone: Pictures/PropGuides isn't in git, and isn't needed while a prop's shape is as it was. If a shape is
   changed, see "To add a prop or change one" in scripts/propmodels/README.md. Commit the painting and its "where.json" with the sheets.
-- The bakkie is drawn from its model alone. Laying a painting on it is still to be written, as the enforcers' van has it.
 - The older things on this list haven't been tried. Some have no model yet, and need one before there's a guide of them.
 - Look at each painting in the game before it's committed, and take the thing off this list in the same commit.
