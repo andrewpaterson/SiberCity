@@ -36,7 +36,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 	"F: follow who's under the pointer.\n" \
 	"G: go to something that's going on.\n" \
 	"S: screen saver, somewhere else each minute.\n" \
-	"D: who has died, where and of what.\n" \
+	"D: numbers and files of what was clicked on.\n" \
+	"X: who has died, where and of what.\n" \
 	"Z: near or far.\n" \
 	"M: map's colours.\n" \
 	"N: new city.\n" \
@@ -55,8 +56,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_PANES_BELONGINGS_WIDTH	480
 #define CITY_PANES_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's, to begin with.
 #define CITY_PANES_KEYS_WIDTH			340
-#define CITY_PANES_KEYS_HEIGHT			587
+#define CITY_PANES_KEYS_HEIGHT			604
 #define CITY_PANES_DEATHS_WIDTH		300
+#define CITY_PANES_DEBUG_WIDTH		460
+#define CITY_PANES_DEBUG_HEIGHT		560
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -75,6 +78,7 @@ void CCityPanes::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontC
 	mbBelongings = false;
 	mbHidden = false;
 	mbDeaths = false;
+	mbDebug = false;
 	mbKeys = false;
 
 	mpMapPane = AddPane("", pMap, false, CRN_BottomRight);
@@ -105,6 +109,7 @@ void CCityPanes::Class(void)
 	M_Pointer(mpPersonPane);
 	M_Pointer(mpBelongingsPane);
 	M_Pointer(mpDeathsPane);
+	M_Pointer(mpDebugPane);
 	M_Pointer(mpKeysPane);
 	M_Pointer(mpClock);
 	M_Pointer(mpTime);
@@ -113,11 +118,13 @@ void CCityPanes::Class(void)
 	M_Pointer(mpPerson);
 	M_Pointer(mpBelongings);
 	M_Pointer(mpDeaths);
+	M_Pointer(mpDebug);
 	M_Pointer(mpMapNote);
 	M_Pointer(mpMapKey);
 	U_Bool(mbBelongings);
 	U_Bool(mbHidden);
 	U_Bool(mbDeaths);
+	U_Bool(mbDebug);
 	U_Bool(mbKeys);
 }
 
@@ -161,7 +168,7 @@ void CCityPanes::AddCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's chosen, what they know and own, and who's died.
+// Whoever's chosen, what they know and own, who's died, and what was pressed by its numbers.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPanes::AddPeople(Ptr<CFontFamily> pFontFamily)
@@ -183,6 +190,11 @@ void CCityPanes::AddPeople(Ptr<CFontFamily> pFontFamily)
 	mpDeathsPane->SetContentSize(CITY_PANES_DEATHS_WIDTH, CITY_PANES_HEIGHT);
 	mpDeathsPane->SetSharesHeight(true);
 	mpDeathsPane->SetShown(false);
+
+	mpDebug = OTMalloc<CDebugPane>(mpWindow, mpTheme, pFontFamily);
+	mpDebugPane = AddPane("Debug", mpDebug, true, CRN_TopRight);
+	mpDebugPane->SetContentSize(CITY_PANES_DEBUG_WIDTH, CITY_PANES_DEBUG_HEIGHT);
+	mpDebugPane->SetShown(false);
 }
 
 
@@ -347,6 +359,22 @@ void CCityPanes::ShowDeaths(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether or not it's shown, as it's of what was pressed then.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPanes::ShowDebug(const SDebugAsked* psAsked)
+{
+	CDebugCard	cCard;
+
+	cCard.Init();
+	cCard.Make(psAsked);
+	mpDebug->Show(&cCard, psAsked->bPressed || (psAsked->uiWho != BEHAVIOUR_NONE) || (psAsked->uiVehicle != BEHAVIOUR_NONE) || (psAsked->uiDriver != BEHAVIOUR_NONE));
+	cCard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All of them, or those there were again.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -359,6 +387,7 @@ void CCityPanes::SetHidden(bool bHidden)
 	if (bHidden)
 	{
 		mbDeaths = mpDeathsPane->IsShown();
+		mbDebug = mpDebugPane->IsShown();
 		mbKeys = mpKeysPane->IsShown();
 		mpPersonPane->SetShown(false);
 		mpBelongingsPane->SetShown(false);
@@ -367,6 +396,7 @@ void CCityPanes::SetHidden(bool bHidden)
 	mpMapPane->SetShown(!bHidden);
 	mpCityPane->SetShown(!bHidden);
 	mpDeathsPane->SetShown(!bHidden && mbDeaths);
+	mpDebugPane->SetShown(!bHidden && mbDebug);
 	mpKeysPane->SetShown(!bHidden && mbKeys);
 }
 
@@ -378,6 +408,7 @@ void CCityPanes::SetHidden(bool bHidden)
 //////////////////////////////////////////////////////////////////////////
 void CCityPanes::ShowOrHideBelongings(void) { mbBelongings = !mbBelongings; }
 void CCityPanes::ShowOrHideDeaths(void) { mpDeathsPane->SetShown(!mbHidden && !mpDeathsPane->IsShown()); }
+void CCityPanes::ShowOrHideDebug(void) { mpDebugPane->SetShown(!mbHidden && !mpDebugPane->IsShown()); }
 void CCityPanes::ShowOrHideKeys(void) { mpKeysPane->SetShown(!mbHidden && !mpKeysPane->IsShown()); }
 
 
@@ -390,7 +421,9 @@ Ptr<CCornerContainer> CCityPanes::GetCorners(void) { return mpCorners; }
 Ptr<CCornerPane> CCityPanes::GetPersonPane(void) { return mpPersonPane; }
 Ptr<CCornerPane> CCityPanes::GetBelongingsPane(void) { return mpBelongingsPane; }
 Ptr<CCornerPane> CCityPanes::GetDeathsPane(void) { return mpDeathsPane; }
+Ptr<CCornerPane> CCityPanes::GetDebugPane(void) { return mpDebugPane; }
 Ptr<CPersonPane> CCityPanes::GetPerson(void) { return mpPerson; }
 Ptr<CBelongingsPane> CCityPanes::GetBelongings(void) { return mpBelongings; }
 Ptr<CDeathsPane> CCityPanes::GetDeaths(void) { return mpDeaths; }
+Ptr<CDebugPane> CCityPanes::GetDebug(void) { return mpDebug; }
 

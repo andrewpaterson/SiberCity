@@ -167,6 +167,7 @@
     <ClCompile Include="CityWindowTick.cpp" />
     <ClCompile Include="ClockCanvasDraw.cpp" />
     <ClCompile Include="DeathsPane.cpp" />
+    <ClCompile Include="DebugPane.cpp" />
     <ClCompile Include="LevelsCanvasDraw.cpp" />
     <ClCompile Include="LinkText.cpp" />
     <ClCompile Include="MapCanvasDraw.cpp" />
@@ -186,6 +187,7 @@
     <ClInclude Include="CityWindowTick.h" />
     <ClInclude Include="ClockCanvasDraw.h" />
     <ClInclude Include="DeathsPane.h" />
+    <ClInclude Include="DebugPane.h" />
     <ClInclude Include="LevelsCanvasDraw.h" />
     <ClInclude Include="LinkText.h" />
     <ClInclude Include="MapCanvasDraw.h" />

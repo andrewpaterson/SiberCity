@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWindowOptions.h"
 
 
+#define CITY_WINDOW_PASS_DAYS	30	//The most of --pass.
 #define CITY_WINDOW_THREADS		6	//As many as help, where the machine runs that many at once.
 
 
@@ -39,6 +40,7 @@ enum ECityWindowOption
 	CWO_Press,
 	CWO_Map,
 	CWO_ScreenSaver,
+	CWO_Debug,
 	CWO_Snapshot,
 	CWO_Exit,
 	CWO_Max,
@@ -57,6 +59,7 @@ static const SProgramOption	gasOptions[CWO_Max] =
 	{"--press", "<x,y>"},
 	{"--map", "<its colours' number>"},
 	{"--screensaver", NULL},
+	{"--debug", NULL},
 	{"--snapshot", "<file>"},
 	{"--exit", NULL},
 };
@@ -79,6 +82,7 @@ void SCityWindowOptions::Init(void)
 	sPress.Init(-1, -1);
 	eMapColours = CMC_District;
 	bScreenSaver = false;
+	bDebug = false;
 	szSnapshot.Init();
 	bExit = false;
 	bSeed = false;
@@ -172,7 +176,7 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 		return ReadTime(szValue, psOptions);
 
 	case CWO_Pass:
-		return ReadOptionNumber(szValue, 0, MINUTES_IN_DAY, &psOptions->iPassMinutes);
+		return ReadOptionNumber(szValue, 0, CITY_WINDOW_PASS_DAYS * MINUTES_IN_DAY, &psOptions->iPassMinutes);
 
 	case CWO_Threads:
 		return ReadOptionNumber(szValue, 1, CITY_THREADS_MOST, &psOptions->iThreads);
@@ -194,6 +198,10 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 
 	case CWO_ScreenSaver:
 		psOptions->bScreenSaver = true;
+		return true;
+
+	case CWO_Debug:
+		psOptions->bDebug = true;
 		return true;
 
 	case CWO_Snapshot:

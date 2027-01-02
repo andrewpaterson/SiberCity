@@ -87,6 +87,8 @@ void CCityWindow::Init(void)
 	mbCells = false;
 	mbDepths = false;
 	mbBoard = false;
+	mbDebugDue = false;
+	mbDebugPressed = false;
 	mbValid = false;
 	mbInputs = false;
 	mbExit = false;
@@ -172,6 +174,12 @@ void CCityWindow::AddComponents(Ptr<CFontColours> pFontColours, Ptr<CFontFamily>
 	mpPanes->GetBelongingsPane()->GetClosedEvent()->Add(this, &CCityWindow::BelongingsClosed);
 	mpPanes->GetDeaths()->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
 	mpPanes->GetDeathsPane()->GetClosedEvent()->Add(this, &CCityWindow::DeathsClosed);
+	mpPanes->GetDebugPane()->GetClosedEvent()->Add(this, &CCityWindow::DebugClosed);
+	mpPanes->GetDebug()->GetCopyButton()->GetClickEvent()->Add(this, &CCityWindow::DebugCopyPressed);
+	if (mpsOptions->bDebug)
+	{
+		mpPanes->ShowOrHideDebug();
+	}
 	AddKeys();  //Whichever of them has the focus.
 	mpStarting = OTMalloc<CStartingPane>(mpWindow, mpTheme, pFontColours, pFontFamily);
 	mpStarting->AddInputAction(IAF_KeyDown, "Escape", this, &CCityWindow::BeginNowKey);
@@ -220,7 +228,8 @@ void CCityWindow::AddKeys(void)
 	pCorners->AddInputAction(IAF_KeyDown, "F", this, &CCityWindow::FollowKey);
 	pCorners->AddInputAction(IAF_KeyDown, "G", this, &CCityWindow::SightKey);
 	pCorners->AddInputAction(IAF_KeyDown, "S", this, &CCityWindow::ScreenSaverKey);
-	pCorners->AddInputAction(IAF_KeyDown, "D", this, &CCityWindow::DeathsKey);
+	pCorners->AddInputAction(IAF_KeyDown, "D", this, &CCityWindow::DebugKey);
+	pCorners->AddInputAction(IAF_KeyDown, "X", this, &CCityWindow::DeathsKey);
 	pCorners->AddInputAction(IAF_KeyDown, "H", this, &CCityWindow::KeysKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
 	pCorners->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
@@ -278,6 +287,8 @@ void CCityWindow::Class(void)
 	U_Bool(mbDepths);
 	U_Bool(mbBoard);
 	U_Bool(mbMade);
+	U_Bool(mbDebugDue);
+	U_Bool(mbDebugPressed);
 	U_Enum(meStart);
 	U_Enum(meClose);
 	U_Int32(miPassed);
@@ -398,6 +409,10 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 	{
 		Simulate(iMilliseconds);
 		pWindow->RequestTick((uint32)mcClock.GetWait(!mpWindow->IsHidden()));
+	}
+	if (mbDebugDue)
+	{
+		ShowDebug(NULL);
 	}
 	if (mbGoneOn && (GetDebugTickCount() - miSaved >= CITY_WINDOW_SAVE_MILLISECONDS))
 	{
@@ -720,6 +735,7 @@ void CCityWindow::GetPictures(void)
 	}
 	mcChoice.Choose(uiWho);
 	mcChoice.Follow(uiWho);
+	mbDebugDue = true;
 	mcView.ShowStorey(-1);
 	mcView.ComeBack();
 	mcView.SetMoved();
@@ -1098,6 +1114,7 @@ void CCityWindow::AreaPressed(int x, int y)
 	if (mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sPoint))
 	{
 		mcChoice.ChooseAt(mpArea, mpSimulation->GetBehaviour(), sPoint);
+		ShowDebug(&sPoint);
 		if (mcChoice.GetWho() != BEHAVIOUR_NONE)
 		{
 			mcView.ShowStoreyOf(&mpSimulation, mcChoice.GetWho(), false, &sPlace);
@@ -1181,6 +1198,7 @@ void CCityWindow::LinkPressed(CComponent* pcFrom, const SReportLink* psLink)
 			mcView.ShowStorey(0);  //With no building in the way of it.
 		}
 	}
+	mbDebugDue = (psLink->uiLink == RL_Person) || (psLink->uiLink == RL_Vehicle);
 	mcView.SetMoved();
 }
 
@@ -1219,6 +1237,7 @@ void CCityWindow::BelongingsClosed(CCornerPane* pcPane)
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::DeathsClosed(CCornerPane* pcPane) { mpWindow->GetFocus()->SetFocus(mpAreaCanvas); }
+void CCityWindow::DebugClosed(CCornerPane* pcPane) { mpWindow->GetFocus()->SetFocus(mpAreaCanvas); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1248,6 +1267,11 @@ void CCityWindow::BelongingsPressed(CButton* pcButton)
 {
 	mpPanes->ShowOrHideBelongings();
 	ShowChoice();
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+void CCityWindow::DebugCopyPressed(CButton* pcButton)
+{
+	mpPanes->GetDebug()->Copy();
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 }
 
@@ -1324,6 +1348,7 @@ bool CCityWindow::GoToSight(void)
 		mcChoice.Follow(sSight.uiWho);
 		mcChoice.SetSight(&sSight);
 		GoToPerson(sSight.uiWho, true);
+		mbDebugDue = true;
 	}
 	else
 	{
@@ -1411,6 +1436,29 @@ void CCityWindow::ShowChoice(void)
 	{
 		mpWindow->GetFocus()->SetFocus(mpAreaCanvas);  //It went with what was last shown, and the keys need one.
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who or what's chosen, and what's drawn at the pixel of the area that was pressed.  psPoint is NULL if none was.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowDebug(const SInt32Vec2* psPoint)
+{
+	SDebugAsked	sAsked;
+
+	sAsked.pcArea = &mpArea;
+	sAsked.pcSimulation = &mpSimulation;
+	sAsked.pcMovers = mcScene.GetMovers();
+	sAsked.bPressed = psPoint != NULL;
+	sAsked.sPoint = (psPoint != NULL) ? *psPoint : SInt32Vec2(0, 0);
+	sAsked.uiWho = mcChoice.GetWho();
+	sAsked.uiVehicle = mcChoice.GetVehicle();
+	sAsked.uiDriver = mcChoice.GetDriver();
+	mpPanes->ShowDebug(&sAsked);
+	mbDebugPressed = sAsked.bPressed;
+	mbDebugDue = false;
 }
 
 
@@ -1509,6 +1557,22 @@ void CCityWindow::DeathsKey(SComponentInputEvent* psEvent)
 {
 	mpPanes->ShowOrHideDeaths();
 	mpPanes->ShowDeaths(mpSimulation->GetBehaviour());
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's of what was last pressed, or if nothing was of where the area is now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::DebugKey(SComponentInputEvent* psEvent)
+{
+	mpPanes->ShowOrHideDebug();
+	if (!mbDebugPressed)
+	{
+		ShowDebug(NULL);
+	}
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 }
 

@@ -112,7 +112,11 @@ enum ECityClose
 //storey they're on whenever they go into a building or up in one, until the area's moved by hand or F is pressed again.
 //They're outlined in another colour and don't become who's chosen, so one can be followed while another's read about.
 //
-//D shows who's died, where and of what (CDeathsPane), and each name's a link to where it was.
+//D shows what was last clicked on by its names, numbers, places and files (CDebugPane), to say what's wrong with it by: somebody, a wall, the ground or a thing, and
+//what's drawn behind it.  It's as it was when it was clicked on, and a button there copies it.  Until something is, it's only of where the area is.
+//--debug has it shown from the start.
+//
+//X shows who's died, where and of what (CDeathsPane), and each name's a link to where it was.
 //
 //G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
 //whoever it's about is chosen and followed.
@@ -175,6 +179,8 @@ protected:
 	ECityClose					meClose;
 	int32						miPassed;		//Ticks of its first day that have gone by, of
 	int32						miToPass;		//so many.
+	bool						mbDebugDue;		//What's shown by its numbers is to be of who's chosen now, once the area's drawn.
+	bool						mbDebugPressed;	//It's of what was pressed.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
@@ -204,6 +210,8 @@ public:
 	void	PersonClosed(CCornerPane* pcPane);
 	void	BelongingsClosed(CCornerPane* pcPane);
 	void	DeathsClosed(CCornerPane* pcPane);
+	void	DebugClosed(CCornerPane* pcPane);
+	void	DebugCopyPressed(CButton* pcButton);
 	void	GoLeftKey(SComponentInputEvent* psEvent);
 	void	GoRightKey(SComponentInputEvent* psEvent);
 	void	GoUpKey(SComponentInputEvent* psEvent);
@@ -214,6 +222,7 @@ public:
 	void	SightKey(SComponentInputEvent* psEvent);
 	void	ScreenSaverKey(SComponentInputEvent* psEvent);
 	void	DeathsKey(SComponentInputEvent* psEvent);
+	void	DebugKey(SComponentInputEvent* psEvent);
 	void	KeysKey(SComponentInputEvent* psEvent);
 	void	SizeKey(SComponentInputEvent* psEvent);
 	void	MapColoursKey(SComponentInputEvent* psEvent);
@@ -262,6 +271,7 @@ protected:
 	void	GoOnTour(void);
 	uint16	FindPointed(void);
 	void	ShowChoice(void);
+	void	ShowDebug(const SInt32Vec2* psPoint);
 	void	ChangeSpeed(int32 iBy);
 	void	ShowTime(void);
 	void	ShowStatus(void);

@@ -39,6 +39,9 @@
     <ClCompile Include="DeathsPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="DebugPane.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="LevelsCanvasDraw.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
@@ -102,6 +105,9 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="DeathsPane.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugPane.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="LevelsCanvasDraw.h">

@@ -26,9 +26,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What the program's told on its command line: --seed, the city's seed, which is made in place of the one that was saved; --place, "x,y" or "x,y,levels", the area to begin with;
-//--time, "hour:minute", when a new city begins; --pass, minutes that go by from then before anything's seen, a day if it isn't said, or none before a snapshot; --threads, how many work at
+//--time, "hour:minute", when a new city begins; --pass, minutes that go by from then before anything's seen, 30 days at most and a day if it isn't said, or none before a snapshot; --threads, how many work at
 //the city's time, which goes the same way whatever it is; --who, someone's number, to follow; --map, the number of the map's colours (ECityMapColours);
-//--press, "x,y", the pixel of the area that's pressed just before a snapshot; --screensaver begins with the screen saver on, as S does;
+//--press, "x,y", the pixel of the area that's pressed just before a snapshot; --screensaver begins with the screen saver on, as S does,
+//and --debug with what was pressed shown by its numbers and files, as D does;
 //--snapshot <file> saves the window as a PNG there, of a city that's neither loaded nor saved, and --exit then closes it, which is how it's looked at on the reference
 //screen (SiberCityRef).
 struct SCityWindowOptions
@@ -43,6 +44,7 @@ struct SCityWindowOptions
 	SInt32Vec2		sPress;			//Or -1, -1.
 	ECityMapColours	eMapColours;
 	bool			bScreenSaver;
+	bool			bDebug;
 	CChars			szSnapshot;		//Empty if none is to be saved.
 	bool			bExit;
 	bool			bSeed;			//Whether each of these was said, as a saved city has its own.

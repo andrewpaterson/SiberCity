@@ -34,14 +34,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BelongingsPane.h"
 #include "ClockCanvasDraw.h"
 #include "DeathsPane.h"
+#include "DebugPane.h"
 #include "MapKeyPane.h"
 #include "PersonPane.h"
 
 
-//The panes over the corners of a city's area: its map, what there is to say of it, whoever's chosen, what they know and own, who's died, and what the map's
-//colours are and what the keys do.  The last four aren't shown to begin with.  Whoever has this says what's in them and is told what's pressed.
+//The panes over the corners of a city's area: its map, what there is to say of it, whoever's chosen, what they know and own, who's died, what was pressed
+//by its numbers and files, and what the map's colours are and what the keys do.  The last five aren't shown to begin with.  Whoever has this says what's in them and is told what's pressed.
 //
-//Along the top all but the keys' are as high as one another, and so are those along the bottom.
+//Along the top all but the keys' and the numbers' are as high as one another, and so are those along the bottom.
 class CCityPanes : public CObject
 {
 CONSTRUCTABLE(CCityPanes);
@@ -56,6 +57,7 @@ protected:
 	Ptr<CCornerPane>		mpPersonPane;
 	Ptr<CCornerPane>		mpBelongingsPane;
 	Ptr<CCornerPane>		mpDeathsPane;
+	Ptr<CCornerPane>		mpDebugPane;
 	Ptr<CCornerPane>		mpKeysPane;
 	Ptr<CClockCanvasDraw>	mpClock;		//Large, to be read at a glance,
 	Ptr<CCanvas>			mpTime;			//where it's drawn,
@@ -64,11 +66,13 @@ protected:
 	Ptr<CPersonPane>		mpPerson;		//Whoever's chosen,
 	Ptr<CBelongingsPane>	mpBelongings;	//and what they know and own.
 	Ptr<CDeathsPane>		mpDeaths;
+	Ptr<CDebugPane>			mpDebug;
 	Ptr<CLabel>				mpMapNote;		//What the brightness of its colours is.
 	Ptr<CMapKeyPane>		mpMapKey;
 	bool					mbBelongings;	//What whoever's chosen knows and owns is shown too.
 	bool					mbHidden;		//None of them is shown, whatever's chosen,
-	bool					mbDeaths;		//and these two were until then.
+	bool					mbDeaths;		//and these three were until then.
+	bool					mbDebug;
 	bool					mbKeys;
 
 public:
@@ -84,19 +88,23 @@ public:
 	void					ShowStatus(const char* szTitle, const char* szStatus);
 	void					ShowChoice(CCityChoice* pcChoice, CCityBehaviour* pcPeople);
 	void					ShowDeaths(CCityBehaviour* pcPeople);
+	void					ShowDebug(const SDebugAsked* psAsked);
 
 	void					SetHidden(bool bHidden);		//ShowChoice and ShowDeaths then bring back what they're of.
 	void					ShowOrHideBelongings(void);
 	void					ShowOrHideDeaths(void);
+	void					ShowOrHideDebug(void);
 	void					ShowOrHideKeys(void);
 
 	Ptr<CCornerContainer>	GetCorners(void);
 	Ptr<CCornerPane>		GetPersonPane(void);
 	Ptr<CCornerPane>		GetBelongingsPane(void);
 	Ptr<CCornerPane>		GetDeathsPane(void);
+	Ptr<CCornerPane>		GetDebugPane(void);
 	Ptr<CPersonPane>		GetPerson(void);
 	Ptr<CBelongingsPane>	GetBelongings(void);
 	Ptr<CDeathsPane>		GetDeaths(void);
+	Ptr<CDebugPane>			GetDebug(void);
 
 protected:
 	Ptr<CCornerPane>		AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner);
