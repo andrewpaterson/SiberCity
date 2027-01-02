@@ -25,6 +25,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/SequenceFactory.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/FootPaths.h"
+#include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/SavedCity.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -439,6 +441,50 @@ static void TestCityForgotten(CTestSavedCity* pcSaved, CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's going to drive somewhere has a place there kept, while what they'll drive still stands where it did.  And the paths have what whoever shuns trouble
+// goes round, though the people unmark it all when they're given them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKeptAndMarked(CTestSavedCity* pcSaved, CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	COwnedVehicles*			pcVehicles;
+	SSavedView				sView;
+	CFootPaths*				pcPaths;
+	SInt32Vec2				sCell;
+	uint16					uiPlace;
+
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
+	pSimulation = pcSaved->Load(&sView);
+	AssertTrue(pSimulation.IsNotNull() && pSimulation->GoOn(pcCity));
+	pcVehicles = pSimulation->GetBehaviour()->GetVehicles();
+	uiPlace = pcVehicles->FindPlace(SInt32Vec2(TEST_SAFE_SIZE / 2, TEST_SAFE_SIZE / 2), TEST_SAFE_SIZE);
+	AssertTrue(uiPlace != BEHAVIOUR_NONE);
+	AssertInt(BEHAVIOUR_NONE, pcVehicles->GetParked(uiPlace));
+	pcVehicles->Keep(uiPlace, 0);
+	AssertTrue(pcVehicles->Get(0)->uiPlace != uiPlace);
+	sCell.Init(TEST_SAFE_SIZE / 2, TEST_SAFE_SIZE / 2);
+	pcPaths = pSimulation->GetBehaviour()->GetParts()->pcPaths;
+	AssertFalse(pcPaths->IsMarked(sCell));
+	pcPaths->MarkTrouble(sCell, true);
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
+	pSimulation = pcSaved->Load(&sView);
+	AssertTrue(pSimulation.IsNotNull() && pSimulation->GoOn(pcCity));
+	pcVehicles = pSimulation->GetBehaviour()->GetVehicles();
+	AssertInt(0, pcVehicles->GetParked(uiPlace));
+	AssertInt(0, pcVehicles->GetParked(pcVehicles->Get(0)->uiPlace));
+	AssertTrue(pSimulation->GetBehaviour()->GetParts()->pcPaths->IsMarked(sCell));
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -466,6 +512,7 @@ void TestSavedCitySafe(void)
 	TestCityStopped(&cSaved, &cCity);
 	TestCityPutAside(&cSaved, &cCity);
 	TestCityForgotten(&cSaved, &cCity);
+	TestKeptAndMarked(&cSaved, &cCity);
 
 	cSaved.Kill();
 	cCity.Kill();

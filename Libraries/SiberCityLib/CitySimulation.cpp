@@ -195,7 +195,8 @@ void CCitySimulation::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's going on, in its city as it's just been made again.  False if it isn't what was saved.
+// What's going on, in its city as it's just been made again.  False if it isn't what was saved.  The paths are last, as the people unmark them and tell them
+// what the streets are known for when they're given them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::ReadNow(const SCityParts* psParts)
@@ -207,12 +208,12 @@ bool CCitySimulation::ReadNow(const SCityParts* psParts)
 	cMemoryFile.Init(mauiNow.GetData(), mauiNow.NumElements());
 	cFile.Init(&cMemoryFile);
 	bResult = cFile.Open(EFM_Read);
-	bResult = bResult && mcPaths.Read(&cFile);
 	bResult = bResult && mcWays.Read(&cFile);
 	bResult = bResult && mcTraffic.Read(&cFile);
 	bResult = bResult && mcRailway.Read(&cFile);
 	bResult = bResult && mcRides.Read(&cFile);
 	bResult = bResult && mpBehaviour->GoOn(psParts, &cFile);
+	bResult = bResult && mcPaths.Read(&cFile);
 	bResult = bResult && (cFile.Tell() == (filePos)mauiNow.NumElements());
 	cFile.Close();
 	cFile.Kill();
@@ -228,12 +229,12 @@ bool CCitySimulation::ReadNow(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::WriteNow(CFileWriter* pcFile)
 {
-	ReturnOnFalse(mcPaths.Write(pcFile));
 	ReturnOnFalse(mcWays.Write(pcFile));
 	ReturnOnFalse(mcTraffic.Write(pcFile));
 	ReturnOnFalse(mcRailway.Write(pcFile));
 	ReturnOnFalse(mcRides.Write(pcFile));
-	return mpBehaviour->WriteNow(pcFile);
+	ReturnOnFalse(mpBehaviour->WriteNow(pcFile));
+	return mcPaths.Write(pcFile);
 }
 
 

@@ -83,8 +83,8 @@ void COwnedVehicles::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool COwnedVehicles::WriteNow(CFileWriter* pcFile) { return WriteFew(pcFile, &mauiDriven); }
-bool COwnedVehicles::ReadNow(CFileReader* pcFile) { return ReadFew(pcFile, &mauiDriven); }
+bool COwnedVehicles::WriteNow(CFileWriter* pcFile) { return WriteItems(pcFile, &mauiParked) && WriteFew(pcFile, &mauiDriven); }
+bool COwnedVehicles::ReadNow(CFileReader* pcFile) { return ReadAllItems(pcFile, &mauiParked) && ReadFew(pcFile, &mauiDriven); }
 
 
 //////////////////////////////////////////////////////////////////////////
