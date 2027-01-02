@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include "BaseLib/Chars.h"
 #include "SiberCityLib/CityTraffic.h"
 #include "Commands.h"
@@ -27,6 +28,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "GridOf.h"
 #include "PaintingFiles.h"
 #include "PersonView.h"
+#include "PythonMath.h"
 #include "Sheet.h"
 #include "TextFiles.h"
 #include "RiderSticks.h"
@@ -65,6 +67,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SEAT_ALONE			.3			//Where somebody sits along its back.
 #define SEAT_FRONT			.9
 #define SEAT_BEHIND			-1.3
+
+#define MOUNT_STEPS		10				//From beside the horse to riding it.  Dismounting's the same, the last first.
+#define MOUNT_FINER		3
+#define MOUNT_TOE		1.1
+#define MOUNT_REACH		.99				//How straight an arm or a leg can be.
 
 
 //Their own side.  Which of them is PixelLab's near one depends on the way that they face.
@@ -142,6 +149,29 @@ enum ERiderHold
 };
 
 
+//Somebody getting on, always from the side that's nearest us.  Here that's y > 0, and the leg and arm on that side are their near ones.
+struct SMountStep
+{
+	SFloat64Vec3	sPelvis;
+	float64			fTurned;		//Degrees towards the horse from the way that it faces.
+	float64			fLean;
+	SFloat64Vec3	sNearAnkle;		//The one that's put in the stirrup.
+	SFloat64Vec3	sFarAnkle;		//The one that's swung over.
+	SFloat64Vec3	sFarToe;		//From its ankle, if it's off the ground.
+	SFloat64Vec3	sFarHand;		//The near one's on its mane.
+	float64			fRiding;		//How much of the way their hands are to where they ride with them.
+};
+
+
+struct SMounting
+{
+	const char*			szName;
+	const char*			szWho;
+	const SFigureBuild*	psBuild;
+	ERiderHold			eHold;
+};
+
+
 struct SPlacedJoint
 {
 	char			szName[RIDER_NAME];
@@ -169,16 +199,19 @@ struct SRiderRig
 	int32			iFeetY;
 	bool			bHorse;
 	bool			bRightNear;
+	bool			bMounting;
 
 	void			Init(bool bMounted);
 
 	void			AddHorse(void);
 	void			AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderHold eHold, float64 xSeat);		//On the horse if there's one already.
+	void			AddMounting(const SMounting* psMounting, int32 iStep, bool bFromRight);
 	void			Turn(int32 iHeading);		//Puts every joint on a pixel of its own.
 	SFloat64Vec3	GetTurned(const SFloat64Vec3& sAt, int32 iHeading) const;
 
 protected:
 	int32			Add(const char* szWho, const SRigJoint* asFrom, const SFloat64Vec3* asAt, int32 iCount, int32 iParent);
+	void			AddPerson(const char* szWho, const SFigureBuild* psBuild, const SFloat64Vec3* asAt, const SFloat64Vec3& sHead);
 };
 
 
@@ -195,12 +228,13 @@ class CStickPage
 protected:
 	CSheet				mcSheet;
 	CGridOf<float64>	mcNearest;
+	int32				miFiner;
 
 public:
-	void	Init(int32 iWide, int32 iHigh);
+	void	Init(int32 iWide, int32 iHigh, int32 iFiner);		//In pixels of the game.
 	void	Kill(void);
 
-	void	DrawRig(const SInt32Vec2& sCorner, const SRiderRig* psRig, int32 iHeading);		//It's turned already.
+	void	DrawRig(int32 x, int32 y, const SRiderRig* psRig, int32 iHeading);		//It's turned already.
 	bool	Save(const char* szName);
 
 protected:
@@ -290,6 +324,26 @@ static const SRigJoint	gasRider[RJ_Max] =
 };
 
 
+//Standing, holding on, a foot in the stirrup, pushing off, standing in the stirrup, their leg going back, up over its
+//croup, across and down.  Then they're riding.
+static const SMountStep	gasMountSteps[MOUNT_STEPS - 1] =
+{
+	{{.2, 2.6, 5.2}, 25, 0, {.39, 3.02, .45}, {.01, 2.18, .45}, {0, 0, 0}, {0, 0, 0}, 0},
+	{{.2, 2.5, 5.2}, 60, 4, {.6, 2.73, .45}, {-.2, 2.27, .45}, {0, 0, 0}, {-.9, .5, 9.5}, 0},
+	{{.1, 2.45, 5.15}, 55, 0, {.7, 1.65, 4.5}, {-.3, 2.3, .45}, {0, 0, 0}, {-.9, .5, 9.5}, 0},
+	{{.15, 2.2, 6.9}, 50, 12, {.6, 1.65, 4.6}, {-.5, 2.6, 2.7}, {.3, 0, -.9}, {-.9, .5, 9.5}, 0},
+	{{.15, 1.85, 8.9}, 35, 16, {.4, 1.7, 4.7}, {-.3, 2.2, 4.4}, {.5, 0, -.8}, {-.9, .5, 9.5}, 0},
+	{{.15, 1.6, 9.4}, 25, 26, {.38, 1.7, 4.85}, {-3, 1.9, 6.7}, {-.5, 0, -.9}, {-.9, .5, 9.5}, 0},
+	{{.15, 1.2, 9.7}, 12, 32, {.38, 1.7, 5}, {-4.2, .4, 10.1}, {-1, 0, -.3}, {1.3, -.1, 9.9}, 0},
+	{{.2, .65, 9.9}, 0, 22, {.4, 1.7, 5.2}, {-3.3, -2.6, 9}, {-.7, -.3, -.7}, {1.3, -.1, 9.9}, 0},
+	{{.3, .15, 9.7}, 0, 8, {.55, 1.7, 5.4}, {-.5, -1.9, 6.8}, {.6, -.2, -.7}, {1.3, -.1, 9.9}, .5},
+};
+
+
+//The four ways that the city's four sides are, the ones that face us first.
+static const int32	gaiMountHeadings[] = {3, 6, 9, 0};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -302,6 +356,7 @@ void SRiderRig::Init(bool bMounted)
 	iFeetY = bMounted ? MOUNTED_FEET_Y : ON_FOOT_FEET_Y;
 	bHorse = false;
 	bRightNear = false;
+	bMounting = false;
 }
 
 
@@ -386,7 +441,6 @@ void SRiderRig::AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderH
 	SFloat64Vec3	asAt[RJ_Max];
 	SFloat64Vec3*	asSide;
 	int32			iSide;
-	int32			iFirst;
 	int32			y;
 
 	PoseLegs(&sLegs, psBuild, LP_Standing, 0);
@@ -423,11 +477,139 @@ void SRiderRig::AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderH
 			asSide[RJ_Toe] = sLegs.asSides[iSide].sToe;
 		}
 	}
-	iFirst = Add(szWho, gasRider, asAt, RJ_Max, bHorse ? HJ_Withers : RIDER_ROOT);
-	asHeads[iHeads].iJoints = iFirst;
-	asHeads[iHeads].sAt = sArms.sHead;
+	AddPerson(szWho, psBuild, asAt, sArms.sHead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SRiderRig::AddPerson(const char* szWho, const SFigureBuild* psBuild, const SFloat64Vec3* asAt, const SFloat64Vec3& sHead)
+{
+	asHeads[iHeads].iJoints = Add(szWho, gasRider, asAt, RJ_Max, bHorse ? HJ_Withers : RIDER_ROOT);
+	asHeads[iHeads].sAt = sHead;
 	asHeads[iHeads].fRadius = psBuild->fHead;
 	iHeads++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As far that way as its bones go.
+//
+//////////////////////////////////////////////////////////////////////////
+static SFloat64Vec3 GetReached(const SFloat64Vec3& sFrom, const SFloat64Vec3& sTo, float64 fBones)
+{
+	SFloat64Vec3	sWay;
+	float64			fLength;
+
+	sWay = Less(sTo, sFrom);
+	fLength = Length(sWay);
+	return (fLength > fBones * MOUNT_REACH) ? Sum(sFrom, Scale(sWay, fBones * MOUNT_REACH / fLength)) : sTo;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's worked out as if their right's nearest, and is the other way round if it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void SRiderRig::AddMounting(const SMounting* psMounting, int32 iStep, bool bFromRight)
+{
+	const SFigureBuild*	psBuild;
+	const SMountStep*	psStep;
+	SFigureArms			sArms;
+	SFloat64Vec3		asAt[RJ_Max];
+	SFloat64Vec3		asMirror[RJ_Max];
+	SFloat64Vec3*		asSide;
+	SFloat64Vec3		sPelvis;
+	SFloat64Vec3		sForward;
+	SFloat64Vec3		sHead;
+	SFloat64Vec3		sHand;
+	float64				fLeg;
+	int32				iFrom;
+	int32				iSide;
+	int32				i;
+	int32				y;
+
+	bMounting = true;
+	if (iStep == MOUNT_STEPS - 1)
+	{
+		AddRider(psMounting->szWho, psMounting->psBuild, psMounting->eHold, SEAT_ALONE);
+		return;
+	}
+
+	psBuild = psMounting->psBuild;
+	psStep = &gasMountSteps[iStep];
+	fLeg = psBuild->fThigh + psBuild->fShin;
+	sPelvis = psStep->sPelvis;
+	if (psStep->sFarAnkle.z < 1)
+	{
+		sPelvis.z = PyLesser(sPelvis.z, psBuild->GetHip());
+	}
+	sForward = TurnRound(Vec(1, 0, 0), -psStep->fTurned);
+	PoseArms(&sArms, psBuild, AP_Down, 0, psStep->fLean, Vec(0, 0, 0));
+	sHead = Sum(TurnRound(sArms.sHead, -psStep->fTurned), sPelvis);
+	asAt[RJ_Pelvis] = sPelvis;
+	asAt[RJ_Neck] = Sum(TurnRound(sArms.GetTrunk(1), -psStep->fTurned), sPelvis);
+	asAt[RJ_Nose] = Sum(sHead, Sum(Scale(sForward, psBuild->fHead), Vec(0, 0, -psBuild->fHead * .1)));
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		asSide = (gauiSideBones[iSide] == RIGHT_BONE) ? asAt : &asAt[RJ_Side];
+		y = gaiSides[iSide];
+		asSide[RJ_Shoulder] = Sum(TurnRound(sArms.asSides[iSide].sShoulder, -psStep->fTurned), sPelvis);
+		asSide[RJ_Ear] = Sum(sHead, TurnRound(Vec(-psBuild->fHead * .5, psBuild->fHead * 1.7 * y, psBuild->fHead * .55), -psStep->fTurned));
+		if (iStep == 0)
+		{
+			asSide[RJ_Elbow] = Sum(TurnRound(sArms.asSides[iSide].sElbow, -psStep->fTurned), sPelvis);
+			asSide[RJ_Hand] = Sum(TurnRound(sArms.asSides[iSide].sHand, -psStep->fTurned), sPelvis);
+		}
+		else
+		{
+			sHand = GetHandOnHorse(psMounting->eHold, SEAT_ALONE, bFromRight ? y : -y);
+			sHand.y *= bFromRight ? 1 : -1;
+			sHand = Mix((y > 0) ? Vec(1.9, .7, 9.8) : psStep->sFarHand, sHand, psStep->fRiding);
+			asSide[RJ_Hand] = GetReached(asSide[RJ_Shoulder], sHand, psBuild->fUpper + psBuild->fFore);
+			asSide[RJ_Elbow] = BendBones(asSide[RJ_Shoulder], asSide[RJ_Hand], psBuild->fUpper, psBuild->fFore, TurnRound(Vec(-.5, y * .7, -1), -psStep->fTurned));
+		}
+		asSide[RJ_Hip] = Sum(TurnRound(Vec(0, y * psBuild->fHips, 0), -psStep->fTurned), sPelvis);
+		asSide[RJ_Ankle] = GetReached(asSide[RJ_Hip], (y > 0) ? psStep->sNearAnkle : psStep->sFarAnkle, fLeg);
+		asSide[RJ_Knee] = BendBones(asSide[RJ_Hip], asSide[RJ_Ankle], psBuild->fThigh, psBuild->fShin, Vec(1, y * .4, 0));
+		if (asSide[RJ_Ankle].z < 1)
+		{
+			asSide[RJ_Toe] = Sum(asSide[RJ_Ankle], Sum(Scale(sForward, MOUNT_TOE), Vec(0, 0, -.3)));
+		}
+		else
+		{
+			asSide[RJ_Toe] = Sum(asSide[RJ_Ankle], (y > 0) ? Vec(MOUNT_TOE, .2, -.1) : psStep->sFarToe);
+		}
+	}
+	if (bFromRight)
+	{
+		AddPerson(psMounting->szWho, psBuild, asAt, sHead);
+		return;
+	}
+	for (i = 0; i < RJ_Max; i++)
+	{
+		iFrom = i;
+		if (i >= RJ_Shoulder)
+		{
+			iFrom = (i < RJ_Given) ? i + RJ_Side : i - RJ_Side;
+		}
+		asMirror[i] = Vec(asAt[iFrom].x, -asAt[iFrom].y, asAt[iFrom].z);
+	}
+	AddPerson(psMounting->szWho, psBuild, asMirror, Vec(sHead.x, -sHead.y, sHead.z));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsRightNear(int32 iHeading)
+{
+	return Dot(TurnRound(Vec(0, 1, 0), (iHeading - RIDER_AS_IS) * RIDER_TURN), FIGURE_VIEW) > 0;
 }
 
 
@@ -450,7 +632,6 @@ SFloat64Vec3 SRiderRig::GetTurned(const SFloat64Vec3& sAt, int32 iHeading) const
 void SRiderRig::Turn(int32 iHeading)
 {
 	CGridOf<bool>	cTaken;
-	SFloat64Vec3	sRight;
 	SFloat64Vec3*	psAt;
 	int32			xAt;
 	int32			yAt;
@@ -491,8 +672,7 @@ void SRiderRig::Turn(int32 iHeading)
 	{
 		asHeads[i].sAt = GetTurned(asHeads[i].sAt, iHeading);
 	}
-	sRight = TurnRound(Vec(0, 1, 0), (iHeading - RIDER_AS_IS) * RIDER_TURN);
-	bRightNear = Dot(sRight, FIGURE_VIEW) > 0;
+	bRightNear = IsRightNear(iHeading);
 }
 
 
@@ -500,11 +680,12 @@ void SRiderRig::Turn(int32 iHeading)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CStickPage::Init(int32 iWide, int32 iHigh)
+void CStickPage::Init(int32 iWide, int32 iHigh, int32 iFiner)
 {
-	mcSheet.Init(iWide, iHigh);
+	miFiner = iFiner;
+	mcSheet.Init(iWide * iFiner, iHigh * iFiner);
 	mcSheet.Fill(RIDER_BACKDROP);
-	mcNearest.Init(iWide, iHigh, RIDER_FAR_OFF, -RIDER_FAR_OFF);
+	mcNearest.Init(iWide * iFiner, iHigh * iFiner, RIDER_FAR_OFF, -RIDER_FAR_OFF);
 }
 
 
@@ -533,9 +714,9 @@ void CStickPage::DrawBall(const SInt32Vec2& sCorner, const SFloat64Vec3& sAt, fl
 	int32	x;
 	int32	y;
 
-	fX = sCorner.x + RIDER_FINER * (sAt.x + .5);
-	fY = sCorner.y + RIDER_FINER * (sAt.y + .5);
-	fRadius = RIDER_FINER * fThick / 2;
+	fX = sCorner.x + miFiner * (sAt.x + .5);
+	fY = sCorner.y + miFiner * (sAt.y + .5);
+	fRadius = miFiner * fThick / 2;
 	for (y = (int32)floor(fY - fRadius); y <= (int32)ceil(fY + fRadius); y++)
 	{
 		for (x = (int32)floor(fX - fRadius); x <= (int32)ceil(fX + fRadius); x++)
@@ -545,7 +726,7 @@ void CStickPage::DrawBall(const SInt32Vec2& sCorner, const SFloat64Vec3& sAt, fl
 			{
 				continue;
 			}
-			fNear = sAt.z + sqrt(fRadius * fRadius - fAway) / (RIDER_FINER * FIGURE_SCALE);
+			fNear = sAt.z + sqrt(fRadius * fRadius - fAway) / (miFiner * FIGURE_SCALE);
 			if (fNear > mcNearest.Get(x, y))
 			{
 				mcNearest.Set(x, y, fNear);
@@ -565,7 +746,7 @@ void CStickPage::DrawStick(const SInt32Vec2& sCorner, const SFloat64Vec3& sFrom,
 	int32	iSteps;
 	int32	i;
 
-	iSteps = (int32)ceil(RIDER_FINER * (fabs(sTo.x - sFrom.x) + fabs(sTo.y - sFrom.y))) + 1;
+	iSteps = (int32)ceil(miFiner * (fabs(sTo.x - sFrom.x) + fabs(sTo.y - sFrom.y))) + 1;
 	for (i = 0; i <= iSteps; i++)
 	{
 		DrawBall(sCorner, Mix(sFrom, sTo, (float64)i / iSteps), fThick, sColour);
@@ -598,13 +779,15 @@ void CStickPage::DrawArrow(const SInt32Vec2& sCorner, const SRiderRig* psRig, in
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CStickPage::DrawRig(const SInt32Vec2& sCorner, const SRiderRig* psRig, int32 iHeading)
+void CStickPage::DrawRig(int32 x, int32 y, const SRiderRig* psRig, int32 iHeading)
 {
+	SInt32Vec2			sCorner;
 	const SPlacedJoint*	psJoint;
 	SFloat64Vec3		sLow;
 	const SRiderHead*	psHead;
 	int32				i;
 
+	sCorner.Init(x * miFiner, y * miFiner);
 	DrawArrow(sCorner, psRig, iHeading);
 	if (psRig->bHorse)
 	{
@@ -750,6 +933,13 @@ static const SRiders	gasRiders[] =
 };
 
 
+static const SMounting	gasMountings[] =
+{
+	{"lord-mounting", "lord", &gsElfLord, RH_OneRein},
+	{"lady-mounting", "lady", &gsElfLady, RH_BothReins},
+};
+
+
 //Side by side, to see how big they are.
 static const SRiders	gasSizes[] =
 {
@@ -795,10 +985,10 @@ static void WriteRig(CChars* pszDest, const SRiderRig* psRig)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Heading, joint, across, down, and which side of them's nearest.
+// Heading, step, joint, across, down, and whether it's near.  Somebody getting on is in front of the horse until their far leg's over it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void WriteHeading(CChars* pszDest, const SRiderRig* psRig, int32 iHeading)
+static void WriteHeading(CChars* pszDest, const SRiderRig* psRig, int32 iHeading, int32 iStep)
 {
 	const SPlacedJoint*	psJoint;
 	const char*			szSide;
@@ -813,9 +1003,30 @@ static void WriteHeading(CChars* pszDest, const SRiderRig* psRig, int32 iHeading
 		{
 			szSide = ((psJoint->sJoint.eSide == RS_Right) == psRig->bRightNear) ? "near" : "far";
 		}
-		snprintf(szLine, sizeof(szLine), "at %i %s %i %i %s\n", iHeading, psJoint->szName, (int32)psJoint->sAt.x, (int32)psJoint->sAt.y, szSide);
+		if (psRig->bMounting && (i >= HJ_Max))
+		{
+			szSide = (strcmp(szSide, "far") == 0) ? "mid" : "near";
+		}
+		snprintf(szLine, sizeof(szLine), "at %i %i %s %i %i %s\n", iHeading, iStep, psJoint->szName, (int32)psJoint->sAt.x, (int32)psJoint->sAt.y, szSide);
 		pszDest->Append(szLine);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool SaveRiders(CStickPage* pcPage, CChars* pszText, const char* szRiders)
+{
+	char	szName[PAINTING_NAME];
+	char	szFile[MOST_PATH];
+	bool	bResult;
+
+	snprintf(szName, sizeof(szName), "riders %s", szRiders);
+	bResult = pcPage->Save(szName);
+	snprintf(szFile, sizeof(szFile), LOOK_FOLDER "%s.txt", szName);
+	return WriteChanged(szFile, pszText) && bResult;
 }
 
 
@@ -828,17 +1039,12 @@ static bool ShowRiders(const SRiders* psRiders)
 	SRiderRig	sRig;
 	CStickPage	cPage;
 	CChars		szText;
-	SInt32Vec2	sCorner;
-	char		szName[PAINTING_NAME];
-	char		szFile[MOST_PATH];
 	int32		iHeading;
 	int32		iPlace;
-	int32		iCell;
 	bool		bResult;
 
 	psRiders->fMake(&sRig);
-	iCell = sRig.iSize * RIDER_FINER;
-	cPage.Init(RIDER_ACROSS * iCell, VEHICLE_HEADINGS / RIDER_ACROSS * iCell);
+	cPage.Init(RIDER_ACROSS * sRig.iSize, VEHICLE_HEADINGS / RIDER_ACROSS * sRig.iSize, RIDER_FINER);
 	szText.Init();
 	WriteRig(&szText, &sRig);
 	for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
@@ -846,14 +1052,51 @@ static bool ShowRiders(const SRiders* psRiders)
 		psRiders->fMake(&sRig);
 		sRig.Turn(iHeading);
 		iPlace = (iHeading + VEHICLE_HEADINGS - RIDER_FIRST) % VEHICLE_HEADINGS;
-		sCorner.Init(iPlace % RIDER_ACROSS * iCell, iPlace / RIDER_ACROSS * iCell);
-		cPage.DrawRig(sCorner, &sRig, iHeading);
-		WriteHeading(&szText, &sRig, iHeading);
+		cPage.DrawRig(iPlace % RIDER_ACROSS * sRig.iSize, iPlace / RIDER_ACROSS * sRig.iSize, &sRig, iHeading);
+		WriteHeading(&szText, &sRig, iHeading, 0);
 	}
-	snprintf(szName, sizeof(szName), "riders %s", psRiders->szName);
-	bResult = cPage.Save(szName);
-	snprintf(szFile, sizeof(szFile), LOOK_FOLDER "%s.txt", szName);
-	bResult = WriteChanged(szFile, &szText) && bResult;
+	bResult = SaveRiders(&cPage, &szText, psRiders->szName);
+	szText.Kill();
+	cPage.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A row to each of the four ways, and a column to each step.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowMounting(const SMounting* psMounting)
+{
+	SRiderRig	sRig;
+	CStickPage	cPage;
+	CChars		szText;
+	int32		iRow;
+	int32		iStep;
+	bool		bResult;
+
+	cPage.Init(MOUNT_STEPS * MOUNTED_SIZE, sizeof(gaiMountHeadings) / sizeof(int32) * MOUNTED_SIZE, MOUNT_FINER);
+	szText.Init();
+	iRow = 0;
+	for (int32 iHeading : gaiMountHeadings)
+	{
+		for (iStep = 0; iStep < MOUNT_STEPS; iStep++)
+		{
+			sRig.Init(true);
+			sRig.AddHorse();
+			sRig.AddMounting(psMounting, iStep, IsRightNear(iHeading));
+			sRig.Turn(iHeading);
+			if ((iRow == 0) && (iStep == 0))
+			{
+				WriteRig(&szText, &sRig);
+			}
+			cPage.DrawRig(iStep * MOUNTED_SIZE, iRow * MOUNTED_SIZE, &sRig, iHeading);
+			WriteHeading(&szText, &sRig, iHeading, iStep);
+		}
+		iRow++;
+	}
+	bResult = SaveRiders(&cPage, &szText, psMounting->szName);
 	szText.Kill();
 	cPage.Kill();
 	return bResult;
@@ -869,7 +1112,6 @@ static bool ShowSizes(void)
 {
 	SRiderRig	sRig;
 	CStickPage	cPage;
-	SInt32Vec2	sCorner;
 	int32		iAcross;
 	bool		bResult;
 
@@ -879,14 +1121,13 @@ static bool ShowSizes(void)
 		s.fMake(&sRig);
 		iAcross += sRig.iSize;
 	}
-	cPage.Init(iAcross * RIDER_FINER, MOUNTED_SIZE * RIDER_FINER);
+	cPage.Init(iAcross, MOUNTED_SIZE, RIDER_FINER);
 	iAcross = 0;
 	for (const SRiders& s : gasSizes)
 	{
 		s.fMake(&sRig);
 		sRig.Turn(RIDER_AS_IS);
-		sCorner.Init(iAcross * RIDER_FINER, (MOUNTED_FEET_Y - sRig.iFeetY) * RIDER_FINER);
-		cPage.DrawRig(sCorner, &sRig, RIDER_AS_IS);
+		cPage.DrawRig(iAcross, MOUNTED_FEET_Y - sRig.iFeetY, &sRig, RIDER_AS_IS);
 		iAcross += sRig.iSize;
 	}
 	bResult = cPage.Save("riders sizes");
@@ -909,6 +1150,13 @@ bool ShowRiderSticks(int iArguments, char** aszArguments)
 		if (IsAsked(s.szName, iArguments, aszArguments))
 		{
 			bResult = ShowRiders(&s) && bResult;
+		}
+	}
+	for (const SMounting& s : gasMountings)
+	{
+		if (IsAsked(s.szName, iArguments, aszArguments))
+		{
+			bResult = ShowMounting(&s) && bResult;
 		}
 	}
 	return bResult;

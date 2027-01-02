@@ -113,26 +113,32 @@ for _, tool in ipairs{ "pixen", "edit", "inpaint", "animate" } do
 end
 
 -- The elves and their horse, if PaintCity's people riders has written them.
-for _, who in ipairs{ "lord", "lady", "both", "horse", "lord-on-foot", "lady-on-foot" } do
+local turns = { { "3 0", "11 0", "0 0", "1 0", "2 0", "3 0", "4 0" }, { "6 0", "5 0", "6 0", "7 0", "8 0", "9 0", "10 0" } }
+local mounts = {}
+for i, heading in ipairs{ 3, 6, 9, 0 } do
+  mounts[i] = {}
+  for step = 9, 0, -1 do table.insert(mounts[i], heading .. " " .. step) end
+end
+for _, who in ipairs{ "lord", "lady", "both", "horse", "lord-on-foot", "lady-on-foot", "lord-mounting", "lady-mounting" } do
   local file = io.open(here .. "/peoplepainted/made/riders " .. who .. ".txt")
   if file then
     local rig = PL.rig(file:read("a"))
     file:close()
     local big = Sprite(rig.size, rig.size, ColorMode.RGB)
     big:newCel(big.layers[1], 1, fig, Point(0, 0))
-    for _, headings in ipairs{ { 3, 11, 0, 1, 2, 3, 4 }, { 6, 5, 6, 7, 8, 9, 10 } } do
-      local name, first = "rig of " .. who .. " from " .. headings[1], #sent + 1
-      local run = PL.run{ tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, headings = headings } } }
+    for _, poses in ipairs(who:find("mounting", 1, true) and mounts or turns) do
+      local name, first = "rig of " .. who .. " from " .. poses[1], #sent + 1
+      local run = PL.run{ tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, poses = poses } } }
       settle(run)
       local r = #sent == first and sent[first].json or { keypoints = {}, rig = {}, bones = {} }
-      check(name .. ": one request with every heading", #r.keypoints == 6, run.takes[1].failed)
+      check(name .. ": one request with every pose", #r.keypoints == #poses - 1, run.takes[1].failed)
       check(name .. ": a tree of every joint", #r.rig == #rig.joints and #r.bones == #rig.joints - 1, #r.rig .. ", " .. #r.bones)
       local right, moved = true, 0
-      for i, heading in ipairs(headings) do
+      for i, pose in ipairs(poses) do
         local sent_joints = i == 1 and r.first_frame_keypoints or r.keypoints[i - 1] or {}
         right = right and #sent_joints == #rig.joints
         for k = 1, #sent_joints do
-          local p = rig.at[heading][sent_joints[k].label]
+          local p = rig.at[pose][sent_joints[k].label]
           moved = math.max(moved, math.abs(sent_joints[k].x * rig.size - p.x), math.abs(sent_joints[k].y * rig.size - p.y))
         end
       end
@@ -140,7 +146,7 @@ for _, who in ipairs{ "lord", "lady", "both", "horse", "lord-on-foot", "lady-on-
       os.remove(run.marker); PL.close(run)
     end
     fails("rig of " .. who .. ": refuses both sides in one run", "two runs", PL.run,
-      { tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, headings = { 3, 9 } } } })
+      { tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, poses = { "3 0", "9 0" } } } })
     big:close()
     app.activeSprite = s
   else

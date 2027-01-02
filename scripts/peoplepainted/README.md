@@ -217,8 +217,14 @@ on foot are 96 by 96 with them at 48, 82. Nothing's been painted from one yet.
 local file = io.open("<made>/riders lord.txt")
 local rig = PL.rig(file:read("a"))
 file:close()
-PL.run{ tool = "rig", takes = { { prompt = "...", action = "stand", rig = rig, headings = { 3, 11, 0, 1, 2, 3, 4 } } } }
+PL.run{ tool = "rig", takes = { { prompt = "...", action = "stand", rig = rig,
+  poses = { "3 0", "11 0", "0 0", "1 0", "2 0", "3 0", "4 0" } } } }
 ```
+
+A pose is a heading and a step, which is 0 but for `lord-mounting` and `lady-mounting`. Those are ten steps, 0 to 9, in the four ways
+that the city's sides are: 3, 6, 9 and 0, from the top of the picture. They get on from the side that's nearest us, so that the horse
+never hides them, and 6 and 0 are 3 and 9 in a mirror but for their hands. Step 9 is them riding, as `lord` and `lady` have them, so a
+run starts from that picture when it's painted, and goes back to 0. Getting off is the same pictures, the last first.
 
 ## Holding a weapon
 
