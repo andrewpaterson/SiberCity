@@ -25,7 +25,8 @@ tick of the first minute, and then once a minute, and they're compared as they g
 neither may matter (`--threads`).
 
 If no city is named there are three, side by side: seeds 2 and 3 for a whole day each, and seed 1 for an hour with all of it watched, as those who are
-seen walk otherwise than those who aren't.
+seen walk otherwise than those who aren't.  That takes about eight minutes and five processors, and it says each minute how far they are.  An hour of one
+city takes well under a minute if it isn't watched, and much longer if it is.
 
 Others are given as `SEED,HOUR:MINUTE,TICKS,HOURS`, with `,watched` after that if all of it's watched.  The people begin at `HOUR:MINUTE`, and it's
 saved `TICKS` ticks later, of which there are 30 in a minute:
