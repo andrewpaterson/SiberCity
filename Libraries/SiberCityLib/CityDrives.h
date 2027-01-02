@@ -21,10 +21,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_DRIVES_H__
 #define __CITY_DRIVES_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec2.h"
 #include "VehicleDoors.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 class CCityTraffic;
 class CDriveWays;
@@ -67,6 +70,8 @@ struct SCityDrive
 	uint16		uiWaited;					//Ticks since its driver got in.
 };
 
+DATA_OF_FIXED_WIDTH(SCityDrive, 22);
+
 
 //What somebody would drive, and from which place to which.
 struct SDriveChosen
@@ -96,6 +101,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCityTraffic* pcTraffic);
 	void		SetAllowed(bool bAllowed);

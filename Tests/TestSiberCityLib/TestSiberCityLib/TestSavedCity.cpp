@@ -18,10 +18,12 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/FileBasic.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/FNVHash.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/LogString.h"
+#include "BaseLib/MemoryFile.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPeopleRecords.h"
 #include "SiberCityLib/SavedCity.h"
@@ -35,10 +37,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_SAVED_SEED		15
 #define TEST_SAVED_SIZE		384
 #define TEST_SAVED_PEOPLE	900
+#define TEST_SAVED_HOURS	3		//That it goes on for after it's loaded, and is compared in.
 
 
-//What's compared of two cities, each by a number that comes from all of it.  Those before CP_Vehicles are saved, but for the
-//money of a visitor who's on their way by car: they set out again, and get it as they do.
+//What's compared of two cities, each by a number that comes from all of it.
 enum ECityPart
 {
 	CP_Clock,
@@ -53,11 +55,12 @@ enum ECityPart
 	CP_Walkers,
 	CP_Traffic,
 	CP_Trains,
+	CP_Now,			//CCitySimulation::WriteNow, byte for byte.
 	CP_Max
 };
 
 
-static const char* const	gaszCityParts[CP_Max] = {"clock", "people", "steps", "things", "props", "air", "chance", "money", "vehicles", "walkers", "traffic", "trains"};
+static const char* const	gaszCityParts[CP_Max] = {"clock", "people", "steps", "things", "props", "air", "chance", "money", "vehicles", "walkers", "traffic", "trains", "now"};
 
 
 struct SCityParted
@@ -169,6 +172,27 @@ static void MixWalkers(uint32* puiHash, CCityBehaviour* pcPeople)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static void MixNow(uint32* puiHash, CCitySimulation* pcSimulation)
+{
+	CMemoryFile	cMemoryFile;
+	CFileBasic	cFile;
+
+	cMemoryFile.Init();
+	cFile.Init(&cMemoryFile);
+	AssertTrue(cFile.Open(EFM_Write_Create));
+	AssertTrue(pcSimulation->WriteNow(&cFile));
+	*puiHash = FNVHash32(cMemoryFile.GetBufferPointer(), cMemoryFile.GetBufferSize(), *puiHash);
+	cFile.Close();
+	cFile.Kill();
+	cMemoryFile.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
 static void MixTraffic(SCityParted* psDest, CCitySimulation* pcSimulation)
 {
 	SCityVehicle*	psVehicle;
@@ -260,6 +284,7 @@ static void FindParted(SCityParted* psDest, CCity* pcCity, CCitySimulation* pcSi
 	Mix(&psDest->auiHashes[CP_Chance], PeekRandom(pcSimulation->GetTraffic()->GetRandom()));
 	MixWalkers(&psDest->auiHashes[CP_Walkers], pcPeople);
 	MixTraffic(psDest, pcSimulation);
+	MixNow(&psDest->auiHashes[CP_Now], pcSimulation);
 }
 
 
@@ -268,11 +293,11 @@ static void FindParted(SCityParted* psDest, CCity* pcCity, CCitySimulation* pcSi
 // The first part that differs is named.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AssertSameParts(const SCityParted* psExpected, const SCityParted* psActual, int32 iParts)
+static void AssertSameParts(const SCityParted* psExpected, const SCityParted* psActual)
 {
 	int32	i;
 
-	for (i = 0; (i < iParts - 1) && (psExpected->auiHashes[i] == psActual->auiHashes[i]); i++)
+	for (i = 0; (i < CP_Max - 1) && (psExpected->auiHashes[i] == psActual->auiHashes[i]); i++)
 	{
 	}
 	AssertString((psExpected->auiHashes[i] == psActual->auiHashes[i]) ? "" : gaszCityParts[i], "");
@@ -298,18 +323,19 @@ static void TickTimes(CCitySimulation* pcSimulation, int32 iTicks)
 //////////////////////////////////////////////////////////////////////////
 //
 // The same city goes the same way whether it's saved on the way or not, and however many threads it has.  Loaded, it's as it
-// was when it was saved.  Who was on their way, the traffic and the trains aren't saved yet and begin afresh.
+// was when it was saved, and hours later it's still as it is if it never was.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, int32 iTicks, int32 iTicksInMinute, int32 iPartsSaved)
+static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, int32 iTicks, int32 iTicksInMinute)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	SCityParted				sExpected;
+	SCityParted				asLater[TEST_SAVED_HOURS];
 	SCityParted				sActual;
 	size					uiRoots;
 	int32					iDay;
 	int32					iMinuteSaved;
-	int16					iChance;
+	int32					i;
 
 	AssertTrue(pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
 	AssertFalse(pcSaved->IsAny());
@@ -317,6 +343,11 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
 	TickTimes(&pSimulation, iTicks);
 	FindParted(&sExpected, pcCity, &pSimulation);
+	for (i = 0; i < TEST_SAVED_HOURS; i++)
+	{
+		TickTimes(&pSimulation, 60 * TICKS_IN_MINUTE);
+		FindParted(&asLater[i], pcCity, &pSimulation);
+	}
 	pSimulation = NULL;
 
 	pSimulation = OPNMalloc<CCitySimulation>(CITY_SAVED_NAME, pcCity, iMinute, (size)TEST_SAVED_PEOPLE, (size)TRAFFIC_VEHICLES_MOST, 3);
@@ -326,17 +357,17 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	uiRoots = ORoot()->NumObjects();
 	TickTimes(&pSimulation, iTicks - iTicks / 3);
 	FindParted(&sActual, pcCity, &pSimulation);
-	AssertSameParts(&sExpected, &sActual, CP_Max);
+	AssertSameParts(&sExpected, &sActual);
 	AssertTrue(pSimulation->GetBehaviour()->NumOut() > 20);
 	AssertInt(iTicksInMinute, pSimulation->GetBehaviour()->GetTicksInMinute());
 
 	AssertTrue(pcSaved->Save(pSimulation));
 	AssertInt((int32)uiRoots, (int32)ORoot()->NumObjects());
 	FindParted(&sActual, pcCity, &pSimulation);
-	AssertSameParts(&sExpected, &sActual, CP_Max);
+	AssertSameParts(&sExpected, &sActual);
 	iDay = pSimulation->GetDay();
 	iMinuteSaved = pSimulation->GetMinute();
-	iChance = pSimulation->GetBehaviour()->Random(0, 30000);
+	TickTimes(&pSimulation, 40);
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());		//What happened after it was saved is lost.
 
@@ -346,15 +377,18 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	AssertTrue(pSimulation.IsNotNull());
 	RemakeCity(pcCity, pSimulation->GetRecipe());
 	AssertTrue(pSimulation->GoOn(pcCity, 3));
-	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
 	FindParted(&sActual, pcCity, &pSimulation);
-	AssertSameParts(&sExpected, &sActual, iPartsSaved);
+	AssertSameParts(&sExpected, &sActual);
 	AssertInt(iDay, pSimulation->GetDay());
 	AssertInt(iMinuteSaved, pSimulation->GetMinute());
-	AssertInt(iChance, pSimulation->GetBehaviour()->Random(0, 30000));
-	TickTimes(&pSimulation, 60 * TICKS_IN_MINUTE);
-	AssertInt((iMinuteSaved + 60) % MINUTES_IN_DAY, pSimulation->GetMinute());
-	AssertInt(iDay + (iMinuteSaved + 60) / MINUTES_IN_DAY, pSimulation->GetDay());
+	for (i = 0; i < TEST_SAVED_HOURS; i++)
+	{
+		TickTimes(&pSimulation, 60 * TICKS_IN_MINUTE);
+		FindParted(&sActual, pcCity, &pSimulation);
+		AssertSameParts(&asLater[i], &sActual);
+	}
+	AssertInt((iMinuteSaved + 60 * TEST_SAVED_HOURS) % MINUTES_IN_DAY, pSimulation->GetMinute());
+	AssertInt(iDay + (iMinuteSaved + 60 * TEST_SAVED_HOURS) / MINUTES_IN_DAY, pSimulation->GetDay());
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());
 }
@@ -419,9 +453,9 @@ void TestSavedCity(void)
 	cSaved.Init();
 
 	EmptyFolder();
-	TestCityGoesOn(&cSaved, &cCity, 7 * 60 + 30, 47 * TICKS_IN_MINUTE + 11, 11, CP_Money);					//In the middle of a minute.
+	TestCityGoesOn(&cSaved, &cCity, 7 * 60 + 30, 47 * TICKS_IN_MINUTE + 11, 11);					//In the middle of a minute.
 	EmptyFolder();
-	TestCityGoesOn(&cSaved, &cCity, 23 * 60 + 15, 45 * TICKS_IN_MINUTE, TICKS_IN_MINUTE, CP_Vehicles);	//At midnight.
+	TestCityGoesOn(&cSaved, &cCity, 23 * 60 + 15, 45 * TICKS_IN_MINUTE, TICKS_IN_MINUTE);	//At midnight.
 	TestCityRefused(&cSaved);
 
 	cSaved.Kill();

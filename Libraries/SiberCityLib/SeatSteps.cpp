@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityNumbers.h"
 #include "SeatSteps.h"
 #include "CityFormat.h"
+#include "SavedItems.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -31,6 +32,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CSeatSteps::Init(void) { masSteps.Init(); }
 void CSeatSteps::Kill(void) { masSteps.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CSeatSteps::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masSteps); }
+bool CSeatSteps::Read(CFileReader* pcFile) { return ReadAllItems(pcFile, &masSteps); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -50,6 +60,7 @@ void CSeatSteps::Make(size uiPeople)
 	sStep.uiFacing = 0;
 	sStep.bOn = false;
 	sStep.bOver = false;
+	sStep.uiSpare = 0;
 	masSteps.ReInit();
 	for (ui = 0; ui < uiPeople; ui++)
 	{

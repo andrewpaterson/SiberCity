@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowsNow.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 class CObjectReader;
 class CObjectWriter;
@@ -69,12 +71,14 @@ protected:
 	CWindowsNow					mcWindows;
 	CFansNow					mcFans;
 	CRoomAir					mcAir;
-	CRoomHeats					mcHeats;	//It isn't saved.
+	CRoomHeats					mcHeats;
 	CArrayTemplate<SAirErrand>	masErrands;
 
 public:
 	void			Init(CCityBehaviour* pcPeople);
 	void			Kill(void);
+	bool			WriteNow(CFileWriter* pcFile);
+	bool			ReadNow(CFileReader* pcFile);		//Once it's made.
 	bool			Write(CObjectWriter* pcFile);
 	bool			Read(CObjectReader* pcFile);
 	void			Make(void);

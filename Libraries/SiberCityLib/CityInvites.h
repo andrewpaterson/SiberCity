@@ -27,7 +27,7 @@ class CCityBehaviour;
 struct SWant;
 
 
-//What somebody's been asked along for.  It isn't saved: whoever's at it already goes on with it.
+//What somebody's been asked along for.
 struct SInvite
 {
 	uint16	uiBy;
@@ -35,6 +35,7 @@ struct SInvite
 	uint16	uiShop;		//The area, or BEHAVIOUR_NONE at home.
 	uint16	uiUntil;	//The minute that they don't mean to any more,
 	bool	bBegun;		//unless they've begun.
+	uint8	uiSpare;
 
 	void	Init(void);
 };

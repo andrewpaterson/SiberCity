@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ParkingPlaces.h"
 #include "TableRows.h"
 #include "VehicleColours.h"
+#include "SavedItems.h"
 
 
 #define IN_ROAD_APART		20		//Game cells that two vehicles that are to stand in the road are apart, at least.
@@ -75,6 +76,15 @@ void COwnedVehicles::Kill(void)
 	mpcDriveWays = NULL;
 	mpcGrid = NULL;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::WriteNow(CFileWriter* pcFile) { return WriteFew(pcFile, &mauiDriven); }
+bool COwnedVehicles::ReadNow(CFileReader* pcFile) { return ReadFew(pcFile, &mauiDriven); }
 
 
 //////////////////////////////////////////////////////////////////////////

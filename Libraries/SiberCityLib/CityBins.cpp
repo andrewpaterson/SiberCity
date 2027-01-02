@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBins.h"
 #include "CityPeopleFormat.h"
 #include "Props.h"
+#include "SavedItems.h"
 
 
 #define LITTER_ROOM			12		//Pieces of rubbish that a bin in the street or a park holds,
@@ -70,6 +71,33 @@ void CCityBins::Kill(void)
 		}
 	}
 	masBins.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's in each is the city's items', and found by FindHolders.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBins::Write(CFileWriter* pcFile)
+{
+	size	ui;
+
+	for (ui = 0; ui < masBins.NumElements(); ui++)
+	{
+		ReturnOnFalse(pcFile->WriteInt32(masBins.Get(ui)->uiAsked));
+	}
+	return true;
+}
+bool CCityBins::Read(CFileReader* pcFile)
+{
+	size	ui;
+
+	for (ui = 0; ui < masBins.NumElements(); ui++)
+	{
+		ReturnOnFalse(pcFile->ReadInt32(&masBins.Get(ui)->uiAsked));
+	}
+	return true;
 }
 
 

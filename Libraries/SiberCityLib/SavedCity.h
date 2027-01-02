@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CITY_SAVED_NAME		"City"			//The simulation's, which OPNMalloc is given.
 #define CITY_SAVED_SCHEMA	"SiberCity"
-#define CITY_SAVED_VERSION	1				//One more whenever what a Save writes changes: what another version saved isn't loaded.
+#define CITY_SAVED_VERSION	2				//One more whenever what a Save writes changes: what another version saved isn't loaded.
 
 
 class CCodabase;

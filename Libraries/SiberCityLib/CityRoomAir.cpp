@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRoomAir.h"
 #include "CityWeather.h"
 #include "WindowOpening.h"
+#include "SavedItems.h"
 
 
 #define WINDOW_BLOWS		0.6f	//Game cells of air that go through one that's open in a minute.
@@ -86,6 +87,23 @@ void CCityRoomAir::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRoomAir::WriteNow(CFileWriter* pcFile)
+{
+	ReturnOnFalse(mcAir.Write(pcFile));
+	return mcHeats.Write(pcFile);
+}
+bool CCityRoomAir::ReadNow(CFileReader* pcFile)
+{
+	ReturnOnFalse(mcAir.Read(pcFile));
+	return mcHeats.Read(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What heats the rooms is found again each time.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -93,7 +111,6 @@ bool CCityRoomAir::Write(CObjectWriter* pcFile)
 {
 	ReturnOnFalse(mcWindows.Write(pcFile));
 	ReturnOnFalse(mcFans.Write(pcFile));
-	ReturnOnFalse(mcAir.Write(pcFile));
 	return masErrands.Write(pcFile);
 }
 
@@ -107,7 +124,6 @@ bool CCityRoomAir::Read(CObjectReader* pcFile)
 {
 	ReturnOnFalse(mcWindows.Read(pcFile));
 	ReturnOnFalse(mcFans.Read(pcFile));
-	ReturnOnFalse(mcAir.Read(pcFile));
 	return masErrands.Read(pcFile);
 }
 

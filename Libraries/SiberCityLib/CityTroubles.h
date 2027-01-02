@@ -21,10 +21,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_TROUBLES_H__
 #define __CITY_TROUBLES_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "CityTraffic.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
 #include "CityUnits.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define TROUBLE_SEEN_FAR	(5 * TRAFFIC_CELL)	//As far off as this people notice.
@@ -43,20 +48,23 @@ enum ECityTrouble
 };
 
 
-//Two whom others stop for, or keep away from.  It isn't saved.
+//Two whom others stop for, or keep away from.
 struct SCityTrouble
 {
 	uint16		uiNumber;	//No other's had it for a long time.
 	uint16		uiWho;
 	uint16		uiOther;
 	uint8		uiKind;		//ECityTrouble.
+	bool		bMarked;	//Others keep off sMarked.
 	SPlace		sPlace;
 	SInt32Vec3	sMiddle;	//The same in WALK_UNITS, between the two of them.
-	SInt32Vec2	sMarked;	//The game cell that others keep off,
-	bool		bMarked;	//if this is so.
+	SInt32Vec2	sMarked;	//A game cell.
 	uint32		uiSeen;		//The tick that it was last still going on.
 	uint16		uiWatching;	//How many have stopped for it.
+	uint16		uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SCityTrouble, 40);
 
 
 //The arguments, chases and fights that are going on where the city's watched, and who can see them.
@@ -71,6 +79,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CIndoorWays* pcWays, CFootPaths* pcPaths);
 	void			Tell(uint16 uiWho, uint16 uiOther, uint8 uiKind, SPlace sPlace, SInt32Vec3 sMiddle, uint32 uiTick);

@@ -24,6 +24,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoomAir.h"
 
 
+class CFileReader;
+class CFileWriter;
+
+
 #define HEAT_SOURCE_NONE	UINT32_MAX
 
 
@@ -60,6 +64,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CCityHomes* pcHomes, CRoomAir* pcAir);
 

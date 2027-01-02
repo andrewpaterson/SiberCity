@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityShops.h"
 #include "ShopTables.h"
+#include "SavedItems.h"
 
 
 #define LOCKERS_BY		61		//So that nobody has the same locker each time,
@@ -63,6 +64,23 @@ void CCityShops::Kill(void)
 {
 	mauiOpenStill.Kill();
 	mauiOpen.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityShops::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &mauiOpen));
+	return WriteItems(pcFile, &mauiOpenStill);
+}
+bool CCityShops::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadAllItems(pcFile, &mauiOpen));
+	return ReadAllItems(pcFile, &mauiOpenStill);
 }
 
 

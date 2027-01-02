@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityPlaces.h"
 #include "StandingPlaces.h"
+#include "SavedItems.h"
 
 
 #define WALL_FAR			6		//Fine cells that somebody goes over to a wall for at most,
@@ -65,6 +66,29 @@ void CStandingPlaces::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStandingPlaces::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masStanders); }
+bool CStandingPlaces::Read(CFileReader* pcFile)
+{
+	uint16	uiWho;
+
+	ReturnOnFalse(ReadAllItems(pcFile, &masStanders));
+	mcWhos.ReInit();
+	for (uiWho = 0; uiWho < masStanders.NumElements(); uiWho++)
+	{
+		if (masStanders.Get(uiWho)->bMine)
+		{
+			mcWhos.Put(&masStanders.Get(uiWho)->sPlace, &uiWho);
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Nobody has a place yet.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -91,6 +115,7 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 	sNone.sPlace.Init(0, 0);
 	sNone.bMine = false;
 	sNone.uiSettled = 0;
+	sNone.uiSpare = 0;
 	sNone.uiSince = 0;
 	sNone.sBy.sPlace = sNone.sPlace;
 	sNone.sBy.uiWall = CS_Max;

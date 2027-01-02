@@ -20,11 +20,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __STANDING_PLACES_H__
 #define __STANDING_PLACES_H__
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/HashMapTemplate.h"
 #include "CityHomes.h"
 #include "CityTraffic.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define STANDING_NOBODY		0xffff
@@ -50,9 +55,12 @@ struct SStandingPlace
 	SPlace		sPlace;
 	bool		bMine;		//Whether it's theirs.  If not they've none.
 	uint8		uiSettled;	//How far from others they've looked for one: they stay there, however near those come.
+	uint16		uiSpare;
 	uint32		uiSince;	//The tick that they took it.
 	SStandingBy	sBy;		//It isn't worked out again until they stand elsewhere.
 };
+
+DATA_OF_FIXED_WIDTH(SStandingPlace, 20);
 
 
 //Who stands where, so that each has a place of their own: three fine cells from anybody else's, or two where it's crowded, clear of doorways and of the floor
@@ -71,6 +79,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, size uiPeople);
 

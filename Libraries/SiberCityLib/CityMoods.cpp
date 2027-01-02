@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityMoods.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define ANGER_EVEN				50		//Of 100: how likely somebody who's nothing in particular is to get angry,
@@ -64,6 +65,7 @@ void SCityMood::Init(void)
 	uiUntil = 0;
 	uiFearUntil = 0;
 	uiWaited = 0;
+	uiSpare = 0;
 }
 
 
@@ -89,6 +91,23 @@ void CCityMoods::Kill(void)
 {
 	masPushed.Kill();
 	masQuarrels.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityMoods::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &masQuarrels));
+	return WriteItems(pcFile, &masPushed);
+}
+bool CCityMoods::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItems(pcFile, &masQuarrels, UINT16_MAX));
+	return ReadItems(pcFile, &masPushed, UINT16_MAX);
 }
 
 
@@ -171,6 +190,7 @@ void CCityMoods::Meet(uint16 uiWho, uint16 uiOther)
 	bool			abAngry[2];
 	bool			bHot;
 
+	sQuarrel.uiSpare = 0;
 	if (mpcPeople->GetWalkers()->Get(uiWho)->bRunning != mpcPeople->GetWalkers()->Get(uiOther)->bRunning)
 	{
 		uiRunner = mpcPeople->GetWalkers()->Get(uiWho)->bRunning ? uiWho : uiOther;
@@ -229,6 +249,7 @@ void CCityMoods::PassQuarrels(void)
 	SCityQuarrel	sQuarrel;
 	size			ui;
 
+	sQuarrel.uiSpare = 0;
 	for (ui = masQuarrels.NumElements(); ui > 0; ui--)
 	{
 		if (--masQuarrels.Get(ui - 1)->uiTicks > 0)
@@ -264,6 +285,7 @@ void CCityMoods::PassPushes(void)
 	SBlocked		sShove;
 	size			ui;
 
+	sPushed.uiSpare = 0;
 	for (ui = 0; ui < mpcPeople->GetWalkers()->GetRoadside()->NumShoves(); ui++)
 	{
 		sShove = *mpcPeople->GetWalkers()->GetRoadside()->GetShove(ui);

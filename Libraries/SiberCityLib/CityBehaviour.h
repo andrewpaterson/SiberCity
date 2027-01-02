@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_BEHAVIOUR_H__
 #define __CITY_BEHAVIOUR_H__
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Chars.h"
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ProceduralLib/PersonWorld.h"
@@ -126,19 +127,23 @@ struct SPersonRecord
 DATA_OF_FIXED_WIDTH(SPersonRecord, 28);
 
 
-//What's known of somebody only for as long as the city's open: none of it is saved.
+//What somebody's in the middle of with others.
 struct SPersonNow
 {
 	SCityMood		sMood;
 	SCityJam		sJam;
+	uint16			uiSpare;
 	SCompany		sCompany;
 	SOnlooker		sOnlooker;
 	STalk			sTalk;
 	SInvite			sInvite;
+	uint16			uiSpareToo;
 	SAppointment	sAppointment;
 
 	void	Init(void);
 };
+
+DATA_OF_FIXED_WIDTH(SPersonNow, 120);
 
 
 //What a city's people do beside what any do.
@@ -239,7 +244,8 @@ public:
 	void				Free(void) override;
 	bool				Save(CObjectWriter* pcFile) override;
 	bool				Load(CObjectReader* pcFile) override;
-	void				GoOn(const SCityParts* psParts);
+	bool				GoOn(const SCityParts* psParts, CFileReader* pcFile);
+	bool				WriteNow(CFileWriter* pcFile);
 	const SCityParts*	GetParts(void);
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
@@ -462,6 +468,8 @@ public:
 	bool				IsOnBeat(uint16 uiWho);
 	bool				IsDueAbout(uint16 uiWho);
 	void				StartWalks(void);
+	void				MakeStations(void);
+	bool				ReadNow(CFileReader* pcFile);
 	void				SetRents(void);
 
 protected:

@@ -21,7 +21,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __GIVEN_LIFTS_H__
 #define __GIVEN_LIFTS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "ProceduralLib/CreatureWorld.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 struct SStepAt;
@@ -43,7 +48,10 @@ struct SLift
 	bool		bDriven;	//It has been on its way to them.
 	bool		bMet;		//They're with whoever drives,
 	bool		bGoing;		//and on their way to get in.
+	uint8		auiSpare[3];
 };
+
+DATA_OF_FIXED_WIDTH(SLift, 40);
 
 
 //The lifts that taxis and ambulances give: who's called for one, who comes for them, and where they meet and get in.
@@ -51,11 +59,13 @@ class CGivenLifts
 {
 protected:
 	CCityBehaviour*			mpcPeople;	//Who are driven, and who drive.  It has this.
-	CArrayTemplate<SLift>	masLifts;	//Of those who are waiting for one, or on their way to where they get in.  None are saved.
+	CArrayTemplate<SLift>	masLifts;	//Of those who are waiting for one, or on their way to where they get in.
 
 public:
 	void	Init(CCityBehaviour* pcPeople);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 	void	Make(void);
 	void	NextMinute(void);
 

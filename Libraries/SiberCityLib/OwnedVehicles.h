@@ -26,6 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleSales.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityGrid;
 class CCityHomes;
 class CDriveWays;
@@ -66,6 +68,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			WriteNow(CFileWriter* pcFile);
+	bool			ReadNow(CFileReader* pcFile);		//Once it's made.
 	bool			Write(CFileWriter* pcFile);
 	bool			Read(CFileReader* pcFile);
 

@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 #include "Carriers.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define FLOOR_HIGH		(WALK_UNITS / 2)
@@ -473,6 +474,23 @@ void CCarried::Kill(void)
 {
 	mauiWho.Kill();
 	masCarried.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCarried::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &masCarried));
+	return WriteItems(pcFile, &mauiWho);
+}
+bool CCarried::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadAllItems(pcFile, &masCarried));
+	return ReadItems(pcFile, &mauiWho, masCarried.NumElements());
 }
 
 

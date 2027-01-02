@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityPassing.h"
 #include "CityTroubles.h"
+#include "SavedItems.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -43,6 +44,23 @@ void CCityTroubles::Init(void)
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTroubles::Kill(void) { masTroubles.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's marked on the paths is saved with those.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTroubles::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItem(pcFile, &muiNumber));
+	return WriteItems(pcFile, &masTroubles);
+}
+bool CCityTroubles::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItem(pcFile, &muiNumber));
+	return ReadItems(pcFile, &masTroubles, UINT16_MAX);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -85,7 +103,9 @@ void CCityTroubles::Tell(uint16 uiWho, uint16 uiOther, uint8 uiKind, SPlace sPla
 		psTrouble->uiWho = uiWho;
 		psTrouble->uiOther = uiOther;
 		psTrouble->bMarked = false;
+		psTrouble->sMarked.Init(0, 0);
 		psTrouble->uiWatching = 0;
+		psTrouble->uiSpare = 0;
 	}
 	psTrouble->uiKind = uiKind;
 	psTrouble->sPlace = sPlace;

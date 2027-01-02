@@ -21,14 +21,15 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __ROOM_AIR_H__
 #define __ROOM_AIR_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec3.h"
 #include "ProceduralLib/BehaviourWorld.h"
 
 
 class CCityRooms;
 struct SAirWayMade;
-class CObjectReader;
-class CObjectWriter;
+class CFileReader;
+class CFileWriter;
 
 
 #define AIR_SQUARE			4			//Game cells a side, as the wind's are.
@@ -61,6 +62,8 @@ struct SAirNow
 	float32	fBlown;			//and how much more of it goes everywhere, where a fan stirs it.
 };
 
+DATA_OF_FIXED_WIDTH(SAirNow, 16);
+
 
 //Between a cell and one that it's next to.  Each has one of its own.
 struct SAirWay
@@ -92,7 +95,6 @@ protected:
 	CArrayTemplate<float32>		mafHeats;		//What's been put in since the last minute, in degrees of a game cell,
 	CArrayTemplate<float32>		mafSmokes;
 	CArrayTemplate<float32>		mafCools;		//and how much of it goes by coolers, of what it's over COOLED_DEGREES.
-	CArrayTemplate<float32>		mafSaved;		//How hot and how smoky each was, only between Read and Make.
 	float32						mfOutside;		//Degrees.
 	int32						miPart;
 
@@ -101,8 +103,8 @@ public:
 	void		Kill(void);
 
 	void		Make(CCityRooms* pcRooms);
-	bool		Write(CObjectWriter* pcFile);
-	bool		Read(CObjectReader* pcFile);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	bool		Tick(void);			//Whether that was the last part.
 

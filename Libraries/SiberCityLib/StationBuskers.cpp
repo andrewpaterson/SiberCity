@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityRides.h"
 #include "StationBuskers.h"
+#include "SavedItems.h"
 
 
 #define PITCH_NEAR			3		//Game cells from the foot of the stairs at least,
@@ -55,6 +56,15 @@ void CStationBuskers::Init(void)
 //
 //////////////////////////////////////////////////////////////////////////
 void CStationBuskers::Kill(void) { masPitches.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStationBuskers::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masPitches); }
+bool CStationBuskers::Read(CFileReader* pcFile) { return ReadAllItems(pcFile, &masPitches); }
 size CStationBuskers::NumPitches(void) const { return masPitches.NumElements(); }
 SBuskersPitch* CStationBuskers::GetPitch(size uiPitch) { return masPitches.Get(uiPitch); }
 

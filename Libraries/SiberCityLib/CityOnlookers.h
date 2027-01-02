@@ -37,7 +37,7 @@ enum EOnlook
 };
 
 
-//The last trouble that somebody saw.  It isn't saved.
+//The last trouble that somebody saw.
 struct SOnlooker
 {
 	SPlace	sGoal;		//Where they were going then.

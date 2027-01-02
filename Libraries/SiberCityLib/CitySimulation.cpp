@@ -18,7 +18,10 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/FileBasic.h"
+#include "BaseLib/FNVHash.h"
 #include "BaseLib/Logger.h"
+#include "BaseLib/MemoryFile.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/ObjectReader.h"
 #include "StandardLib/ObjectWriter.h"
@@ -84,6 +87,8 @@ void CCitySimulation::InitParts(int32 iThreads)
 	mcHomes.Init();
 	mcTraffic.Init();
 	mcRailway.Init();
+	mauiNow.Init();
+	muiNowHash = 0;
 }
 
 
@@ -124,12 +129,13 @@ void CCitySimulation::MakeRides(CCity* pcCity, SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 //
 // Once it's been read, from where it was when it was saved.  The city has to have been made again as it was (GetRecipe).  False if
-// it isn't the same one: another is made from that now, and nothing would be where its people know it to be.
+// it isn't the same one, as another is made from that now and nothing would be where its people know it to be, or if what was saved is damaged.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::GoOn(CCity* pcCity, int32 iThreads)
 {
 	SCityParts	sParts;
+	bool		bResult;
 
 	if (pcCity->GetHash() != muiCityHash)
 	{
@@ -138,12 +144,12 @@ bool CCitySimulation::GoOn(CCity* pcCity, int32 iThreads)
 	mcThreads.Kill();
 	mcThreads.Init(iThreads);
 	MakeWays(pcCity);
-	mcTraffic.GoOn(pcCity, &mcPaths, muiVehiclesMost, GetMinute(), GetTicks());
-	mcRailway.GoOn(pcCity, GetMinute());
+	mcTraffic.Make(pcCity, &mcPaths, muiVehiclesMost, GetMinute());
+	mcRailway.Make(pcCity, GetMinute());
 	MakeRides(pcCity, &sParts);
-	TellMinute();
-	mpBehaviour->GoOn(&sParts);
-	return true;
+	bResult = ReadNow(&sParts);
+	mauiNow.ReInit();
+	return bResult;
 }
 
 
@@ -166,6 +172,8 @@ void CCitySimulation::Class(void)
 	U_Data(SCityRecipe, msRecipe);
 	U_UInt32(muiCityHash);
 	U_UInt32(muiVehiclesMost);
+	U_Unknown(CArrayTemplate<uint8>, mauiNow);
+	U_Unknown(uint32, muiNowHash);
 }
 
 
@@ -176,6 +184,7 @@ void CCitySimulation::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCitySimulation::Free(void)
 {
+	mauiNow.Kill();
 	mcRailway.Kill();
 	mcTraffic.Kill();
 	mcHomes.Kill();
@@ -189,26 +198,96 @@ void CCitySimulation::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What isn't made again from its city.  Its people are an object of their own.
+// What's going on, in its city as it's just been made again.  False if it isn't what was saved.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCitySimulation::Save(CObjectWriter* pcFile)
+bool CCitySimulation::ReadNow(const SCityParts* psParts)
 {
-	ReturnOnFalse(mcTraffic.WriteChance(pcFile));
-	return mcRailway.WriteChance(pcFile);
+	CMemoryFile	cMemoryFile;
+	CFileBasic	cFile;
+	bool		bResult;
+
+	if (FNVHash32(mauiNow.GetData(), mauiNow.NumElements()) != muiNowHash)
+	{
+		return gcLogger.Error2(__METHOD__, " What was going on in the city is damaged.", NULL);
+	}
+	cMemoryFile.Init(mauiNow.GetData(), mauiNow.NumElements());
+	cFile.Init(&cMemoryFile);
+	bResult = cFile.Open(EFM_Read);
+	bResult = bResult && mcPaths.Read(&cFile);
+	bResult = bResult && mcWays.Read(&cFile);
+	bResult = bResult && mcTraffic.Read(&cFile);
+	bResult = bResult && mcRailway.Read(&cFile);
+	bResult = bResult && mcRides.Read(&cFile);
+	bResult = bResult && mpBehaviour->GoOn(psParts, &cFile);
+	bResult = bResult && (cFile.Tell() == (filePos)mauiNow.NumElements());
+	cFile.Close();
+	cFile.Kill();
+	cMemoryFile.Kill();
+	return bResult;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It wants its city before anything else (GoOn).
+// Where everything that moves is and what it's in the middle of, in one piece.  The people know the rest of what they are (CCityBehaviour::Save).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySimulation::WriteNow(CFileWriter* pcFile)
+{
+	ReturnOnFalse(mcPaths.Write(pcFile));
+	ReturnOnFalse(mcWays.Write(pcFile));
+	ReturnOnFalse(mcTraffic.Write(pcFile));
+	ReturnOnFalse(mcRailway.Write(pcFile));
+	ReturnOnFalse(mcRides.Write(pcFile));
+	return mpBehaviour->WriteNow(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What isn't made again from its city.  Its people are an object of their own.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySimulation::Save(CObjectWriter* pcFile)
+{
+	CMemoryFile	cMemoryFile;
+	CFileBasic	cFile;
+	uint32		uiLength;
+	bool		bResult;
+
+	cMemoryFile.Init();
+	cFile.Init(&cMemoryFile);
+	bResult = cFile.Open(EFM_Write_Create) && WriteNow(&cFile);
+	uiLength = (uint32)cMemoryFile.GetBufferSize();
+	bResult = bResult && pcFile->WriteInt32(uiLength);
+	bResult = bResult && pcFile->WriteInt32(FNVHash32(cMemoryFile.GetBufferPointer(), uiLength));
+	bResult = bResult && pcFile->WriteData(cMemoryFile.GetBufferPointer(), uiLength);
+	cFile.Close();
+	cFile.Kill();
+	cMemoryFile.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It wants its city before anything else (GoOn), which what was going on is read into.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::Load(CObjectReader* pcFile)
 {
+	uint32	uiLength;
+
 	InitParts(1);
-	ReturnOnFalse(mcTraffic.ReadChance(pcFile));
-	return mcRailway.ReadChance(pcFile);
+	ReturnOnFalse(pcFile->ReadInt32(&uiLength));
+	ReturnOnFalse(pcFile->ReadInt32(&muiNowHash));
+	if ((uiLength == 0) || (uiLength > SIMULATION_NOW_MOST))
+	{
+		return gcLogger.Error2(__METHOD__, " What was going on in the city is damaged.", NULL);
+	}
+	mauiNow.AddNum((size)uiLength);
+	return pcFile->ReadData(mauiNow.GetData(), uiLength);
 }
 
 

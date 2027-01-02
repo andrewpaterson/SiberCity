@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRides.h"
 #include "CityTraffic.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define CREW_TICKS			5		//Between looks at them all.
@@ -60,6 +61,15 @@ void CBusCrews::Kill(void)
 	masCrews.Kill();
 	masDuties.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBusCrews::WriteNow(CFileWriter* pcFile) { return WriteItems(pcFile, &masCrews); }
+bool CBusCrews::ReadNow(CFileReader* pcFile) { return ReadItems(pcFile, &masCrews, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////

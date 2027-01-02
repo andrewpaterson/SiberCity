@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRounds.h"
 #include "CityTraffic.h"
 #include "Loads.h"
+#include "SavedItems.h"
 
 
 #define STOP_FAR			260		//Game cells to the next stop, at most,
@@ -77,6 +78,19 @@ void CCityRounds::Init(CCityBehaviour* pcPeople)
 void CCityRounds::Kill(void)
 {
 	mauiBrought.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &mauiBrought); }
+bool CCityRounds::Read(CFileReader* pcFile)
+{
+	mauiBrought.Resize(mpcPeople->GetParts()->pcHomes->NumAreas());
+	return ReadAllItems(pcFile, &mauiBrought);
 }
 
 

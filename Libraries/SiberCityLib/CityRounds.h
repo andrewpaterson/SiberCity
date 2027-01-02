@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 struct SPost;
 struct SStepAt;
@@ -34,11 +36,13 @@ class CCityRounds
 {
 protected:
 	CCityBehaviour*			mpcPeople;		//Who they are.  It has this.
-	CArrayTemplate<uint32>	mauiBrought;	//By area: the minute, of all there have been, that something was last sent there.  It isn't saved.
+	CArrayTemplate<uint32>	mauiBrought;	//By area: the minute, of all there have been, that something was last sent there.
 
 public:
 	void	Init(CCityBehaviour* pcPeople);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 
 	void	ForgetBrought(void);
 	bool	IsOn(uint16 uiWho);

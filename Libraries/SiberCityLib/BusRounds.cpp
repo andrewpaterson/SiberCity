@@ -193,6 +193,7 @@ void CBusRounds::AddCalls(CCityTraffic* pcTraffic, uint16 uiLine)
 			psCall->uiLane = GetLane(uiLine, uiLane);
 			psCall->iAlong = iAlong - gasVehicleKinds[VK_Bus].iLength / 2 + TRAFFIC_CELL / 2;
 			psCall->uiBus = CITY_NONE;
+			psCall->uiPad = 0;
 			psCall->iLeft = BUS_NEVER_LEFT;
 		}
 	}

@@ -20,10 +20,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_GANGS_H__
 #define __CITY_GANGS_H__
+#include "BaseLib/DataOnDisk.h"
 #include "ProceduralLib/PersonGangs.h"
 #include "BaseLib/Chars.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 
 
@@ -39,7 +42,10 @@ struct SGangCrew
 	uint8	uiNum;
 	uint8	uiWanted;				//How many there are to be.
 	uint8	uiGang;
+	uint8	uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SGangCrew, 12);
 
 
 //The same in a city, where they have streets, and a family may pay them.
@@ -47,12 +53,14 @@ class CCityGangs : public CPersonGangs
 {
 protected:
 	CCityBehaviour*				mpcPeople;	//The same as mpcWorld.
-	CArrayTemplate<SGangCrew>	masCrews;	//These come from who's in which gang, and aren't saved.
+	CArrayTemplate<SGangCrew>	masCrews;	//These come from who's in which gang, each minute.
 	CArrayTemplate<uint16>		mauiCrews;	//By person, or CREW_NONE.
 
 public:
 	void		Init(CPersonWorld* pcWorld) override;
 	void		Kill(void) override;
+	bool		WriteNow(CFileWriter* pcFile);
+	bool		ReadNow(CFileReader* pcFile);		//Once it's made.
 
 	bool		MayJoin(uint16 uiWho, uint8 uiGang) override;
 	bool		MayStay(uint16 uiWho, uint8 uiGang) override;

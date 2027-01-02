@@ -29,18 +29,20 @@ struct SStepAt;
 struct SWant;
 
 
-//A friend that somebody's to meet later in the day, and each of the two has the other's.  It isn't saved.
+//A friend that somebody's to meet later in the day, and each of the two has the other's.
 struct SAppointment
 {
 	uint16		uiWith;		//BEHAVIOUR_NONE if there's none.
 	uint16		uiTask;		//What they go in for, or BEHAVIOUR_NONE if they only talk where they meet.
 	uint16		uiShop;		//Where, or BEHAVIOUR_NONE.
+	uint16		uiSpare;
 	SInt32Vec2	sCell;		//The game cell that they meet in, out of doors.
 	uint16		uiAt;		//The minute that they said,
 	uint16		uiMet;		//and the one that they met in.
 	bool		bMet;
 	bool		bIn;		//They've begun what they met for.
 	bool		bCounted;	//It's done them good.
+	uint8		uiSpareToo;
 
 	void	Init(void);
 };

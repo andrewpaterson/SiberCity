@@ -27,14 +27,15 @@ class CCityBehaviour;
 struct SStepAt;
 
 
-//Whom somebody's talking to.  It isn't saved.
+//Whom somebody's talking to.
 struct STalk
 {
 	uint16	uiWith;		//Or BEHAVIOUR_NONE.
+	bool	bStreet;	//They stopped on their way for it.
+	uint8	uiSpare;
 	uint32	uiFrom;		//The tick that they began,
 	uint32	uiUntil;	//the one that they've said it all by,
 	uint32	uiNext;		//and the first that they'd talk to somebody again.
-	bool	bStreet;	//They stopped on their way for it.
 
 	void	Init(void);
 };

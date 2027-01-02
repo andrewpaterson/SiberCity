@@ -21,7 +21,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __SEAT_STEPS_H__
 #define __SEAT_STEPS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec3.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define SEAT_STEP_PACE		24		//WALK_UNITS a tick,
@@ -40,7 +45,10 @@ struct SSeatStep
 	uint8		uiFacing;
 	bool		bOn;		//They were on a seat or a bed, or in something.
 	bool		bOver;		//They're between it and the floor.
+	uint8		uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SSeatStep, 28);
 
 
 //Has people go over to a seat or a bed from the floor before it, and back, where they'd be drawn on it from one tick to the next.
@@ -54,6 +62,8 @@ protected:
 public:
 	void	Init(void);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 
 	void	Make(size uiPeople);
 

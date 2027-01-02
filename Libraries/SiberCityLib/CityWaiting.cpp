@@ -53,6 +53,7 @@ void SCityJam::Init(void)
 	sBlocked.Init(0, 0);
 	sGoal.Init(0, 0);
 	bOnStair = false;
+	uiSpare = 0;
 	uiUntil = 0;
 	bAvoided = false;
 	bDoor = false;

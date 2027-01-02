@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Loads.h"
 #include "OwnedVehicles.h"
 #include "ParkingPlaces.h"
+#include "SavedItems.h"
 
 
 #define DRIVE_NEAR			40			//Game cells.  Nobody drives less far, but to take it home.
@@ -92,6 +93,27 @@ void CCityDrives::Kill(void)
 	mcDoors.Kill();
 	mauiTaken.Kill();
 	masDrives.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(pcFile->WriteBool(mbAllowed));
+	ReturnOnFalse(WriteItems(pcFile, &masDrives));
+	ReturnOnFalse(WriteItems(pcFile, &mauiTaken));
+	return mcDoors.Write(pcFile);
+}
+bool CCityDrives::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(pcFile->ReadBool(&mbAllowed));
+	ReturnOnFalse(ReadItems(pcFile, &masDrives, mpcVehicles->NumVehicles()));
+	ReturnOnFalse(ReadItems(pcFile, &mauiTaken, masDrives.NumElements()));
+	return mcDoors.Read(pcFile);
 }
 
 

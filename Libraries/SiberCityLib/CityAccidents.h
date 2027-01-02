@@ -21,8 +21,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_ACCIDENTS_H__
 #define __CITY_ACCIDENTS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec2.h"
 #include "VehicleKinds.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 struct SCityVehicle;
@@ -38,6 +43,8 @@ struct SMisjudged
 	uint16	uiTicks;		//Since they stepped off the kerb.
 };
 
+DATA_OF_FIXED_WIDTH(SMisjudged, 6);
+
 
 //Those who cross the road without leave and misjudge what's coming, once in a while: whoever's hit goes down by the kerb, and
 //what hit them stands there for some minutes, with whatever's behind it.
@@ -45,13 +52,15 @@ class CCityAccidents
 {
 protected:
 	CCityBehaviour*				mpcPeople;		//Whose they are.  It has this.
-	CArrayTemplate<SMisjudged>	masMisjudged;	//They aren't saved, as nothing of the traffic is.
+	CArrayTemplate<SMisjudged>	masMisjudged;
 	int32						miNearly;		//How many have been able to since it began, whether they did or not,
 	int32						miHit;			//and how many were hit.
 
 public:
 	void	Init(CCityBehaviour* pcPeople);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 
 	void	Tick(void);
 

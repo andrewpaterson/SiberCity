@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Playthings.h"
 #include "Valuables.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define BLOOD_BESIDE		(WALK_UNITS)		//From the middle of whoever lies there, or none of it would be seen.
@@ -82,6 +83,23 @@ void CPeopleShown::Kill(void)
 	masLying.Kill();
 	mcCarried.Kill();
 	mcSeatSteps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where each sits, and who's on the way to a seat.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(mcSeatSteps.Write(pcFile));
+	return mcCarried.Write(pcFile);
+}
+bool CPeopleShown::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(mcSeatSteps.Read(pcFile));
+	return mcCarried.Read(pcFile);
 }
 
 

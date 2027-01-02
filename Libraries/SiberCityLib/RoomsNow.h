@@ -21,8 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __ROOMS_NOW_H__
 #define __ROOMS_NOW_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 
 
@@ -33,8 +36,11 @@ class CCityBehaviour;
 struct SRoomBlinds
 {
 	bool	bDown;		//They are, or on their way.
+	uint8	auiSpare[3];
 	uint32	uiMoved;	//The tick that they began to at.
 };
+
+DATA_OF_FIXED_WIDTH(SRoomBlinds, 8);
 
 
 //Who's in each of the city's rooms, as it was at the minute, and what can be seen of that from outside: its lights and its blinds.
@@ -52,6 +58,8 @@ protected:
 public:
 	void	Init(CCityBehaviour* pcPeople);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 	void	Make(size uiRooms);
 
 	void	Count(uint32 uiMoved);

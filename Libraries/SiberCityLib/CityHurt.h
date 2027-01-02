@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 
 
@@ -32,12 +34,14 @@ class CCityHurt : public CPersonHurt
 {
 protected:
 	CCityBehaviour*			mpcPeople;	//The same as mpcWorld.
-	CArrayTemplate<SFall>	masFalls;	//Of whoever's down.  They aren't saved.
+	CArrayTemplate<SFall>	masFalls;	//Of whoever's down.
 	uint16					muiKnocked;	//Who a vehicle's knocking down now, or BEHAVIOUR_NONE.
 
 public:
 	void	Init(CPersonWorld* pcWorld) override;
 	void	Kill(void) override;
+	bool	WriteNow(CFileWriter* pcFile);
+	bool	ReadNow(CFileReader* pcFile);		//Once it's made.
 
 	void	AddFall(uint16 uiWho);
 	void	PassFalls(void);

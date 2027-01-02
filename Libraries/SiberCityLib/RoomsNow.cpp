@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "City.h"
 #include "CityPlaces.h"
 #include "RoomsNow.h"
+#include "SavedItems.h"
 
 
 #define SERVED_TICKS	40		//Since somebody last stood at a counter.
@@ -62,6 +63,32 @@ void CRoomsNow::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomsNow::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &mauiUp));
+	ReturnOnFalse(WriteItems(pcFile, &mauiPrivate));
+	ReturnOnFalse(WriteItems(pcFile, &mauiWorking));
+	ReturnOnFalse(WriteItems(pcFile, &mauiCustomers));
+	ReturnOnFalse(WriteItems(pcFile, &masBlinds));
+	return WriteItems(pcFile, &mauiRoomOf);
+}
+bool CRoomsNow::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadAllItems(pcFile, &mauiUp));
+	ReturnOnFalse(ReadAllItems(pcFile, &mauiPrivate));
+	ReturnOnFalse(ReadAllItems(pcFile, &mauiWorking));
+	ReturnOnFalse(ReadAllItems(pcFile, &mauiCustomers));
+	ReturnOnFalse(ReadAllItems(pcFile, &masBlinds));
+	mauiRoomOf.Resize(mpcPeople->NumWhos());
+	return ReadAllItems(pcFile, &mauiRoomOf);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // With nobody in any of them, and every blind up.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -87,6 +114,7 @@ void CRoomsNow::Make(size uiRooms)
 	{
 		psBlinds = masBlinds.Add();
 		psBlinds->bDown = false;
+		memset(psBlinds->auiSpare, 0, sizeof(psBlinds->auiSpare));
 		psBlinds->uiMoved = mpcPeople->GetTicks() - BLINDS_DOWN;
 	}
 }

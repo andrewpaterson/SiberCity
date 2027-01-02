@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WorkMovements.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 struct SFall;
 struct SHurt;
@@ -94,6 +96,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Make(CCityBehaviour* pcPeople);
 

@@ -34,6 +34,7 @@ struct SCompany
 	uint32	uiLed;		//The tick that somebody was last found to be at their side, or they at somebody's,
 	uint32	uiWaits;	//and that they last waited, or were waited for.  0 if they don't.
 	uint16	uiWaited;	//Ticks.
+	uint16	uiSpare;
 
 	void	Init(void);
 };

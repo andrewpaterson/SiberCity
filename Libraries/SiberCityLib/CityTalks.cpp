@@ -61,6 +61,7 @@ void STalk::Init(void)
 	uiUntil = 0;
 	uiNext = 0;
 	bStreet = false;
+	uiSpare = 0;
 }
 
 

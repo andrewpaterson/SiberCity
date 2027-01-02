@@ -21,8 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_MOODS_H__
 #define __CITY_MOODS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 
 
@@ -37,7 +40,7 @@ enum ECityMood
 };
 
 
-//How someone takes those in their way, for as long as they're seen.  It isn't saved.
+//How someone takes those in their way, for as long as they're seen.
 struct SCityMood
 {
 	uint8	uiMood;			//ECityMood,
@@ -46,9 +49,12 @@ struct SCityMood
 	uint32	uiUntil;		//and the tick that it's over.
 	uint32	uiFearUntil;	//The tick that they feel as safe again as they did.
 	uint16	uiWaited;		//Seconds that they've been behind others, more or less.
+	uint16	uiSpare;
 
 	void	Init(void);
 };
+
+DATA_OF_FIXED_WIDTH(SCityMood, 16);
 
 
 //Two who stand before each other, and who'll give way.
@@ -58,7 +64,10 @@ struct SCityQuarrel
 	uint16	uiOther;
 	uint16	uiTicks;		//Until they do.
 	bool	bFight;			//They don't: the other goes for them.
+	uint8	uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SCityQuarrel, 8);
 
 
 //What people make of whoever's in their way: who gets angry and who gives way, the arguments that come of it, and who's been pushed.
@@ -72,6 +81,8 @@ protected:
 public:
 	void			Init(CCityBehaviour* pcPeople);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 	void			Make(void);
 
 	void			Set(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);

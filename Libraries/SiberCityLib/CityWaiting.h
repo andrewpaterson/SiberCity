@@ -34,6 +34,7 @@ struct SCityJam
 	SPlace	sBlocked;		//who was in the way,
 	SPlace	sGoal;			//and where they were going.
 	bool	bOnStair;		//One of the two was on a stair.
+	uint8	uiSpare;
 	uint16	uiUntil;		//They don't go back that way before this minute,
 	bool	bAvoided;		//if this is so.
 	bool	bDoor;			//Nobody let them in: only what's inside is put off.

@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityTraffic.h"
 #include "VehicleDoors.h"
+#include "SavedItems.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -42,6 +43,15 @@ void CVehicleDoors::Kill(void)
 {
 	masDoors.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CVehicleDoors::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masDoors); }
+bool CVehicleDoors::Read(CFileReader* pcFile) { return ReadItems(pcFile, &masDoors, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -90,6 +100,7 @@ void CVehicleDoors::Want(uint16 uiVehicle, uint8 uiDoor)
 		psDoor->uiVehicle = uiVehicle;
 		psDoor->uiDoor = uiDoor;
 		psDoor->uiOpen = 0;
+		psDoor->uiSpare = 0;
 	}
 	psDoor->uiLeft = VEHICLE_DOOR_LINGERS;
 }

@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 #include "CityWalkers.h"
 #include "DriveWays.h"
+#include "SavedItems.h"
 
 
 #define POOLS_MINUTE	180		//Of the day, that it's found who goes with whom.
@@ -62,6 +63,23 @@ void CCarPools::Init(CCityBehaviour* pcPeople)
 void CCarPools::Kill(void)
 {
 	masPools.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCarPools::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItem(pcFile, &muiMade));
+	return WriteItems(pcFile, &masPools);
+}
+bool CCarPools::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItem(pcFile, &muiMade));
+	return ReadItems(pcFile, &masPools, mpcPeople->NumWhos());
 }
 
 
@@ -162,6 +180,7 @@ void CCarPools::MakePools(void)
 	sPool.uiDriver = BEHAVIOUR_NONE;
 	sPool.uiNext = BEHAVIOUR_NONE;
 	sPool.uiWith = 0;
+	sPool.uiSpare = 0;
 	masPools.ReInit();
 	auiFirst.Init();
 	auiNext.Init();

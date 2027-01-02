@@ -611,38 +611,6 @@ void CCityVisitors::Begin(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// After it was saved, which nobody's ride is.  Whoever was on their way in comes with the next train, and whoever was on their way out is still
-// at the station.  Whoever was driving in hasn't set out yet, and whoever was driving out is away.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityVisitors::GoOn(void)
-{
-	SCityVisitor*	psVisitor;
-	size			ui;
-
-	for (ui = 0; ui < masVisitors.NumElements(); ui++)
-	{
-		psVisitor = masVisitors.Get(ui);
-		if ((psVisitor->uiVisit == VS_Leaving) && HasCarOutside(psVisitor))
-		{
-			GoAway(psVisitor);
-		}
-		if (psVisitor->uiVisit == VS_Coming)
-		{
-			if (GetCar(psVisitor) != BEHAVIOUR_NONE)
-			{
-				mpcPeople->GetVehicles()->MoveTo(GetCar(psVisitor), psVisitor->uiOutside);
-			}
-			SetMoney(psVisitor->uiWho, 0);
-			psVisitor->uiVisit = VS_Away;
-			psVisitor->uiVisited = 0;
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Nobody notices who isn't here, so it's only looked at now and then who's to leave.  A train comes in at one tick.
 //
 //////////////////////////////////////////////////////////////////////////

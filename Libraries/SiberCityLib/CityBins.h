@@ -25,6 +25,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourPlace.h"
 
 
+class CFileReader;
+class CFileWriter;
+
+
 #define BIN_SACK		8		//What's in a sack, in pieces of rubbish.
 #define BIN_NONE		((size)-1)
 
@@ -40,7 +44,7 @@ struct SCityBin
 	uint32		uiHolder;	//What's in it, among the city's items: PIT_Rubbish, and PIT_Sack for a sackful.
 	SCityProp*	psProp;		//NULL if it can't be told.
 	SInt32Vec2	sCell;		//The game cell that that's in.
-	uint32		uiAsked;	//The minute, of all there have been, that somebody was last sent to empty it.  It isn't saved.
+	uint32		uiAsked;	//The minute, of all there have been, that somebody was last sent to empty it.
 	bool		bOutside;
 };
 
@@ -56,6 +60,8 @@ protected:
 public:
 	void		Init(CCityBehaviour* pcPeople);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		AddHolders(void);
 	bool		FindHolders(void);

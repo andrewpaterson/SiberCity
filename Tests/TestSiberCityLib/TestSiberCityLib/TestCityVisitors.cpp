@@ -332,15 +332,13 @@ static uint16 TickUntilDriven(CCitySimulation* pcSimulation, uint8 uiVisit)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they're said to be doing on their way, and where they and their car are once it's been saved and loaded then.
+// What they're said to be doing on their way.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestVisitorsOnRoad(CCity* pcCity, uint16 uiMinute, uint8 uiVisit, const char* szDoing)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
-	SCityVisitor*			psVisitor;
-	SCityParts				sParts;
 	CPersonCard				cCard;
 	uint16					uiWho;
 	size					ui;
@@ -353,18 +351,10 @@ static void TestVisitorsOnRoad(CCity* pcCity, uint16 uiMinute, uint8 uiVisit, co
 	}
 	uiWho = TickUntilDriven(&pSimulation, uiVisit);
 	AssertTrue(uiWho != BEHAVIOUR_NONE);
-	psVisitor = pcPeople->GetVisitors()->Find(uiWho);
 	cCard.Init();
 	cCard.Make(pcPeople, uiWho);
 	AssertString(szDoing, cCard.cDoing.szText.Text());
 	cCard.Kill();
-
-	sParts = *pcPeople->GetParts();
-	pcPeople->GoOn(&sParts);
-	AssertInt(VS_Away, psVisitor->uiVisit);
-	AssertInt(0, pcPeople->GetHouseholdOf(uiWho)->iMoney);
-	AssertInt(psVisitor->uiOutside, pcPeople->GetVehicles()->Get(pcPeople->GetVehicles()->GetCarOf(pcPeople->GetPerson(uiWho)->uiHousehold))->uiPlace);
-	AssertInt(CITY_PLACE_INSIDE, GetPlaceStorey(pcPeople->GetPlace(uiWho)));
 	pSimulation = NULL;
 }
 

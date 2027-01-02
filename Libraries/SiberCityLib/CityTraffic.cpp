@@ -188,32 +188,6 @@ void CCityTraffic::Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same, after ReadChance.  Its vehicles aren't taken from the saved city yet and come in afresh, but chance goes on from where it was, and the lights with
-// the ticks there have been.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityTraffic::GoOn(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute, int32 iTick)
-{
-	CRandom	cRandom;
-
-	cRandom = mcRandom;
-	Make(pcCity, pcPaths, uiMost, iMinute);
-	mcRandom = cRandom;
-	miTick = iTick;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::WriteChance(CFileWriter* pcFile) { return mcRandom.Write(pcFile); }
-bool CCityTraffic::ReadChance(CFileReader* pcFile) { return mcRandom.Read(pcFile); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Every vehicle, where it is and where it goes, and who waits for whom.
 //
 //////////////////////////////////////////////////////////////////////////

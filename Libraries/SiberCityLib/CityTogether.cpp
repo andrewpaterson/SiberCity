@@ -48,6 +48,7 @@ void SCompany::Init(void)
 	uiLed = 0;
 	uiWaits = 0;
 	uiWaited = 0;
+	uiSpare = 0;
 }
 
 

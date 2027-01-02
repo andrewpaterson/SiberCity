@@ -21,8 +21,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CAR_POOLS_H__
 #define __CAR_POOLS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec2.h"
 #include "ProceduralLib/BehaviourPlace.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define POOL_MOST		3		//Whom somebody drives beside themselves.
@@ -38,12 +43,15 @@ struct SCarPool
 	uint16	uiDriver;		//Who drives them, or BEHAVIOUR_NONE.
 	uint16	uiNext;			//Of those who drives them has, or the first of whoever they drive.
 	uint8	uiWith;			//How many they drive.
+	uint8	uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SCarPool, 6);
 
 
 //Those with no car who go to work, and home again, with somebody who has one: they live near each other, work in the same building and have the same
 //hours.  Whoever drives goes sooner for it and waits, and the rest go out to the car when they see that it's taken.  Who goes with whom is found
-//anew every night, and isn't saved.
+//anew every night.
 class CCarPools
 {
 protected:
@@ -54,6 +62,8 @@ protected:
 public:
 	void	Init(CCityBehaviour* pcPeople);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 	void	Pass(void);
 
 	uint16	GetDriverOf(uint16 uiWho);

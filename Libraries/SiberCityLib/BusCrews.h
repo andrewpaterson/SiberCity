@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BUS_CREWS_H__
 #define __BUS_CREWS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "ProceduralLib/BehaviourPlace.h"
 #include "CityParts.h"
 
@@ -45,6 +46,8 @@ struct SBusCrew
 	uint16	uiFor;		//Who's waiting for it at their stop, or BEHAVIOUR_NONE.
 };
 
+DATA_OF_FIXED_WIDTH(SBusCrew, 4);
+
 
 //Who drives the city's buses.  Whoever's come for a shift waits at a stop for one whose driver is done, or if none's near for one from the
 //depot, that some hand from there brings up to them.  A bus whose driver's done and has nobody to take over sets down whoever's in it, and
@@ -62,6 +65,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		WriteNow(CFileWriter* pcFile);
+	bool		ReadNow(CFileReader* pcFile);		//Once it's made.
 	bool		Write(CFileWriter* pcFile);
 	bool		Read(CFileReader* pcFile);
 

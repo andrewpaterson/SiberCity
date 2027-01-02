@@ -75,9 +75,6 @@ public:
 	void		Kill(void);
 
 	void		Make(CCity* pcCity, int32 iMinute = 12 * 60);
-	void		GoOn(CCity* pcCity, int32 iMinute);
-	bool		WriteChance(CFileWriter* pcFile);
-	bool		ReadChance(CFileReader* pcFile);
 	bool		Write(CFileWriter* pcFile);
 	bool		Read(CFileReader* pcFile);		//Once it's made.
 	void		SetMinute(int32 iMinute);

@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityFounding.h"
 #include "GangNames.h"
+#include "SavedItems.h"
 
 
 #define OUT_FROM			(13 * 60)	//The first minute that anybody goes out with the others,
@@ -66,6 +67,23 @@ void CCityGangs::Kill(void)
 	mauiCrews.Kill();
 	masCrews.Kill();
 	CPersonGangs::Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGangs::WriteNow(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &masCrews));
+	return WriteItems(pcFile, &mauiCrews);
+}
+bool CCityGangs::ReadNow(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItems(pcFile, &masCrews, UINT16_MAX));
+	return ReadAllItems(pcFile, &mauiCrews);
 }
 
 

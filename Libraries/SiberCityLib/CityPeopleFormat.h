@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_PEOPLE_FORMAT_H__
 #define __CITY_PEOPLE_FORMAT_H__
+#include "BaseLib/DataOnDisk.h"
 #include "ProceduralLib/BehaviourItems.h"
 #include "ProceduralLib/PersonWorld.h"
 #include "PersonWear.h"
@@ -174,17 +175,20 @@ struct SShotMark
 DATA_OF_FIXED_WIDTH(SShotMark, 16);
 
 
-//Somebody fired, not long ago.  It isn't saved.
+//Somebody fired, not long ago.
 struct SShotFired
 {
 	uint32	uiTick;		//CCityBehaviour::GetTicks as it was then.
 	uint16	uiWho;
 	uint16	uiAt;
 	uint8	uiWeapon;	//EWeapon.
+	uint8	auiSpare[3];
 };
 
+DATA_OF_FIXED_WIDTH(SShotFired, 12);
 
-//Somebody who went down while it was watched, for as long as they're there.  It isn't saved: they've fallen already then.
+
+//Somebody who went down while it was watched, for as long as they're there.
 struct SFall
 {
 	uint32	uiTick;		//CCityBehaviour::GetTicks as it was then.
@@ -195,6 +199,8 @@ struct SFall
 	int32	iFromY;
 	int32	iFromZ;
 };
+
+DATA_OF_FIXED_WIDTH(SFall, 20);
 
 
 //Somebody who's been told the code of a door that isn't theirs.

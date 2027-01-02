@@ -70,12 +70,14 @@ void SAppointment::Init(void)
 	uiWith = BEHAVIOUR_NONE;
 	uiTask = BEHAVIOUR_NONE;
 	uiShop = BEHAVIOUR_NONE;
+	uiSpare = 0;
 	sCell.Init(0, 0);
 	uiAt = 0;
 	uiMet = 0;
 	bMet = false;
 	bIn = false;
 	bCounted = false;
+	uiSpareToo = 0;
 }
 
 

@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SIMULATION_TICKS_IN_SECOND	20		//Of walking.  The city's clock is faster: a minute of it is TICKS_IN_MINUTE, a second and a half.
 
 #define SIMULATION_START_MINUTE		(8 * 60)	//Of the day, where nobody says: most people are on their way to work.
+#define SIMULATION_NOW_MOST			(256 * 1024 * 1024)	//Bytes of what's going on, as it's saved.
 #define SIMULATION_PEOPLE_MOST		20000	//A city with homes for more has this many of them.
 
 
@@ -43,7 +44,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //(CCityRailway).  The same city always goes the same way, wherever nobody looks and however many threads it has.  It only
 //reads the city.
 //
-//What's saved of it (CSavedCity) has its people, and what its city was made from but not the city: whoever loads it makes that
+//What's saved of it (CSavedCity) has its people and everything that moves, and what its city was made from but not the city: whoever loads it makes that
 //again (GetRecipe, RemakeCity), and then has it go on (GoOn).  There's one clock, its people's, which everything else is told.
 //
 //It's the PC's, to try the city with: how the machines with a W65C816 do it is still to be planned.
@@ -64,6 +65,8 @@ protected:
 	SCityRecipe						msRecipe;		//Its city's,
 	uint32							muiCityHash;	//and what that came to (CCity::GetHash).
 	uint32							muiVehiclesMost;
+	CArrayTemplate<uint8>			mauiNow;		//What was going on as it was saved (WriteNow), only between Load and GoOn,
+	uint32							muiNowHash;		//and the hash of that.
 
 public:
 	void			Init(CCity* pcCity, int32 iMinute, size uiPeopleMost = SIMULATION_PEOPLE_MOST, size uiVehiclesMost = TRAFFIC_VEHICLES_MOST, int32 iThreads = 1, bool bFillStreets = false);
@@ -73,6 +76,7 @@ public:
 
 	bool			Save(CObjectWriter* pcFile) override;
 	bool			Load(CObjectReader* pcFile) override;
+	bool			WriteNow(CFileWriter* pcFile);
 
 	void			Tick(void);
 
@@ -94,6 +98,7 @@ protected:
 	void			MakeWays(CCity* pcCity);
 	void			MakeRides(CCity* pcCity, SCityParts* psParts);
 	void			TellMinute(void);
+	bool			ReadNow(const SCityParts* psParts);
 };
 
 

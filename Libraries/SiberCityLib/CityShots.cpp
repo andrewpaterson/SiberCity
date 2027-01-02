@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySimulation.h"
 #include "FineKind.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define SHOT_FAR			16		//Cells: no gun reaches further.
@@ -68,6 +69,15 @@ void CCityShots::Kill(void)
 	masFired.Kill();
 	masMarks.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityShots::WriteNow(CFileWriter* pcFile) { return WriteItems(pcFile, &masFired); }
+bool CCityShots::ReadNow(CFileReader* pcFile) { return ReadItems(pcFile, &masFired, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -244,6 +254,7 @@ void CCityShots::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
 	sShot.uiWho = uiWho;
 	sShot.uiAt = uiAt;
 	sShot.uiWeapon = uiWeapon;
+	memset(sShot.auiSpare, 0, sizeof(sShot.auiSpare));
 	masFired.Add(&sShot);
 }
 

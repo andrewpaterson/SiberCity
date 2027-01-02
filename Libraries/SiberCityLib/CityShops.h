@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CChooser;
 class CCityBehaviour;
 struct SStepAt;
@@ -39,6 +41,8 @@ protected:
 public:
 	void	Init(CCityBehaviour* pcPeople);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);		//Once it's made.
 	void	Make(void);
 
 	void	FindOpen(void);

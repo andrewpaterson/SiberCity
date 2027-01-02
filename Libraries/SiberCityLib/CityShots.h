@@ -37,11 +37,13 @@ class CCityShots
 protected:
 	CCityBehaviour*				mpcPeople;	//Whoever shoots and is shot at.  It has this.
 	CArrayTemplate<SShotMark>	masMarks;	//The oldest first.
-	CArrayTemplate<SShotFired>	masFired;	//The same, of the last second.  They aren't saved.
+	CArrayTemplate<SShotFired>	masFired;	//The same, of the last second.
 
 public:
 	void		Init(CCityBehaviour* pcPeople);
 	void		Kill(void);
+	bool		WriteNow(CFileWriter* pcFile);
+	bool		ReadNow(CFileReader* pcFile);		//Once it's made.
 	bool		Write(CFileWriter* pcFile);
 	bool		Read(CFileReader* pcFile);
 

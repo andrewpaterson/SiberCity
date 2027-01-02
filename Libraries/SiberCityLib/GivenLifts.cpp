@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "DriveWays.h"
 #include "GivenLifts.h"
+#include "SavedItems.h"
 
 
 #define LIFT_WARD_FAR		40		//Game cells to a ward that whoever's that ill can walk.
@@ -69,6 +70,15 @@ void CGivenLifts::Init(CCityBehaviour* pcPeople)
 //
 //////////////////////////////////////////////////////////////////////////
 void CGivenLifts::Kill(void) { masLifts.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGivenLifts::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masLifts); }
+bool CGivenLifts::Read(CFileReader* pcFile) { return ReadItems(pcFile, &masLifts, UINT16_MAX); }
 void CGivenLifts::Make(void) { masLifts.ReInit(); }
 void CGivenLifts::Add(SLift* psLift) { masLifts.Add(psLift); }
 void CGivenLifts::Remove(SLift* psLift) { masLifts.RemoveAt((size)(psLift - masLifts.Get(0))); }
@@ -375,6 +385,7 @@ void CGivenLifts::CallLift(uint16 uiWho, SWant* psWant)
 	SInt32Vec2	sTo;
 	bool		bWard;
 
+	memset(&sLift, 0, sizeof(SLift));
 	if ((psWant->uiTask == BEHAVIOUR_NONE) || (mpcPeople->GetDrives()->GetWays() == NULL))
 	{
 		return;

@@ -75,7 +75,6 @@ public:
 	void			Add(uint16 uiWho, bool bByCar);
 	void			AddCars(void);
 	void			Begin(void);
-	void			GoOn(void);
 	void			Tick(void);
 
 	size			NumVisitors(void) const;

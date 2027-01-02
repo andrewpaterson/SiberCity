@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityTraffic.h"
 #include "ShopTables.h"
+#include "SavedItems.h"
 
 
 #define HURT_ONE_IN			5000	//Days until somebody grown's badly hurt, more or less: about two people a day in a city of 12,000.
@@ -60,6 +61,15 @@ void CCityHurt::Kill(void)
 	mpcPeople = NULL;
 	CPersonHurt::Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityHurt::WriteNow(CFileWriter* pcFile) { return WriteItems(pcFile, &masFalls); }
+bool CCityHurt::ReadNow(CFileReader* pcFile) { return ReadItems(pcFile, &masFalls, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -118,6 +128,7 @@ void CCityHurt::AddFall(uint16 uiWho)
 	{
 		return;
 	}
+	memset(&sFall, 0, sizeof(SFall));
 	sFall.uiTick = mpcPeople->GetTicks();
 	sFall.uiWho = uiWho;
 	sFall.uiFacing = sShown.uiFacing;
@@ -356,6 +367,7 @@ void CCityHurt::Fetch(SHurt* psHurt)
 	{
 		return;
 	}
+	memset(&sLift, 0, sizeof(SLift));
 	bDead = psHurt->uiState == HS_Dead;
 	sLift.sMeet = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(psHurt->uiWho));
 	sLift.uiDriver = mpcPeople->GetGivenLifts()->FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);

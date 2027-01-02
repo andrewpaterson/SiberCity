@@ -21,7 +21,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __VEHICLE_DOORS_H__
 #define __VEHICLE_DOORS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/PrimitiveTypes.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define VEHICLE_DOOR_TICKS		8		//Until one that's shut is wide open.
@@ -45,7 +50,10 @@ struct SVehicleDoor
 	uint8	uiDoor;			//EVehicleDoor.
 	uint8	uiOpen;			//Of VEHICLE_DOOR_TICKS.
 	uint8	uiLeft;			//Ticks that it's still wanted open.
+	uint8	uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SVehicleDoor, 6);
 
 
 //The doors of the city's owned vehicles that are open, or on their way to be or to shut.  They open for whoever gets in or out, or puts
@@ -58,6 +66,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Want(uint16 uiVehicle, uint8 uiDoor);
 	void			Tick(void);

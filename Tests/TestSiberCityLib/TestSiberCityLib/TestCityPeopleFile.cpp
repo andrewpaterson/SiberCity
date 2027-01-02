@@ -19,7 +19,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/FileBasic.h"
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/MemoryFile.h"
 #include "BaseLib/MemoryFile.h"
 #include "ProceduralLib/CreatureTies.h"
 #include "SiberCityLib/CityFile.h"
@@ -304,6 +306,8 @@ static void TestPeopleSaved(SCityParts* psParts)
 	Ptr<CCityBehaviour>	pPeople;
 	CCityPeopleRecords	cBefore;
 	CCityPeopleRecords	cAfter;
+	CMemoryFile			cMemoryFile;	//What they're in the middle of.
+	CFileBasic			cNow;
 	size				uiOut;
 	size				uiVisitors;
 	float32				fOutside;
@@ -345,30 +349,20 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue((iOpen > 0) && (iOpen < WINDOW_OPEN));
 	AssertTrue((iSpeed > 0) && (iSpeed < GetFanFastest(5, pPeople->GetFans()->GetFans()->Get(5)->uiKind)));
 
-	//Whoever's come into the building they're going to over a walkway goes the rest of the way unseen.  Whoever's been told to go
-	//elsewhere this minute, and hasn't had their turn to set off, sets off as soon as they're read,
-	//unless they're there already, as whoever drives for their work is.
-	uiOut = 0;
-	for (uiWho = 0; uiWho < pPeople->NumWhos(); uiWho++)
-	{
-		if (pPeople->GetWalkers()->IsWalking(uiWho))
-		{
-			uiOut += psParts->pcWays->IsSameLot(pPeople->GetPlace(uiWho), pPeople->GetWalkers()->Get(uiWho)->sGoal) ? 0 : 1;
-		}
-		else if (pPeople->IsWell(uiWho) && pPeople->IsGoing(uiWho) && !pPeople->GetPlace(uiWho).Is(pPeople->GetSteps()->Get(uiWho)->sPlace))
-		{
-			uiOut += psParts->pcWays->IsSameLot(pPeople->GetPlace(uiWho), pPeople->GetSteps()->Get(uiWho)->sPlace) ? 0 : 1;
-		}
-	}
+	uiOut = pPeople->NumOut();
 	uiVisitors = pPeople->GetVisitors()->NumVisitors();
 	AssertTrue(uiVisitors > 10);
-	pPeople->GetVisitors()->GetVisitor(3)->uiVisit = VS_Coming;		//On a train, that isn't saved.
+	pPeople->GetVisitors()->GetVisitor(3)->uiVisit = VS_Coming;
 	pPeople->GetVisitors()->GetVisitor(4)->uiUntil = 1001;
 	fOutside = pPeople->GetAir()->GetOutside();
 	pPeople->GetAir()->SetDegrees(7, 31.5f);
 	pPeople->GetAir()->SetSmoke(7, 0.25f);
 	cBefore.Init();
 	cBefore.Make(psParts->pcCity, &pPeople);
+	cMemoryFile.Init();
+	cNow.Init(&cMemoryFile);
+	AssertTrue(cNow.Open(EFM_ReadWrite_Create));
+	AssertTrue(pPeople->WriteNow(&cNow));
 	AssertTrue(WriteNamedObjectFile(CPointer(pPeople).BaseObject(), TEST_SAVED_FILE));
 	pPeople = NULL;
 	ORoot()->RemoveAll();
@@ -386,7 +380,12 @@ static void TestPeopleSaved(SCityParts* psParts)
 	pPeople = CPointer(ReadNamedObjectFile(TEST_SAVED_FILE, TEST_SAVED_NAME, &bRefused));
 	AssertFalse(bRefused);
 	AssertTrue(pPeople.IsNotNull());
-	pPeople->GoOn(psParts);
+	AssertTrue(cNow.Seek(0));
+	AssertTrue(pPeople->GoOn(psParts, &cNow));
+	AssertTrue(cNow.Tell() == cNow.Size());
+	cNow.Close();
+	cNow.Kill();
+	cMemoryFile.Kill();
 	AssertInt(uiTicks, pPeople->GetTicks());
 	AssertInt(12, pPeople->GetTicksInMinute());
 	AssertTrue(pPeople->GetWindows()->IsOpen(uiOpens));
@@ -401,7 +400,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertFloat(fOutside, pPeople->GetAir()->GetOutside(), 5);
 	AssertFloat(0.25f, pPeople->GetAir()->GetSmoke(7), 4);
 	AssertSize(uiVisitors, pPeople->GetVisitors()->NumVisitors());
-	AssertInt(VS_Away, pPeople->GetVisitors()->GetVisitor(3)->uiVisit);
+	AssertInt(VS_Coming, pPeople->GetVisitors()->GetVisitor(3)->uiVisit);
 	AssertInt(1001, pPeople->GetVisitors()->GetVisitor(4)->uiUntil);
 	cAfter.Init();
 	cAfter.Make(psParts->pcCity, &pPeople);

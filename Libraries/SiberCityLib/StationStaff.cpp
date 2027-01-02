@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityRides.h"
 #include "StationStaff.h"
+#include "SavedItems.h"
 
 
 #define STAFF_TICKS		5		//Between looks at them all.
@@ -46,6 +47,15 @@ void CStationStaff::Init(void)
 //
 //////////////////////////////////////////////////////////////////////////
 void CStationStaff::Kill(void) { masDuties.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStationStaff::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masDuties); }
+bool CStationStaff::Read(CFileReader* pcFile) { return ReadAllItems(pcFile, &masDuties); }
 size CStationStaff::NumDuties(void) const { return masDuties.NumElements(); }
 SStationDuty* CStationStaff::GetDuty(size uiDuty) { return masDuties.Get(uiDuty); }
 

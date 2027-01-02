@@ -127,9 +127,6 @@ public:
 	void				Kill(void);
 
 	void				Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute = 12 * 60);
-	void				GoOn(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute, int32 iTick);
-	bool				WriteChance(CFileWriter* pcFile);
-	bool				ReadChance(CFileReader* pcFile);
 	bool				Write(CFileWriter* pcFile);
 	bool				Read(CFileReader* pcFile);		//Once it's made.
 	void				FillStreets(size uiMost);

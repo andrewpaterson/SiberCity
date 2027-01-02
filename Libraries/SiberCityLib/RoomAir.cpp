@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRooms.h"
 #include "CitySides.h"
 #include "RoomAir.h"
+#include "SavedItems.h"
 
 
 #define AIR_WITHIN			1.5f		//Air that goes from one square of a room to the next in a minute, for each game cell along the line between them,
@@ -66,7 +67,6 @@ void CRoomAir::Init(void)
 	mafHeats.Init();
 	mafSmokes.Init();
 	mafCools.Init();
-	mafSaved.Init();
 	mfOutside = AIR_OUTSIDE_DEGREES;
 	miPart = 0;
 }
@@ -79,7 +79,6 @@ void CRoomAir::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CRoomAir::Kill(void)
 {
-	mafSaved.Kill();
 	mafCools.Kill();
 	mafSmokes.Kill();
 	mafHeats.Kill();
@@ -112,8 +111,6 @@ static void Zero(CArrayTemplate<float32>* pafDest, size uiNum)
 //////////////////////////////////////////////////////////////////////////
 void CRoomAir::Make(CCityRooms* pcRooms)
 {
-	size	ui;
-
 	mpcRooms = pcRooms;
 	MakeCells();
 	MakeWays();
@@ -122,19 +119,11 @@ void CRoomAir::Make(CCityRooms* pcRooms)
 	masNow.Zero();
 	masNext.ReInit();
 	masNext.AddNum(masCells.NumElements());
+	masNext.Zero();
 	Zero(&mafHeats, masCells.NumElements());
 	Zero(&mafSmokes, masCells.NumElements());
 	Zero(&mafCools, masCells.NumElements());
 	miPart = 0;
-	if (mafSaved.NumElements() == masCells.NumElements() * 2)
-	{
-		for (ui = 0; ui < masCells.NumElements(); ui++)
-		{
-			masNow.Get(ui)->fHot = *mafSaved.Get(ui * 2);
-			masNow.Get(ui)->fSmoke = *mafSaved.Get(ui * 2 + 1);
-		}
-	}
-	mafSaved.ReInit();
 }
 
 
@@ -143,22 +132,26 @@ void CRoomAir::Make(CCityRooms* pcRooms)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomAir::Write(CObjectWriter* pcFile)
+bool CRoomAir::Write(CFileWriter* pcFile)
 {
-	size	ui;
-	bool	bResult;
-
-	mafSaved.ReInit();
-	for (ui = 0; ui < masCells.NumElements(); ui++)
-	{
-		*mafSaved.Add() = masNow.Get(ui)->fHot;
-		*mafSaved.Add() = masNow.Get(ui)->fSmoke;
-	}
-	bResult = mafSaved.Write(pcFile) && pcFile->WriteFloat(mfOutside);
-	mafSaved.ReInit();
-	return bResult;
+	ReturnOnFalse(pcFile->WriteFloat(mfOutside));
+	ReturnOnFalse(pcFile->WriteInt32(miPart));
+	ReturnOnFalse(WriteItems(pcFile, &masNow));
+	ReturnOnFalse(WriteItems(pcFile, &masNext));
+	ReturnOnFalse(WriteItems(pcFile, &mafHeats));
+	ReturnOnFalse(WriteItems(pcFile, &mafSmokes));
+	return WriteItems(pcFile, &mafCools);
 }
-bool CRoomAir::Read(CObjectReader* pcFile) { return mafSaved.Read(pcFile) && pcFile->ReadFloat(&mfOutside); }
+bool CRoomAir::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(pcFile->ReadFloat(&mfOutside));
+	ReturnOnFalse(pcFile->ReadInt32(&miPart));
+	ReturnOnFalse(ReadAllItems(pcFile, &masNow));
+	ReturnOnFalse(ReadAllItems(pcFile, &masNext));
+	ReturnOnFalse(ReadAllItems(pcFile, &mafHeats));
+	ReturnOnFalse(ReadAllItems(pcFile, &mafSmokes));
+	return ReadAllItems(pcFile, &mafCools);
+}
 
 
 //////////////////////////////////////////////////////////////////////////

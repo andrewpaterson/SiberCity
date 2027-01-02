@@ -57,6 +57,7 @@ void SInvite::Init(void)
 	uiShop = BEHAVIOUR_NONE;
 	uiUntil = 0;
 	bBegun = false;
+	uiSpare = 0;
 }
 
 

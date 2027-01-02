@@ -21,9 +21,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __STATION_BUSKERS_H__
 #define __STATION_BUSKERS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "ProceduralLib/BehaviourPlace.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 class CCityRides;
 
@@ -34,6 +37,8 @@ struct SBuskersPitch
 	SPlace	sPlace;
 	uint16	uiWho;		//Who sings there or is on their way to, or BEHAVIOUR_NONE.
 };
+
+DATA_OF_FIXED_WIDTH(SBuskersPitch, 6);
 
 
 //Those who've no work and little money, and sing at the stations.  Some of those who go by give them something.  Who's at it is known from what
@@ -47,6 +52,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CCityBehaviour* pcPeople, CCityRides* pcRides);
 	void			Tick(void);

@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ServiceHours.h"
 #include "ShopTables.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define STANDERS_TICKS	8			//Between looks for those who stand about.
@@ -107,10 +108,12 @@ void SPersonNow::Init(void)
 {
 	sMood.Init();
 	sJam.Init();
+	uiSpare = 0;
 	sCompany.Init();
 	sOnlooker.Init();
 	sTalk.Init();
 	sInvite.Init();
+	uiSpareToo = 0;
 	sAppointment.Init();
 }
 
@@ -326,7 +329,7 @@ void CCityBehaviour::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Not whoever's on their way: they set off again from where they were a moment before.  What they were driving is parked where it was going.
+// What they're in the middle of isn't in it: it goes with the traffic and the trains (WriteNow).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Save(CObjectWriter* pcFile)
@@ -387,10 +390,10 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From where it was when it was saved, in the same city.  Those who were on their way start again from where they'd got to.
+// From where it was when it was saved, in the same city: pcFile has what WriteNow wrote then.  False if that doesn't fit it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::GoOn(const SCityParts* psParts)
+bool CCityBehaviour::GoOn(const SCityParts* psParts, CFileReader* pcFile)
 {
 	Ptr<COfferTable>	pOffers;
 
@@ -406,12 +409,76 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	mcMachines.FindHolders();
 	GetGangs()->FindCrews();
 	mcBusinesses.FindBoards();
-	mcRounds.ForgetBrought();
 	GetBelongings()->Show();
-	mcShops.FindOpen();
-	mcVisitors.GoOn();
-	StartWalks();
-	mcRoomsNow.Count(muiTicks - BLINDS_DOWN);
+	MakeStations();
+	ReturnOnFalse(ReadNow(pcFile));
+	mcShown.FindLying();
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they're in the middle of: who's on their way and where, who's driving, who's talking to whom.  Save has the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::WriteNow(CFileWriter* pcFile)
+{
+	ReturnOnFalse(pcFile->WriteInt32(muiTicks));
+	ReturnOnFalse(WriteItems(pcFile, &masNow));
+	ReturnOnFalse(mcWalkers.Write(pcFile));
+	ReturnOnFalse(mcStanding.Write(pcFile));
+	ReturnOnFalse(mcTroubles.Write(pcFile));
+	ReturnOnFalse(mcShown.Write(pcFile));
+	ReturnOnFalse(mcVehicles.WriteNow(pcFile));
+	ReturnOnFalse(mcDrives.Write(pcFile));
+	ReturnOnFalse(mcCrews.WriteNow(pcFile));
+	ReturnOnFalse(mcStaff.Write(pcFile));
+	ReturnOnFalse(mcBuskers.Write(pcFile));
+	ReturnOnFalse(mcGivenLifts.Write(pcFile));
+	ReturnOnFalse(mcPools.Write(pcFile));
+	ReturnOnFalse(mcRoomsNow.Write(pcFile));
+	ReturnOnFalse(mcRoomAir.WriteNow(pcFile));
+	ReturnOnFalse(mcBins.Write(pcFile));
+	ReturnOnFalse(mcShops.Write(pcFile));
+	ReturnOnFalse(mcRounds.Write(pcFile));
+	ReturnOnFalse(mcMoods.Write(pcFile));
+	ReturnOnFalse(mcAccidents.Write(pcFile));
+	ReturnOnFalse(mcShots.WriteNow(pcFile));
+	ReturnOnFalse(GetHurt()->WriteNow(pcFile));
+	return GetGangs()->WriteNow(pcFile);
+}
+bool CCityBehaviour::ReadNow(CFileReader* pcFile)
+{
+	uint32	uiTicks;
+
+	ReturnOnFalse(pcFile->ReadInt32(&uiTicks));
+	if (uiTicks != muiTicks)
+	{
+		return gcLogger.Error2(__METHOD__, " It was saved at another time than the people were.", NULL);
+	}
+	ReturnOnFalse(ReadAllItems(pcFile, &masNow));
+	ReturnOnFalse(mcWalkers.Read(pcFile));
+	ReturnOnFalse(mcStanding.Read(pcFile));
+	ReturnOnFalse(mcTroubles.Read(pcFile));
+	ReturnOnFalse(mcShown.Read(pcFile));
+	ReturnOnFalse(mcVehicles.ReadNow(pcFile));
+	ReturnOnFalse(mcDrives.Read(pcFile));
+	ReturnOnFalse(mcCrews.ReadNow(pcFile));
+	ReturnOnFalse(mcStaff.Read(pcFile));
+	ReturnOnFalse(mcBuskers.Read(pcFile));
+	ReturnOnFalse(mcGivenLifts.Read(pcFile));
+	ReturnOnFalse(mcPools.Read(pcFile));
+	ReturnOnFalse(mcRoomsNow.Read(pcFile));
+	ReturnOnFalse(mcRoomAir.ReadNow(pcFile));
+	ReturnOnFalse(mcBins.Read(pcFile));
+	ReturnOnFalse(mcShops.Read(pcFile));
+	ReturnOnFalse(mcRounds.Read(pcFile));
+	ReturnOnFalse(mcMoods.Read(pcFile));
+	ReturnOnFalse(mcAccidents.Read(pcFile));
+	ReturnOnFalse(mcShots.ReadNow(pcFile));
+	ReturnOnFalse(GetHurt()->ReadNow(pcFile));
+	return GetGangs()->ReadNow(pcFile);
 }
 
 
@@ -812,8 +879,7 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever stays where they are has that place first, or somebody who was there before the city was saved might be put somewhere
-// else.  Whoever's going from one building to another is found somewhere on the way, once there are buses for them to be in.
+// As the city begins.  Whoever stays where they are has that place first.  Whoever's going from one building to another is found somewhere on the way, once there are buses for them to be in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::StartWalks(void)
@@ -829,8 +895,7 @@ void CCityBehaviour::StartWalks(void)
 		}
 	}
 	mcCrews.Start();
-	mcStaff.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
-	mcBuskers.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
+	MakeStations();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if (IsGoing(uiWho))
@@ -838,6 +903,18 @@ void CCityBehaviour::StartWalks(void)
 			PickUpWalk(uiWho);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who minds the platforms, and where somebody may busk.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::MakeStations(void)
+{
+	mcStaff.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
+	mcBuskers.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
 }
 
 

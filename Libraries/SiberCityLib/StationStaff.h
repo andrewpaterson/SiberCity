@@ -21,8 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __STATION_STAFF_H__
 #define __STATION_STAFF_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 class CCityRides;
 
@@ -34,6 +37,8 @@ struct SStationDuty
 	uint16	uiStop;		//The CCityRides's, of the platform.
 	uint16	uiUp;		//Who's up on it, or on their way there, or BEHAVIOUR_NONE.
 };
+
+DATA_OF_FIXED_WIDTH(SStationDuty, 6);
 
 
 //Those who mind the platforms are up on them, where nobody else gets to but by waiting for a train.  They walk to the foot of the stairs as
@@ -48,6 +53,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CCityBehaviour* pcPeople, CCityRides* pcRides);
 	void			Tick(void);

@@ -21,11 +21,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CARRIERS_H__
 #define __CARRIERS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Chars.h"
 #include "BaseLib/Int32Vec3.h"
 #include "PersonWear.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityBehaviour;
 
 
@@ -88,6 +91,8 @@ struct SCarried
 	int32	iSince;		//The behaviour's tick that they got in on, and walk to it from.  Long ago for whoever was in it already.
 };
 
+DATA_OF_FIXED_WIDTH(SCarried, 8);
+
 
 //Which place everyone who's riding has.  They keep it until they get out.  It's only for how they're drawn: the
 //CCityRides let no more on than there are places for.
@@ -100,6 +105,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Make(size uiPeople);
 	void		Find(CCityBehaviour* pcPeople);

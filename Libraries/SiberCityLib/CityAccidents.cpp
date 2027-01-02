@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "FootPaths.h"
 #include "FootRoom.h"
+#include "SavedItems.h"
 
 
 #define ACCIDENT_LOOKS		2		//Ticks between looks at those who stand at a kerb.
@@ -61,6 +62,25 @@ void CCityAccidents::Init(CCityBehaviour* pcPeople)
 void CCityAccidents::Kill(void)
 {
 	masMisjudged.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityAccidents::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &masMisjudged));
+	ReturnOnFalse(pcFile->WriteInt32(miNearly));
+	return pcFile->WriteInt32(miHit);
+}
+bool CCityAccidents::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItems(pcFile, &masMisjudged, UINT16_MAX));
+	ReturnOnFalse(pcFile->ReadInt32(&miNearly));
+	return pcFile->ReadInt32(&miHit);
 }
 
 

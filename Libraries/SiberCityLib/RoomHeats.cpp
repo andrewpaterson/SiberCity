@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Props.h"
 #include "RoomHeats.h"
 #include "TableRows.h"
+#include "SavedItems.h"
 
 
 #define HEAT_SPOT_FAR		(2 * PATTERN_SIZE)		//Fine cells from what somebody uses to where they stand.
@@ -69,6 +70,33 @@ const SHeatKind* GetHeatKind(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 void CRoomHeats::Init(void) { masSources.Init(); }
 void CRoomHeats::Kill(void) { masSources.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which are lit.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomHeats::Write(CFileWriter* pcFile)
+{
+	size	ui;
+
+	for (ui = 0; ui < masSources.NumElements(); ui++)
+	{
+		ReturnOnFalse(pcFile->WriteBool(masSources.Get(ui)->bOn));
+	}
+	return true;
+}
+bool CRoomHeats::Read(CFileReader* pcFile)
+{
+	size	ui;
+
+	for (ui = 0; ui < masSources.NumElements(); ui++)
+	{
+		ReturnOnFalse(pcFile->ReadBool(&masSources.Get(ui)->bOn));
+	}
+	return true;
+}
 size CRoomHeats::NumSources(void) const { return masSources.NumElements(); }
 SHeatSource* CRoomHeats::Get(size uiSource) { return masSources.Get(uiSource); }
 
