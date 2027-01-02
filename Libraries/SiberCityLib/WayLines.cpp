@@ -373,3 +373,29 @@ ARGB32 GetWayColour(uint8 uiKind)
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One for each game cell that it turns in, or that it's gone another way from.  None for nobody's.
+//
+//////////////////////////////////////////////////////////////////////////
+void FindMapWay(CArrayTemplate<SMapWay>* pasDest, CWayPoints* pcPoints)
+{
+	SWayPoint*	psPoint;
+	SMapWay		sWay;
+	size		ui;
+
+	pasDest->ReInit();
+	for (ui = 0; (pcPoints->NumPoints() > 1) && (ui < pcPoints->NumPoints()); ui++)
+	{
+		psPoint = pcPoints->GetPoint(ui);
+		sWay.sCell = GetWalkCell(psPoint->sPlace);
+		sWay.sColour = GetWayColour(psPoint->uiKind);
+		sWay.bAway = psPoint->bAway;
+		if (pasDest->IsEmpty() || (pasDest->Tail()->sCell.x != sWay.sCell.x) || (pasDest->Tail()->sCell.y != sWay.sCell.y) || sWay.bAway)
+		{
+			pasDest->Add(&sWay);
+		}
+	}
+}
+

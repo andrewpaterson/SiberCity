@@ -53,6 +53,15 @@ struct SWayMark
 };
 
 
+//A game cell of a way, for a map that has one in a pixel.  They're in a straight line from the one before it.
+struct SMapWay
+{
+	SInt32Vec2	sCell;
+	ARGB32		sColour;
+	bool		bAway;			//There's nothing between the two.
+};
+
+
 //The way that whoever's chosen has still to go (CWayPoints), or the vehicle that is, over an area, coloured by how they go it.  It's whole where it can be seen, and
 //dotted where something's in front of it or the storey that it's on isn't shown.
 class CWayLines : public CAreaOver
@@ -92,6 +101,7 @@ protected:
 
 
 ARGB32	GetWayColour(uint8 uiKind);
+void	FindMapWay(CArrayTemplate<SMapWay>* pasDest, CWayPoints* pcPoints);
 
 
 #endif // __WAY_LINES_H__

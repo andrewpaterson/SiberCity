@@ -78,6 +78,7 @@ public:
 
 	void	SetWay(bool bShow, uint16 uiWho, uint16 uiVehicle, uint16 uiTraffic);		//From the next time that it's drawn.
 
+	CWayPoints*		GetWay(void);		//As it was drawn, or NULL if none's shown.
 	CAreaMovers*	GetMovers(void);
 };
 

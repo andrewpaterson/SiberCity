@@ -68,6 +68,7 @@ public:
 	void			SetColours(ECityMapColours eColours);
 	void			Show(CCity* pcCity, CCityLayers* pcLayers);
 	void			ShowChanges(CCity* pcCity, CCityLayers* pcLayers);
+	void			ShowWay(CWayPoints* pcPoints);		//NULL for none.
 	void			ShowView(SInt32Vec2 sArea);		//Round what an area of so many pixels shows, and how many levels it does.
 
 	ECityMapColours	GetColours(void);

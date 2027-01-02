@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/ViewFit.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
@@ -43,6 +44,7 @@ void CMapCanvasDraw::Init(ARGB32 sBackground)
 	mbHeld = false;
 	mbPulled = false;
 	mbNew = true;
+	masWay.Init();
 
 	PostInit();
 }
@@ -62,6 +64,19 @@ void CMapCanvasDraw::Class(void)
 	U_Bool(mbHeld);
 	U_Bool(mbPulled);
 	U_Bool(mbNew);
+	U_Unknown(CArrayTemplate<SMapWay>, masWay);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapCanvasDraw::Free(void)
+{
+	masWay.Kill();
+	CImageCanvasDraw::Free();
 }
 
 
@@ -96,6 +111,7 @@ bool CMapCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	{
 		return false;
 	}
+	DrawWay(pCanvas);
 	if (msMark.x == -1)
 	{
 		return true;
@@ -116,7 +132,7 @@ bool CMapCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pictures and the boxes that the mark's drawn with keep to the canvas's paint clip.
+// The pictures, and the boxes and pixels that the mark and the way are drawn with, keep to the canvas's paint clip.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CMapCanvasDraw::CanDrawPart(Ptr<CCanvas> pCanvas) { return true; }
@@ -142,6 +158,32 @@ void CMapCanvasDraw::DrawMarkAt(Ptr<CCanvas> pCanvas, int32 iAcross, int32 iDown
 	{
 		cPixel.Init(x - msScroll.x, y - msScroll.y, x - msScroll.x, y - msScroll.y);
 		pCanvas->DrawBox(&cPixel, true, Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)255));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pixel for each game cell of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapCanvasDraw::DrawWay(Ptr<CCanvas> pCanvas)
+{
+	SMapWay*	psFrom;
+	SMapWay*	psTo;
+	size		ui;
+	int32		iSteps;
+	int32		i;
+
+	for (ui = 1; ui < masWay.NumElements(); ui++)
+	{
+		psFrom = masWay.Get(ui - 1);
+		psTo = masWay.Get(ui);
+		iSteps = Greater(1, Greater(abs(psTo->sCell.x - psFrom->sCell.x), abs(psTo->sCell.y - psFrom->sCell.y)));
+		for (i = psTo->bAway ? iSteps : 0; i <= iSteps; i++)
+		{
+			pCanvas->DrawPixel(psFrom->sCell.x + (psTo->sCell.x - psFrom->sCell.x) * i / iSteps - msScroll.x, psFrom->sCell.y + (psTo->sCell.y - psFrom->sCell.y) * i / iSteps - msScroll.y, psTo->sColour);
+		}
 	}
 }
 
@@ -223,6 +265,64 @@ void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 
 		}
 		InvalidateMark(pCanvas);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All that it's within.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapCanvasDraw::InvalidateWay(Ptr<CCanvas> pCanvas)
+{
+	CInt32Rect	cWay;
+	SInt32Vec2	sLeast;
+	SInt32Vec2	sMost;
+	size		ui;
+
+	if (masWay.IsEmpty())
+	{
+		return;
+	}
+	sLeast = masWay.Get(0)->sCell;
+	sMost = sLeast;
+	for (ui = 1; ui < masWay.NumElements(); ui++)
+	{
+		sLeast.Init(Lesser(sLeast.x, masWay.Get(ui)->sCell.x), Lesser(sLeast.y, masWay.Get(ui)->sCell.y));
+		sMost.Init(Greater(sMost.x, masWay.Get(ui)->sCell.x), Greater(sMost.y, masWay.Get(ui)->sCell.y));
+	}
+	cWay.Init(sLeast.x - msScroll.x, sLeast.y - msScroll.y, sMost.x - msScroll.x + 1, sMost.y - msScroll.y + 1);
+	pCanvas->InvalidateArea(&cWay);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing's drawn again if it's the one that there is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapCanvasDraw::SetWay(Ptr<CCanvas> pCanvas, CArrayTemplate<SMapWay>* pasWay)
+{
+	size	ui;
+
+	for (ui = 0; (ui < masWay.NumElements()) && (ui < pasWay->NumElements()); ui++)
+	{
+		if ((masWay.Get(ui)->sCell.x != pasWay->Get(ui)->sCell.x) || (masWay.Get(ui)->sCell.y != pasWay->Get(ui)->sCell.y) || (masWay.Get(ui)->sColour != pasWay->Get(ui)->sColour))
+		{
+			break;
+		}
+	}
+	if ((ui == masWay.NumElements()) && (ui == pasWay->NumElements()))
+	{
+		return;
+	}
+	InvalidateWay(pCanvas);
+	masWay.ReInit();
+	for (ui = 0; ui < pasWay->NumElements(); ui++)
+	{
+		masWay.Add(pasWay->Get(ui));
+	}
+	InvalidateWay(pCanvas);
 }
 
 

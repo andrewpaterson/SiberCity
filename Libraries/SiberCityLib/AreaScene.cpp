@@ -206,5 +206,6 @@ void CAreaScene::SetWay(bool bShow, uint16 uiWho, uint16 uiVehicle, uint16 uiTra
 	muiWayVehicle = uiVehicle;
 	muiWayTraffic = uiTraffic;
 }
+CWayPoints* CAreaScene::GetWay(void) { return (mbShowWay && mbWay) ? mcWay.GetPoints() : NULL; }
 CAreaMovers* CAreaScene::GetMovers(void) { return &mcMovers; }
 

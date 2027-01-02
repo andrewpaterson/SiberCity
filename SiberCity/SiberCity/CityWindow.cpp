@@ -545,6 +545,7 @@ void CCityWindow::DrawArea(bool bFind)
 	}
 	mcScene.SetWay(mbWay, mcChoice.GetWho(), mcChoice.GetVehicle(), mcChoice.GetDriver());
 	mcScene.Draw(mpArea, &mpSimulation, mcClock.GetAnimated(), mcClock.GetPart(), mbWind, mbCells, mbDepths);
+	mpMap->ShowWay(mcScene.GetWay());
 	mcClock.SetDrawn();
 	mpAreaCanvas->Invalidate();
 }

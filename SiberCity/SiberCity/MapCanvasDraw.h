@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __MAP_CANVAS_DRAW_H__
 #define __MAP_CANVAS_DRAW_H__
+#include "SiberCityLib/WayLines.h"
 #include "WindowLib/ImageCanvasDraw.h"
 
 
@@ -29,7 +30,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //while the pointer's dragged over it and past its edges, it only goes along as far as it has to for the mark to be seen.
 //One that's been pulled along by hand (Pull) stays there, in sight of the mark or not, until the mark's put somewhere by hand.
 //
-//The mark isn't on the map's picture, so where the map doesn't go along only where the mark was and is are drawn again.
+//The way that whoever's chosen has still to go can be on it too (SetWay), under the mark.
+//
+//Neither's on the map's picture, so where the map doesn't go along only where they were and are is drawn again.
 class CMapCanvasDraw : public CImageCanvasDraw
 {
 CONSTRUCTABLE(CMapCanvasDraw);
@@ -41,15 +44,18 @@ protected:
 	bool		mbHeld;
 	bool		mbPulled;	//It stays where it is.
 	bool		mbNew;		//Its mark hasn't been in the middle yet.
+	CArrayTemplate<SMapWay>	masWay;
 
 public:
 	void	Init(ARGB32 sBackground);
 	void	Class(void) override;
+	void	Free(void) override;
 
 	bool	Draw(Ptr<CCanvas> pCanvas) override;
 	bool	CanDrawPart(Ptr<CCanvas> pCanvas) override;
 
 	void		SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 sReach, bool bByHand);
+	void		SetWay(Ptr<CCanvas> pCanvas, CArrayTemplate<SMapWay>* pasWay);		//Empty for none.
 	void		SetHeld(bool bHeld);
 	void		Pull(Ptr<CCanvas> pCanvas, SInt32Vec2 sScroll);
 	void		Forget(void);		//The next mark's in the middle, as the map's of somewhere else.
@@ -58,6 +64,8 @@ public:
 protected:
 	bool	Scroll(Ptr<CCanvas> pCanvas);
 	void	InvalidateMark(Ptr<CCanvas> pCanvas);
+	void	InvalidateWay(Ptr<CCanvas> pCanvas);
+	void	DrawWay(Ptr<CCanvas> pCanvas);
 	void	DrawMarkAt(Ptr<CCanvas> pCanvas, int32 iAcross, int32 iDown);
 };
 
