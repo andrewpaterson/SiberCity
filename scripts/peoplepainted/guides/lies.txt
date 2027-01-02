@@ -86,12 +86,8 @@ meshwoman2,front,2,22
 meshwoman2,back,-2,19
 gangwoman,front,1,21
 gangwoman,back,-1,20
-gangman,front,1,21
-gangman,back,-1,20
 gangwoman2,front,2,21
 gangwoman2,back,-2,19
-gangman2,front,0,21
-gangman2,back,-1,20
 suitwoman2,front,2,22
 suitwoman2,back,-2,19
 towelwoman,front,2,22
@@ -126,3 +122,7 @@ oldlongwoman,front,2,22
 oldlongwoman,back,-2,20
 enforcer,front,2,21
 enforcer,back,-2,20
+gangman,front,2,21
+gangman,back,-2,20
+gangman2,front,2,22
+gangman2,back,-2,20

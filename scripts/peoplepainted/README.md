@@ -145,6 +145,19 @@ generations, and it's 48 for one person:
 They're kept as `walks/<name> <pose> turned <way> x.png`, and `<pose> turned <way> frame<step> x.png` for a step, 1 to 8. They're
 used where they are in their picture, as the skeletons are the figure's own.
 
+All four of those standing poses fit in one run from the front and one from the back, 12 pictures each, so it's 42 for one person with
+the walking and running. The gangs' two men were painted that way on 2027-01-02, 167 generations for both with the retakes:
+
+- The start was the pair itself, each half in its 64 by 64 picture, where the figure's pair guide has it. `people starts` puts the head on
+  that they have in the game, which was still their old one.
+- Say what their arms do in each pose in turn. "One hand raised" lifted an arm in the poses after it as well.
+- Look at the one standing from behind before the walks are started from it. It came back turned right to the side, and was put right by
+  another seed.
+- The pictures that come back are in `takes[1].results`, after as many empty frames as there are skeletons. Bits of hands float beside some:
+  keep the biggest piece of each.
+- A script's own file that reads a picture makes Aseprite ask whether it may, and the run waits for that without saying so. Read and save
+  them in functions written in the `run_lua` call.
+
 Lay the skeleton over the start picture first: they have to line up. Clean the start too: a smudge between its boots came back as a
 shadow in every step, whatever was said.
 
@@ -167,10 +180,10 @@ whoever stands with them down.
 
 ## The gangs' colours
 
-There are four jackets, two for men and two for women, and sixteen gangs. They were painted black and brown, with pink and green marks, and the
-game gives them the colour of whoever's gang wears one (`gasGangNames` in `CityGangs.cpp`). `GetGangPercent` in `PaintingSheets.cpp` says of each
-pixel of the top whether it's leather or a mark, by how bright and how strong its colour is, and how bright it is of the gang's colour. Seams, studs
-and what's under the jacket stay as they were painted. A gang has the same jacket for all its men, and the same for all its women.
+There are four jackets, two for men and two for women, and sixteen gangs. They were painted black, and one of the women's brown, with pink and green
+marks, and the game gives them the colour of whoever's gang wears one (`gasGangNames` in `CityGangs.cpp`). `GetGangPercent` in `PaintingSheets.cpp`
+says of each pixel of the top whether it's leather or a mark, by how bright and how strong its colour is, and how bright it is of the gang's colour.
+Seams, studs and what's under the jacket stay as they were painted. A gang has the same jacket for all its men, and the same for all its women.
 
 ## Going down
 

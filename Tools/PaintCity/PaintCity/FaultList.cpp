@@ -100,7 +100,6 @@ static const SKnownFault	gasKnownFaults[] =
 	{"bare arms change shape", PN_Homeman, CP_Top, true, CHECK_BIT(FC_Skin) | CHECK_BIT(FC_Missing) | CHECK_BIT(FC_Changes)},
 	{"the shoulder pops", PN_Meshman, CP_Top, true, CHECK_BIT(FC_Changes) | CHECK_BIT(FC_Skin) | CHECK_BIT(FC_Marked) | CHECK_BIT(FC_Missing)},
 	{"the stripe jumps", PN_Suitman, CP_Legs, true, CHECK_BIT(FC_Changes)},
-	{"a collar for skin", PN_Gangman2, CP_Head, false, CHECK_BIT(FC_Marked)},
 	{"the bare hand's a block and then a mitt", PN_Mechanic, CP_Top, false, CHECK_BIT(FC_Skin) | CHECK_BIT(FC_Marked)},
 	{"the hand turns white", PN_Scavenger, CP_Top, false, CHECK_BIT(FC_Glints)},
 	{"grey patch on the hip", PN_Teenager, CP_Legs, false, CHECK_BIT(FC_Filled) | CHECK_BIT(FC_Changes)},

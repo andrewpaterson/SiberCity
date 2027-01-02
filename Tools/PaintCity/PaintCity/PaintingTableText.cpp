@@ -71,6 +71,8 @@ static const SAlsoWorn	gasAlsoWorn[] =
 	{PN_Schoolchild,	{"cap"},							{},									{"skirt"}},
 	{PN_Homeman,		{},									{},									{"shorts"}},
 	{PN_Homechild,		{},									{},									{"slim trousers"}},
+	{PN_Gangman,		{},									{},									{"strapped trousers"}},
+	{PN_Gangman2,		{},									{},									{"strapped trousers"}},
 };
 //Those whose head is somebody else's isn't wanted twice, but for what these are worn as.
 static const SAlsoWorn	gasOthersHeads[] =

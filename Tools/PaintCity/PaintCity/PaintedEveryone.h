@@ -89,6 +89,7 @@ public:
 	void			CutPacks(void);					//What nobody was painted with on, from people as they were painted.
 	void			MendParts(void);				//What goes wrong between one step and the next.
 	void			MendHeads(void);				//Everybody's face from in front, and hats and collars.
+	void			LendHeads(void);				//Those that the gangs' men have from behind.
 	void			MendPoses(void);				//What was painted wrong in one pose or a few.
 	void			ListOddSteps(void) const;		//Says which are worth a look.
 

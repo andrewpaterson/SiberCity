@@ -110,7 +110,6 @@ static const SPaintedFace	gasPaintedFaces[] =
 static const SPaintedHead	gasPaintedHeads[] =
 {
 	{PN_Gangman,	"faces d left",			{224, USUAL_DOWN},	{0, 0},		13, {{-8, 0, 2}, {-7, -1, 3}, {-6, -2, 4}, {-5, -2, 3}, {-4, -3, 4}, {-3, -3, 4}, {-2, -3, 4}, {-1, -4, 4}, {0, -4, 4}, {1, -4, 4}, {2, -3, 4}, {3, -1, 4}, {4, -1, 3}}},
-	{PN_Gangman2,	"faces d right",		{32, USUAL_DOWN},	{0, -2},	11, {{-6, -2, 2}, {-5, -3, 3}, {-4, -4, 4}, {-3, -4, 4}, {-2, -5, 4}, {-1, -5, 4}, {0, -4, 4}, {1, -3, 3}, {2, -3, 3}, {3, -1, 3}, {4, -1, 2}}},
 	{PN_Worker,		"faces c right strong",	{160, USUAL_DOWN},	{1, 2},		15, {{-8, -2, 1}, {-7, -3, 2}, {-6, -5, 5}, {-5, -5, 5}, {-4, -6, 6}, {-3, -6, 6}, {-2, -6, 6}, {-1, -6, 6}, {0, -6, 7}, {1, -6, 4}, {2, -3, 4}, {3, -3, 4}, {4, -3, 4}, {5, -1, 4}, {6, 0, 3}}},
 	{PN_Bruiser,	"bruiser head",			{160, USUAL_DOWN},	{-1, 0},	9, {{-4, -2, 1}, {-3, -3, 2}, {-2, -4, 3}, {-1, -4, 3}, {0, -5, 3}, {1, -5, 3}, {2, -4, 3}, {3, -3, 3}, {4, -3, 3}}},
 };
@@ -577,22 +576,9 @@ CGamePixels CHeadMender::PutPaintedHeadOn(const CGamePixels& cHead, EPaintedPers
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsCollar(EPaintedPerson ePerson, const SPixelOf<SGamePaint>& s)
+static bool IsCollar(const SPixelOf<SGamePaint>& s)
 {
-	SPaint	sPaint;
-	bool	bSkin;
-
-	sPaint = s.t.sPaint;
-	bSkin = (SumOf(sPaint) > 110) && (sPaint.r > sPaint.b * 1.35);
-	if (ePerson == PN_Gangman2)
-	{
-		return (s.y > -5) && (s.y < 6) && ((abs(s.x) > 3) || (!bSkin && (s.y > 1)));
-	}
-	if (ePerson == PN_Gangman)
-	{
-		return (s.x <= -2) && (-1 <= s.y) && (s.y < 6) && !bSkin && (sPaint.b >= sPaint.r);
-	}
-	return (((s.x < -5) || (s.x > 4)) && (s.y >= 0)) || ((s.x < -3) && (s.y >= 3) && (sPaint.b >= sPaint.r));
+	return (((s.x < -5) || (s.x > 4)) && (s.y >= 0)) || ((s.x < -3) && (s.y >= 3) && (s.t.sPaint.b >= s.t.sPaint.r));
 }
 
 
@@ -600,33 +586,45 @@ static bool IsCollar(EPaintedPerson ePerson, const SPixelOf<SGamePaint>& s)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CGamePixels CHeadMender::TakeCollar(EPaintedPerson ePerson, const CGamePixels& cHead, CGamePixels* pcCollar) const
+void CHeadMender::TakeCollar(CGamePixels* pcHead) const
 {
-	CGamePixels	cRest;
+	pcHead->RemoveIf([](const SPixelOf<SGamePaint>& s) { return IsCollar(s); });
+}
 
-	for (const SPixelOf<SGamePaint>& s : cHead)
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of red, green and blue of somebody's skin or hair, as it'd be if theirs was another's.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 ToTheirs(int32 iPaint, int32 iTo, int32 iOf)
+{
+	return Lesser(255, PyRound((float64)(iPaint * iTo) / iOf));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CGamePixels DyeHead(const CGamePixels& cHead, EPaintedPerson eFrom, EPaintedPerson eTo)
+{
+	CGamePixels	cDyed;
+	SPaint		sTo;
+	SPaint		sOf;
+
+	cDyed = cHead;
+	for (SPixelOf<SGamePaint>& s : cDyed)
 	{
-		if (IsCollar(ePerson, s))
+		//A speck of what was behind them is grey or blue, and skin and hair that's dyed is redder than that.
+		if ((s.t.uiWhose != PW_Own) && (s.t.sPaint.r > s.t.sPaint.g) && (s.t.sPaint.r > s.t.sPaint.b))
 		{
-			pcCollar->Set(s.At(), s.t);
-		}
-		else
-		{
-			cRest.Set(s.At(), s.t);
+			sTo = (s.t.uiWhose == PW_Hair) ? gasHair[gasPaintedPeople[eTo].eHair] : gasSkins[gasPaintedPeople[eTo].eSkin];
+			sOf = (s.t.uiWhose == PW_Hair) ? gasHair[gasPaintedPeople[eFrom].eHair] : gasSkins[gasPaintedPeople[eFrom].eSkin];
+			s.t.sPaint = Rgb(ToTheirs(s.t.sPaint.r, sTo.r, sOf.r), ToTheirs(s.t.sPaint.g, sTo.g, sOf.g), ToTheirs(s.t.sPaint.b, sTo.b, sOf.b));
 		}
 	}
-	return cRest;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// One of red, green and blue of somebody's skin, as it'd be if theirs was another's.
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 ToSkin(int32 iPaint, int32 iSkin, int32 iOf)
-{
-	return Lesser(255, PyRound((float64)(iPaint * iSkin) / iOf));
+	return cDyed;
 }
 
 
@@ -634,88 +632,18 @@ static int32 ToSkin(int32 iPaint, int32 iSkin, int32 iOf)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CGamePixels CHeadMender::MakeGangFace(EPaintedPerson ePerson, const CGamePixels& cHead, const CGamePixels& cPlain) const
+CGamePixels CHeadMender::MakeGangFace(void) const
 {
 	CGamePixels	cFace;
-	SPaint		sSkin;
-	SPaint		sOf;
-	SPaint		sPaint;
-	bool		bFirst;
 
-	bFirst = ePerson == PN_Gangman;
-	sSkin = gasSkins[gasPaintedPeople[ePerson].eSkin];
-	sOf = gasSkins[gasPaintedPeople[bFirst ? PN_Punk : PN_Bruiser].eSkin];
-	cFace.Set(0, 0, *cHead.Get(0, 0));
-	for (const SPixelOf<SGamePaint>& s : cPlain)
+	for (const SPixelOf<SGamePaint>& s : DyeHead(*GetHead(PN_Punk, false), PN_Punk, PN_Gangman))
 	{
-		if ((s.y >= (bFirst ? 5 : 4)) && (s.t.uiWhose == PW_Skin))
+		if ((s.y >= 5) && (s.t.uiWhose == PW_Skin))
 		{
-			sPaint = Rgb(ToSkin(s.t.sPaint.r, sSkin.r, sOf.r), ToSkin(s.t.sPaint.g, sSkin.g, sOf.g), ToSkin(s.t.sPaint.b, sSkin.b, sOf.b));
-			cFace.Set(s.x + bFirst, s.y, {sPaint, PW_Skin, s.t.iNear});
+			cFace.Set(s.x + 1, s.y, s.t);
 		}
 	}
-	return PutPaintedHeadOn(cFace, ePerson);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether any of it's at a place or beside that.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsBeside(const CGamePixels& cPixels, const SPoint& sAt)
-{
-	int32	i;
-
-	for (i = 0; i < 9; i++)
-	{
-		if (cPixels.Has(sAt.x + i / 3 - 1, sAt.y + i % 3 - 1))
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CHeadMender::PutCollarOn(EPaintedPerson ePerson, const CGamePixels& cWas, const CGamePixels& cCollar)
-{
-	const SGamePaint*	psTop;
-	SGameFrame*			psFrame;
-	CGamePixels*		pcTop;
-	SPoint				sHead;
-	int32				iNear;
-	int32				i;
-
-	for (i = 0; i < PERSON_FRAMES; i++)
-	{
-		psFrame = &maasGame[ePerson][0].as[i];
-		pcTop = &psFrame->ac[CP_Top];
-		if (IsCutWhole(GetFramePose(i)) || pcTop->IsEmpty())
-		{
-			continue;
-		}
-		sHead = psFrame->sJoints.sHead;
-		//What was left of the old head.
-		pcTop->RemoveIf([&](const SPixelOf<SGamePaint>& s)
-		{
-			return ((s.t.uiWhose == PW_Skin) || ((s.t.sPaint.r > s.t.sPaint.b * 1.6) && (SumOf(s.t.sPaint) > 130))) && (s.y - sHead.y < 5) && IsBeside(cWas, s.At() - sHead);
-		});
-		for (const SPixelOf<SGamePaint>& s : cCollar)
-		{
-			iNear = ClampNear(s.t.iNear + psFrame->sJoints.iHead);
-			psTop = pcTop->Get(s.At() + sHead);
-			if ((psTop == NULL) || (iNear >= psTop->iNear))
-			{
-				pcTop->Set(s.At() + sHead, {s.t.sPaint, PW_Own, iNear});
-			}
-		}
-		RemoveBits(pcTop, 3);
-	}
+	return PutPaintedHeadOn(cFace, PN_Gangman);
 }
 
 
@@ -743,29 +671,18 @@ static void BareNeck(CGamePixels* pcHead)
 //////////////////////////////////////////////////////////////////////////
 void CHeadMender::Mend(void)
 {
-	static const EPaintedPerson	aeGangs[] = {PN_Gangwoman, PN_Gangman, PN_Gangwoman2, PN_Gangman2};
-	CGamePixels					cWas;
-	CGamePixels					cCollar;
-	CGamePixels*				pcHead;
-	int32						i;
+	CGamePixels*	pcHead;
+	int32			i;
 
 	for (i = PN_None + 1; i < PN_Max; i++)
 	{
 		pcHead = GetHead((EPaintedPerson)i, false);
 		*pcHead = MakeFace((EPaintedPerson)i, *pcHead);
 	}
-	for (EPaintedPerson e : aeGangs)
-	{
-		pcHead = GetHead(e, false);
-		cWas = *pcHead;
-		cCollar = CGamePixels();
-		*pcHead = TakeCollar(e, cWas, &cCollar);
-		if ((e == PN_Gangman) || (e == PN_Gangman2))
-		{
-			*pcHead = MakeGangFace(e, cWas, *GetHead((e == PN_Gangman) ? PN_Punk : PN_Bruiser, false));
-			PutCollarOn(e, cWas, cCollar);
-		}
-	}
+	TakeCollar(GetHead(PN_Gangwoman, false));
+	TakeCollar(GetHead(PN_Gangwoman2, false));
+	*GetHead(PN_Gangman, false) = MakeGangFace();
+	*GetHead(PN_Gangman2, false) = DyeHead(*GetHead(PN_Bruiser, false), PN_Bruiser, PN_Gangman2);
 	MendHats();
 	MendBacks();
 	BareNeck(GetHead(PN_Executive, true));

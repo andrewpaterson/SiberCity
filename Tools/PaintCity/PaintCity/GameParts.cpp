@@ -833,7 +833,7 @@ void CGameParts::PartJacket(SCutPerson* psDest) const
 	int32		iTo;
 	int32		i;
 
-	bBrown = (mePerson == PN_Gangman2) || (mePerson == PN_Gangwoman2);
+	bBrown = mePerson == PN_Gangwoman2;
 	for (i = 0; i < CP_Pack; i++)
 	{
 		acWas[i] = psDest->as[i].cPixels;
@@ -936,95 +936,6 @@ void CGameParts::CutWhole(SCutPerson* psDest, const CPixels& cPixels, EFigurePos
 		psDest->sHead = sNeck + SPoint{0, GetHeadDrop(psDest->as[CP_Top].cPixels, sNeck)};
 	}
 	MoveCrumbs(psDest);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static SPaint Relight(const SPaint& sPaint, const SPaint& sTo, const SPaint& sOf)
-{
-	return Rgb(Lesser(255, PyRound((float64)(sPaint.r * sTo.r) / sOf.r)), Lesser(255, PyRound((float64)(sPaint.g * sTo.g) / sOf.g)), Lesser(255, PyRound((float64)(sPaint.b * sTo.b) / sOf.b)));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CGameParts::PutShavedHeadOn(SCutPerson* psCut, const CNearPixels& cCollar) const
-{
-	SCutPart*			psHead;
-	const SNearPaint*	psWas;
-	const SNearPaint*	psCollar;
-	CPixels				cShaved;
-	SPaint				sPaint;
-	SPaint				sOf;
-	SPoint				sAt;
-	int32				yChin;
-
-	psHead = &psCut->as[CP_Head];
-	sOf = gasSkins[gasPaintedPeople[PN_Bruiser].eSkin];
-	cShaved = GetHead(mpcPaintings, PN_Bruiser, mbBack);
-	yChin = cShaved.GetLow() - 3;
-	for (const SPixelOf<SPaint>& s : cShaved)
-	{
-		//Theirs are held a little to the left of it.
-		sAt = psCut->sHead + s.At() - SPoint{(s.y <= yChin) ? 2 : 1, 0};
-		if (SumOf(s.t) < 60)
-		{
-			continue;
-		}
-		sPaint = Relight(s.t, msSkin, sOf);
-		psWas = psHead->cPixels.Get(sAt);
-		if (psWas != NULL)
-		{
-			if (SumOf(psWas->sPaint) < 60)
-			{
-				psHead->cPixels.Set(sAt, {sPaint, psWas->fNear});
-				psHead->cSkin.Add(sAt);
-			}
-		}
-		else if (psCut->as[CP_Top].cPixels.Has(sAt))
-		{
-			psCollar = cCollar.Get(sAt);
-			psHead->cPixels.Set(sAt, {sPaint, (psCollar != NULL) ? psCollar->fNear : psCut->as[CP_Top].cPixels.Get(sAt)->fNear - .3});
-			psHead->cSkin.Add(sAt);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CGameParts::OpenCollar(SCutPerson* psCut) const
-{
-	CNearPixels	cCollar;
-
-	for (const SPixelOf<SNearPaint>& s : psCut->as[CP_Head].cPixels)
-	{
-		if ((s.y - psCut->sHead.y > -2) && (s.t.sPaint.r <= s.t.sPaint.b * 1.6))
-		{
-			cCollar.Set(s.At(), s.t);
-		}
-	}
-	for (const SPixelOf<SNearPaint>& s : cCollar)
-	{
-		psCut->as[CP_Head].cPixels.Remove(s.At());
-		psCut->as[CP_Top].cPixels.Set(s.At(), {s.t.sPaint, s.t.fNear + .3});
-	}
-	PutShavedHeadOn(psCut, cCollar);
-	//It stands up behind the neck and not over the head, or there's hardly any of the head to be seen.
-	for (SPixelOf<SNearPaint>& s : psCut->as[CP_Top].cPixels)
-	{
-		if ((s.y - psCut->sHead.y < 4) && (abs(s.x - psCut->sHead.x) < 10))
-		{
-			s.t.fNear -= 1.6;
-		}
-	}
 }
 
 
@@ -1561,10 +1472,6 @@ void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose eP
 	aiNear[CP_Pack] = sHips.iHips;
 	aiNear[CP_Head] = sHead.iHips;
 	psDest->sJoints = {sHips.sHips + psCut->sMoved, sHips.iHips, asAt[CP_Head] - asAt[CP_Top], sHead.iHips - sHips.iHips};
-	if (mbBack && ((mePerson == PN_Gangman) || (mePerson == PN_Gangman2)) && !IsCutWhole(ePose))
-	{
-		OpenCollar(psCut);
-	}
 	if ((mePerson == PN_Meshwoman) && !mbBack)
 	{
 		RemoveStub(psCut, asAt[CP_Top]);
@@ -1636,7 +1543,7 @@ static const SLentPose	gasLentPoses[] =
 	{PN_Suitman, FP_SittingTypingRight, FP_StandingHolding, LENT_BACK}, {PN_Suitman, FP_SittingTypingLeft, FP_StandingWritingOut, LENT_BACK},
 	{PN_Suitman, FP_SittingTypingRight, FP_SittingForward, LENT_BACK | LENT_LEGS}, {PN_Suitman, FP_SittingTypingLeft, FP_SittingForward, LENT_BACK | LENT_LEGS},
 	{PN_Gangwoman, FP_SittingForward, FP_StandingForward, LENT_BACK}, {PN_Gangwoman2, FP_SittingForward, FP_StandingForward, LENT_BACK},
-	{PN_Gangman2, FP_SittingForward, FP_StandingForward, LENT_FRONT}, {PN_Coatwoman, FP_SittingForward, FP_StandingForward, LENT_FRONT},
+	{PN_Coatwoman, FP_SittingForward, FP_StandingForward, LENT_FRONT},
 	{PN_Mechanic, FP_WalkingToHead, FP_LeaningToHead, LENT_FRONT}, {PN_Mechanic, FP_SittingToHead, FP_LeaningToHead, LENT_FRONT}, {PN_Runner, FP_SittingForward, FP_Sitting, LENT_FRONT | LENT_LEGS},
 };
 

@@ -44,10 +44,6 @@ Must be redrawn
   as they move with whoever sits on them. About 4 pictures of each, and 2 of the seat.
 - The bins in the street, in the parks and in rooms (the user's decision, 2026-12-31): each empty and full, as they fill
   and the truck empties them. Three bins from four sides: about 24 pictures.
-- The two men of the gangs (the user's decision, 2027-01-01; FaultsPlan2.txt, item 27). Their jackets are evenly coloured in code
-  now, but both are too wide where they stand: 17 and 19 pixels, where a worker is 13. The second needs a black jacket and
-  lighter skin, as both were painted the same brown, and his hands can't be told from his sleeves. Both in every pose, walk, run
-  and fall: about 160 generations, by scripts/peoplepainted/README.md's figures.
 
 After those
 -----------

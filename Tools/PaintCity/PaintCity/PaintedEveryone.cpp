@@ -43,12 +43,21 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define COLLAR_WIDE	9			//How far to each side of their head's joint their collar goes,
 #define COLLAR_HIGH	4			//over it,
 #define COLLAR_LOW	8			//and under it.
-#define COLLAR_OPEN	4			//From in front their neck's between it.
 #define LOOSE_CUFF	14			//Fewer pixels than this on their own aren't an arm or a boot.
 #define MOST_PAST	12		//How far off, across, more of somebody can be.
 #define SHINY_SUM	1.5		//Of what their top is over all: what's brighter shines,
 #define SHINY_SPREAD	90		//and what's this much more vivid is lit.
+#define HEAD_BEHIND		-1		//Not one of the faces between.
 #define CUT_JOBS		((PERSON_FRAMES + CUT_AT_ONCE - 1) / CUT_AT_ONCE)
+
+
+//Somebody's head that another has from one way.
+struct SLentHead
+{
+	EPaintedPerson	ePerson;
+	EPaintedPerson	eFrom;
+	int32			iFace;		//Of gauiTurnedCells, or HEAD_BEHIND.
+};
 
 
 //What people do with their arms as they stand, that's painted by itself where it's been.
@@ -744,11 +753,10 @@ static void BareLegs(CGamePixels* pcLegs)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those in the gang whose skin's as brown as their jacket.  From behind it's their collar that's by their head, and none of their skin, and
-// from in front it is to either side.
+// For the gang's woman whose skin's as brown as her jacket.  From behind it's her collar that's by her head, and none of her skin.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CoverNeck(SGameFrame* psFrame, bool bBack)
+static void CoverNeck(SGameFrame* psFrame)
 {
 	CPixelMap<SGamePaint>	cJacket;
 	const SGamePaint*		psNearest;
@@ -766,7 +774,7 @@ static void CoverNeck(SGameFrame* psFrame, bool bBack)
 	for (SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
 	{
 		sAway = s.At() - sHead;
-		if ((s.t.uiWhose == PW_Skin) && (abs(sAway.x) <= COLLAR_WIDE) && (bBack || (abs(sAway.x) >= COLLAR_OPEN)) && (sAway.y >= -COLLAR_HIGH) && (sAway.y <= COLLAR_LOW))
+		if ((s.t.uiWhose == PW_Skin) && (abs(sAway.x) <= COLLAR_WIDE) && (sAway.y >= -COLLAR_HIGH) && (sAway.y <= COLLAR_LOW))
 		{
 			psNearest = GetNearest(cJacket, s.At(), FILL_FAR);
 			if (psNearest != NULL)
@@ -837,9 +845,9 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 	{
 		BareLegs(&psDest->Get(ePose, iStep)->ac[CP_Legs]);
 	}
-	if ((ePerson == PN_Gangman2) || ((ePerson == PN_Gangwoman2) && psWay->bBack))
+	if ((ePerson == PN_Gangwoman2) && psWay->bBack)
 	{
-		CoverNeck(psDest->Get(ePose, iStep), psWay->bBack);
+		CoverNeck(psDest->Get(ePose, iStep));
 	}
 	if (gasPaintedPeople[ePerson].Is(PG_Bather) && psWay->bBack && (ePose == FP_StandingForward))
 	{
@@ -1088,6 +1096,31 @@ void CPaintedEveryone::MendParts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The gangs' men were painted with heads that are smaller than anybody's, and with their collar cut out along with them.  There they've the head
+// of somebody whose hair's the same, in their own skin and hair.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::LendHeads(void)
+{
+	static const SLentHead	asLent[] =
+	{
+		{PN_Gangman, PN_Punk, HEAD_BEHIND}, {PN_Gangman, PN_Punk, 1}, {PN_Gangman, PN_Punk, 2}, {PN_Gangman, PN_Punk, 3},
+		{PN_Gangman2, PN_Bruiser, HEAD_BEHIND}, {PN_Gangman2, PN_Bruiser, 0}, {PN_Gangman2, PN_Bruiser, 1}, {PN_Gangman2, PN_Bruiser, 2}, {PN_Gangman2, PN_Bruiser, 3},
+	};
+	SGamePerson*	psTo;
+	SGamePerson*	psFrom;
+
+	for (const SLentHead& s : asLent)
+	{
+		psTo = (s.iFace == HEAD_BEHIND) ? &maasGame[s.ePerson][1] : &maasTurned[s.ePerson][s.iFace];
+		psFrom = (s.iFace == HEAD_BEHIND) ? &maasGame[s.eFrom][1] : &maasTurned[s.eFrom][s.iFace];
+		psTo->Get(FP_Standing)->ac[CP_Head] = DyeHead(psFrom->Get(FP_Standing)->ac[CP_Head], s.eFrom, s.ePerson);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::MendHeads(void)
@@ -1096,6 +1129,7 @@ void CPaintedEveryone::MendHeads(void)
 
 	cMender.Init(&mcPaintings, maasGame);
 	cMender.Mend();
+	LendHeads();
 }
 
 

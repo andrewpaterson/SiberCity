@@ -96,8 +96,6 @@ public:
 
 protected:
 	bool		IsGang(void) const;
-	void		OpenCollar(SCutPerson* psCut) const;											//A collar that stands up behind the head was cut with it.
-	void		PutShavedHeadOn(SCutPerson* psCut, const CNearPixels& cCollar) const;			//Their head's whole under it, as a shaved one is, for when they've another's jacket on.
 	void		BrightenHands(SCutPart* psTop) const;											//All that's in the skin's own hue on their arms, whatever its light, is made like the rest.
 	void		FillFists(const SCutPart* psTop, CNearPixels* pcHands, CPointSet* pcFists) const;	//Gaps in a gang's fists.
 	CSlotMap	FindHeadPaints(const CNearPixels& cHead, const SPoint& sHead, EFigurePose ePose) const;	//What's skin and what's hair of a painted head, by its model's.

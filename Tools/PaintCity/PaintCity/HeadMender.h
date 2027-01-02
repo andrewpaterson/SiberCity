@@ -51,12 +51,10 @@ protected:
 	CGamePixels		PutPaintedHeadOn(const CGamePixels& cHead, EPaintedPerson eLike) const;							//The one that was painted again for them.
 	CGamePixels		Tidy(EPaintedPerson ePerson, const CGamePixels& cHead, const SPaint& sLight) const;
 
-	CGamePixels		TakeCollar(EPaintedPerson ePerson, const CGamePixels& cHead, CGamePixels* pcCollar) const;		//Theirs were cut out with their heads.  What's left is as somebody shaved has it.
-	CGamePixels		MakeGangFace(EPaintedPerson ePerson, const CGamePixels& cHead, const CGamePixels& cPlain) const;	//The men's own faces were too rough to read, so they were painted again, over somebody's plain one in their skin; that one's neck is under it.
-	void			PutCollarOn(EPaintedPerson ePerson, const CGamePixels& cWas, const CGamePixels& cCollar);		//On their jacket, where the head is in each picture.
-
+	void			TakeCollar(CGamePixels* pcHead) const;															//The gangs' women's were cut out with their heads.
+	CGamePixels		MakeGangFace(void) const;		//The first man's own face is too small to read, so he was painted another, over the punk's neck in his skin.
 	void			MendHats(void);				//The worker's hat a row lower on him, with his chin off his chest, and the same hat from behind; and the boiler woman's own head in a smaller one, where she had his.
-	void			MendBacks(void);			//Hair that goes down to the nape, and the gangs' men's heads over their necks.
+	void			MendBacks(void);			//Hair that goes down to the nape.
 	void			OpenSuit(void);				//The boiler woman's was up to her chin.
 	void			MendOnlyHeads(void);
 	void			RaiseWorkersHead(bool bBack);		//Out from between his shoulders.
@@ -66,6 +64,7 @@ protected:
 SPaint	GetEyePaint(void);		//What every eye's drawn in.
 void	MendMohawk(CGamePixels* pcHead, EPaintedPerson ePerson, int32 iWay);		//Down to the nape of somebody who has one.  iWay's of gasTurnedWays, and those from in front have nothing to mend.
 bool	IsLips(const SPixelOf<SGamePaint>& s);
+CGamePixels	DyeHead(const CGamePixels& cHead, EPaintedPerson eFrom, EPaintedPerson eTo);		//Somebody's head in another's skin and hair.
 
 
 #endif // __HEAD_MENDER_H__

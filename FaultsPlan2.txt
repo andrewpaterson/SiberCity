@@ -1,6 +1,6 @@
-Status: built, all but the PixelLab paintings — on main since 2027-01-02; every suite passes, and the tests build for Windows
-Next: the PixelLab batch of stage 9, on the user's Windows computer, as PixelLabList.txt says under "How to paint them"
-Waiting on the user: no questions; the batch has to be started on that computer
+Status: built, and all that had to be painted is, on main since 2027-01-02; every suite passes, and the tests build for Windows
+Next: paint the card room's and the bank's new things, which look right from their models, with the rest of PixelLabList.txt's "After those"
+Waiting on the user: no questions
 
 # SiberCity: 40 faults and missing features
 
@@ -144,11 +144,11 @@ Answered on 1 January 2027:
 - **40 Fish stall [sure]:** it's modelled and painted as sheet steel. Give it cloth in faded bone and sea blue stripes (question 9), as the market tables have.
   - Built 2027-01-01: its awning is canvas in faded bone and sea blue stripes, with a scalloped edge.
 - **27 Gang members [sure]:** the jacket's colour is patchy and changes as they walk, pieces are loose, and the men are too wide standing. Clean all four in code and show you, then PixelLab repaints the two men.
-  - Built 2027-01-01: the gang's colour is over the whole jacket as dull leather, and only the armbands and the mark shine; none on trousers. The colour used to stop at one shade of the leather, which was the patches. Still to come in the PixelLab batch: both men narrower, and the second with a black jacket and lighter skin, as his hands can't be told from his sleeves.
+  - Built 2027-01-01: the gang's colour is over the whole jacket as dull leather, and only the armbands and the mark shine; none on trousers. The colour used to stop at one shade of the leather, which was the patches. Painted 2027-01-02 in every pose, walk, run and fall: both men narrower, and the second bald and clean-shaven with a black jacket and lighter skin, as his hands couldn't be told from his sleeves. 167 generations.
 - **4 Railway signals [new]:** they work and glow: red behind a train, green when the track ahead is clear (question 8).
   - Built 2027-01-01: each faces the trains that come along its side, and goes red as a train passes until that's as far on as the next one has to keep from it, so none ever passes one at red. Its light falls on the track. Its repainting is in the PixelLab batch.
 - **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures; they also work and glow, question 8), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men.
-  - Waits to be painted on your Windows computer (question 10), with the rest of PixelLabList.txt. This plan's part of it is: 4 pictures of the signals, 4 of the boat, 44 of the beds, 12 of the balconies, 4 of the bakkie, and the two men. The indoor walls use their outside paintings now and need none. The card room's and the bank's new things look right from their models, and you want them painted too, after what must be. Accidents need no new pictures.
+  - Painted 2027-01-02, all but the card room's and the bank's. This plan's part was: 4 pictures of the signals, 4 of the boat, 44 of the beds, 12 of the balconies, 4 of the bakkie, and the two men. The indoor walls use their outside paintings now and need none. The card room's and the bank's new things look right from their models, and you want them painted too, after what must be. Accidents need no new pictures.
 
 ## How I'd work
 - Paintings go on `PixelLabList.txt`. Each stage ends working and committed item by item; I push nothing.

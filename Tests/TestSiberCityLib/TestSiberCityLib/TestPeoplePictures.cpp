@@ -1367,7 +1367,7 @@ static void TestHeadsFromBehind(CPersonPaintings* pcPaintings)
 		}
 	}
 
-	//As wide to one side of the neck as to the other, or nearly.
+	//As wide to one side of the neck as to the other, or nearly: the first has the punk's head, whose ear is a pixel past his neck.
 	for (const char* szGang : aszGangs)
 	{
 		psHead = pcPaintings->Get(FindPaintingNamed(szGang), PP_Head, 1, 0);
@@ -1381,7 +1381,7 @@ static void TestHeadsFromBehind(CPersonPaintings* pcPaintings)
 				iRight = Greater(iRight, x);
 			}
 		}
-		AssertTrue((iLeft >= -4) && (iLeft <= -2));
+		AssertTrue((iLeft >= -5) && (iLeft <= -2));
 		AssertTrue((iRight >= 1) && (iRight <= 4));
 	}
 
