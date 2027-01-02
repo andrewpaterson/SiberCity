@@ -665,9 +665,9 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 		cText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());
-	TestPersonName(pcPeople, 0, "Gus Ekholm");
-	TestPersonName(pcPeople, 1, "Tomas Ekholm");
-	TestPersonName(pcPeople, 300, "Fumi Cardoso");
+	TestPersonName(pcPeople, 0, "Lee Phiri");
+	TestPersonName(pcPeople, 1, "Quinn Phiri");
+	TestPersonName(pcPeople, 300, "Robin Jovanovic");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();

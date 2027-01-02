@@ -69,7 +69,11 @@ bool CCityFamilies::Read(CFileReader* pcFile) { return masFamilies.Read(pcFile);
 size CCityFamilies::NumFamilies(void) const { return masFamilies.NumElements(); }
 SFamily* CCityFamilies::GetFamily(size uiFamily) { return masFamilies.Get(uiFamily); }
 SFamily* CCityFamilies::AddFamily(SFamily* psFamily) { return masFamilies.Add(psFamily); }
-void CCityFamilies::AppendFamilyName(CChars* pszDest, SFamily* psFamily) { pszDest->Append(GetPersonFamily(mpcPeople, psFamily->uiNamed))->Append(" family"); }
+void CCityFamilies::AppendFamilyName(CChars* pszDest, SFamily* psFamily)
+{
+	AppendPersonFamily(pszDest, mpcPeople, psFamily->uiNamed);
+	pszDest->Append(" family");
+}
 
 
 //////////////////////////////////////////////////////////////////////////

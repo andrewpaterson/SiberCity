@@ -54,5 +54,9 @@ protected:
 };
 
 
+uint32	GetGivenOfDead(const SDead* psDead);
+uint8	GetBuildOfDead(const SDead* psDead);	//EPersonBuild, or PB_Max if it isn't known.
+
+
 #endif // __CITY_ESTATE_H__
 

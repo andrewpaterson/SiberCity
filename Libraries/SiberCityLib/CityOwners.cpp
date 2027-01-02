@@ -740,6 +740,13 @@ void CCityOwners::AppendName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 u
 	SCorporation*	psCorporation;
 
 	psCorporation = masCorporations.Get(uiCorporation);
-	pszDest->Append((psCorporation->uiNamedAfter != BEHAVIOUR_NONE) ? GetPersonFamily(pcPeople, psCorporation->uiNamedAfter) : gaszFirstWords[psCorporation->uiFirstWord]);
+	if (psCorporation->uiNamedAfter != BEHAVIOUR_NONE)
+	{
+		AppendPersonFamily(pszDest, pcPeople, psCorporation->uiNamedAfter);
+	}
+	else
+	{
+		pszDest->Append(gaszFirstWords[psCorporation->uiFirstWord]);
+	}
 	pszDest->Append(" ")->Append(gaszSecondWords[psCorporation->uiSecondWord]);
 }

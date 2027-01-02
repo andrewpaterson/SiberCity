@@ -728,6 +728,7 @@ SCarried* CCarried::Get(uint16 uiWho) { return masCarried.Get(uiWho); }
 //
 //////////////////////////////////////////////////////////////////////////
 static uint32 GetOutsider(uint32 uiSeed, uint16 uiVehicle) { return HashMix32(uiSeed * OUTSIDER_SEED + uiVehicle); }
+static bool IsOutsiderWoman(uint32 uiPerson) { return (HashMix32(uiPerson) & 1) != 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -740,7 +741,7 @@ void MakeOutsiderWear(SPersonWear* psDest, uint32 uiSeed, uint16 uiVehicle)
 	uint32	uiPerson;
 
 	uiPerson = GetOutsider(uiSeed, uiVehicle);
-	MakePersonWear(psDest, uiPerson, AG_Grown, (HashMix32(uiPerson) & 1) != 0);
+	MakePersonWear(psDest, uiPerson, AG_Grown, IsOutsiderWoman(uiPerson));
 	DressPerson(psDest, uiPerson, AG_Grown, PDR_Work);
 }
 
@@ -754,5 +755,6 @@ void AppendOutsiderName(CChars* pszDest, uint32 uiSeed, uint16 uiVehicle)
 	uint32	uiPerson;
 
 	uiPerson = GetOutsider(uiSeed, uiVehicle);
-	pszDest->Append(GetGivenName(HashMix32(uiPerson + 1)))->Append(" ")->Append(GetFamilyName(HashMix32(uiPerson + 2)));
+	pszDest->Append(GetGivenName(HashMix32(uiPerson + 1), (uint8)(IsOutsiderWoman(uiPerson) ? PB_Woman : PB_Man)))->Append(" ");
+	AppendFamilyName(pszDest, HashMix32(uiPerson + 2));
 }

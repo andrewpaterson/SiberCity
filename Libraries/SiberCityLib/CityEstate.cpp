@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define NAMES_A_CITY	0xfff0	//How many family names newcomers' are picked from, by number.
+#define DEAD_BUILD_SHIFT	30	//Over the number of a dead person's given name is what build they were, and one: none's there for whoever died before it was.
+#define DEAD_GIVEN_MASK	((1u << DEAD_BUILD_SHIFT) - 1)
 #define CAR_WANTED_FAR	200		//Game cells from a home that nobody lives in any more, that somebody has its car from.
 
 
@@ -283,13 +285,35 @@ void CCityEstate::EmptyHolder(uint32 uiHolder)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they were called, as somebody else has their number before long.
+// What they were called, as somebody else has their number before long.  A man's name isn't a woman's, so it's with what they were.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityEstate::NameDead(uint16 uiWho, SDead* psDead)
 {
-	psDead->uiGiven = GetGiven(uiWho);
+	psDead->uiGiven = (GetGiven(uiWho) & DEAD_GIVEN_MASK) | ((uint32)(mpcPeople->GetLook(uiWho)->uiBuild + 1) << DEAD_BUILD_SHIFT);
 	psDead->uiFamily = mpcPeople->GetNamed(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetGivenOfDead(const SDead* psDead) { return psDead->uiGiven & DEAD_GIVEN_MASK; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetBuildOfDead(const SDead* psDead)
+{
+	uint32	uiBuild;
+
+	uiBuild = psDead->uiGiven >> DEAD_BUILD_SHIFT;
+	return (uint8)((uiBuild == 0) ? PB_Max : uiBuild - 1);
 }
 
 

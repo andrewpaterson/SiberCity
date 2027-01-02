@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <ctype.h>
 #include "BaseLib/IntegerHelper.h"
 #include "CityTraffic.h"
 #include "PeopleNames.h"
@@ -27,10 +28,25 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The family name of whoever has that number to be named by.
+// The number that the family name of whoever's named by that one comes from.
 //
 //////////////////////////////////////////////////////////////////////////
-const char* GetPersonFamily(CCityBehaviour* pcPeople, uint16 uiNamed) { return GetFamilyName(HashMix32(pcPeople->GetSeed() * 137 + uiNamed)); }
+static uint32 GetFamilyNumber(CCityBehaviour* pcPeople, uint16 uiNamed) { return HashMix32(pcPeople->GetSeed() * 137 + uiNamed); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The family name of whoever has that number to be named by, without their given name.  It has a capital then, as in "the Van Wyk family".
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendPersonFamily(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiNamed)
+{
+	size	uiStart;
+
+	uiStart = pszDest->Length();
+	AppendFamilyName(pszDest, GetFamilyNumber(pcPeople, uiNamed));
+	pszDest->SetChar(uiStart, (char)toupper(pszDest->GetChar(uiStart)));
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -38,9 +54,10 @@ const char* GetPersonFamily(CCityBehaviour* pcPeople, uint16 uiNamed) { return G
 // From the numbers that the town gave them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AppendNamed(CChars* pszDest, CCityBehaviour* pcPeople, uint32 uiGiven, uint16 uiNamed)
+static void AppendNamed(CChars* pszDest, CCityBehaviour* pcPeople, uint32 uiGiven, uint8 uiBuild, uint16 uiNamed)
 {
-	pszDest->Append(GetGivenName(HashMix32(pcPeople->GetSeed() * 131 + uiGiven)))->Append(" ")->Append(GetPersonFamily(pcPeople, uiNamed));
+	pszDest->Append(GetGivenName(HashMix32(pcPeople->GetSeed() * 131 + uiGiven), uiBuild))->Append(" ");
+	AppendFamilyName(pszDest, GetFamilyNumber(pcPeople, uiNamed));
 }
 
 
@@ -49,7 +66,7 @@ static void AppendNamed(CChars* pszDest, CCityBehaviour* pcPeople, uint32 uiGive
 // What they were called, whoever has their number now.
 //
 //////////////////////////////////////////////////////////////////////////
-void AppendDeadName(CChars* pszDest, CCityBehaviour* pcPeople, const SDead* psDead) { AppendNamed(pszDest, pcPeople, psDead->uiGiven, psDead->uiFamily); }
+void AppendDeadName(CChars* pszDest, CCityBehaviour* pcPeople, const SDead* psDead) { AppendNamed(pszDest, pcPeople, GetGivenOfDead(psDead), GetBuildOfDead(psDead), psDead->uiFamily); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -62,7 +79,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	size	uiStart;
 
 	uiStart = pszDest->Length();
-	AppendNamed(pszDest, pcPeople, pcPeople->GetEstate()->GetGiven(uiWho), pcPeople->GetNamed(uiWho));
+	AppendNamed(pszDest, pcPeople, pcPeople->GetEstate()->GetGiven(uiWho), pcPeople->GetLook(uiWho)->uiBuild, pcPeople->GetNamed(uiWho));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

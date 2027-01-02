@@ -24,7 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Who someone is, and some of what there is to say of what they're doing.  With pasLinks, which of the text is whom is added to it.
-const char*	GetPersonFamily(CCityBehaviour* pcPeople, uint16 uiNamed);
+void	AppendPersonFamily(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiNamed);
 void	AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendDeadName(CChars* pszDest, CCityBehaviour* pcPeople, const SDead* psDead);
 void	AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);

@@ -20,11 +20,31 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PEOPLE_NAMES_H__
 #define __PEOPLE_NAMES_H__
-#include "BaseLib/PrimitiveTypes.h"
+#include "BaseLib/Chars.h"
 
 
-const char*	GetGivenName(uint32 uiNumber);
-const char*	GetFamilyName(uint32 uiNumber);
+#define ENGLISH_HALVES	25
+
+
+//Where a name's from, whoever has it.  Half of them are South African: all but the world's.
+enum ENameOrigin
+{
+	NO_World,
+	NO_African,				//Zulu, Xhosa, Sotho, Tswana and their neighbours'.
+	NO_EnglishAndAfrikaans,
+	NO_IndianAndMalay,		//And the Cape's.
+
+	NO_Max,
+};
+
+
+extern const char* const	gaszEnglishHalves[ENGLISH_HALVES];	//The first half of a place's name or a family's.
+
+
+ENameOrigin	GetNameOrigin(uint32 uiNumber);
+const char*	GetGivenName(uint32 uiNumber, uint8 uiBuild);	//EPersonBuild.
+void		AppendFamilyName(CChars* pszDest, uint32 uiNumber);
+void		AppendHalves(CChars* pszDest, const char* szFirst, const char* szSecond);
 
 
 #endif // __PEOPLE_NAMES_H__

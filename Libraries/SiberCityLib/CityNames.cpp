@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "CityChance.h"
 #include "CityNames.h"
+#include "PeopleNames.h"
 #include "TableRows.h"
 
 
@@ -70,12 +71,7 @@ static const char* const	gaszBorrowed[] =
 };
 
 
-//Any of the first with any of the second could be a town.
-static const char* const	gaszFirstHalves[] =
-{
-	"Alder", "Black", "Brad", "Brook", "Cald", "Clay", "Crom", "Dun", "Fair", "Green", "Hart", "Hather", "Kings",
-	"Lang", "Mar", "Mill", "Nor", "Pem", "Rad", "Rock", "Stan", "Thorn", "Wake", "Whit", "Win",
-};
+//Any of gaszEnglishHalves with any of these could be a town.
 static const char* const	gaszSecondHalves[] = { "ley", "combe", "well", "bury", "worth", "field" };
 
 
@@ -140,11 +136,12 @@ static void AppendOwner(CChars* pszDest, const char* szOwner)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As Worcester and Kimberley are.  A letter that both halves have where they meet is there once.
+// As Worcester and Kimberley are.
 //
 //////////////////////////////////////////////////////////////////////////
 static void AppendPlainTown(CChars* pszDest, CRandom* pcRandom)
 {
+	const char*	szFirst;
 	const char*	szSecond;
 
 	if (IsChance(pcRandom, 60))
@@ -152,9 +149,9 @@ static void AppendPlainTown(CChars* pszDest, CRandom* pcRandom)
 		pszDest->Append(PICK_NAME(pcRandom, gaszBorrowed));
 		return;
 	}
-	pszDest->Append(PICK_NAME(pcRandom, gaszFirstHalves));
+	szFirst = PICK_NAME(pcRandom, gaszEnglishHalves);
 	szSecond = PICK_NAME(pcRandom, gaszSecondHalves);
-	pszDest->Append(pszDest->EndsWith(szSecond[0]) ? &szSecond[1] : szSecond);
+	AppendHalves(pszDest, szFirst, szSecond);
 }
 
 

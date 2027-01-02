@@ -219,6 +219,9 @@
     <ClCompile Include="TestColourPicture.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestPeopleNames.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestPeoplePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
