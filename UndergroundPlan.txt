@@ -24,8 +24,10 @@ What I've decided
 - The W65C816 is left out of this plan (2027-01-02).
 - Heights are to be 16 bits, before CCityGround's built, so that how deep the city goes and how high its hills are don't
   take from each other (2027-01-02).
+- The canal's water is left out of that view, so that its bed and its walls are seen (2027-01-02).
+- A few bars and clubs in shopping and nightlife streets have basements with a way in from the street (2027-01-02).
 - The city is eight storeys deep, though most rooms under the ground will be only one down (2027-01-02).
-Everything else is proposed, and what matters most of it is under "Questions".
+Everything else is proposed.
 
 What there was before step 1 (checked in the code, 2027-01-02)
 --------------------------------------------------------------
@@ -64,13 +66,14 @@ In fine cells of 21.875 cm, with a storey of 16. GROUND_LOWEST was 16, is 64 fro
 	The highest ground              80      128     208
 	The motorway's road             64      112     192
 
-- So there are eight storeys under the lowest ground, 28 m, with 16 left under them for a slab, its footings and the ground.
+- So there are eight storeys under the lowest ground, 28 m, with 16 left under them for a slab, its footings and the
+  ground.
 - A height was 8 bits, so depth and hills took from each other. Step 3 makes it 16 bits, which is 14 km.
 - How many levels of a column are under the ground was 4 bits, 15 at most, and is a byte of its own from step 3. The most
   is 18, which is the eight storeys and the one under them. A deeper cave or tunnel needs a way of its own to be kept.
-- CITY_HEIGHTS_MOST, 64, is how far apart the highest and the lowest ground may be. It isn't how high they are, but how far
-  round the middle of the screen has to be looked at for what shows on it. The simulator's relief needs it raised, which
-  costs some drawing.
+- CITY_HEIGHTS_MOST, 64, is how far apart the highest and the lowest ground may be. It isn't how high they are, but how
+  far round the middle of the screen has to be looked at for what shows on it. The simulator's relief needs it raised,
+  which costs some drawing.
 
 The ground, and what the simulator will give
 ============================================
@@ -160,7 +163,7 @@ What's drawn
 As a dollhouse
 - The far sides and the floor are drawn, and the near sides and the roof are left out, so that everything's looked into.
   That's how a storey that's opened is drawn now: its far walls whole and its near ones cut off low.
-- The canal is a trough then, its far wall and its bed in sight. See question 1 for its water.
+- The canal is a trough then, its far wall and its bed in sight. Its water isn't drawn.
 - The basement storey that's opened also has its rooms, its things and whoever's in it, as any storey does. Other
   basements are only their shells. This is my reading of the rule, as inside walls don't meet the ground.
 - The streets and the buildings over the ground aren't drawn, as they'd cover it.
@@ -184,10 +187,10 @@ The steps
    is 12 deep over concrete, and walled in with no gap.
    Built 2027-01-02: that's so in three planned cities and a whole one (CountCanalFaults). City 1's basin and a bridge
    look as they did, and at the city's edge there's water where a strip of earth was. It adds 66 KB to city 1's file.
-3. Heights of 16 bits: a column's, and those of roads, lots, lines, stations and whatever else keeps one over the city's 0.
-   A column goes from 4 bytes to 6, about 740 KB more for city 1, and the file has a new version. The lowest ground goes up
-   to 144, for eight storeys. Nothing else changes: the same city looks the same, and every suite passes on one that's
-   put 2,048 higher.
+3. Heights of 16 bits: a column's, and those of roads, lots, lines, stations and whatever else keeps one over the city's
+   0. A column goes from 4 bytes to 6, about 740 KB more for city 1, and the file has a new version. The lowest ground
+   goes up to 144, for eight storeys. Nothing else changes: the same city looks the same, and every suite passes on one
+   that's put 2,048 higher.
 4. CCityGround, with the hills that there are. Every height in the city is as before.
 5. The layers: the new kinds, the section in the file, and GetPatternKind's answer. D's pane says what's in the ground.
 6. Storeys under 0: the counting, the file, the rooms, stairs, lifts and people's ways, with a boiler room under one
@@ -204,10 +207,3 @@ Later, each on my word
 - An underground railway. Its entrances were taken out as they led nowhere (FaultsPlan2 29 and 30), and could come back.
 - Sunken ways in and underpasses.
 - Caves, old workings and mines, which are the simulator's to put there. The view draws them with nothing added.
-
-Questions
-=========
-Neither holds up steps 1 to 6. The first answer is the one proposed.
-1. What of the canal's water is drawn in the view under the ground? (a) None, so that its bed and walls are seen.
-   (b) Its surface, as over the ground, which hides the bed. (c) Only a line on the walls where it comes up to.
-2. Basements with a way in from the street, for bars and clubs? (a) Yes, a few in shopping and nightlife streets. (b) No.
