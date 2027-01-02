@@ -209,6 +209,7 @@
     <ClCompile Include="CityAir.cpp" />
     <ClCompile Include="StreetAir.cpp" />
     <ClCompile Include="WindArrows.cpp" />
+    <ClCompile Include="WayLines.cpp" />
     <ClCompile Include="WayPoints.cpp" />
     <ClCompile Include="CellLines.cpp" />
     <ClCompile Include="DepthView.cpp" />
@@ -543,6 +544,7 @@
     <ClInclude Include="CityFamilies.h" />
     <ClInclude Include="StreetAir.h" />
     <ClInclude Include="WindArrows.h" />
+    <ClInclude Include="WayLines.h" />
     <ClInclude Include="WayPoints.h" />
     <ClInclude Include="CellLines.h" />
     <ClInclude Include="DepthView.h" />

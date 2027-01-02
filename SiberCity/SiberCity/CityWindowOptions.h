@@ -29,7 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //--time, "hour:minute", when a new city begins; --pass, minutes that go by from then before anything's seen, 30 days at most and a day if it isn't said, or none before a snapshot; --threads, how many work at
 //the city's time, which goes the same way whatever it is; --who, someone's number, to follow; --map, the number of the map's colours (ECityMapColours);
 //--press, "x,y", the pixel of the area that's pressed just before a snapshot; --screensaver begins with the screen saver on, as S does,
-//and --debug with what was pressed shown by its numbers and files, as D does;
+//--debug with what was pressed shown by its numbers and files, as D does, and --path with the way that whoever's chosen has still to go, as P does;
 //--snapshot <file> saves the window as a PNG there, of a city that's neither loaded nor saved, and --exit then closes it, which is how it's looked at on the reference
 //screen (SiberCityRef).
 struct SCityWindowOptions
@@ -45,6 +45,7 @@ struct SCityWindowOptions
 	ECityMapColours	eMapColours;
 	bool			bScreenSaver;
 	bool			bDebug;
+	bool			bPath;
 	CChars			szSnapshot;		//Empty if none is to be saved.
 	bool			bExit;
 	bool			bSeed;			//Whether each of these was said, as a saved city has its own.

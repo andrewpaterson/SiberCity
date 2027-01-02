@@ -49,6 +49,8 @@ void CAreaScene::Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pc
 	mcDepths.Init();
 	mbArrows = false;
 	mbLines = false;
+	mbWay = false;
+	SetWay(false, BEHAVIOUR_NONE, BEHAVIOUR_NONE, BEHAVIOUR_NONE);
 }
 
 
@@ -59,6 +61,11 @@ void CAreaScene::Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pc
 //////////////////////////////////////////////////////////////////////////
 void CAreaScene::Kill(void)
 {
+	if (mbWay)
+	{
+		mcWay.Kill();
+		mbWay = false;
+	}
 	if (mbLines)
 	{
 		mcLines.Kill();
@@ -172,6 +179,17 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 		mcArrows.Find(&pArea, iMilliseconds, pcOver);
 		pcOver = &mcArrows;
 	}
+	if (mbShowWay)
+	{
+		if (!mbWay)
+		{
+			mcWay.Init(pcSimulation);
+			mbWay = true;
+		}
+		mcWay.SetWhose(muiWayWho, muiWayVehicle, (muiWayTraffic < pcSimulation->GetTraffic()->NumVehicles()) ? muiWayTraffic : (uint16)BEHAVIOUR_NONE);
+		mcWay.Find(&pArea, pcOver);
+		pcOver = &mcWay;
+	}
 	pArea->Draw(pcOver);
 }
 
@@ -181,5 +199,12 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CAreaScene::SetWay(bool bShow, uint16 uiWho, uint16 uiVehicle, uint16 uiTraffic)
+{
+	mbShowWay = bShow;
+	muiWayWho = uiWho;
+	muiWayVehicle = uiVehicle;
+	muiWayTraffic = uiTraffic;
+}
 CAreaMovers* CAreaScene::GetMovers(void) { return &mcMovers; }
 

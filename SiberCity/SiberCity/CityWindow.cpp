@@ -87,6 +87,7 @@ void CCityWindow::Init(void)
 	mbWind = false;
 	mbCells = false;
 	mbDepths = false;
+	mbWay = false;
 	mbBoard = false;
 	mbDebugDue = false;
 	mbDebugPressed = false;
@@ -177,6 +178,7 @@ void CCityWindow::AddComponents(Ptr<CFontColours> pFontColours, Ptr<CFontFamily>
 	mpPanes->GetDeathsPane()->GetClosedEvent()->Add(this, &CCityWindow::DeathsClosed);
 	mpPanes->GetDebugPane()->GetClosedEvent()->Add(this, &CCityWindow::DebugClosed);
 	mpPanes->GetDebug()->GetCopyButton()->GetClickEvent()->Add(this, &CCityWindow::DebugCopyPressed);
+	mbWay = mpsOptions->bPath;
 	if (mpsOptions->bDebug)
 	{
 		mpPanes->ShowOrHideDebug();
@@ -238,6 +240,7 @@ void CCityWindow::AddKeys(void)
 	pCorners->AddInputAction(IAF_KeyDown, "W", this, &CCityWindow::WindKey);
 	pCorners->AddInputAction(IAF_KeyDown, "C", this, &CCityWindow::CellsKey);
 	pCorners->AddInputAction(IAF_KeyDown, "B", this, &CCityWindow::DepthsKey);
+	pCorners->AddInputAction(IAF_KeyDown, "P", this, &CCityWindow::WayKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
 	pCorners->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Numpad +", this, &CCityWindow::FasterKey);
@@ -286,6 +289,7 @@ void CCityWindow::Class(void)
 	U_Bool(mbWind);
 	U_Bool(mbCells);
 	U_Bool(mbDepths);
+	U_Bool(mbWay);
 	U_Bool(mbBoard);
 	U_Bool(mbMade);
 	U_Bool(mbDebugDue);
@@ -539,6 +543,7 @@ void CCityWindow::DrawArea(bool bFind)
 	{
 		FindMovers();
 	}
+	mcScene.SetWay(mbWay, mcChoice.GetWho(), mcChoice.GetVehicle(), mcChoice.GetDriver());
 	mcScene.Draw(mpArea, &mpSimulation, mcClock.GetAnimated(), mcClock.GetPart(), mbWind, mbCells, mbDepths);
 	mcClock.SetDrawn();
 	mpAreaCanvas->Invalidate();
@@ -1655,6 +1660,18 @@ void CCityWindow::CellsKey(SComponentInputEvent* psEvent)
 void CCityWindow::DepthsKey(SComponentInputEvent* psEvent)
 {
 	mbDepths = !mbDepths;
+	DrawArea(true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever's chosen is going, and how.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::WayKey(SComponentInputEvent* psEvent)
+{
+	mbWay = !mbWay;
 	DrawArea(true);
 }
 

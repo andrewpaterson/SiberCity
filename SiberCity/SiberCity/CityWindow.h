@@ -174,6 +174,7 @@ protected:
 	bool						mbWind;			//The air's shown as arrows.
 	bool						mbCells;		//The fine cells' edges are shown.
 	bool						mbDepths;		//How near everything is is shown, and not what it looks like.
+	bool						mbWay;			//The way that whoever's chosen has still to go is.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
 	bool						mbMade;			//There's a city, and what draws it.
 	ECityStart					meStart;
@@ -232,6 +233,7 @@ public:
 	void	WindKey(SComponentInputEvent* psEvent);
 	void	CellsKey(SComponentInputEvent* psEvent);
 	void	DepthsKey(SComponentInputEvent* psEvent);
+	void	WayKey(SComponentInputEvent* psEvent);
 	void	StopKey(SComponentInputEvent* psEvent);
 	void	FasterKey(SComponentInputEvent* psEvent);
 	void	SlowerKey(SComponentInputEvent* psEvent);

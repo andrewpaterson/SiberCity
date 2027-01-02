@@ -47,6 +47,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 	"solid, yellow's a door, grey has no room.\n" \
 	"B: how near it is.  Blue is far, red is near,\n" \
 	"and each cell goes from dark to light.\n" \
+	"P: the way that who was clicked on will go.\n" \
+	"Green is on foot, yellow indoors, blue by bus\n" \
+	"or train, pink driving.  Dots are hidden.\n" \
 	"Space: stop time.   + and -: its speed.\n" \
 	"H: show or hide this."
 
@@ -57,7 +60,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_PANES_BELONGINGS_WIDTH	480
 #define CITY_PANES_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's, to begin with.
 #define CITY_PANES_KEYS_WIDTH			340
-#define CITY_PANES_KEYS_HEIGHT			604
+#define CITY_PANES_KEYS_HEIGHT			655
 #define CITY_PANES_DEATHS_WIDTH		300
 #define CITY_PANES_DEBUG_WIDTH		460
 #define CITY_PANES_DEBUG_HEIGHT		560

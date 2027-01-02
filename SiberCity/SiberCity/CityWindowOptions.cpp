@@ -41,6 +41,7 @@ enum ECityWindowOption
 	CWO_Map,
 	CWO_ScreenSaver,
 	CWO_Debug,
+	CWO_Path,
 	CWO_Snapshot,
 	CWO_Exit,
 	CWO_Max,
@@ -60,6 +61,7 @@ static const SProgramOption	gasOptions[CWO_Max] =
 	{"--map", "<its colours' number>"},
 	{"--screensaver", NULL},
 	{"--debug", NULL},
+	{"--path", NULL},
 	{"--snapshot", "<file>"},
 	{"--exit", NULL},
 };
@@ -83,6 +85,7 @@ void SCityWindowOptions::Init(void)
 	eMapColours = CMC_District;
 	bScreenSaver = false;
 	bDebug = false;
+	bPath = false;
 	szSnapshot.Init();
 	bExit = false;
 	bSeed = false;
@@ -202,6 +205,10 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 
 	case CWO_Debug:
 		psOptions->bDebug = true;
+		return true;
+
+	case CWO_Path:
+		psOptions->bPath = true;
 		return true;
 
 	case CWO_Snapshot:
