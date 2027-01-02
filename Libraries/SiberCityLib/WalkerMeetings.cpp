@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BLOCKED_AFTER	20	//Ticks until two who are in each other's way have it out,
 #define BLOCKED_TICKS	60	//and how long that takes if nobody says who gives way.
 #define HELD_UP_TICKS	10
+#define STUCK_AFTER		20	//Ticks, a second of them, of hardly getting on until they look for a way round, and then look again.
 #define ROUND_WORTH		2	//How many times as far another way may be,
 #define ROUND_ANYWAY	32	//and so many fine cells on top.
 #define MEET_FAR		160	//They aren't face to face if they're further off.
@@ -61,6 +62,7 @@ void CWalkerMeetings::Init(CCityWalkers* pcWalkers)
 	masBlocked.Init();
 	masRound.Init();
 	masStanders.Init();
+	mcDetour.Init(pcWalkers);
 }
 
 
@@ -71,6 +73,7 @@ void CWalkerMeetings::Init(CCityWalkers* pcWalkers)
 //////////////////////////////////////////////////////////////////////////
 void CWalkerMeetings::Kill(void)
 {
+	mcDetour.Kill();
 	masStanders.Kill();
 	masRound.Kill();
 	masBlocked.Kill();
@@ -468,7 +471,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 		mpcWalkers->GetRoadside()->ComeUp(psWalker);
 		return;
 	}
-	if (psPassing->uiHeld < SIDEWAYS_AFTER)
+	if (LookRound(psWalker, !bWaits && (psPassing->uiSqueeze == 0) && (iPace * 2 < mpcWalkers->GetPace(psWalker))) || (psPassing->uiHeld < SIDEWAYS_AFTER))
 	{
 		return;
 	}
@@ -514,6 +517,32 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	{
 		mpcWalkers->GetPassing()->Squeeze(psPassing);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has been stuck in a street for a second goes round whoever's in the way, if there's anywhere to, and looks again a second later if there isn't.  Creeping on a bit at a
+// time is no better than standing.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerMeetings::LookRound(SCityWalker* psWalker, bool bStuck)
+{
+	SPassing*	psPassing;
+
+	psPassing = &psWalker->sPassing;
+	if (!bStuck || (psPassing->uiHeldBy == PASS_NONE))
+	{
+		psPassing->uiStuck = (uint8)Greater((int32)psPassing->uiStuck - 1, 0);
+		return false;
+	}
+	psPassing->uiStuck++;
+	if (psPassing->uiStuck < STUCK_AFTER)
+	{
+		return false;
+	}
+	psPassing->uiStuck = 0;
+	return (psWalker->uiLeg == WK_Street) && mcDetour.GoRound(mpcWalkers->GetWho(psWalker));
 }
 
 

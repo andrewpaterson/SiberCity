@@ -354,6 +354,7 @@
     <ClCompile Include="TrafficPeople.cpp" />
     <ClCompile Include="TrafficLights.cpp" />
     <ClCompile Include="TrafficNetwork.cpp" />
+    <ClCompile Include="WalkerDetour.cpp" />
     <ClCompile Include="WalkerDriving.cpp" />
     <ClCompile Include="WalkerRiding.cpp" />
     <ClCompile Include="GangNames.cpp" />
@@ -664,6 +665,7 @@
     <ClInclude Include="TrafficLights.h" />
     <ClInclude Include="TrafficNetwork.h" />
     <ClInclude Include="WalkerRoadside.h" />
+    <ClInclude Include="WalkerDetour.h" />
     <ClInclude Include="WalkerDriving.h" />
     <ClInclude Include="WalkerRiding.h" />
     <ClInclude Include="WalkerLifts.h" />

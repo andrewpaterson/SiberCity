@@ -189,6 +189,7 @@ public:
 	void				FaceSquare(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	bool				IsHastening(SCityWalker* psWalker);
 	void				TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell, CArrayTemplate<SInt32Vec2>* pasWay);
+	void				TakeDetour(SCityWalker* psWalker, CArrayTemplate<SInt32Vec2>* pasWay);
 
 protected:
 	void			AddBreath(SCityWalker* psWalker, int32 iBy);

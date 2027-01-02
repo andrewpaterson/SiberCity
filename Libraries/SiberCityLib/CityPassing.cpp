@@ -56,7 +56,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void SPassing::Init(void)
 {
 	iKeep = PASS_LANE_KEPT;
-	uiSpare = 0;
 	memset(auiNear, 0, sizeof(auiNear));
 	Clear();
 }
@@ -88,6 +87,7 @@ void SPassing::Clear(void)
 	bRoadRuns = false;
 	bMisjudges = false;
 	uiShoved = 0;
+	uiStuck = 0;
 	sShove.Init(0, 0);
 	iDown = 0;
 	bCrowd = false;
@@ -104,6 +104,7 @@ void SPassing::EndMeeting(void)
 {
 	uiState = PS_None;
 	uiHeld = 0;
+	uiStuck = 0;
 }
 
 
@@ -324,6 +325,8 @@ void CCityPassing::Make(size uiPeople)
 //
 //////////////////////////////////////////////////////////////////////////
 SPassed* CCityPassing::Get(uint16 uiWho) { return (*mauiIndex.Get(uiWho) != PASS_NONE) ? masPassed.Get(*mauiIndex.Get(uiWho)) : NULL; }
+size CCityPassing::Num(void) const { return masPassed.NumElements(); }
+SPassed* CCityPassing::GetPassed(size ui) { return masPassed.Get(ui); }
 bool CCityPassing::IsWalker(uint16 uiWho) { return (Get(uiWho) != NULL) && (Get(uiWho)->psPassing != NULL); }
 size CCityPassing::NumSqueezes(void) const { return muiSqueezes; }
 size CCityPassing::GetBucket(int32 iX, int32 iY) const { return (size)((uint32)(iX * 31 + iY) % PASS_BUCKETS); }

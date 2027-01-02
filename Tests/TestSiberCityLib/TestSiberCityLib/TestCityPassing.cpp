@@ -43,6 +43,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CORNER_TRIPS		6
 #define MEETINGS_MINUTES	150		//Of an evening: until some have given up on a way.
 #define JAMMED_MINUTES		30
+#define QUARREL_OPEN		2		//Game cells to each side of two who have it out that the ground beside a pavement is open for.
+#define QUARREL_STUCK		30		//Ticks that anybody's stuck for at most where there's a way round: one second, and until they've turned.
+#define QUARREL_ROUND		180		//And how much longer it may take them to get there.
+#define QUARREL_ASIDE		100		//WALK_UNITS that each of them is from the middle of the pavement.
 #define STRAIGHT_TRIES		400
 #define STRAIGHT_OFF		2		//WALK_UNITS: what's lost by working in whole ones.
 
@@ -65,6 +69,16 @@ struct SPassingRun
 	int32	iSqueezes;
 	int32	iJumps;			//Times that anybody was drawn turning by more than 30 degrees in a tick.
 	uint32	uiWays;			//Those of VEHICLE_HEADINGS that they were drawn facing, a bit each.
+};
+
+
+//How somebody got by two who have it out.
+struct SQuarrelRun
+{
+	int32	iTicks;
+	int32	iStuck;			//The longest that they were at less than half their pace for.
+	int32	iNearest;		//That they came to either.
+	int32	iJumps;			//Ticks in which they went further than they can walk.
 };
 
 
@@ -337,6 +351,168 @@ static void TestPassingInStreet(STestPassing* psCity)
 		sCell.y++;
 	}
 	AssertTrue(iStreets > 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a stretch of pavement goes straight and is one wide, with walls on both sides of it, or, if bOpen, the open ground of a park or a yard on
+// one side of its middle.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsPavement(CFootPaths* pcPaths, SInt32Vec2 sFrom, SInt32Vec2 sStep, bool bOpen)
+{
+	SInt32Vec2	sAt;
+	SInt32Vec2	sBeside;
+	int32		iOpen;
+	int32		iSide;
+	int32		i;
+
+	iOpen = 0;
+	for (i = 0; i <= STREET_LONG; i++)
+	{
+		sAt.Init(sFrom.x + sStep.x * i, sFrom.y + sStep.y * i);
+		if (!pcPaths->IsWalkable(sAt.x, sAt.y) || pcPaths->IsYard(sAt.x, sAt.y))
+		{
+			return false;
+		}
+		for (iSide = -1; iSide <= 1; iSide += 2)
+		{
+			sBeside.Init(sAt.x + sStep.y * iSide, sAt.y + sStep.x * iSide);
+			if (!pcPaths->IsWalkable(sBeside.x, sBeside.y) || (bOpen && (abs(i - STREET_LONG / 2) > QUARREL_OPEN)))
+			{
+				continue;
+			}
+			if (!bOpen || !pcPaths->IsYard(sBeside.x, sBeside.y))
+			{
+				return false;
+			}
+			iOpen += pcPaths->CanStep(sAt.x, sAt.y, sBeside.x, sBeside.y) ? 1 : 0;
+		}
+	}
+	return !bOpen || (iOpen == 2 * QUARREL_OPEN + 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next of those from a cell on, either way.  Its first cell is left in psFrom, and the way it goes in psStep.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindPavement(STestPassing* psCity, bool bOpen, SInt32Vec2* psFrom, SInt32Vec2* psStep)
+{
+	for (;;)
+	{
+		psFrom->x++;
+		if (psFrom->x >= TEST_WIDTH)
+		{
+			psFrom->x = 0;
+			psFrom->y++;
+		}
+		if (psFrom->y >= TEST_DEPTH)
+		{
+			return false;
+		}
+		psStep->Init(1, 0);
+		if (IsPavement(&psCity->cPaths, *psFrom, *psStep, bOpen))
+		{
+			return true;
+		}
+		psStep->Init(0, 1);
+		if (IsPavement(&psCity->cPaths, *psFrom, *psStep, bOpen))
+		{
+			return true;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody walks a stretch of pavement with two who have it out all across the middle of it, or with nobody there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void WalkPastQuarrel(STestPassing* psCity, SInt32Vec2 sCell, SInt32Vec2 sStep, bool bQuarrel, SQuarrelRun* psRun)
+{
+	CArrayTemplate<uint16>	auiArrived;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	SInt32Vec3				sMiddle;
+	SInt32Vec3				sWas;
+	SPlace					sTo;
+	uint16					uiOther;
+	int32					iStood;
+	int32					iAside;
+
+	pcWalkers = &psCity->cWalkers;
+	pcWalkers->Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 3, 3);
+	pcWalkers->SetShown(sCell, 60);
+	sTo = GetStreetPlace(SInt32Vec2(sCell.x + sStep.x * STREET_LONG, sCell.y + sStep.y * STREET_LONG));
+	sMiddle = psCity->cPaths.GetRoom()->GetSpot(SInt32Vec2(sCell.x + sStep.x * STREET_LONG / 2, sCell.y + sStep.y * STREET_LONG / 2), SInt32Vec2(PATTERN_SIZE / 2, PATTERN_SIZE / 2));
+	auiArrived.Init();
+	pcWalkers->Start(0, GetStreetPlace(sCell), sTo);
+	for (uiOther = 1; bQuarrel && (uiOther <= 2); uiOther++)
+	{
+		pcWalkers->Start(uiOther, GetStreetPlace(GetWalkCell(sMiddle)), sTo);
+	}
+	pcWalkers->Tick(&auiArrived);
+	for (uiOther = 1; bQuarrel && (uiOther <= 2); uiOther++)
+	{
+		iAside = (uiOther == 1) ? QUARREL_ASIDE : -QUARREL_ASIDE;
+		psWalker = pcWalkers->Get(uiOther);
+		psWalker->sPlace.Init(sMiddle.x + sStep.y * iAside, sMiddle.y + sStep.x * iAside, sMiddle.z);
+		psWalker->sPassing.uiState = PS_Blocked;
+		psWalker->sPassing.uiFor = (uint16)(3 - uiOther);
+	}
+	pcWalkers->GetMeetings()->SetBlockedFor(1, 2, PASSING_TICKS);
+
+	iStood = 0;
+	psRun->iStuck = 0;
+	psRun->iNearest = INT32_MAX;
+	psRun->iJumps = 0;
+	psWalker = pcWalkers->Get(0);
+	for (psRun->iTicks = 1; (psRun->iTicks < PASSING_TICKS) && pcWalkers->IsWalking(0); psRun->iTicks++)
+	{
+		sWas = psWalker->sPlace;
+		pcWalkers->Tick(&auiArrived);
+		psRun->iJumps += (GetWalkFar(psWalker->sPlace, sWas) > psWalker->uiPace) ? 1 : 0;
+		iStood = (GetWalkFar(psWalker->sPlace, sWas) * 2 < psWalker->uiPace) ? iStood + 1 : 0;
+		psRun->iStuck = Greater(psRun->iStuck, iStood);
+		for (uiOther = 1; bQuarrel && (uiOther <= 2); uiOther++)
+		{
+			psRun->iNearest = Lesser(psRun->iNearest, GetPassFar(psWalker->sPlace, pcWalkers->Get(uiOther)->sPlace));
+		}
+	}
+	auiArrived.Kill();
+}
+
+
+/** Whoever comes up behind two who have it out all across a pavement beside a park goes round them by the park once they've been stuck for a second.  Between two walls there's no other way, and they wait until they push by. **/
+static void TestPastQuarrel(STestPassing* psCity)
+{
+	SQuarrelRun	sAlone;
+	SQuarrelRun	sPast;
+	SInt32Vec2	sCell;
+	SInt32Vec2	sStep;
+	int32		iStreets;
+	int32		iOpen;
+
+	for (iOpen = 1; iOpen >= 0; iOpen--)
+	{
+		sCell.Init(-1, 0);
+		for (iStreets = 0; (iStreets < 12) && FindPavement(psCity, iOpen == 1, &sCell, &sStep); iStreets++)
+		{
+			WalkPastQuarrel(psCity, sCell, sStep, false, &sAlone);
+			WalkPastQuarrel(psCity, sCell, sStep, true, &sPast);
+			gcLogger.Info2((iOpen == 1) ? "By a park at " : "Between walls at ", IntToString(sCell.x), ", ", IntToString(sCell.y), " by a quarrel in ", IntToString(sPast.iTicks), " ticks instead of ", IntToString(sAlone.iTicks), ", stuck for ",
+				IntToString(sPast.iStuck), " and as near as ", IntToString(sPast.iNearest), NULL);
+			AssertInt(0, sPast.iJumps);
+			AssertTrue(sPast.iTicks < ((iOpen == 1) ? sAlone.iTicks + QUARREL_ROUND : PASSING_TICKS));
+			AssertTrue((iOpen == 0) || (sPast.iStuck <= QUARREL_STUCK));
+			AssertTrue((iOpen == 0) || (sPast.iNearest >= PASS_NEAREST_CLOSE));
+		}
+		AssertTrue(iStreets > 3);
+	}
 }
 
 
@@ -695,6 +871,7 @@ void TestCityPassing(void)
 	TestPlaceSums();
 	TestStraightLines(psCity);
 	TestPassingInStreet(psCity);
+	TestPastQuarrel(psCity);
 	TestPassingAtCrossroads(psCity);
 	TestTurningCorners(psCity);
 	TestTwelveWays(psCity);

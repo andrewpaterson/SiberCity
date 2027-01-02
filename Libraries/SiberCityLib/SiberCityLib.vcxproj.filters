@@ -576,6 +576,9 @@
     <ClCompile Include="WalkerDoors.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
+    <ClCompile Include="WalkerDetour.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
     <ClCompile Include="WalkerDriving.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
@@ -1647,6 +1650,9 @@
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="WalkerCompany.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerDetour.h">
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="WalkerDriving.h">

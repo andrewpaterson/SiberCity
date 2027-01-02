@@ -115,7 +115,7 @@ struct SPassing
 	bool		bRoadRuns;		//It's close by.
 	bool		bMisjudges;		//They run out in front of something that can't stop.
 	uint8		uiShoved;		//Ticks more that they stumble to one side,
-	uint8		uiSpare;
+	uint8		uiStuck;		//Ticks that they've hardly got on for, less those since in which they have.
 	SInt32Vec2	sShove;			//so far in each.
 	int16		iDown;			//How far under their line they are, in the road.
 	bool		bCrowd;			//There are so many about that they brush by one another.
@@ -208,6 +208,8 @@ public:
 	void		Look(void);
 
 	SPassed*	Get(uint16 uiWho);
+	size		Num(void) const;
+	SPassed*	GetPassed(size ui);
 	bool		IsWalker(uint16 uiWho);
 
 	void		Move(uint16 uiWho, SInt32Vec3 sPlace);

@@ -1001,6 +1001,29 @@ void CCityWalkers::TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell, CArrayTempla
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, by every game cell that's in it, as a straight line past one may lead into whoever they go round.  They leave whatever line they were beside
+// where they are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TakeDetour(SCityWalker* psWalker, CArrayTemplate<SInt32Vec2>* pasWay)
+{
+	psWalker->GetLeg()->sFrom = GetStreetPlace(GetWalkCell(psWalker->sPlace));
+	psWalker->asWay.ReInit();
+	psWalker->asWay.InsertArrayAfterEnd(pasWay);
+	psWalker->uiStep = 0;
+	psWalker->uiKerb = WB_Unknown;
+	psWalker->asRoom.ReInit();
+	psWalker->uiRoom = 0;
+	psWalker->sPassing.uiHeldBy = PASS_NONE;		//How long they've been held up is kept until they're on their way, in case they don't get far.
+	psWalker->sPassing.sAside.Init(0, 0);
+	psWalker->sPassing.bRoadRuns = false;
+	psWalker->sNext = mcWayRooms.GetStreetSpot(psWalker, 0);
+	Face(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Along pasRound from where they are, instead of the way that they were on.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/DataOnDisk.h"
 #include "CityUnits.h"
+#include "WalkerDetour.h"
 
 
 class CFileReader;
@@ -72,6 +73,7 @@ protected:
 	CArrayTemplate<SBlocked>	masBlocked;	//Since the last tick.
 	CArrayTemplate<SIndoorStep>	masRound;	//A way round somebody.
 	CArrayTemplate<SStander>	masStanders;
+	CWalkerDetour				mcDetour;
 
 public:
 	void		Init(CCityWalkers* pcWalkers);
@@ -102,6 +104,7 @@ protected:
 	SInt32Vec2	Glide(SCityWalker* psWalker, int32 iPace);
 	void		StandInQueue(SCityWalker* psWalker);
 	void		PassOnStair(SCityWalker* psWalker);
+	bool		LookRound(SCityWalker* psWalker, bool bStuck);
 	SInt32Vec2	ComeOver(SInt32Vec2 sAside, int32 iPace);
 	void		LimitStep(SCityWalker* psWalker, SInt32Vec3 sWas);
 	void		StandBefore(SCityWalker* psWalker, uint16 uiOther);
