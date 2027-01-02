@@ -58,6 +58,10 @@ Opening says which it is (`ESavedOpen`): opened, in use by another program, or r
 before there are any objects.  A city whose hash differs is only found once it's made, when the window is already in the
 database; then the folder is copied (`CopyAside`), and the new city's first save replaces the old.
 
+A database that's saved on Linux opens on Windows with everything as it was.  From then on the air in the rooms isn't the
+same to the last digit, as it's worked out in `float32` and the two compilers round otherwise.  Everything else was the
+same 3 hours on, until somebody does something because of the air.
+
 ## When something's added to the simulation
 
 - A struct that's saved as it is has to be declared `DATA_OF_FIXED_WIDTH`, with every gap a named member that's set: the
