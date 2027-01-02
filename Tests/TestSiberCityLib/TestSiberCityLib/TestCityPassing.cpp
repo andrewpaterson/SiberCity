@@ -516,6 +516,83 @@ static void TestPastQuarrel(STestPassing* psCity)
 }
 
 
+/** Whoever comes up behind somebody who stands in their way in a building goes round them, where there's a way to. **/
+static void TestPastStander(STestPassing* psCity)
+{
+	CArrayTemplate<SIndoorStep>	asWay;
+	CArrayTemplate<SIndoorStep>	asRound;
+	CArrayTemplate<uint16>		auiArrived;
+	CCityWalkers*				pcWalkers;
+	SCityWalker*				psWalker;
+	SStreetDoor*				psDoor;
+	SInt32Vec3					sStander;
+	SInt32Vec3					sWas;
+	SInt32Vec2					sIn;
+	SPlace						sFrom;
+	SPlace						sTo;
+	size						uiDoor;
+	int32						iTick;
+	int32						iStood;
+	int32						iStuck;
+	int32						iNearest;
+	int32						iRound;
+	int32						iThrough;
+	int32						iLongest;
+
+	pcWalkers = &psCity->cWalkers;
+	asWay.Init();
+	asRound.Init();
+	auiArrived.Init();
+	iRound = 0;
+	iThrough = 0;
+	iLongest = 0;
+	for (uiDoor = 1; uiDoor < psCity->cWays.GetDoors()->NumDoors(); uiDoor++)
+	{
+		psDoor = psCity->cWays.GetDoors()->Get(uiDoor);
+		sFrom = MakeCityPlace(psDoor->sInside, 0);
+		sTo = MakeCityPlace(psCity->cWays.GetDoors()->Get(uiDoor - 1)->sInside, 0);
+		if (!psCity->cWays.IsSameLot(sFrom, sTo) || !psCity->cWays.FindWay(&asWay, sFrom, sTo) || (asWay.NumElements() < 2))
+		{
+			continue;
+		}
+		sIn = asWay.Get(0)->sPlace;
+		if ((GetLongerWay(sIn, psDoor->sInside) < 6) || !psCity->cWays.FindWayRound(&asRound, sFrom, sTo, MakeCityPlace(sIn, 0), false))
+		{
+			continue;
+		}
+		sStander = GetFineMiddle(sIn, psCity->cWays.GetFloorHeight(sIn, 0));
+		pcWalkers->Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 2, 3);
+		pcWalkers->SetShown(GetPlaceCell(sFrom), 60);
+		pcWalkers->Start(0, sFrom, sTo);
+		psWalker = pcWalkers->Get(0);
+		iStood = 0;
+		iStuck = 0;
+		iNearest = INT32_MAX;
+		for (iTick = 0; (iTick < PASSING_TICKS) && pcWalkers->IsWalking(0); iTick++)
+		{
+			pcWalkers->GetMeetings()->ClearStanders();
+			pcWalkers->GetMeetings()->AddStander(1, sStander);
+			sWas = psWalker->sPlace;
+			pcWalkers->Tick(&auiArrived);
+			iStood = (GetWalkFar(psWalker->sPlace, sWas) * 2 < psWalker->uiPace) ? iStood + 1 : 0;
+			iStuck = Greater(iStuck, iStood);
+			iNearest = Lesser(iNearest, GetPassFar(psWalker->sPlace, sStander));
+		}
+		AssertFalse(pcWalkers->IsWalking(0));
+		iRound++;
+		iThrough += (iNearest < PASSING_THROUGH) ? 1 : 0;
+		iLongest = Greater(iLongest, iStuck);
+	}
+	gcLogger.Info2("Of ", IntToString(iRound), " who came up behind somebody in a building ", IntToString(iThrough), " went through them, and the longest that any was stuck for is ", IntToString(iLongest), " ticks", NULL);
+	AssertTrue(iRound > 0);
+	AssertInt(0, iThrough);
+	AssertTrue(iLongest <= QUARREL_STUCK);
+	auiArrived.Kill();
+	asRound.Kill();
+	asWay.Kill();
+}
+
+
 /** Whoever goes from one street to another turns 30 degrees at a time on the way, and by the end of some of those has faced all twelve ways. **/
 static void TestTurningCorners(STestPassing* psCity)
 {
@@ -872,6 +949,7 @@ void TestCityPassing(void)
 	TestStraightLines(psCity);
 	TestPassingInStreet(psCity);
 	TestPastQuarrel(psCity);
+	TestPastStander(psCity);
 	TestPassingAtCrossroads(psCity);
 	TestTurningCorners(psCity);
 	TestTwelveWays(psCity);

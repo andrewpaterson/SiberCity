@@ -93,7 +93,7 @@ public:
 	uint8		FindLook(uint16 uiWho);
 	bool		IsOnStair(uint16 uiWho);
 	int32		GetStoreyShown(uint16 uiWho);
-	bool		GoRound(uint16 uiWho, uint16 uiBy);
+	bool		GoRound(uint16 uiWho, uint16 uiBy, bool bSoon = false);
 	void		Forget(void);
 	void		AddStander(uint16 uiWho, SInt32Vec3 sPlace);
 	void		ClearStanders(void);
@@ -105,6 +105,8 @@ protected:
 	void		StandInQueue(SCityWalker* psWalker);
 	void		PassOnStair(SCityWalker* psWalker);
 	bool		LookRound(SCityWalker* psWalker, bool bStuck);
+	int32		GetStepsFar(SInt32Vec2 sAt, CArrayTemplate<SIndoorStep>* pasSteps, size uiFrom);
+	bool		IsRoundClear(SCityWalker* psWalker);
 	SInt32Vec2	ComeOver(SInt32Vec2 sAside, int32 iPace);
 	void		LimitStep(SCityWalker* psWalker, SInt32Vec3 sWas);
 	void		StandBefore(SCityWalker* psWalker, uint16 uiOther);

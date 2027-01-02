@@ -522,7 +522,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever has been stuck in a street for a second goes round whoever's in the way, if there's anywhere to, and looks again a second later if there isn't.  Creeping on a bit at a
+// Whoever has been stuck for a second goes round whoever's in the way, if there's anywhere to, and looks again a second later if there isn't.  Creeping on a bit at a
 // time is no better than standing.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -542,7 +542,11 @@ bool CWalkerMeetings::LookRound(SCityWalker* psWalker, bool bStuck)
 		return false;
 	}
 	psPassing->uiStuck = 0;
-	return (psWalker->uiLeg == WK_Street) && mcDetour.GoRound(mpcWalkers->GetWho(psWalker));
+	if (psWalker->uiLeg == WK_Street)
+	{
+		return mcDetour.GoRound(mpcWalkers->GetWho(psWalker));
+	}
+	return !IsOnStair(psPassing->uiHeldBy) && GoRound(mpcWalkers->GetWho(psWalker), psPassing->uiHeldBy, true);
 }
 
 
@@ -857,49 +861,95 @@ int32 CWalkerMeetings::GetStoreyShown(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Another way through a building to where they're going, past whoever's in the way or by the lift if that's on the stairs, or else out by a fire escape.
+// If bSoon they've not waited long, and only go if it's hardly any longer and nobody else is in the way there.
 // False if there's none, or it's much longer.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWalkerMeetings::GoRound(uint16 uiWho, uint16 uiBy)
+bool CWalkerMeetings::GoRound(uint16 uiWho, uint16 uiBy, bool bSoon)
 {
 	SCityWalker*	psWalker;
 	SRouteLeg*		psLeg;
+	SPassed*		psBy;
 	SPlace			sFrom;
-	SInt32Vec2		sAt;
-	SInt32Vec2		sTo;
-	size			ui;
+	SPlace			sBy;
 	int32			iFar;
+	int32			iMost;
 	bool			bStair;
 
 	psWalker = mpcWalkers->Get(uiWho);
-	if ((psWalker->uiLeg != WK_Indoors) || IsOnStair(uiWho) || !mpcWalkers->GetPassing()->IsWalker(uiBy) || (mpcWalkers->Get(uiBy)->uiLeg != WK_Indoors))
+	psBy = mpcWalkers->GetPassing()->Get(uiBy);
+	if ((psWalker->uiLeg != WK_Indoors) || IsOnStair(uiWho) || (psBy == NULL) || ((psBy->psPassing != NULL) && (mpcWalkers->Get(uiBy)->uiLeg != WK_Indoors)) ||
+		((psBy->psPassing == NULL) && (GetPassFar(psBy->sPlace, psWalker->sPlace) == INT32_MAX)))
 	{
 		return false;
 	}
 	psLeg = psWalker->GetLeg();
+	sBy = (psBy->psPassing != NULL) ? mpcWalkers->GetPlace(uiBy) : MakeCityPlace(GetWalkFine(psBy->sPlace), psWalker->iStorey);		//Whoever isn't on their way is as high as they are.
 	sFrom = mpcWalkers->GetPlace(uiWho);
 	bStair = IsOnStair(uiBy);
 	if (!mpcWalkers->GetWays()->GetFloors()->CanStand(sFrom))
 	{
 		return false;
 	}
-	if (!mpcWalkers->GetWays()->FindWayRound(&masRound, sFrom, psLeg->sTo, mpcWalkers->GetPlace(uiBy), bStair, psWalker->bGoods))
+	if (!mpcWalkers->GetWays()->FindWayRound(&masRound, sFrom, psLeg->sTo, sBy, bStair, psWalker->bGoods))
 	{
 		return bStair && mpcWalkers->LeaveByEscape(psWalker, sFrom);
 	}
-	sAt = GetPlaceFine(sFrom);
-	iFar = 0;
-	for (ui = 0; ui < masRound.NumElements(); ui++)
-	{
-		sTo = masRound.Get(ui)->sPlace;
-		iFar += GetLongerWay(sTo, sAt);
-		sAt = sTo;
-	}
-	if (iFar > mpcWalkers->GetWays()->GetFar(sFrom, psLeg->sTo) * ROUND_WORTH + ROUND_ANYWAY)
+	iFar = GetStepsFar(GetPlaceFine(sFrom), &masRound, 0);
+	iMost = (bSoon ? GetStepsFar(GetPlaceFine(sFrom), &psWalker->asIndoors, psWalker->uiStep) : mpcWalkers->GetWays()->GetFar(sFrom, psLeg->sTo) * ROUND_WORTH) + ROUND_ANYWAY;
+	if ((iFar > iMost) || (bSoon && !IsRoundClear(psWalker)))
 	{
 		return false;
 	}
 	mpcWalkers->TakeRound(psWalker, sFrom, &masRound);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many fine cells it is from a place by the steps from uiFrom on.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CWalkerMeetings::GetStepsFar(SInt32Vec2 sAt, CArrayTemplate<SIndoorStep>* pasSteps, size uiFrom)
+{
+	SInt32Vec2	sTo;
+	size		ui;
+	int32		iFar;
+
+	iFar = 0;
+	for (ui = uiFrom; ui < pasSteps->NumElements(); ui++)
+	{
+		sTo = pasSteps->Get(ui)->sPlace;
+		iFar += GetLongerWay(sTo, sAt);
+		sAt = sTo;
+	}
+	return iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nobody else is in the way of masRound, on the storey that they're on.  They'd only be stuck behind them next.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerMeetings::IsRoundClear(SCityWalker* psWalker)
+{
+	SInt32Vec3	sAt;
+	SInt32Vec3	sTo;
+	size		ui;
+
+	mcDetour.FindInWay(mpcWalkers->GetWho(psWalker));
+	sAt = psWalker->sPlace;
+	for (ui = 0; (ui < masRound.NumElements()) && (masRound.Get(ui)->iStorey == psWalker->iStorey); ui++)
+	{
+		sTo = GetFineMiddle(masRound.Get(ui)->sPlace, sAt.z);
+		if (!mcDetour.IsClear(sAt, sTo, PASS_BRUSH_CLOSE))
+		{
+			return false;
+		}
+		sAt = sTo;
+	}
 	return true;
 }
 
