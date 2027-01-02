@@ -160,6 +160,7 @@ public:
 	bool				IsUrgent(const SCityVehicle* psVehicle);
 	bool				IsTurning(SCityVehicle* psVehicle);
 	bool				IsOnMotorway(SCityVehicle* psVehicle);
+	int32				GetLaneHeight(uint16 uiLane, int32 iAlong);
 	ECitySide			GetSideIn(SCityVehicle* psVehicle);
 	ECitySide			GetSideOut(SCityVehicle* psVehicle);
 	int32				GetQuicken(const SCityVehicle* psVehicle);
@@ -197,6 +198,7 @@ protected:
 	void				TakeOut(uint16 uiJunction, SCityVehicle* psVehicle);
 
 	bool				IsStraight(SCityVehicle* psVehicle, uint16 uiLane);
+	bool				IsMotorwayAt(uint16 uiLane, int32 iAlong);
 	int32				GetRoadHeight(SInt32Vec2 sPlace);
 };
 

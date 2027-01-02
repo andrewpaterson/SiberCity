@@ -603,6 +603,9 @@
     <ClCompile Include="WayRooms.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
+    <ClCompile Include="WayPoints.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
     <ClCompile Include="CityTraffic.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
@@ -1692,6 +1695,9 @@
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="WayRooms.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WayPoints.h">
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="CityTraffic.h">

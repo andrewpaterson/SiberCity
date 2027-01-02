@@ -1314,20 +1314,33 @@ void CCityTraffic::MoveOn(SCityVehicle* psVehicle)
 //////////////////////////////////////////////////////////////////////////
 bool CCityTraffic::IsOnMotorway(SCityVehicle* psVehicle)
 {
-	STrafficLane*	psLane;
-
-	if (psVehicle->bOffRoad || psVehicle->bCrossing || (psVehicle->uiLane == CITY_NONE))
-	{
-		return false;
-	}
-	psLane = mcNetwork.GetLane(psVehicle->uiLane);
-	switch (psLane->uiRoad)
+	return !psVehicle->bOffRoad && !psVehicle->bCrossing && (psVehicle->uiLane != CITY_NONE) && IsMotorwayAt(psVehicle->uiLane, psVehicle->iAlong);
+}
+bool CCityTraffic::IsMotorwayAt(uint16 uiLane, int32 iAlong)
+{
+	switch (mcNetwork.GetLane(uiLane)->uiRoad)
 	{
 	case TR_Motorway:	return true;
-	case TR_SlipUp:		return psVehicle->iAlong >= SLIP_LENGTH * TRAFFIC_CELL;
-	case TR_SlipDown:	return psVehicle->iAlong <= SLIP_MERGE * TRAFFIC_CELL;
+	case TR_SlipUp:		return iAlong >= SLIP_LENGTH * TRAFFIC_CELL;
+	case TR_SlipDown:	return iAlong <= SLIP_MERGE * TRAFFIC_CELL;
 	default:			return false;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of whatever's driven somewhere along a lane, in WALK_UNITS.  A lane that leaves the city goes on as it was at the edge.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetLaneHeight(uint16 uiLane, int32 iAlong)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace = mcNetwork.GetLanePlace(uiLane, iAlong);
+	sPlace.x = Greater(0, Lesser(sPlace.x, mpcCity->GetLayout()->GetWidth() * TRAFFIC_CELL - 1));
+	sPlace.y = Greater(0, Lesser(sPlace.y, mpcCity->GetLayout()->GetDepth() * TRAFFIC_CELL - 1));
+	return IsMotorwayAt(uiLane, iAlong) ? (GetLineHeight(LK_Motorway) + 1) * WALK_UNITS : GetRoadHeight(sPlace);
 }
 
 
