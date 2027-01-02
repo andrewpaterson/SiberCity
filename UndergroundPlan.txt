@@ -205,10 +205,10 @@ Getting there
 
 Built
 =====
-1. Room underneath (889fc707): GROUND_LOWEST is 64. Cities 1 and 2 have the same counts, maps and pictures as before, but
+1. Room underneath (2884cb71): GROUND_LOWEST is 64. Cities 1 and 2 have the same counts, maps and pictures as before, but
    for where each thing that sways is in its swing, as that goes by its height (CSwaySprings::GetOwn). The file is version
    82.
-2. The canal (3208a118): its bed, its depth and its walls, under the bridges and in the basin too. That's so in three
+2. The canal (413c317b): its bed, its depth and its walls, under the bridges and in the basin too. That's so in three
    planned cities and a whole one. City 1's basin and a bridge look as they did, and at the city's edge there's water
    where a strip of earth was. It adds 66 KB to city 1's file.
 
@@ -216,7 +216,7 @@ The steps
 =========
 C. The canal, seen from under the ground
 ----------------------------------------
-It starts from 3208a118 and waits for nothing but what C3 says. To see it: city 1 has its canal from (283, 0) down to a
+It starts from 413c317b and waits for nothing. To see it: city 1 has its canal from (283, 0) down to a
 basin at (283, 390) that's 22 by 88 game cells, and then east along y 470 to the edge. The railway crosses it at y 63.
 C1. What's drawn of a game cell's level, by the rule above, in a class of its own that only reads the grid. Whether a kind
     is natural is one function, which G3 adds its kinds to.
@@ -228,8 +228,7 @@ C2. Drawn: CCityArea shows it at less than one level, and MakeCity's --levels ta
     Tests: the area is what the cells that C1 gives come to, one on another, and nothing that's over the ground is on it.
     I look at pictures of the basin, of a bend and of a bridge before C3 is begun.
 C3. Getting there: Page Down, the wheel and the gauge, and back up. Following somebody brings it back up too.
-    It needs origin's 12 commits of 2027-01-02 merged first, as they change CityView and CityWindow, and a saved city has
-    its view in it.
+    It's in CityView and CityWindow, and a saved city has its view in it: see saved-city.md in SiberCityLib's Docs.
     Tests: every way down and up, and that the map, the sounds and the choosing of things with the pointer are right
     there.
 C4. How it looks: concrete that's been under water, silt, rust, and what's been thrown in. What's to be painted goes on
