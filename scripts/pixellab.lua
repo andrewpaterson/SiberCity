@@ -469,6 +469,23 @@ PL.TOOLS = {
       return s
     end,
   },
+  rig = { -- the same with a skeleton of any shape, for 1 to 15 of them
+    global = "generate_animation_skeleton_v3", source = true,
+    begin = function(j, take, ctx)
+      local s = blank(ctx.width, ctx.height, take.start or ctx.image)
+      for i = 2, #take.headings do s:newEmptyFrame(i) end
+      local picture = s.layers[1]
+      local rig, frames = PL.turn_rig(take.rig, take.headings)
+      find_tool("generate_animation_skeleton_v3").custom_skeleton.apply(s, "Rig", rig, frames)
+      app.activeLayer = picture
+      app.activeFrame = s.frames[1]
+      common(j, take)
+      j.description, j.action = take.prompt, take.action
+      j.direction, j.view = take.direction or "south-east", take.view or "low top-down"
+      j.motion_source, j.frame_count = "skeletons", #take.headings - 1
+      return s
+    end,
+  },
 }
 
 -- The text that PaintCity's people sticks wrote: a list of joints for each "<step> <heading>". It isn't read here, as
@@ -484,6 +501,52 @@ function PL.sticks(text)
     table.insert(out[key], { label = joint:gsub("_", " "), x = tonumber(x), y = tonumber(y), near = tonumber(near) })
   end
   return out
+end
+
+-- The text that PaintCity's people riders wrote: joints that hang from each other, and where each is for every heading.
+-- As with PL.sticks, io.open it in the call.
+function PL.rig(text)
+  local out = { joints = {}, at = {} }
+  for line in text:gmatch("[^\r\n]+") do
+    local kind, size = line:match("^rig (%S+) (%d+)$")
+    local name, parent, estimate = line:match("^joint (%S+) (%S+) (.+)$")
+    local heading, joint, x, y, side = line:match("^at (%d+) (%S+) (%d+) (%d+) (%S+)$")
+    if kind then
+      out.kind, out.size = kind, tonumber(size)
+    elseif name then
+      local i = #out.joints
+      table.insert(out.joints, { name = name, parent = parent ~= "-" and parent or nil, estimate = estimate ~= "-" and estimate or nil,
+        color = string.format("%02x%02x%02x", 250 - 3 * i, 40 + 3 * i, i * 37 % 250) })
+    elseif heading then
+      heading = tonumber(heading)
+      out.at[heading] = out.at[heading] or {}
+      out.at[heading][joint] = { x = tonumber(x), y = tonumber(y), side = side }
+    else
+      error("not a line of a rig: " .. line, 0)
+    end
+  end
+  return out
+end
+
+-- The plugin's rig, and where its joints are in each frame. It has one side near and the other far for a whole run, so
+-- headings 11 to 4, whose right's nearest, can't be in the same one as 5 to 10.
+function PL.turn_rig(rig, headings)
+  local out, frames = { kind = rig.kind, joints = {} }, {}
+  for i, heading in ipairs(headings) do
+    local at = rig.at[heading] or error("the rig has no heading " .. tostring(heading), 0)
+    frames[i] = {}
+    for k, joint in ipairs(rig.joints) do
+      local p = at[joint.name]
+      if i == 1 then
+        out.joints[k] = deep(joint)
+        out.joints[k].side = p.side
+      elseif out.joints[k].side ~= p.side then
+        error("headings " .. headings[1] .. " and " .. heading .. " have different sides nearest: paint them in two runs", 0)
+      end
+      frames[i][joint.name] = { x = p.x, y = p.y }
+    end
+  end
+  return out, frames
 end
 
 local function validate(opts, tool)
@@ -526,6 +589,13 @@ local function validate(opts, tool)
         end
       end
     end
+    if opts.tool == "rig" then
+      if type(t.rig) ~= "table" or #t.rig.joints < 2 or #t.rig.joints > 64 then error("take " .. i .. " needs a rig of 2 to 64 joints", 0) end
+      if t.rig.size ~= w or t.rig.size ~= h then error("take " .. i .. "'s rig is for a canvas of " .. t.rig.size .. "x" .. t.rig.size, 0) end
+      if type(t.headings) ~= "table" or #t.headings < 2 or #t.headings > 16 then error("take " .. i .. " needs its start's heading and 1 to 15 more", 0) end
+      if type(t.action) ~= "string" or not t.action:match("%S") then error("take " .. i .. " has no action", 0) end
+      PL.turn_rig(t.rig, t.headings)
+    end
     local n = t.frames or 8
     if tool.animation and (n < 4 or n > 16 or n % 2 ~= 0) then error("frames must be even, 4 to 16", 0) end
     for _, img in ipairs{ t.start or false, t.finish or false } do
@@ -540,12 +610,13 @@ end
 -- Starts one generation per take, one after another, each in its own new unsaved sprite.
 -- The user's plugin settings are put back at the end. Returns the run at once: wait for the
 -- file run.marker to appear (wait.sh), then use PL.result().
---   tool    pixen, edit, inpaint, animate, rotate or skeleton
+--   tool    pixen, edit, inpaint, animate, rotate, skeleton or rig
 --   takes   { { prompt = "...", seed =, ... }, ... }
 --           pixen: view, direction, outline, detail. edit: start, guidance.
 --           animate: start, finish, frames, loop = true (end on the start picture)
 --           rotate: start. Seven results; the fourth is from behind.
 --           skeleton: start, action, direction, poses (the start's, then one for each result, from PL.sticks)
+--           rig: start, action, direction, rig (from PL.rig), headings (the start's, then one for each result)
 --   source  the sprite to work from (default: the active one); frame, layer to narrow it
 --   width, height   for pixen
 function PL.run(opts)

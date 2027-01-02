@@ -111,6 +111,43 @@ for _, tool in ipairs{ "pixen", "edit", "inpaint", "animate" } do
   os.remove(run.marker)
   PL.close(run)
 end
+
+-- The elves and their horse, if PaintCity's people riders has written them.
+for _, who in ipairs{ "lord", "lady", "both", "horse", "lord-on-foot", "lady-on-foot" } do
+  local file = io.open(here .. "/peoplepainted/made/riders " .. who .. ".txt")
+  if file then
+    local rig = PL.rig(file:read("a"))
+    file:close()
+    local big = Sprite(rig.size, rig.size, ColorMode.RGB)
+    big:newCel(big.layers[1], 1, fig, Point(0, 0))
+    for _, headings in ipairs{ { 3, 11, 0, 1, 2, 3, 4 }, { 6, 5, 6, 7, 8, 9, 10 } } do
+      local name, first = "rig of " .. who .. " from " .. headings[1], #sent + 1
+      local run = PL.run{ tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, headings = headings } } }
+      settle(run)
+      local r = #sent == first and sent[first].json or { keypoints = {}, rig = {}, bones = {} }
+      check(name .. ": one request with every heading", #r.keypoints == 6, run.takes[1].failed)
+      check(name .. ": a tree of every joint", #r.rig == #rig.joints and #r.bones == #rig.joints - 1, #r.rig .. ", " .. #r.bones)
+      local right, moved = true, 0
+      for i, heading in ipairs(headings) do
+        local sent_joints = i == 1 and r.first_frame_keypoints or r.keypoints[i - 1] or {}
+        right = right and #sent_joints == #rig.joints
+        for k = 1, #sent_joints do
+          local p = rig.at[heading][sent_joints[k].label]
+          moved = math.max(moved, math.abs(sent_joints[k].x * rig.size - p.x), math.abs(sent_joints[k].y * rig.size - p.y))
+        end
+      end
+      check(name .. ": every joint where it was drawn", right and moved < 0.01, moved)
+      os.remove(run.marker); PL.close(run)
+    end
+    fails("rig of " .. who .. ": refuses both sides in one run", "two runs", PL.run,
+      { tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, headings = { 3, 9 } } } })
+    big:close()
+    app.activeSprite = s
+  else
+    print("skip rig of " .. who .. ": run PaintCity people riders first")
+  end
+end
+
 answer = false
 local run = PL.run{ tool = "edit", source = s, takes = { { prompt = "x" } } }
 settle(run)

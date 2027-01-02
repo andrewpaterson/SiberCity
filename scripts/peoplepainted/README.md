@@ -202,6 +202,24 @@ and a standing head put there looks as if it's come off their neck. So the game'
 hangs hides it: that's the fourth head on each sheet, `HangHead` in `PaintingSheets.cpp`. What went with the painted head is put right by
 `JoinArms` and `RemoveWisps`, and `PartJacket` keeps a gang's colour on its jacket and off its trousers.
 
+## Somebody on a horse
+
+`people riders` draws the elf lord and lady, 1.3 times as tall as other people, and their horse as stick figures all twelve ways:
+`lord`, `lady`, `both` on one horse, `horse`, `lord-on-foot` and `lady-on-foot`. `made/riders <rider>.png` is to look at, with the ways
+that face us (2 to 7) in its first row and 8 to 1 in its second. `made/riders <rider>.txt` is the same as a rig, which `rig` in
+`pixellab.lua` gives to PixelLab as a custom skeleton, as its own 18 joints are only a person's.
+
+It works as `skeleton` does, from one finished picture that lines up with its heading's joints. A rig has one side nearest for a whole
+run, so headings 11 to 4 go in one run and 5 to 10 in another. Mounted pictures are 160 by 160 with their feet at 80, 124, and those
+on foot are 96 by 96 with them at 48, 82. Nothing's been painted from one yet.
+
+```lua
+local file = io.open("<made>/riders lord.txt")
+local rig = PL.rig(file:read("a"))
+file:close()
+PL.run{ tool = "rig", takes = { { prompt = "...", action = "stand", rig = rig, headings = { 3, 11, 0, 1, 2, 3, 4 } } } }
+```
+
 ## Holding a weapon
 
 Told in words to hold a gun, PixelLab draws every one flat across them. So people are painted with empty fists, from a skeleton
