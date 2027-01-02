@@ -61,6 +61,9 @@ struct SFacade
 	uint16		auiKinds[PATTERN_SIZE * PATTERN_SIZE];		//From the left seen from outside, and from the bottom.
 	ARGB32		aasPixels[LOOK_SHEETS][FACADE_WIDTH * FACADE_HEIGHT];		//From the top left.
 	SGlazing	sGlazing;		//Where it isn't painted, but seen through.
+	const char*	szSheet;		//Which sheet it's painted on: a style's name, a cliff's or a kind's words,
+	const char*	szEnd;			//and what follows that in the sheet's.
+	SInt32Vec2	sPlace;			//Its upper left there.
 };
 
 
@@ -162,10 +165,10 @@ public:
 
 protected:
 	void			AddSheets(const char* szDirectory);
-	void			AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacadeStorey* pasStoreys);
+	void			AddSheet(uint8 uiStyle, CColourPicture* pacPainted, EFacadeSheet eSheet);
 	void			AddWarmShops(void);
 	void			AddCliffSheet(ECliffKind eKind, CColourPicture* pacPainted);
-	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace);
+	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace, const char* szSheet, const char* szEnd);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
 	void			AddShutter(uint8 uiStyle, CColourPicture* pacPainted, size uiStorey);
 	void			PaintAs(size uiFacade, size uiOther);

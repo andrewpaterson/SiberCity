@@ -500,7 +500,7 @@ void CFacades::AddSheets(const char* szDirectory)
 	{
 		if (LoadSheets(acPainted, szDirectory, gasBuildingStyles[ui].szName))
 		{
-			AddSheet((uint8)ui, acPainted, gasFacadeStoreys);
+			AddSheet((uint8)ui, acPainted, FS_First);
 		}
 		KillSheets(acPainted);
 	}
@@ -520,7 +520,7 @@ void CFacades::AddSheets(const char* szDirectory)
 			szName.Append(gasFacadeSheets[iSheet].szEnd);
 			if (LoadSheets(acPainted, szDirectory, szName.Text()))
 			{
-				AddSheet((uint8)ui, acPainted, gasFacadeSheets[iSheet].pasStoreys);
+				AddSheet((uint8)ui, acPainted, (EFacadeSheet)iSheet);
 			}
 			KillSheets(acPainted);
 			szName.Kill();
@@ -601,6 +601,8 @@ void CFacades::AddPlains(const char* szDirectory)
 	int32		i;
 
 	sPlain.sGlazing.Init();
+	sPlain.szEnd = "";
+	sPlain.sPlace.Init(0, 0);
 	for (uiKind = 0; uiKind < FK_Max; uiKind++)
 	{
 		if (LoadPainted(szDirectory, "Facades", uiKind, FACADE_WIDTH, FACADE_HEIGHT, sPlain.aasPixels[0]))
@@ -609,6 +611,7 @@ void CFacades::AddPlains(const char* szDirectory)
 			{
 				sPlain.auiKinds[i] = uiKind;
 			}
+			sPlain.szSheet = GetFineKind(uiKind)->szWords;
 			for (i = 1; i < LOOK_SHEETS; i++)
 			{
 				memcpy(sPlain.aasPixels[i], sPlain.aasPixels[0], sizeof(sPlain.aasPixels[0]));
@@ -643,16 +646,18 @@ void CFacades::AddInsides(const char* szDirectory)
 // A window's wall is painted as it is with no light behind it, and a shop's as it is with its shutter up.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacadeStorey* pasStoreys)
+void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, EFacadeSheet eSheet)
 {
-	SFinePattern	sPattern;
-	size			aauiWindows[WF_Max][2];
-	size			aauiShops[WF_Max][2];
-	size			auiLevels[2];
-	size			ui;
-	int32			iLevel;
-	int32			i;
+	const SFacadeStorey*	pasStoreys;
+	SFinePattern			sPattern;
+	size					aauiWindows[WF_Max][2];
+	size					aauiShops[WF_Max][2];
+	size					auiLevels[2];
+	size					ui;
+	int32					iLevel;
+	int32					i;
 
+	pasStoreys = gasFacadeSheets[eSheet].pasStoreys;
 	memset(aauiWindows, 0xff, sizeof(aauiWindows));
 	memset(aauiShops, 0xff, sizeof(aauiShops));
 	for (ui = 0; ui < FACADE_SHEET_ACROSS * FACADE_SHEET_DOWN; ui++)
@@ -660,7 +665,7 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacade
 		for (iLevel = 0; iLevel < 2; iLevel++)
 		{
 			MakeFacadePattern(&sPattern, uiStyle, &pasStoreys[ui], iLevel == 1);
-			auiLevels[iLevel] = AddFacade(&sPattern, pacPainted, GetSheetPlace(ui, iLevel == 1));
+			auiLevels[iLevel] = AddFacade(&sPattern, pacPainted, GetSheetPlace(ui, iLevel == 1), gasBuildingStyles[uiStyle].szName, gasFacadeSheets[eSheet].szEnd);
 			if (auiLevels[iLevel] == SIZE_MAX)
 			{
 				continue;
@@ -717,7 +722,7 @@ void CFacades::AddCliffSheet(ECliffKind eKind, CColourPicture* pacPainted)
 		for (iFromTop = 0; iFromTop < iLevels; iFromTop++)
 		{
 			MakeCliffPattern(&sPattern, eKind, iLevels, iFromTop);
-			AddFacade(&sPattern, pacPainted, GetCliffPlace(iLevels, iFromTop, 0));
+			AddFacade(&sPattern, pacPainted, GetCliffPlace(iLevels, iFromTop, 0), gaszCliffNames[eKind], "");
 		}
 	}
 }
@@ -731,7 +736,7 @@ void CFacades::AddCliffSheet(ECliffKind eKind, CColourPicture* pacPainted)
 // one that's kept, and for another it's SIZE_MAX that's returned.
 //
 //////////////////////////////////////////////////////////////////////////
-size CFacades::AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace)
+size CFacades::AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace, const char* szSheet, const char* szEnd)
 {
 	SFacade			sFacade;
 	CColourPicture*	pcPainted;
@@ -745,6 +750,9 @@ size CFacades::AddFacade(const SFinePattern* psPattern, CColourPicture* pacPaint
 	{
 		return SIZE_MAX;
 	}
+	sFacade.szSheet = szSheet;
+	sFacade.szEnd = szEnd;
+	sFacade.sPlace = sPlace;
 	for (i = 0; i < LOOK_SHEETS; i++)
 	{
 		pcPainted = &pacPainted[(pacPainted[i].GetWidth() != 0) ? i : 0];
@@ -889,6 +897,7 @@ void CFacades::PaintAs(size uiFacade, size uiOther)
 	if ((uiFacade != SIZE_MAX) && (uiOther != SIZE_MAX))
 	{
 		memcpy(masFacades.Get(uiFacade)->aasPixels, masFacades.Get(uiOther)->aasPixels, sizeof(SFacade::aasPixels));
+		masFacades.Get(uiFacade)->sPlace = masFacades.Get(uiOther)->sPlace;		//They're on the same sheet.
 	}
 }
 

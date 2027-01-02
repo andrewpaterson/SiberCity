@@ -143,6 +143,9 @@ bool CPeopleMovers::IsPersonSeen(Ptr<CCityArea> pArea, SPersonShown* psPerson)
 }
 
 
+CPeoplePictures* CPeopleMovers::GetPictures(void) { return &mcPeoplePictures; }
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Someone put together as they are now, with what they've in their hands.

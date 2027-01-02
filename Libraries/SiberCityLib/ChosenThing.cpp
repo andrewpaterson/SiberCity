@@ -40,16 +40,34 @@ void SChosenThing::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which storey of its building a picture's on, 0 for the ground's.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetStoreyShown(CCityGrid* pcGrid, const SAreaPicture* psShown)
+{
+	int32	iStorey;
+	int32	iLevel;
+
+	iLevel = pcGrid->GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel;
+	iStorey = 0;
+	while (pcGrid->GetStoreyLevel(psShown->uiX, psShown->uiY, iStorey + 1) <= iLevel)
+	{
+		iStorey++;
+	}
+	return iStorey;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What was drawn at a pixel of the area, or the room whose wall or floor it is.  Out of doors the ground's nothing.  False for that.
 //
 //////////////////////////////////////////////////////////////////////////
 bool FindThingAt(CCityArea* pcArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint, SChosenThing* psDest)
 {
-	CCityGrid*		pcGrid;
 	SAreaPicture*	psShown;
 	SCityProp*		psProp;
 	int32			iStorey;
-	int32			iLevel;
 
 	psDest->Init();
 	psShown = pcArea->FindShownAt(sPoint);
@@ -65,13 +83,7 @@ bool FindThingAt(CCityArea* pcArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint,
 		psDest->sProp = *psProp;
 		return true;
 	}
-	pcGrid = pcPeople->GetParts()->pcCity->GetGrid();
-	iLevel = pcGrid->GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel;
-	iStorey = 0;
-	while (pcGrid->GetStoreyLevel(psShown->uiX, psShown->uiY, iStorey + 1) <= iLevel)
-	{
-		iStorey++;
-	}
+	iStorey = GetStoreyShown(pcPeople->GetParts()->pcCity->GetGrid(), psShown);
 	if (iStorey >= CITY_PLACE_INSIDE)
 	{
 		return false;

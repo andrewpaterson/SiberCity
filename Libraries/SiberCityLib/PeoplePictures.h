@@ -65,6 +65,17 @@ struct SFlashPicture
 };
 
 
+//Which frames of their sheets somebody who's painted is drawn from.
+struct SPaintedFrames
+{
+	uint8	uiLegs;
+	uint8	uiTop;			//And the pack's.
+	uint8	uiHead;
+	uint8	uiTurned;		//Which of TURNED_FACES of the turned sheets, or TURNED_NONE for the others.
+	bool	bPackTurned;	//The pack's from its turned sheet too.
+};
+
+
 //Pictures of people, each put together from their parts in a pose when it's wanted: whichever of two parts is nearer at a
 //pixel is the one that's seen, so a hand, a collar or a pack is in front or behind as it should be.  The parts are seen
 //from the front facing east and from behind facing west, and are mirrored for south and north.
@@ -96,6 +107,7 @@ public:
 	const char*			GetThingProblems(void);
 	const char*			GetPaintingProblems(void);
 	CPersonPaintings*	GetPaintings(void);
+	SPaintedFrames		FindFrames(const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, int32 iTwist);
 
 protected:
 	SPersonPicture*		Clear(void);
@@ -103,7 +115,7 @@ protected:
 	void				DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, uint8 uiTurned, bool bMirror);
 	void				DrawWeapon(SPersonPicture* psDest, EPersonThing eWeapon, int32 iFace, bool bMirror);
 	void				DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
-	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror, int32 iTwist);
+	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, const SPaintedFrames* psFrames, EPersonPose ePose, uint8 uiFace, EPersonThing eCarried, bool bMirror);
 	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, SPersonPart* psPart, SPersonJoint sJoint, bool bMirror);
 	SPersonPart*		GetPaintedPart(const SPaintedWear* psPainted, EPaintingPart ePart, uint8 uiFace, uint8 uiTurned, uint8 uiFrame);
 	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);

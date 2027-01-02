@@ -168,10 +168,11 @@ SAreaPicture* CCityArea::GetShown(size uiShown) { return masShown.Get(uiShown); 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's seen at a place on the image: the nearest picture that isn't clear there, or NULL.
+// What's seen at a place on the image: the nearest picture that isn't clear there, or NULL.  With puiBefore it's the nearest of those
+// that are drawn before that one, which it's then set to: from NumShown() each is behind the last.
 //
 //////////////////////////////////////////////////////////////////////////
-SAreaPicture* CCityArea::FindShownAt(SInt32Vec2 sPoint)
+SAreaPicture* CCityArea::FindShownAt(SInt32Vec2 sPoint, size* puiBefore)
 {
 	SAreaPicture*	psShown;
 	SInt32Vec2		sSize;
@@ -179,7 +180,7 @@ SAreaPicture* CCityArea::FindShownAt(SInt32Vec2 sPoint)
 	int32			x;
 	int32			y;
 
-	for (ui = masShown.NumElements(); ui > 0; ui--)
+	for (ui = (puiBefore != NULL) ? *puiBefore : masShown.NumElements(); ui > 0; ui--)
 	{
 		psShown = masShown.Get(ui - 1);
 		sSize = mpcStore->GetSize(psShown->uiPicture);
@@ -187,6 +188,10 @@ SAreaPicture* CCityArea::FindShownAt(SInt32Vec2 sPoint)
 		y = sPoint.y - psShown->sPlace.y;
 		if ((x >= 0) && (y >= 0) && (x < sSize.x) && (y < sSize.y) && (mpcStore->GetColours(psShown->uiPicture)->Get(x, y) != COLOUR_CLEAR))
 		{
+			if (puiBefore != NULL)
+			{
+				*puiBefore = ui - 1;
+			}
 			return psShown;
 		}
 	}

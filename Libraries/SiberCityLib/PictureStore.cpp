@@ -700,6 +700,32 @@ void CPictureStore::GetTurned(SFinePattern* psDest, size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The fine cell of a picture's pattern that a pixel of it shows.  A finished one is taken to be of the same shape as its guide.  False
+// for a prop's, and where there's nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::FindSeenCell(SSeenCell* psDest, size uiPicture, SInt32Vec2 sPixel)
+{
+	SFinePattern	sTurned;
+	SFinePattern	sSome;
+	SFacadeLook		sLook;
+
+	if (IsProp(uiPicture))
+	{
+		return false;
+	}
+	GetTurned(&sTurned, GetMadeLook(&sLook, uiPicture));
+	if (IsPart(uiPicture))
+	{
+		MakeRoomPart(&sSome, &sTurned, (ERoomPart)GetMade(uiPicture)->uiPart);
+		return ::FindSeenCell(psDest, &sSome, &sTurned, (ERoomPart)GetMade(uiPicture)->uiPart, SLOPE_FLAT, &mcFacades, &sLook, sPixel);
+	}
+	return ::FindSeenCell(psDest, &sTurned, &sTurned, RP_Max, mpcList->Get(GetListed(uiPicture))->uiSlope, &mcFacades, &sLook, sPixel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One that isn't the city's, with the painted walls and floors that its kinds have.
 //
 //////////////////////////////////////////////////////////////////////////

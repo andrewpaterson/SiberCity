@@ -48,6 +48,7 @@ public:
 
 	void			Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 
+	CPeoplePictures*	GetPictures(void);
 	SPersonPicture*	DrawPerson(SPersonShown* psShown, int32 iTick);
 	void			MakePerson(Ptr<CCityArea> pArea, SAreaMover* psDest, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer);
 	void			MakeOutsider(Ptr<CCityArea> pArea, SAreaMover* psDest, uint32 uiSeed, uint16 uiOutsider, EPersonPose ePose, uint8 uiFacing, SInt32Vec3 sPlace, int32 iTwist = 0);

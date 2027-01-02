@@ -113,7 +113,7 @@ public:
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
 	SInt32Vec2		GetMiddleShown(void);
-	SAreaPicture*	FindShownAt(SInt32Vec2 sPoint);
+	SAreaPicture*	FindShownAt(SInt32Vec2 sPoint, size* puiBefore = NULL);
 	SCityProp*		FindPropOf(const SAreaPicture* psShown);
 	bool			IsLadderCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);

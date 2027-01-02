@@ -133,6 +133,8 @@ void CCityChoice::SetSight(const SCitySight* psSight)
 //////////////////////////////////////////////////////////////////////////
 bool CCityChoice::IsAny(void) const { return (muiWho != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE) || (muiDriver != BEHAVIOUR_NONE) || msThing.bAny; }
 uint16 CCityChoice::GetWho(void) const { return muiWho; }
+uint16 CCityChoice::GetVehicle(void) const { return muiVehicle; }
+uint16 CCityChoice::GetDriver(void) const { return muiDriver; }
 bool CCityChoice::IsFollowing(void) const { return muiFollowed != BEHAVIOUR_NONE; }
 uint16 CCityChoice::GetFollowed(void) const { return muiFollowed; }
 bool CCityChoice::IsAtSight(void) { return !mszSight.Empty(); }

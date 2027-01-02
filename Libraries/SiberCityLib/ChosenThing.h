@@ -37,6 +37,7 @@ struct SChosenThing
 };
 
 
+int32	GetStoreyShown(CCityGrid* pcGrid, const SAreaPicture* psShown);
 bool	FindThingAt(CCityArea* pcArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint, SChosenThing* psDest);
 
 

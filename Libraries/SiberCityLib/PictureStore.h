@@ -131,6 +131,7 @@ public:
 	void				DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void				DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL, const SFacadeLook* psLook = NULL);
 	void				GetTurned(SFinePattern* psDest, size uiPicture);
+	bool				FindSeenCell(SSeenCell* psDest, size uiPicture, SInt32Vec2 sPixel);
 
 	CCityGrid*			GetGrid(void);
 	CPictureList*		GetList(void);

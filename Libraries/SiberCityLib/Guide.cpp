@@ -474,7 +474,21 @@ struct SGuideWalls
 	const SFacade*		psWall;		//That was last looked for by its kind alone,
 	uint16				uiWall;		//and the kind, or air.
 	bool				bUpper;		//It's the upper level of a storey, so it has no floor.
+	SPaintedFrom		sPainted;	//What the last pixel was, if it was painted.
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SPaintedFrom::Init(void)
+{
+	psWall = NULL;
+	uiInside = FK_Air;
+	bGround = false;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -547,6 +561,7 @@ static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, C
 
 	bRoof = false;
 	memset(psDest, 0, sizeof(SGuideWalls));
+	psDest->sPainted.Init();
 	psDest->psLook = psLook;
 	psDest->uiWall = FK_Air;
 	psDest->bUpper = psPattern->auiKinds[GetFineIndex(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0)] != FK_FloorSlab;
@@ -643,11 +658,13 @@ static bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFi
 	}
 	if (pcFacades->GetInside(uiInside, IsUpperHalf(psWalls, psPattern, psHit), iAcross, iDown, psDest))
 	{
+		psWalls->sPainted.uiInside = uiInside;
 		*psDest = GetShadedColour(*psDest, uiInside, psHit->eFace);
 		return true;
 	}
 	if (psWalls->apsFar[psHit->eFace] != NULL)
 	{
+		psWalls->sPainted.psWall = psWalls->apsFar[psHit->eFace];
 		*psDest = GetShadedColour(pcFacades->GetWallColour(psWalls->apsFar[psHit->eFace], FACADE_WIDTH - 1 - iAcross, iDown, psWalls->psLook), psHit->uiKind, psHit->eFace);
 		return true;
 	}
@@ -723,7 +740,8 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 		}
 		iAcross = ((iX - iY) / 4 + PICTURE_WIDTH - 1) / 2;
 		iDown = (iX + iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
-		return pcFacades->GetGround(psHit->uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psWalls->psLook, psDest);
+		psWalls->sPainted.bGround = pcFacades->GetGround(psHit->uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psWalls->psLook, psDest);
+		return psWalls->sPainted.bGround;
 	}
 	iAcross = GetAcross(psHit, FACADE_WIDTH);
 	iDown = FACADE_HEIGHT - 1 - psHit->iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
@@ -759,9 +777,11 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 		{
 			return false;
 		}
+		psWalls->sPainted.uiInside = psHit->uiKind;
 		*psDest = GetShadedColour(*psDest, psHit->uiKind, psHit->eFace);		//A lift's door, or the end of a wall between rooms.
 		return true;
 	}
+	psWalls->sPainted.psWall = psFacade;
 	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown, psWalls->psLook), psHit->uiKind, psHit->eFace);
 	return true;
 }
@@ -1337,6 +1357,43 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What DrawGuide would draw at a pixel of a pattern's picture, or of ePart of what's the whole of psWhole.  False if nothing is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool FindSeenCell(SSeenCell* psDest, const SFinePattern* psTurned, const SFinePattern* psWhole, ERoomPart ePart, uint8 uiSlope, CFacades* pcFacades, const SFacadeLook* psLook, SInt32Vec2 sPixel)
+{
+	SGuideWalls		sWalls;
+	SGuideHit		sHit;
+	SSightGlass		sGlass;
+	ARGB32			sColour;
+
+	if ((sPixel.x < 0) || (sPixel.y < 0) || (sPixel.x >= PICTURE_WIDTH) || (sPixel.y >= GetPictureHeight(uiSlope)))
+	{
+		return false;
+	}
+	FindGuideWalls(&sWalls, psWhole, pcFacades, psLook);
+	sGlass.iPanes = 0;
+	if (!FindGuideHit(&sHit, psTurned, &sWalls, ePart, uiSlope, sPixel.x, sPixel.y, &sGlass))
+	{
+		return false;
+	}
+	psDest->uiKind = sHit.uiKind;
+	psDest->bTop = sHit.eFace == GF_Top;
+	psDest->bGlass = sGlass.iPanes > 0;
+	psDest->eFace = (sHit.eFace == GF_East) ? CS_East : CS_South;
+	psDest->sCell.Init(sHit.x, sHit.y, sHit.z);
+	psDest->bCut = GetCutColour(&sHit, psTurned, psWhole, ePart, &sColour);
+	if (!psDest->bCut)
+	{
+		GetHitColour(&sHit, psTurned, psWhole, &sWalls, pcFacades);
+	}
+	psDest->sPainted = sWalls.sPainted;
+	return true;
 }
 
 

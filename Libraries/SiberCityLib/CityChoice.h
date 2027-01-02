@@ -54,6 +54,8 @@ public:
 
 	bool		IsAny(void) const;
 	uint16		GetWho(void) const;
+	uint16		GetVehicle(void) const;
+	uint16		GetDriver(void) const;
 	void		MakeCard(CSubjectCard* pcDest, CCityBehaviour* pcPeople) const;		//Of what's chosen, if it isn't somebody who lives here.
 	bool		IsFollowing(void) const;
 	uint16		GetFollowed(void) const;

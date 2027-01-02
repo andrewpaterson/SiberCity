@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CFacades;
+struct SFacade;
 struct SFacadeLook;
 struct SWallGlass;
 
@@ -55,6 +56,30 @@ struct SSeenKind
 };
 
 
+//What a pixel of a wall or the ground was painted from.  Nothing of it if its colour's only its kind's.
+struct SPaintedFrom
+{
+	const SFacade*	psWall;		//A wall's sheet, or NULL,
+	uint16			uiInside;	//or the kind whose picture in the folder Insides it is, or air,
+	bool			bGround;	//or the ground's or a floor's own, or its slab's.
+
+	void	Init(void);
+};
+
+
+//The fine cell that's seen at one pixel of a pattern's picture, and which of its faces.
+struct SSeenCell
+{
+	uint16		uiKind;
+	bool		bTop;
+	bool		bGlass;		//It's seen through a window's glass.
+	ECitySide	eFace;		//CS_East or CS_South, if it isn't its top.
+	SInt32Vec3	sCell;		//As the pattern is turned.  Its z is less than 0 in the earth under a slope.
+	bool		bCut;		//It's where a wall's been cut off.
+	SPaintedFrom	sPainted;
+};
+
+
 //How near what each pixel shows is, from the tile's northern corner in DEPTH_UNITS, and one more so that 0 is clear.  Along a
 //line of sight what's nearer has more, whatever its height.
 class CDepthPicture : public CPixelPicture<uint16, 0>
@@ -70,6 +95,7 @@ SInt32Vec2	GetFineScreenPlace(SInt32Vec3 sFine);
 int32		GetPictureHeight(uint8 uiSlope);
 void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL, CFacades* pcFacades = NULL, const SFinePattern* psWalls = NULL, ERoomPart ePart = RP_Max, const SFacadeLook* psLook = NULL, SWallGlass* psGlass = NULL);
 void		DrawTurnedGuides(CColourPicture* pacDest, int32 iTurns, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CFacades* pcFacades, const SFacadeLook* psLook);
+bool		FindSeenCell(SSeenCell* psDest, const SFinePattern* psTurned, const SFinePattern* psWhole, ERoomPart ePart, uint8 uiSlope, CFacades* pcFacades, const SFacadeLook* psLook, SInt32Vec2 sPixel);
 ARGB32		GetGuideColour(uint16 uiKind, int32 iPercent);
 ARGB32		GetSideColour(uint16 uiKind, ECitySide eSide);
 void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);
