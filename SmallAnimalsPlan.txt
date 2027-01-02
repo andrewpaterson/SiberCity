@@ -1,0 +1,108 @@
+Status: draft 2027-01-02, nothing built; reworked the same day on your word that "Animals must be a persistent system",
+  and again for 12-way animals drawn from stick figures
+Next: step 1, on your word
+Waiting on the user: the questions at the end
+
+SiberCity Small Animals Plan: rats, pigeons, cats and dogs that live in the city
+================================================================================
+
+"You" is the user, and "this session" is the one that wrote the plan, "Animation plans".
+
+What was decided before
+-----------------------
+- On 2026-12-29 you took "small life" (litter, pigeons, rats, moths) out of AnimationPlan.txt, as step 6e.
+  RepaintingPlan.txt says "No animals for now". This plan replaces both.
+
+What persistent means here
+--------------------------
+- Every rat, pigeon, cat and dog is one particular animal, with a number, a look, a home and a place. The ginger cat by
+  the noodle stall is there tomorrow, and after saving and loading.
+- They live all over the city all the time, seen or not. Nothing is made up because you look, or dropped because you
+  look away.
+- The same city always goes the same way, as its people do now.
+
+How it works
+------------
+- CCityAnimals, built on CCreatureWorld in ProceduralLib (2026-12-25), which has needs, homes, ties, tasks and saving
+  already. It's the first use of that layer for real animals.
+- It belongs to CCitySimulation, beside the people and not among them, with its own numbers and its own chance. It's
+  told the time by the people's clock.
+- Cats and dogs each decide for themselves. A flock of pigeons or a nest of rats decides as one, and each member has its
+  own place and look in it.
+- As with people: a turn a minute everywhere, real steps near the view, and only the time a journey takes elsewhere.
+- Animals read the city (bins, stalls, people, traffic, the hour) but change nothing of the people's side, so people do
+  exactly what they do now.
+- The city file gets a section for animals and a new version, so cities saved before it won't open.
+- For a city of 12,000 people I'd start with about 600 pigeons in 40 flocks, 800 rats in 100 nests, 250 cats and 120
+  dogs. These are my guesses, to be tuned.
+
+Part 1: the system, nothing to see yet
+--------------------------------------
+1. CCityAnimals: the animals, their homes chosen from ledges, bins, alleys and yards, the clock, saving and loading.
+2. Where each kind can go: pavements, alleys and parks by CFootPaths; rats keep to walls; pigeons fly between ledges and
+   ground.
+3. What each kind does by the hour: feed, rest, wash, play, go home, flee. Rats go by how full the bins are, pigeons by
+   stalls and people.
+
+Part 2: the pictures, all by the PixelLab drawing session
+---------------------------------------------------------
+- I take that to be the session called "PixelLab search". It gets everything that's drawn: stick figures, paintings, and
+  the small pictures of pigeons, rats and moths. This session does the system and the code that shows them.
+- It's handed over by a section "Animals" in PixelLabList.txt: each animal's size, poses, steps and the sheets the game
+  will read. I write that first, and tell the session once you say start.
+- It can go on beside Part 1. Until a painting is there, the game shows that animal's stick figure.
+4. Stick figures first, for every larger animal, in all 12 ways at the true angles (15, 45, 75 degrees and so on). A new
+   PaintCity animals sticks, done as people riders did the horse: a picture to look at, and a four-legged rig for
+   PixelLab.
+   - Cat: standing, walking, running, sitting, lying asleep, washing, stalking, jumping up and down.
+   - Dog: standing, walking, trotting, running, sitting, lying, sniffing, scratching.
+   - Walks and runs have 8 steps, as people's do. Every pose is 12 ways.
+5. Stop: you look at the stick figures, moving, before any generations are spent.
+6. One cat as the sample: painted facing one way, then standing and walking 12 ways from its rig. Stop for your yes.
+7. The cat's other poses, then the dogs: a lean street dog and a small scruffy one. Coats are recoloured in the game, so
+   one painting gives ginger, black, grey and patched cats.
+8. Pigeons, rats and moths: a few pixels each (9 and 6 long), drawn by hand and not painted by PixelLab.
+
+Part 3: seeing them in the city, back in this session
+-----------------------------------------------------
+9. Pigeons and rats: pigeons fly up from people and vehicles and settle again. Rats dash between cover and bolt.
+10. Cats and dogs, turning all 12 ways as they go, with their poses matched to what they're doing.
+11. Clicking on an animal says what it is, where it lives and what it's doing, and the view can follow it. Stop: you
+    look.
+12. Moths round lamps. Each lamp's own number and the clock say where they are, so they're always the same ones and
+    nothing is saved.
+
+Part 4: animals and people, with a plan of its own first
+--------------------------------------------------------
+13. Pets that belong to a household, strays that people feed, and people who mind rats. This is where animals begin to
+    change what people do.
+
+Checks
+------
+- A city saved and loaded goes on just as one that wasn't. Two runs are the same, with one thread or several.
+- With and without animals, the people of a city end a day exactly alike.
+- Looking away and back finds the same animals, where their journeys would have brought them.
+- None is in a wall or stands in traffic. At most 0.3 ms more a tick (the big city takes about 2.6 ms) and 0.5 ms a
+  frame. Each step is its own commit, not pushed.
+
+What may go wrong with the pictures
+-----------------------------------
+- PixelLab hasn't yet been tried with a four-legged rig: the horse's was made, but never used for a run. The sample cat
+  is the test of it.
+- A cat is only about 13 pixels long and a dog 20 to 25, so joints nearly touch and PixelLab may blur the legs. Then
+  they're painted larger and made smaller, or finished by hand over the stick figure.
+- Generations: a person took about 42 to 50 for all 12 ways. I'd guess as much or more for each cat or dog, as they have
+  more poses. The sample will say.
+
+Questions
+---------
+1. Do their numbers change? (a) Rats and pigeons breed where there's food and dwindle where there isn't, within limits,
+   and cats keep rats down; cats and dogs stay as many as they are. (b) All stay as many as they are. (c) All are born,
+   age and die. I'd pick (a): a dirty street then really becomes ratty. It takes the most tuning, or they overrun the
+   city or die out.
+2. Is death seen? (a) No: numbers fall out of sight, and animals always get away from traffic. (b) Yes: a cat is seen to
+   catch a rat, and some are run over.
+3. Hadedas on park grass, as the cities are South African? (a) Yes, as a larger animal: about 18 pixels long, 12 ways,
+   stick figures first. (b) Pigeons only.
+
+Left out: fish, insects indoors, and animal sounds (the game has no sound).
