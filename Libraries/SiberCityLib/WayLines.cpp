@@ -27,7 +27,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WayLines.h"
 
 
-#define WAY_NEARER			(WALK_UNITS / 2)	//How much nearer than the ground that it's along it's taken to be, so as to be seen on that.
 #define WAY_DOTS			8					//Pixels from one dot to the next,
 #define WAY_DOT				3					//and how long each is.
 #define WAY_THICK			2					//Pixels.
@@ -163,13 +162,13 @@ bool CWayLines::IsOverShown(CCityArea* pcArea, SWayPoint* psPoint)
 	{
 		return psPoint->iStorey > (iLevels - 1) / LEVELS_IN_STOREY;
 	}
-	return psPoint->sPlace.z > (mpcGrid->GetGroundLevel(sCell.x, sCell.y) + iLevels) * PATTERN_SIZE * WALK_UNITS;
+	return psPoint->sPlace.z > (mpcGrid->GetGroundHeight(sCell.x, sCell.y) + iLevels * PATTERN_SIZE) * WALK_UNITS;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Unless all of it's off the area.
+// Unless all of it's off the area.  It's as much nearer than the ground that it's along as somebody who's walking there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWayLines::AddLine(CCityArea* pcArea, SWayPoint* psFrom, SWayPoint* psTo)
@@ -183,8 +182,8 @@ void CWayLines::AddLine(CCityArea* pcArea, SWayPoint* psFrom, SWayPoint* psTo)
 	{
 		return;
 	}
-	sLine.iDepthFrom = psFrom->sPlace.x + psFrom->sPlace.y + WAY_NEARER;
-	sLine.iDepthTo = psTo->sPlace.x + psTo->sPlace.y + WAY_NEARER;
+	sLine.iDepthFrom = psFrom->sPlace.x + psFrom->sPlace.y + MOVER_DEPTH;
+	sLine.iDepthTo = psTo->sPlace.x + psTo->sPlace.y + MOVER_DEPTH;
 	sLine.uiColour = GetOrderedColour(GetWayColour(psTo->uiKind), pcArea->GetDrawer()->IsBlueFirst());
 	sLine.bHidden = IsOverShown(pcArea, psFrom) || IsOverShown(pcArea, psTo);
 	masLines.Add(&sLine);

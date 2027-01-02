@@ -155,6 +155,7 @@ static void TestWayLinesOverArea(void)
 	sFeet = GetMoverPlace(pOne, psWalker->sPlace);
 	AssertInt(sFeet.x, cLines.GetLine(0)->sFrom.x);
 	AssertInt(sFeet.y, cLines.GetLine(0)->sFrom.y);
+	AssertFalse(cLines.GetLine(0)->bHidden);		//They're on the ground, and a level's shown over that.
 	CheckLinesHidden(&cLines, &pOne);
 	pOne->Draw(&cLines);
 	pMany->Draw(&cLines);
