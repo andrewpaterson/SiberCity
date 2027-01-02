@@ -93,6 +93,7 @@
     <ClCompile Include="TestHeadlights.cpp" />
     <ClCompile Include="TestScreenLight.cpp" />
     <ClCompile Include="TestCityCards.cpp" />
+    <ClCompile Include="TestDebugCard.cpp" />
     <ClCompile Include="TestCityChance.cpp" />
     <ClCompile Include="TestCityHelpers.cpp" />
     <ClCompile Include="TestCitySimulation.cpp" />

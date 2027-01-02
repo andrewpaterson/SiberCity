@@ -1209,6 +1209,9 @@
     <ClCompile Include="DeathsCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
+    <ClCompile Include="DebugCard.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
     <ClCompile Include="PersonCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
@@ -2241,6 +2244,9 @@
       <Filter>Source\Cards</Filter>
     </ClInclude>
     <ClInclude Include="DeathsCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugCard.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
     <ClInclude Include="PersonCard.h">

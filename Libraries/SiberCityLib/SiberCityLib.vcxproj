@@ -297,6 +297,7 @@
     <ClCompile Include="ServiceParking.cpp" />
     <ClCompile Include="DealerPlaces.cpp" />
     <ClCompile Include="DeathsCard.cpp" />
+    <ClCompile Include="DebugCard.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
     <ClCompile Include="StreetFittings.cpp" />
     <ClCompile Include="TurningPictures.cpp" />
@@ -705,6 +706,7 @@
     <ClInclude Include="ServiceParking.h" />
     <ClInclude Include="DealerPlaces.h" />
     <ClInclude Include="DeathsCard.h" />
+    <ClInclude Include="DebugCard.h" />
     <ClInclude Include="FlowerBeds.h" />
     <ClInclude Include="HedgePieces.h" />
     <ClInclude Include="StreetBuilder.h" />

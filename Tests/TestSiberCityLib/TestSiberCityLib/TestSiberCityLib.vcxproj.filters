@@ -147,6 +147,9 @@
     <ClCompile Include="TestCityCards.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestDebugCard.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityCouples.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
