@@ -80,8 +80,7 @@ void CWalkerDriving::DriveInstead(SCityWalker* psWalker)
 	iTicks = bRides ? mpcWalkers->GetRoutes()->GetRides()->GetTicksNow(mpcWalkers->GetRoutes()->GetRides()->GetWays()->GetTicks(sFrom, sTo)) : GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS;
 	if (mpcWalkers->GetDrives()->Choose(mpcWalkers->GetWho(psWalker), sFrom, sTo, Lesser(iTicks, GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS * 2), &sChosen))
 	{
-		psWalker->asRoute.RemoveRange(uiFirst, uiEnd);
-		AddDrive(psWalker, uiFirst, sFrom, sTo, &sChosen);
+		AddDrive(psWalker, &sChosen);
 	}
 }
 
@@ -91,15 +90,17 @@ void CWalkerDriving::DriveInstead(SCityWalker* psWalker)
 // On foot to what they've chosen, in it, and on foot from there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWalkerDriving::AddDrive(SCityWalker* psWalker, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SDriveChosen* psChosen)
+size CWalkerDriving::AddDrive(SCityWalker* psWalker, SDriveChosen* psChosen)
 {
 	SRouteLeg*	psLeg;
+	size		uiDrive;
 
-	mpcWalkers->GetRoutes()->InsertDrive(&psWalker->asRoute, uiAt, sFrom, sTo, GetFoot(psChosen->uiFrom), GetFoot(psChosen->uiTo));
-	psLeg = psWalker->asRoute.Get(uiAt + 1);
+	uiDrive = mpcWalkers->GetRoutes()->PlanDrive(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, GetFoot(psChosen->uiFrom), GetFoot(psChosen->uiTo), !psWalker->bGoods);
+	psLeg = psWalker->asRoute.Get(uiDrive);
 	psLeg->uiLine = psChosen->uiVehicle;
 	psLeg->uiCall = psChosen->uiFrom;
 	psLeg->uiCallTo = psChosen->uiTo;
+	return uiDrive;
 }
 SInt32Vec2 CWalkerDriving::GetFoot(uint16 uiPlace) { return mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell; }
 
@@ -157,9 +158,9 @@ void CWalkerDriving::GoWithoutIt(SCityWalker* psWalker)
 	psLeg->uiLine = CITY_NONE;
 	psLeg->uiCallTo = psLeg->uiCall;
 	psLeg->sTo = psLeg->sFrom;
-	psWalker->asRoute.Get(psWalker->uiRoute + 1)->sFrom = psLeg->sFrom;
+	mpcWalkers->GetRoutes()->PlanRest(&psWalker->asRoute, psWalker->uiRoute, psWalker->sGoal);
 	psWalker->uiLeg = WK_FromVehicle;
-	TurnTo(psWalker, psLeg->uiCall);
+	TurnTo(psWalker, psWalker->GetLeg()->uiCall);
 }
 
 
@@ -408,19 +409,28 @@ void CWalkerDriving::Leave(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game cell of the streets that whoever's in one walks to from where it stops.  False if they're in none.
+// The game cell of the streets that whoever's in one walks to from where it stops, outside where they're going.  False if they're in none.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWalkerDriving::GetGoal(uint16 uiWho, SInt32Vec2* psDest)
 {
 	SCityWalker*	psWalker;
+	SRouteLeg*		psLeg;
+	size			ui;
 
 	if (!IsInVehicle(uiWho))
 	{
 		return false;
 	}
 	psWalker = mpcWalkers->Get(uiWho);
-	*psDest = GetPlaceCell(psWalker->asRoute.Get(psWalker->uiRoute + 1)->sTo);
+	for (ui = psWalker->uiRoute + 1; ui < psWalker->asRoute.NumElements(); ui++)
+	{
+		psLeg = psWalker->asRoute.Get(ui);
+		if (psLeg->uiKind == RL_Street)
+		{
+			*psDest = GetPlaceCell(psLeg->sTo);		//They may go through a building on the way.
+		}
+	}
 	return true;
 }
 
@@ -442,8 +452,8 @@ void CWalkerDriving::GoElsewhere(uint16 uiWho, uint16 uiPlace)
 	psWalker = mpcWalkers->Get(uiWho);
 	psLeg = psWalker->GetLeg();
 	psLeg->uiCallTo = uiPlace;
-	psLeg->sTo = GetStreetPlace(mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell);
-	psWalker->asRoute.Get(psWalker->uiRoute + 1)->sFrom = psLeg->sTo;
+	psLeg->sTo = GetStreetPlace(GetFoot(uiPlace));
+	mpcWalkers->GetRoutes()->PlanRest(&psWalker->asRoute, psWalker->uiRoute, psWalker->sGoal);
 }
 
 
@@ -457,10 +467,9 @@ void CWalkerDriving::ComeIn(uint16 uiWho, SDriveChosen* psChosen, SInt32Vec2 sGo
 	SCityWalker*	psWalker;
 
 	psWalker = mpcWalkers->MakeReady(uiWho, GetStreetPlace(GetFoot(psChosen->uiFrom)), GetStreetPlace(sGoal));
-	AddDrive(psWalker, 0, GetFoot(psChosen->uiFrom), sGoal, psChosen);
+	psWalker->uiRoute = (uint16)AddDrive(psWalker, psChosen);
 	mpcWalkers->GetDrives()->Take(uiWho, psChosen);
 	mpcWalkers->GetDrives()->GetIn(psChosen->uiVehicle, uiWho);
-	psWalker->uiRoute = 1;
 	psWalker->uiBack = BU_None;
 	psWalker->bStowed = false;
 	psWalker->uiLeg = WK_Driving;
@@ -485,7 +494,7 @@ void CWalkerDriving::LeaveCity(uint16 uiWho, SDriveChosen* psChosen, SInt32Vec2 
 	SCityWalker*	psWalker;
 
 	psWalker = mpcWalkers->MakeReady(uiWho, GetStreetPlace(sFrom), GetStreetPlace(GetFoot(psChosen->uiTo)));
-	AddDrive(psWalker, 0, sFrom, GetFoot(psChosen->uiTo), psChosen);
+	AddDrive(psWalker, psChosen);
 	mpcWalkers->GetDrives()->Take(uiWho, psChosen);
 	psWalker->bLeaves = true;
 	mpcWalkers->StartLeg(psWalker, 0);

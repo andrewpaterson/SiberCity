@@ -55,7 +55,7 @@ public:
 	bool	HasLeftCity(uint16 uiWho);
 
 protected:
-	void	AddDrive(SCityWalker* psWalker, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SDriveChosen* psChosen);
+	size	AddDrive(SCityWalker* psWalker, SDriveChosen* psChosen);
 	SInt32Vec2	GetFoot(uint16 uiPlace);
 	void	TurnTo(SCityWalker* psWalker, uint16 uiPlace);
 	void	GoWithoutIt(SCityWalker* psWalker);

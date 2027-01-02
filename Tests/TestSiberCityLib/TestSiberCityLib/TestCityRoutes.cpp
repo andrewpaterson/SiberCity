@@ -34,7 +34,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TEST_OPEN_WAYS		100		//Of each kind of ground.
-#define TEST_DETOUR_FAR		32		//Game cells: how far from a door CDoorDetours looks.
+#define TEST_DOOR_TRIPS		300		//In by the door that's the best.
+#define TEST_BETWEEN		60		//Sets of ends that a way's looked for between,
+#define TEST_BETWEEN_ENDS	5		//and how many are in each,
+#define TEST_BETWEEN_FAR	400		//with up to this much further beyond them, in fine cells.
 #define TEST_OPEN_FAR		24		//Game cells.
 
 
@@ -381,7 +384,7 @@ static int32 GetRouteFar(STestCity* psCity, CArrayTemplate<SRouteLeg>* pasRoute)
 }
 
 
-/** Hardly anybody walks any further than they would by the middle of the door that's nearest their own room at each end, and many go by another of their building's
+/** Nobody walks any further than they would by the middle of the door that's nearest their own room at each end, and many go by another of their building's
 because it's shorter. **/
 static void TestShortestDoors(STestCity* psCity)
 {
@@ -463,7 +466,7 @@ static void TestShortestDoors(STestCity* psCity)
 	}
 	gcLogger.Info2("From room to room of the city: ", IntToString(iTried), " ways, ", IntToString(iShorter), " of them shorter than by the nearest doors and ", IntToString(iLonger), " longer, ", IntToString((int32)(iAll * 1000 / iAllPlain)), " thousandths as far", NULL);
 	AssertTrue(iTried > 200);
-	AssertTrue(iLonger * 30 <= iTried);		//A long trip goes by what its way's likely to be: out of a big block that's shut on one side it may be far round.
+	AssertInt(0, iLonger);
 	AssertTrue(iShorter * 4 > iTried);
 	AssertTrue(iAll * 100 < iAllPlain * 99);
 	asPlaces.Kill();
@@ -671,62 +674,257 @@ static bool WalkBetween(CCityWalkers* pcWalkers, SPlace sFrom, SPlace sTo, int32
 }
 
 
-/** What's said of how much longer the ways from a door are than they look is never more than the way to anywhere over there really is, and some doors are far round. **/
+/** How far it is indoors to a door is never less than the straight line, and is as far as it's walked with what's longer added. **/
 static void TestDoorDetours(STestCity* psCity)
 {
-	CDoorDetours				cDetours;
-	CArrayTemplate<SInt32Vec2>	asWay;
-	SInt32Vec2					sStreet;
-	SInt32Vec2					sTo;
-	size						ui;
-	size						uiWay;
-	bool						bNear;
-	int32						iTried;
-	int32						iTooLong;
-	int32						iRound;
-	int32						iLonger;
-	int32						iAlong;
-	int32						i;
+	CDoorDetours	cDetours;
+	SCityRoom*		psRoom;
+	SPlace			sPlace;
+	SPlace			sInside;
+	size			ui;
+	uint16			uiDoor;
+	int32			iTried;
+	int32			iWrong;
+	int32			iRound;
+	int32			iLeast;
+	int32			iLonger;
+	int32			iWalked;
 
-	asWay.Init();
 	cDetours.Init();
-	cDetours.Make(&psCity->cPaths, &psCity->cWays, psCity->cCity.GetRooms());
+	cDetours.Make(&psCity->cWays);
 	iTried = 0;
-	iTooLong = 0;
+	iWrong = 0;
 	iRound = 0;
-	for (ui = 0; ui < psCity->cWays.GetDoors()->NumDoors(); ui += 7)
+	for (ui = 0; ui < psCity->cCity.GetRooms()->NumRooms(); ui += 7)
 	{
-		sStreet = psCity->cWays.GetDoors()->Get(ui)->sOutside;
-		for (i = 0; i < TEST_DETOUR_FAR * 4; i++)
+		psRoom = psCity->cCity.GetRooms()->GetRoom(ui);
+		sPlace = MakeCellPlace(SInt32Vec2(psRoom->uiX + psRoom->uiWidth / 2, psRoom->uiY + psRoom->uiDepth / 2), psRoom->uiStorey);
+		uiDoor = psCity->cWays.GetDoors()->GetDoorOf(sPlace);
+		if (uiDoor == CITY_NONE)
 		{
-			//All the way round it, that far off.
-			iAlong = i % TEST_DETOUR_FAR;
-			switch (i / TEST_DETOUR_FAR)
-			{
-			case 0:		sTo.Init(sStreet.x + TEST_DETOUR_FAR - iAlong, sStreet.y + iAlong); break;
-			case 1:		sTo.Init(sStreet.x - iAlong, sStreet.y + TEST_DETOUR_FAR - iAlong); break;
-			case 2:		sTo.Init(sStreet.x - TEST_DETOUR_FAR + iAlong, sStreet.y - iAlong); break;
-			default:	sTo.Init(sStreet.x + iAlong, sStreet.y - TEST_DETOUR_FAR + iAlong); break;
-			}
-			iLonger = cDetours.GetLonger((uint16)ui, sTo);
-			iRound += (iLonger >= TEST_DETOUR_FAR * PATTERN_SIZE / 2) ? 1 : 0;
-			if (psCity->cPaths.IsWalkable(sTo.x, sTo.y) && psCity->cPaths.FindWay(&asWay, sStreet, sTo))
-			{
-				bNear = true;
-				for (uiWay = 0; uiWay + 1 < asWay.NumElements(); uiWay++)
-				{
-					bNear = bNear && (GetCellsApart(sStreet, *asWay.Get(uiWay)) < TEST_DETOUR_FAR);	//It doesn't look for those that go further off and come back.
-				}
-				iTried += bNear ? 1 : 0;
-				iTooLong += (bNear && (iLonger > ((int32)asWay.NumElements() - 1 - TEST_DETOUR_FAR) * PATTERN_SIZE)) ? 1 : 0;
-			}
+			continue;
+		}
+		sInside = MakeCityPlace(psCity->cWays.GetDoors()->Get(uiDoor)->sInside, 0);
+		iLeast = cDetours.GetLeastTo(sPlace, uiDoor, 0);
+		iLonger = cDetours.GetLonger(sPlace, uiDoor);
+		iWalked = cDetours.GetWalked(sPlace, sInside);
+		if ((iWalked != DETOUR_NO_WAY) && (iLonger != DETOUR_NO_WAY))
+		{
+			iTried++;
+			iWrong += ((iLonger < 0) || (iWalked < cDetours.GetLeast(sPlace, sInside)) || ((psRoom->uiStorey == 0) && (abs(iLeast + iLonger - iWalked) > 1))) ? 1 : 0;
+			iRound += (iLonger >= PATTERN_SIZE * 2) ? 1 : 0;
 		}
 	}
-	AssertTrue(iTried > 1000);
-	AssertInt(0, iTooLong);
+	AssertTrue(iTried > 300);
+	AssertInt(0, iWrong);
 	AssertTrue(iRound > 0);
 	cDetours.Kill();
+}
+
+
+/** Whoever goes in from the street doesn't walk past the best door and come back to it through the building: no other door that's let in by would be nearer. **/
+static void TestBestDoorIn(STestCity* psCity)
+{
+	CArrayTemplate<SRouteLeg>	asRoute;
+	CArrayTemplate<SInt32Vec2>	asWay;
+	CDoorDetours				cDetours;
+	SCityRoom*					psRoom;
+	SStreetDoor*				psDoor;
+	SPlace						sPlace;
+	SInt32Vec2					sStreet;
+	size						ui;
+	size						uiDoor;
+	uint16						uiOwn;
+	int32						iTried;
+	int32						iPast;
+	int32						iOther;
+	int32						iFar;
+	int32						iBest;
+	bool						bOther;
+
+	asRoute.Init();
+	asWay.Init();
+	cDetours.Init();
+	cDetours.Make(&psCity->cWays);
+	iTried = 0;
+	iPast = 0;
+	iOther = 0;
+	for (ui = 0; (ui < psCity->cCity.GetRooms()->NumRooms()) && (iTried < TEST_DOOR_TRIPS); ui += 5)
+	{
+		psRoom = psCity->cCity.GetRooms()->GetRoom(ui);
+		sPlace = MakeCellPlace(SInt32Vec2(psRoom->uiX + psRoom->uiWidth / 2, psRoom->uiY + psRoom->uiDepth / 2), psRoom->uiStorey);
+		uiOwn = psCity->cWays.GetDoors()->GetDoorOf(sPlace);
+		sStreet = psCity->cWays.GetDoors()->Get((ui * 31 + 17) % psCity->cWays.GetDoors()->NumDoors())->sOutside;
+		if ((uiOwn == CITY_NONE) || !psCity->cPaths.IsWalkable(sStreet.x, sStreet.y))
+		{
+			continue;
+		}
+		psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sStreet), sPlace, true);
+		iFar = 0;
+		if ((asRoute.NumElements() != 2) || (asRoute.Get(0)->uiKind != RL_Street) || !psCity->cPaths.FindWay(&asWay, sStreet, GetPlaceCell(asRoute.Get(0)->sTo)))
+		{
+			continue;		//Over a crossing or through another building.
+		}
+		iFar = psCity->cPaths.GetFoundFar() + cDetours.GetWalked(asRoute.Get(1)->sFrom, sPlace);
+		iBest = iFar;
+		bOther = false;
+		for (uiDoor = psCity->cWays.GetDoors()->Get(uiOwn)->uiPart; (uiDoor < psCity->cWays.GetDoors()->NumDoors()) && psCity->cWays.IsSameLot(MakeCityPlace(psCity->cWays.GetDoors()->Get(uiDoor)->sInside, 0), sPlace); uiDoor++)
+		{
+			psDoor = psCity->cWays.GetDoors()->Get(uiDoor);
+			if ((psDoor->uiPart == psCity->cWays.GetDoors()->Get(uiOwn)->uiPart) && psCity->cPaths.FindWay(&asWay, sStreet, psDoor->sOutside))
+			{
+				iBest = Lesser(iBest, psCity->cPaths.GetFoundFar() + cDetours.GetWalked(MakeCityPlace(psDoor->sInside, 0), sPlace));
+				bOther = bOther || (uiDoor != uiOwn);
+			}
+		}
+		iTried++;
+		iOther += bOther ? 1 : 0;
+		iPast += (iFar > iBest + PATTERN_SIZE * 2) ? 1 : 0;
+	}
+	AssertTrue(iOther > 50);
+	AssertInt(0, iPast);
+	cDetours.Kill();
 	asWay.Kill();
+	asRoute.Kill();
+}
+
+
+/** A way between two lots of ends is as short as the shortest of those between each of the one and each of the other, and is between the two that it says. **/
+static void TestWaysBetween(STestCity* psCity)
+{
+	CArrayTemplate<SInt32Vec2>	asWay;
+	CArrayTemplate<SWayEnd>		asFrom;
+	CArrayTemplate<SWayEnd>		asTo;
+	CRandom						cRandom;
+	SWayEnd						sEnd;
+	size						uiFrom;
+	size						uiTo;
+	size						uiOne;
+	size						uiOther;
+	int32						i;
+	int32						iEnd;
+	int32						iBest;
+	int32						iFound;
+	int32						iWrong;
+	int32						iEnds;
+	bool						bFound;
+
+	asWay.Init();
+	asFrom.Init();
+	asTo.Init();
+	cRandom.Init(TEST_BETWEEN);
+	iWrong = 0;
+	iEnds = 0;
+	for (i = 0; i < TEST_BETWEEN; i++)
+	{
+		asFrom.ReInit();
+		asTo.ReInit();
+		for (iEnd = 0; iEnd < TEST_BETWEEN_ENDS * 2; iEnd++)
+		{
+			sEnd.sCell = psCity->cWays.GetDoors()->Get((size)cRandom.Next(0, (int32)psCity->cWays.GetDoors()->NumDoors() - 1))->sOutside;
+			sEnd.iFar = cRandom.Next(0, TEST_BETWEEN_FAR) * ((i % 3 == 0) ? 0 : 1);
+			((iEnd < TEST_BETWEEN_ENDS) ? &asFrom : &asTo)->Add(&sEnd);
+		}
+		iBest = INT32_MAX;
+		for (uiOne = 0; uiOne < asFrom.NumElements(); uiOne++)
+		{
+			for (uiOther = 0; uiOther < asTo.NumElements(); uiOther++)
+			{
+				if (psCity->cPaths.FindWay(&asWay, asFrom.Get(uiOne)->sCell, asTo.Get(uiOther)->sCell))
+				{
+					iBest = Lesser(iBest, psCity->cPaths.GetFoundFar() + asFrom.Get(uiOne)->iFar + asTo.Get(uiOther)->iFar);
+				}
+			}
+		}
+		bFound = psCity->cPaths.FindWayBetween(&asWay, &asFrom, &asTo, &uiFrom, &uiTo);
+		iFound = bFound ? psCity->cPaths.GetFoundFar() : INT32_MAX;
+		iWrong += (bFound != (iBest != INT32_MAX)) || (bFound && (abs(iFound - iBest) > PATTERN_SIZE / 2)) ? 1 : 0;		//Each is rounded.
+		iEnds += (bFound && (GetCellsApart(*asWay.Get(0), asFrom.Get(uiFrom)->sCell) + GetCellsApart(*asWay.Tail(), asTo.Get(uiTo)->sCell) == 0)) ? 1 : 0;
+		if (bFound && psCity->cPaths.FindWay(&asWay, asFrom.Get(uiFrom)->sCell, asTo.Get(uiTo)->sCell))
+		{
+			iWrong += (abs(psCity->cPaths.GetFoundFar() + asFrom.Get(uiFrom)->iFar + asTo.Get(uiTo)->iFar - iFound) > PATTERN_SIZE / 2) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iEnds > TEST_BETWEEN / 2);
+	cRandom.Kill();
+	asTo.Kill();
+	asFrom.Kill();
+	asWay.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of some parts of a trip aren't as they are in another from uiFirst on.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOthers(CArrayTemplate<SRouteLeg>* pasRoute, size uiFirst, CArrayTemplate<SRouteLeg>* pasOnFoot)
+{
+	size	ui;
+	int32	iOthers;
+
+	iOthers = abs((int32)pasRoute->NumElements() - (int32)uiFirst - (int32)pasOnFoot->NumElements());
+	for (ui = 0; (ui < pasOnFoot->NumElements()) && (uiFirst + ui < pasRoute->NumElements()); ui++)
+	{
+		iOthers += ((pasRoute->Get(uiFirst + ui)->uiKind == pasOnFoot->Get(ui)->uiKind) && pasRoute->Get(uiFirst + ui)->sFrom.Is(pasOnFoot->Get(ui)->sFrom) && pasRoute->Get(uiFirst + ui)->sTo.Is(pasOnFoot->Get(ui)->sTo)) ? 0 : 1;
+	}
+	return iOthers;
+}
+
+
+/** Whoever drives goes in by the door that's best from where they get out, and not by the one that was from home, and so do they if that turns out to be somewhere else. **/
+static void TestDrivenDoors(STestCity* psCity)
+{
+	CArrayTemplate<SRouteLeg>	asRoute;
+	CArrayTemplate<SRouteLeg>	asOnFoot;
+	SCityRoom*					psRoom;
+	SPlace						sFrom;
+	SPlace						sTo;
+	SInt32Vec2					asAt[3];
+	size						ui;
+	size						uiDrive;
+	size						uiAt;
+	int32						iTried;
+	int32						iOthers;
+	int32						iBreaks;
+
+	asRoute.Init();
+	asOnFoot.Init();
+	iTried = 0;
+	iOthers = 0;
+	iBreaks = 0;
+	for (ui = 0; ui + 400 < psCity->cCity.GetRooms()->NumRooms(); ui += 97)
+	{
+		psRoom = psCity->cCity.GetRooms()->GetRoom(ui);
+		sFrom = MakeCellPlace(SInt32Vec2(psRoom->uiX + psRoom->uiWidth / 2, psRoom->uiY + psRoom->uiDepth / 2), psRoom->uiStorey);
+		psRoom = psCity->cCity.GetRooms()->GetRoom(ui + 400);
+		sTo = MakeCellPlace(SInt32Vec2(psRoom->uiX + psRoom->uiWidth / 2, psRoom->uiY + psRoom->uiDepth / 2), psRoom->uiStorey);
+		if ((psCity->cWays.GetDoors()->GetDoorOf(sFrom) == CITY_NONE) || (psCity->cWays.GetDoors()->GetDoorOf(sTo) == CITY_NONE))
+		{
+			continue;
+		}
+		for (uiAt = 0; uiAt < 3; uiAt++)
+		{
+			asAt[uiAt] = psCity->cWays.GetDoors()->Get((ui * 13 + uiAt * 29) % psCity->cWays.GetDoors()->NumDoors())->sOutside;
+		}
+		iTried++;
+		uiDrive = psCity->cRoutes.PlanDrive(&asRoute, sFrom, sTo, asAt[0], asAt[1]);
+		iBreaks += CountBreaks(&asRoute, sFrom, sTo) + ((asRoute.Get(uiDrive)->uiKind == RL_Drive) ? 0 : 1);
+		psCity->cRoutes.Plan(&asOnFoot, GetStreetPlace(asAt[1]), sTo, true);
+		iOthers += CountOthers(&asRoute, uiDrive + 1, &asOnFoot);
+
+		asRoute.Get(uiDrive)->sTo = GetStreetPlace(asAt[2]);
+		psCity->cRoutes.PlanRest(&asRoute, uiDrive, sTo);
+		iBreaks += CountBreaks(&asRoute, sFrom, sTo);
+		psCity->cRoutes.Plan(&asOnFoot, GetStreetPlace(asAt[2]), sTo, true);
+		iOthers += CountOthers(&asRoute, uiDrive + 1, &asOnFoot);
+	}
+	AssertTrue(iTried > 20);
+	AssertInt(0, iBreaks);
+	AssertInt(0, iOthers);
+	asOnFoot.Kill();
+	asRoute.Kill();
 }
 
 
@@ -976,6 +1174,9 @@ void TestCityRoutes(void)
 	TestCrossingsApart(&sCity);
 	TestRouteThrough(&sCity);
 	TestDoorDetours(&sCity);
+	TestBestDoorIn(&sCity);
+	TestWaysBetween(&sCity);
+	TestDrivenDoors(&sCity);
 	KillTestCity(&sCity);
 
 	TestCrossingsClear();

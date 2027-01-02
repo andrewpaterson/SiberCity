@@ -307,19 +307,14 @@ void CWalkerRiding::GetOn(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CWalkerRiding::WalkInstead(SCityWalker* psWalker)
 {
-	CArrayTemplate<SRouteLeg>	asOnFoot;
-	SRouteLeg*					psLeg;
-	bool						bUp;
+	SRouteLeg*	psLeg;
+	bool		bUp;
 
 	psLeg = psWalker->GetLeg();
 	bUp = mpcWalkers->GetRoutes()->GetRides()->IsTrain(psLeg->uiLine);
-	asOnFoot.Init();
-	mpcWalkers->GetRoutes()->Plan(&asOnFoot, psLeg->sFrom, psWalker->sGoal, true);
 	psLeg->uiCallTo = psLeg->uiCall;
 	psLeg->sTo = psLeg->sFrom;
-	psWalker->asRoute.RemoveRange(psWalker->uiRoute + 1, psWalker->asRoute.NumElements());
-	psWalker->asRoute.InsertArrayAfterEnd(&asOnFoot);
-	asOnFoot.Kill();
+	mpcWalkers->GetRoutes()->PlanRest(&psWalker->asRoute, psWalker->uiRoute, psWalker->sGoal);
 	psWalker->uiLeg = WK_GettingOff;
 	if (!bUp)
 	{
@@ -541,20 +536,15 @@ bool CWalkerRiding::IsWaitingUp(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CWalkerRiding::WakePastStop(SCityWalker* psWalker, uint16 uiCall)
 {
-	CArrayTemplate<SRouteLeg>	asRest;
-	CCityRides*					pcRides;
-	SRouteLeg*					psLeg;
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
 
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
 	psLeg = psWalker->GetLeg();
 	psWalker->bDozes = false;
 	psLeg->uiCallTo = uiCall;
 	psLeg->sTo = GetStreetPlace(pcRides->GetStops()->Get(pcRides->FindStop(psLeg->uiLine, uiCall))->asFeet[0]);
-	asRest.Init();
-	mpcWalkers->GetRoutes()->Plan(&asRest, psLeg->sTo, psWalker->sGoal, psWalker->bNoRides);
-	psWalker->asRoute.RemoveRange(psWalker->uiRoute + 1, psWalker->asRoute.NumElements());
-	psWalker->asRoute.InsertArrayAfterEnd(&asRest);
-	asRest.Kill();
+	mpcWalkers->GetRoutes()->PlanRest(&psWalker->asRoute, psWalker->uiRoute, psWalker->sGoal, psWalker->bNoRides);
 }
 
 

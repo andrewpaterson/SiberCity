@@ -69,29 +69,28 @@ struct SRouteCrossing
 };
 
 
-//A way there might be out of a building to a street, or in from one: by a door, that may be of another building.
+//A way there might be out of a building to a street, or in from one: by a door, that may be of another building, or by any place along a wide one.
 struct SRouteEnd
 {
 	uint16		uiDoor;			//CITY_NONE for someone who's on a street already.
 	uint16		uiCrossing;		//CITY_NONE if none's gone over.
 	bool		bBack;
 	uint16		uiEscape;		//The fire escape that it's by, and not by a door, or CITY_NONE.
-	SPlace		sInside;		//The two sides of the door, where it's nearest to them if it's a wide one.
+	SPlace		sInside;		//The two sides of the door.
 	SInt32Vec2	sStreet;		//The game cell outside.
-	int32		iFar;			//From the street to where they are, in fine cells,
-	bool		bMeasured;		//by the way that's walked, not just reckoned.
-	int32		iRound;			//How much longer the way along the streets is from there than it looks, once that is.
+	int32		iFar;			//From the street to where they are, in fine cells: what it can't be less than until bWalked, and then by the way that's walked.
+	bool		bWalked;
 };
 
 
-#define ROUTE_ENDS		32
-#define ROUTE_DOORS		20		//Of those, how many can be by a building's own doors: one on columns has a gap between each two.
 #define ROUTE_RIDE_FAR	30		//Game cells.  Nobody waits for a bus or a train to go less far.
 
 
 //How to get from one place in the city to another: through buildings, over the walkways between them, along streets
 //and by bus or train.  Whoever's on foot goes up into a building and over its walkway where that's shorter than along the streets.
-//Which way is the shorter is reckoned, and only those that could be the shortest are looked for.
+//The streets are looked through from every way out of the one building to every way into the other together (CFootPaths::FindWayBetween), with how far it is
+//indoors to each, so that they go by the two that are the least far.  Indoors is in a straight line until the way that's walked is needed, as that takes long to
+//find: that's never shorter, so once the best two are both by what's walked no other could be better.  Whoever drives or rides walks by those that are from where they get out.
 class CCityRoutes
 {
 protected:
@@ -102,6 +101,10 @@ protected:
 	CArrayTemplate<SRouteCrossing>	masCrossings;
 	CArrayTemplate<uint8>			mauiSides;		//For each of those, which of its sides each game cell's on (GetSideOf).
 	CArrayTemplate<SInt32Vec2>		masWay;
+	CArrayTemplate<SRouteEnd>		masOut;			//While a trip's planned: the ways out of where it's from,
+	CArrayTemplate<SRouteEnd>		masIn;			//the ways in to where it goes,
+	CArrayTemplate<SWayEnd>			masFrom;		//and where those are on the streets.
+	CArrayTemplate<SWayEnd>			masTo;
 	CFireEscapes					mcEscapes;
 	CDoorDetours					mcDetours;
 
@@ -113,7 +116,8 @@ public:
 
 	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot = false, int32 iCellTicks = WALK_CELL_TICKS, bool bEscapes = false);
 	void			AddClimb(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo);
-	void			InsertDrive(CArrayTemplate<SRouteLeg>* pasDest, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut);
+	size			PlanDrive(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut, bool bEscapes = false);
+	void			PlanRest(CArrayTemplate<SRouteLeg>* pasLegs, size uiLeg, SPlace sTo, bool bOnFoot = true);
 	bool			LeaveByEscape(CArrayTemplate<SRouteLeg>* pasLegs, size uiLeg, SPlace sFrom);
 	CCityRides*		GetRides(void);
 	CFireEscapes*	GetEscapes(void);
@@ -122,27 +126,27 @@ public:
 	SInt32Vec3		GetSpotOver(size uiCrossing, int32 iAcross);
 
 protected:
-	int32			FindEnds(SRouteEnd* pasEnds, SPlace sPlace, SPlace sOther, bool bEscapes);
+	void			FindEnds(CArrayTemplate<SRouteEnd>* pasEnds, SPlace sPlace, bool bEscapes);
+	static bool		IsOneDoor(CArrayTemplate<SRouteEnd>* pasEnds);
+	void			AddDoors(CArrayTemplate<SRouteEnd>* pasEnds, SPlace sPlace, int32 iBefore, uint16 uiCrossing, bool bBack);
+	SRouteEnd*		AddEnd(CArrayTemplate<SRouteEnd>* pasEnds, uint16 uiCrossing, bool bBack, int32 iFar, bool bWalked);
+	bool			Measure(CArrayTemplate<SRouteEnd>* pasEnds, size uiEnd, SPlace sPlace);
+	void			SetDoor(SRouteEnd* psEnd, uint16 uiDoor, int32 iAlong);
+	int32			FindShortest(SPlace sFrom, SPlace sTo, SRouteEnd** ppsOut, SRouteEnd** ppsIn);
+	static void		FindStreets(CArrayTemplate<SRouteEnd>* pasEnds, CArrayTemplate<SWayEnd>* pasDest);
 	int32			FindOver(SPlace sFrom, SPlace sTo, uint16* puiCrossing, bool* pbBack);
-	int32			FindShortest(SRouteEnd* pasOut, int32 iOuts, SPlace sFrom, SRouteEnd* pasIn, int32 iIns, SPlace sTo, int32 iOver, SRouteEnd** ppsOut, SRouteEnd** ppsIn);
-	int32			GetLeastFar(SRouteEnd* psOut, SRouteEnd* psIn);
-	int32			GetLikelyFar(SRouteEnd* psOut, SRouteEnd* psIn);
-	int32			FindLikeliest(SRouteEnd* pasOut, int32 iOuts, SPlace sFrom, SRouteEnd* pasIn, int32 iIns, SPlace sTo);
-	void			Measure(SRouteEnd* psEnd, SPlace sPlace, SInt32Vec2 sFar);
-	int32			GetIndoorsFar(SRouteEnd* psOut, SRouteEnd* psIn);
-	bool			IsByDoor(SRouteEnd* psEnd);
-	void			SetByDoor(SRouteEnd* psEnd, SPlace sPlace, SPlace sOther, uint16 uiDoor);
-	void			SetDoor(SRouteEnd* psEnd, SPlace sPlace, SPlace sOther, uint16 uiDoor);
-	void			GoStraightOut(CArrayTemplate<SRouteLeg>* pasDest, size uiStreet, uint16 uiDoor);
-	void			GoStraightIn(CArrayTemplate<SRouteLeg>* pasDest, size uiIndoors, uint16 uiDoor);
-	int32			FindAlong(uint16 uiDoor, SInt32Vec2 sFine, SInt32Vec2 sStreet, SInt32Vec2 sFar, bool bOut);
+	int32			GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom);
+	void			GoStraight(SRouteEnd* psEnd, SPlace sPlace, bool bOut);
+	SInt32Vec2		FindSeen(SRouteEnd* psEnd, bool bOut);
 	int32			FindOnLine(SStreetDoor* psDoor, SInt32Vec2 sFine, SInt32Vec2 sSeen);
 	SPlace			GetInside(uint16 uiDoor);
+	void			AddWayOut(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SRouteEnd* psOut);
+	void			AddWayIn(CArrayTemplate<SRouteLeg>* pasDest, SRouteEnd* psIn, SPlace sTo);
 	SPlace			AddWayOver(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, uint16 uiCrossing, bool bBack);
-	int32			GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom);
-	int32			GetStreetFar(SRouteEnd* psOut, SRouteEnd* psIn);
-	void			AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);
-	void			AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, bool bOnFoot, int32 iCellTicks);
+	SRouteLeg*		AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);
+	void			AddTrip(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot, bool bEscapes);
+	bool			FindRide(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalked, uint16* puiStop, uint16* puiStopTo);
+	void			AddRides(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, uint16 uiStop, uint16 uiStopTo, bool bEscapes);
 	void			AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing, bool bBack);
 
 	void			FindThrough(CCityRooms* pcRooms, SRouteCrossing* psCrossing);

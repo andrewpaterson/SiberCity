@@ -39,14 +39,31 @@ class CFileWriter;
 #define WAY_SHUNNED		10	//and what one onto a game cell that's shunned counts as more.
 
 
+//A game cell that a way can begin or end at, and how much further it is from there, in fine cells: indoors, to where somebody really sets out from or goes.
+struct SWayEnd
+{
+	SInt32Vec2	sCell;
+	int32		iFar;
+};
+
+
 //What looking for a way needs.  Each of the city's threads has its own.
 struct SFootSearch
 {
 	CArrayTemplate<uint32>	auiSearch;		//The search that last came to each game cell.
-	CArrayTemplate<uint8>	auiFrom;		//The ECitySide it came from, or CS_Max more than that for the corner between it and the next.
+	CArrayTemplate<uint8>	auiFrom;		//The ECitySide it came from, CS_Max more than that for the corner between it and the next, or WAY_ENDS where a way ends.
 	CArrayTemplate<uint32>	aauiFound[WAY_COSTS];	//Still to look at: those for now, and those on a way that's so much longer.
 	uint32					uiSearch;
-	int32					iFar;			//How long the way was that it found, in what WAY_SIDE is in.
+	int32					iFar;			//How long the way was that it found, in what WAY_SIDE is in, with what's further at its two ends.
+};
+
+
+//What a way's looked for to: every game cell that it may begin at is within these two, and the one that the least is further from adds iSpare to it.
+struct SWayGoal
+{
+	SInt32Vec2	sLeast;
+	SInt32Vec2	sMost;
+	int32		iSpare;
 };
 
 
@@ -84,6 +101,7 @@ public:
 	bool			IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
+	bool			FindWayBetween(CArrayTemplate<SInt32Vec2>* pasDest, CArrayTemplate<SWayEnd>* pasFrom, CArrayTemplate<SWayEnd>* pasTo, size* puiFrom, size* puiTo);
 	int32			GetFoundFar(void);
 
 	size			Reach(SInt32Vec2 sFrom);
@@ -109,7 +127,9 @@ protected:
 	void		FindCorners(void);
 	bool		CanCutCorner(int32 x, int32 y, int32 iCorner);
 
-	bool		SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns);
+	SInt32Vec2	FollowWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom);
+	bool		SearchWay(const SWayEnd* psFrom, size uiFroms, const SWayEnd* psTo, size uiTos, uint8 uiShuns, size* puiFrom);
+	int32		BeginEnds(const SWayEnd* psTo, size uiTos, const SWayGoal* psGoal, int32 iFar, CArrayTemplate<uint32>* pauiFound);
 	bool		IsShunned(size uiCell, uint8 uiShuns);
 };
 

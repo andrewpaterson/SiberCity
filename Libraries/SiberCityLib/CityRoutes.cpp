@@ -25,11 +25,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define ROUTE_WORTH		40		//Fine cells shorter that a way has to be for a crossing to be gone over, or a fire escape down.
-#define ROUTE_LOOKS		3		//Ways that are looked for at most, to find the shortest,
-#define ROUTE_NEAR		800		//and none for a trip that's likely to be longer than this in fine cells: that takes long, and is hardly ever any shorter for it.
 #define ROUTE_SEEN		24		//Game cells of the way from a wide door that are looked at, for where to go straight to.
 #define ROUTE_LOST		0x20000000
-#define ROUTE_LINE		1024	//How much of the line to the far end is looked along from a wide door, in fine cells: well past the lot.
 #define ROUTE_RIDE_WORTH	200	//Ticks sooner that they have to be there for a bus to be waited for.
 
 
@@ -46,6 +43,10 @@ void CCityRoutes::Init(void)
 	masCrossings.Init();
 	mauiSides.Init();
 	masWay.Init();
+	masOut.Init();
+	masIn.Init();
+	masFrom.Init();
+	masTo.Init();
 	mcEscapes.Init();
 	mcDetours.Init();
 }
@@ -59,6 +60,10 @@ void CCityRoutes::Kill(void)
 {
 	mcDetours.Kill();
 	mcEscapes.Kill();
+	masTo.Kill();
+	masFrom.Kill();
+	masIn.Kill();
+	masOut.Kill();
 	masWay.Kill();
 	mauiSides.Kill();
 	masCrossings.Kill();
@@ -89,7 +94,7 @@ void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	mpcWays = pcWays;
 	mpcRides = pcRides;
 	mcEscapes.Make(pcGrid, pcWays, pcPaths);
-	mcDetours.Make(pcPaths, pcWays, pcRooms);
+	mcDetours.Make(pcWays);
 	for (ui = 0; ui < pcRooms->NumCrossings(); ui++)
 	{
 		sCrossing.sCrossing = *pcRooms->GetCrossing(ui);
@@ -160,7 +165,7 @@ SPlace GetStreetPlace(SInt32Vec2 sCell)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo)
+SRouteLeg* CCityRoutes::AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo)
 {
 	SRouteLeg*	psLeg;
 
@@ -173,6 +178,7 @@ void CCityRoutes::AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SP
 	psLeg->uiCallTo = 0;
 	psLeg->sFrom = sFrom;
 	psLeg->sTo = sTo;
+	return psLeg;
 }
 
 
@@ -241,28 +247,33 @@ bool CCityRoutes::LeaveByEscape(CArrayTemplate<SRouteLeg>* pasLegs, size uiLeg, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On foot all the way, or to a stop, by bus or train and on from another where that's sooner for somebody who's so long over each game cell.
+// The stops to go from and to by bus or train where that's sooner than walking all of a way that takes so many ticks.  False if it isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, bool bOnFoot, int32 iCellTicks)
+bool CCityRoutes::FindRide(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalked, uint16* puiStop, uint16* puiStopTo)
+{
+	int32	iTicks;
+
+	if ((mpcRides == NULL) || (GetCellsApart(sFrom, sTo) < ROUTE_RIDE_FAR))
+	{
+		return false;
+	}
+	iTicks = mpcRides->GetTicksNow(mpcRides->GetWays()->FindStops(sFrom, sTo, puiStop, puiStopTo));
+	return (iTicks != INT32_MAX) && (*puiStop != *puiStopTo) && (iTicks < iWalked - ROUTE_RIDE_WORTH);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To a stop, by bus or train and on from another.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::AddRides(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, uint16 uiStop, uint16 uiStopTo, bool bEscapes)
 {
 	SRideWay*	psWay;
-	SInt32Vec2	sAt;
-	SInt32Vec2	sNext;
-	uint16		uiStop;
-	uint16		uiStopTo;
-	int32		iTicks;
-
-	iTicks = INT32_MAX;
-	if ((mpcRides != NULL) && !bOnFoot && (GetCellsApart(sFrom, sTo) >= ROUTE_RIDE_FAR))
-	{
-		iTicks = mpcRides->GetTicksNow(mpcRides->GetWays()->FindStops(sFrom, sTo, &uiStop, &uiStopTo));
-	}
-	if ((iTicks == INT32_MAX) || (uiStop == uiStopTo) || (mpcPaths->FindWay(&masWay, sFrom, sTo) && (iTicks + ROUTE_RIDE_WORTH >= (int32)masWay.NumElements() * iCellTicks)))
-	{
-		AddLeg(pasDest, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(sTo));
-		return;
-	}
+	SRouteLeg*	psLeg;
+	SPlace		sAt;
+	SPlace		sNext;
 
 	sAt = sFrom;
 	while (uiStop != uiStopTo)
@@ -270,56 +281,82 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 		psWay = mpcRides->GetWays()->Get(uiStop, uiStopTo);
 		if (psWay->uiLine != RIDE_ON_FOOT)
 		{
-			sNext = mpcRides->GetStops()->GetFoot(uiStop);
-			AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sNext));
+			sNext = GetStreetPlace(mpcRides->GetStops()->GetFoot(uiStop));
+			AddTrip(pasDest, sAt, sNext, true, bEscapes);
 			sAt = sNext;
-			sNext = mpcRides->GetStops()->GetFoot(psWay->uiNext);
-			AddLeg(pasDest, RL_Ride, GetStreetPlace(sAt), GetStreetPlace(sNext));
-			pasDest->Tail()->uiLine = psWay->uiLine;
-			pasDest->Tail()->uiCall = mpcRides->FindCall(psWay->uiLine, uiStop);
-			pasDest->Tail()->uiCallTo = mpcRides->FindCall(psWay->uiLine, psWay->uiNext);
+			sNext = GetStreetPlace(mpcRides->GetStops()->GetFoot(psWay->uiNext));
+			psLeg = AddLeg(pasDest, RL_Ride, sAt, sNext);
+			psLeg->uiLine = psWay->uiLine;
+			psLeg->uiCall = mpcRides->FindCall(psWay->uiLine, uiStop);
+			psLeg->uiCallTo = mpcRides->FindCall(psWay->uiLine, psWay->uiNext);
 			sAt = sNext;
 		}
 		uiStop = psWay->uiNext;
 	}
-	AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sTo));
+	AddTrip(pasDest, sAt, sTo, true, bEscapes);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along the streets on foot to where they get in, and on foot again from where they get out.  What they drive, and from where to where,
-// is left to be filled in.
+// The parts of another trip after those that there are.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::InsertDrive(CArrayTemplate<SRouteLeg>* pasDest, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut)
+void CCityRoutes::AddTrip(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot, bool bEscapes)
 {
 	CArrayTemplate<SRouteLeg>	asLegs;
-	size						ui;
 
 	asLegs.Init();
-	AddLeg(&asLegs, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(sGetIn));
-	AddLeg(&asLegs, RL_Drive, GetStreetPlace(sGetIn), GetStreetPlace(sGetOut));
-	AddLeg(&asLegs, RL_Street, GetStreetPlace(sGetOut), GetStreetPlace(sTo));
-	for (ui = 0; ui < asLegs.NumElements(); ui++)
-	{
-		pasDest->InsertAt(asLegs.Get(ui), uiAt + ui);
-	}
+	Plan(&asLegs, sFrom, sTo, bOnFoot, WALK_CELL_TICKS, bEscapes);
+	pasDest->InsertArrayAfterEnd(&asLegs);
 	asLegs.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From a place in the building it goes from to just inside the one it goes to.
+// On foot to where they get in, and on foot again from where they get out.  What they drive, and from where to where, is left to be filled in, in the leg that
+// it returns.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityRoutes::PlanDrive(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut, bool bEscapes)
+{
+	size	uiDrive;
+
+	pasDest->ReInit();
+	AddTrip(pasDest, sFrom, GetStreetPlace(sGetIn), true, bEscapes);
+	uiDrive = pasDest->NumElements();
+	AddLeg(pasDest, RL_Drive, GetStreetPlace(sGetIn), GetStreetPlace(sGetOut));
+	AddTrip(pasDest, GetStreetPlace(sGetOut), sTo, true, false);
+	return uiDrive;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's after a leg is a new trip from where it ends, as that's somewhere else than it was to be.  The legs may be moved to make room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::PlanRest(CArrayTemplate<SRouteLeg>* pasLegs, size uiLeg, SPlace sTo, bool bOnFoot)
+{
+	pasLegs->RemoveRange(uiLeg + 1, pasLegs->NumElements());
+	AddTrip(pasLegs, pasLegs->Tail()->sTo, sTo, bOnFoot, false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From a place in the building it goes from to just inside the one it goes to, by the way that's walked.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityRoutes::GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom)
 {
 	SRouteCrossing*	psCrossing;
+	int32			iFar;
 
 	psCrossing = masCrossings.Get(uiCrossing);
-	return mpcWays->GetFarByStair(sFrom, psCrossing->asPlaces[bBack ? 1 : 0]) + GetCrossingWidth(&psCrossing->sCrossing) * PATTERN_SIZE;
+	iFar = mcDetours.GetWalked(sFrom, psCrossing->asPlaces[bBack ? 1 : 0]);
+	return (iFar != DETOUR_NO_WAY) ? iFar + GetCrossingWidth(&psCrossing->sCrossing) * PATTERN_SIZE : DETOUR_NO_WAY;
 }
 
 
@@ -333,133 +370,244 @@ SPlace CCityRoutes::GetInside(uint16 uiDoor) { return MakeCityPlace(mpcWays->Get
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How someone who's somewhere can be out on a street: the first is by the door that their room's got to by, or none if they're out already, then by the
-// others of that part of their building, and then over its crossings.  Going in is the same the other way about.  Returns how many there are.
+// How someone who's somewhere can be out on a street: as they are if they're out already, or else by the doors of that part of their building, and over its
+// crossings by those of another.  Going in is the same the other way about.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::FindEnds(SRouteEnd* pasEnds, SPlace sPlace, SPlace sOther, bool bEscapes)
+void CCityRoutes::FindEnds(CArrayTemplate<SRouteEnd>* pasEnds, SPlace sPlace, bool bEscapes)
 {
 	SRouteCrossing*	psCrossing;
 	SRouteEnd*		psEnd;
 	size			ui;
 	uint16			uiLot;
 	uint16			uiEscape;
-	uint16			uiPart;
+	SPlace			sNear;
 	int32			iFrom;
-	int32			iEnds;
 
-	pasEnds[0].uiDoor = mpcWays->GetDoors()->GetDoorOf(sPlace);
-	pasEnds[0].uiCrossing = CITY_NONE;
-	pasEnds[0].bBack = false;
-	pasEnds[0].uiEscape = CITY_NONE;
-	pasEnds[0].sStreet = GetPlaceCell(sPlace);
-	pasEnds[0].iFar = 0;
-	pasEnds[0].iRound = 0;
-	pasEnds[0].bMeasured = true;
-	if (pasEnds[0].uiDoor == CITY_NONE)
+	pasEnds->ReInit();
+	if (mpcWays->GetDoors()->GetDoorOf(sPlace) == CITY_NONE)
 	{
-		return 1;
+		AddEnd(pasEnds, CITY_NONE, false, 0, true)->sStreet = GetPlaceCell(sPlace);
+		return;
 	}
-	iEnds = 0;
-	SetByDoor(&pasEnds[iEnds++], sPlace, sOther, pasEnds[0].uiDoor);
-	uiPart = mpcWays->GetDoors()->Get(pasEnds[0].uiDoor)->uiPart;
-	for (ui = uiPart; (ui < mpcWays->GetDoors()->NumDoors()) && (iEnds < ROUTE_DOORS) && mpcWays->IsSameLot(GetInside((uint16)ui), GetInside(uiPart)); ui++)
-	{
-		if ((mpcWays->GetDoors()->Get(ui)->uiPart == uiPart) && (ui != pasEnds[0].uiDoor))
-		{
-			SetByDoor(&pasEnds[iEnds++], sPlace, sOther, (uint16)ui);
-		}
-	}
+	AddDoors(pasEnds, sPlace, 0, CITY_NONE, false);
 	uiLot = mpcWays->GetLotOf(sPlace);
-	for (ui = 0; (ui < masCrossings.NumElements()) && (iEnds < ROUTE_ENDS); ui++)
+	for (ui = 0; ui < masCrossings.NumElements(); ui++)
 	{
 		psCrossing = masCrossings.Get(ui);
-		for (iFrom = 0; (iFrom < 2) && (iEnds < ROUTE_ENDS); iFrom++)
+		for (iFrom = 0; iFrom < 2; iFrom++)
 		{
 			if (psCrossing->auiLots[iFrom] == uiLot)
 			{
-				psEnd = &pasEnds[iEnds];
-				psEnd->uiDoor = mpcWays->GetDoors()->GetDoorOf(psCrossing->asPlaces[1 - iFrom]);
-				psEnd->uiCrossing = (uint16)ui;
-				psEnd->bBack = iFrom == 1;
-				SetDoor(psEnd, psCrossing->asPlaces[1 - iFrom], sOther, psEnd->uiDoor);
-				psEnd->iFar = GetFarOver((uint16)ui, psEnd->bBack, sPlace) + mpcWays->GetFarByStair(psCrossing->asPlaces[1 - iFrom], psEnd->sInside);
-				iEnds++;
+				sNear = psCrossing->asPlaces[iFrom];
+				AddDoors(pasEnds, psCrossing->asPlaces[1 - iFrom], mcDetours.GetLeast(sPlace, sNear) + GetCrossingWidth(&psCrossing->sCrossing) * PATTERN_SIZE + ROUTE_WORTH, (uint16)ui, iFrom == 1);
 			}
 		}
 	}
-	uiEscape = (bEscapes && (iEnds < ROUTE_ENDS)) ? mcEscapes.FindNearest(sPlace) : (uint16)CITY_NONE;
+	uiEscape = bEscapes ? mcEscapes.FindNearest(sPlace) : (uint16)CITY_NONE;
 	if (uiEscape != CITY_NONE)
 	{
-		psEnd = &pasEnds[iEnds];
-		psEnd->uiDoor = CITY_NONE;
-		psEnd->uiCrossing = CITY_NONE;
-		psEnd->bBack = false;
+		psEnd = AddEnd(pasEnds, CITY_NONE, false, mcEscapes.GetFar(uiEscape, sPlace) + ROUTE_WORTH, true);
 		psEnd->uiEscape = uiEscape;
 		psEnd->sInside = mcEscapes.GetInside(uiEscape, GetPlaceStorey(sPlace));
 		psEnd->sStreet = mcEscapes.Get(uiEscape)->sStreet;
-		psEnd->iFar = mcEscapes.GetFar(uiEscape, sPlace);
-		psEnd->iRound = 0;
-		psEnd->bMeasured = true;
-		iEnds++;
 	}
-	return iEnds;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Out by one of the doors of the building that a place is in.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityRoutes::SetByDoor(SRouteEnd* psEnd, SPlace sPlace, SPlace sOther, uint16 uiDoor)
-{
-	SInt32Vec2	sFine;
-
-	psEnd->uiCrossing = CITY_NONE;
-	psEnd->bBack = false;
-	SetDoor(psEnd, sPlace, sOther, uiDoor);
-	psEnd->iFar = mpcWays->GetFarByStair(sPlace, psEnd->sInside);
-	if (mpcWays->GetRoomAt(psEnd->sInside) == CITY_NONE)
+	if (IsOneDoor(pasEnds))
 	{
-		//Over open ground they go straight.
-		sFine = mpcWays->GetGroundFine(sPlace);
-		psEnd->iFar += GetLineFar(sFine, GetPlaceFine(psEnd->sInside)) / LINE_PARTS - GetCellsApart(sFine, GetPlaceFine(psEnd->sInside));
+		for (ui = 0; ui < pasEnds->NumElements(); ui++)
+		{
+			pasEnds->Get(ui)->bWalked = true;
+		}
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Through it where it's nearest to a place, or over open ground where the line to the trip's other end crosses it.
+// How far it is indoors doesn't matter then, as it's as much longer to anywhere along it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::SetDoor(SRouteEnd* psEnd, SPlace sPlace, SPlace sOther, uint16 uiDoor)
+bool CCityRoutes::IsOneDoor(CArrayTemplate<SRouteEnd>* pasEnds)
+{
+	size	ui;
+
+	for (ui = 0; ui < pasEnds->NumElements(); ui++)
+	{
+		if ((pasEnds->Get(ui)->uiDoor != pasEnds->Get(0)->uiDoor) || (pasEnds->Get(ui)->uiCrossing != CITY_NONE) || (pasEnds->Get(ui)->uiEscape != CITY_NONE))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By each door of the part of a building that a place is in, and each place along it, if it's iBefore further than from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::AddDoors(CArrayTemplate<SRouteEnd>* pasEnds, SPlace sPlace, int32 iBefore, uint16 uiCrossing, bool bBack)
 {
 	SStreetDoor*	psDoor;
-	SInt32Vec2		sFine;
-	SInt32Vec2		sAcross;
+	uint16			uiPart;
+	size			ui;
 	int32			iAlong;
 
-	psDoor = mpcWays->GetDoors()->Get(uiDoor);
-	sFine = mpcWays->GetGroundFine(sPlace);
-	iAlong = psDoor->GetAlong(SInt32Vec2(sFine.x / PATTERN_SIZE, sFine.y / PATTERN_SIZE));
-	if ((psDoor->uiBefore + psDoor->uiAfter > 0) && (mpcWays->GetRoomAt(MakeCityPlace(psDoor->sInside, 0)) == CITY_NONE))
+	uiPart = mpcWays->GetDoors()->Get(mpcWays->GetDoors()->GetDoorOf(sPlace))->uiPart;
+	for (ui = uiPart; (ui < mpcWays->GetDoors()->NumDoors()) && mpcWays->IsSameLot(GetInside((uint16)ui), sPlace); ui++)
 	{
-		sAcross = mpcWays->GetGroundFine(sOther);
-		sAcross.Init(sAcross.x - sFine.x, sAcross.y - sFine.y);
-		while (GetCellsApart(SInt32Vec2(0, 0), sAcross) > ROUTE_LINE)
+		psDoor = mpcWays->GetDoors()->Get(ui);
+		for (iAlong = -(int32)psDoor->uiBefore; (psDoor->uiPart == uiPart) && (iAlong <= (int32)psDoor->uiAfter); iAlong++)
 		{
-			sAcross.Init(sAcross.x / 2, sAcross.y / 2);
+			SetDoor(AddEnd(pasEnds, uiCrossing, bBack, iBefore + mcDetours.GetLeastTo(sPlace, (uint16)ui, iAlong), false), (uint16)ui, iAlong);
 		}
-		iAlong = FindOnLine(psDoor, sFine, SInt32Vec2(sFine.x + sAcross.x, sFine.y + sAcross.y));
 	}
-	psEnd->uiDoor = uiDoor;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SRouteEnd* CCityRoutes::AddEnd(CArrayTemplate<SRouteEnd>* pasEnds, uint16 uiCrossing, bool bBack, int32 iFar, bool bWalked)
+{
+	SRouteEnd*	psEnd;
+
+	psEnd = pasEnds->Add();
+	psEnd->uiDoor = CITY_NONE;
+	psEnd->uiCrossing = uiCrossing;
+	psEnd->bBack = bBack;
 	psEnd->uiEscape = CITY_NONE;
-	psEnd->iRound = 0;
-	psEnd->bMeasured = false;
+	psEnd->iFar = iFar;
+	psEnd->bWalked = bWalked;
+	return psEnd;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Through a door so far along it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::SetDoor(SRouteEnd* psEnd, uint16 uiDoor, int32 iAlong)
+{
+	SStreetDoor*	psDoor;
+
+	psDoor = mpcWays->GetDoors()->Get(uiDoor);
+	psEnd->uiDoor = uiDoor;
 	psEnd->sInside = MakeCityPlace(psDoor->GetInside(iAlong), 0);
 	psEnd->sStreet = psDoor->GetOutside(iAlong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the way that's walked indoors, for an end and every other that's along the same door and come to the same way.  False if it was already.  Those that there's
+// no way to are taken out, and if that's all of them it's by the door that their room's got to by.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRoutes::Measure(CArrayTemplate<SRouteEnd>* pasEnds, size uiEnd, SPlace sPlace)
+{
+	SRouteCrossing*	psCrossing;
+	SRouteEnd*		psEnd;
+	SRouteEnd		sEnd;
+	SPlace			sNear;
+	size			ui;
+	int32			iLonger;
+	int32			iOver;
+
+	sEnd = *pasEnds->Get(uiEnd);
+	if (sEnd.bWalked)
+	{
+		return false;
+	}
+	iOver = 0;
+	sNear = sPlace;
+	if (sEnd.uiCrossing != CITY_NONE)
+	{
+		psCrossing = masCrossings.Get(sEnd.uiCrossing);
+		sNear = psCrossing->asPlaces[sEnd.bBack ? 0 : 1];
+		iOver = GetFarOver(sEnd.uiCrossing, sEnd.bBack, sPlace);
+		iOver -= (iOver != DETOUR_NO_WAY) ? mcDetours.GetLeast(sPlace, psCrossing->asPlaces[sEnd.bBack ? 1 : 0]) + GetCrossingWidth(&psCrossing->sCrossing) * PATTERN_SIZE : 0;
+	}
+	iLonger = (iOver != DETOUR_NO_WAY) ? mcDetours.GetLonger(sNear, sEnd.uiDoor) : DETOUR_NO_WAY;
+	for (ui = pasEnds->NumElements(); ui > 0; ui--)
+	{
+		psEnd = pasEnds->Get(ui - 1);
+		if ((psEnd->uiDoor != sEnd.uiDoor) || (psEnd->uiCrossing != sEnd.uiCrossing) || (psEnd->bBack != sEnd.bBack))
+		{
+			continue;
+		}
+		if (iLonger == DETOUR_NO_WAY)
+		{
+			pasEnds->RemoveAt(ui - 1);
+			continue;
+		}
+		psEnd->iFar += iOver + iLonger;
+		psEnd->bWalked = true;
+	}
+	if (pasEnds->IsEmpty())
+	{
+		SetDoor(AddEnd(pasEnds, CITY_NONE, false, mpcWays->GetFarByStair(sPlace, GetInside(mpcWays->GetDoors()->GetDoorOf(sPlace))), true), mpcWays->GetDoors()->GetDoorOf(sPlace), 0);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which way out of masOut and which way in of masIn are the least far together, with the way along the streets between them left in masWay.  Returns how far that is,
+// or ROUTE_LOST with the first of each if there's no way.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRoutes::FindShortest(SPlace sFrom, SPlace sTo, SRouteEnd** ppsOut, SRouteEnd** ppsIn)
+{
+	size	uiOut;
+	size	uiIn;
+	bool	bFound;
+	bool	bMeasured;
+
+	do
+	{
+		uiOut = 0;
+		uiIn = 0;
+		FindStreets(&masOut, &masFrom);
+		FindStreets(&masIn, &masTo);
+		bFound = mpcPaths->FindWayBetween(&masWay, &masFrom, &masTo, &uiOut, &uiIn);
+		bMeasured = Measure(&masOut, uiOut, sFrom);
+		bMeasured = Measure(&masIn, uiIn, sTo) || bMeasured;
+	}
+	while (bMeasured);
+	*ppsOut = masOut.Get(uiOut);
+	*ppsIn = masIn.Get(uiIn);
+	if (!bFound)
+	{
+		masWay.ReInit();
+		return ROUTE_LOST;
+	}
+	return mpcPaths->GetFoundFar();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::FindStreets(CArrayTemplate<SRouteEnd>* pasEnds, CArrayTemplate<SWayEnd>* pasDest)
+{
+	SWayEnd*	psDest;
+	size		ui;
+
+	pasDest->ReInit();
+	for (ui = 0; ui < pasEnds->NumElements(); ui++)
+	{
+		psDest = pasDest->Add();
+		psDest->sCell = pasEnds->Get(ui)->sStreet;
+		psDest->iFar = pasEnds->Get(ui)->iFar;
+	}
 }
 
 
@@ -488,7 +636,7 @@ int32 CCityRoutes::FindOver(SPlace sFrom, SPlace sTo, uint16* puiCrossing, bool*
 		{
 			if ((psCrossing->auiLots[iEnd] == uiFrom) && (psCrossing->auiLots[1 - iEnd] == uiTo))
 			{
-				iFar = GetFarOver((uint16)ui, iEnd == 1, sFrom) + mpcWays->GetFarByStair(psCrossing->asPlaces[1 - iEnd], sTo);
+				iFar = GetFarOver((uint16)ui, iEnd == 1, sFrom) + mcDetours.GetWalked(psCrossing->asPlaces[1 - iEnd], sTo);
 				if (iFar < iLeast)
 				{
 					iLeast = iFar;
@@ -499,194 +647,6 @@ int32 CCityRoutes::FindOver(SPlace sFrom, SPlace sTo, uint16* puiCrossing, bool*
 		}
 	}
 	return iLeast;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// All of the way in fine cells, once it's been looked for.  ROUTE_LOST if there isn't one.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::GetStreetFar(SRouteEnd* psOut, SRouteEnd* psIn)
-{
-	return mpcPaths->FindWay(&masWay, psOut->sStreet, psIn->sStreet) ? GetIndoorsFar(psOut, psIn) + mpcPaths->GetFoundFar() : ROUTE_LOST;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What it can't be shorter than, without looking for the way.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::GetLeastFar(SRouteEnd* psOut, SRouteEnd* psIn) { return GetIndoorsFar(psOut, psIn) + GetLineFar(psOut->sStreet, psIn->sStreet) * PATTERN_SIZE / LINE_PARTS; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What it's likely to be: a long way along the streets has turns.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::GetLikelyFar(SRouteEnd* psOut, SRouteEnd* psIn) { return GetIndoorsFar(psOut, psIn) + psOut->iRound + psIn->iRound + GetCellsApart(psOut->sStreet, psIn->sStreet) * PATTERN_SIZE; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The parts at its two ends that aren't along the street.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::GetIndoorsFar(SRouteEnd* psOut, SRouteEnd* psIn) { return psOut->iFar + psIn->iFar + ((IsByDoor(psOut) && IsByDoor(psIn)) ? 0 : ROUTE_WORTH); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether it's neither over a crossing nor down a fire escape.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityRoutes::IsByDoor(SRouteEnd* psEnd) { return (psEnd->uiCrossing == CITY_NONE) && (psEnd->uiEscape == CITY_NONE); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How long the way indoors really is to an end's door from the place that it's of.  It's reckoned as straight before that, and in a building with wings it isn't,
-// but over open ground.  And how much longer the way along the streets is from there than it looks, to something over that way.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityRoutes::Measure(SRouteEnd* psEnd, SPlace sPlace, SInt32Vec2 sFar)
-{
-	SRouteCrossing*	psCrossing;
-	int32			iLonger;
-
-	if (psEnd->bMeasured)
-	{
-		return;
-	}
-	if (psEnd->uiCrossing != CITY_NONE)
-	{
-		psCrossing = masCrossings.Get(psEnd->uiCrossing);
-		psEnd->iFar = mcDetours.GetWalked(sPlace, psCrossing->asPlaces[psEnd->bBack ? 1 : 0]) + GetCrossingWidth(&psCrossing->sCrossing) * PATTERN_SIZE + mcDetours.GetWalked(psCrossing->asPlaces[psEnd->bBack ? 0 : 1], psEnd->sInside);
-	}
-	else if ((mpcWays->GetRoomAt(psEnd->sInside) != CITY_NONE) || (GetPlaceStorey(sPlace) != 0))
-	{
-		iLonger = mcDetours.GetLongerInside(sPlace, psEnd->uiDoor);
-		psEnd->iFar = (iLonger != DETOUR_NO_WAY) ? mpcWays->GetFarByStair(sPlace, psEnd->sInside) + iLonger : ROUTE_LOST;
-	}
-	psEnd->iRound = mcDetours.GetLonger(psEnd->uiDoor, sFar);
-	psEnd->bMeasured = true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The way out and the way in that are likely to be the shortest together, as one number, once those that seem to be have been compared with
-// their own doors.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::FindLikeliest(SRouteEnd* pasOut, int32 iOuts, SPlace sFrom, SRouteEnd* pasIn, int32 iIns, SPlace sTo)
-{
-	int32	iLikeliest;
-	int32	iOut;
-	int32	iIn;
-	int32	iFar;
-	int32	iLeast;
-	int32	i;
-
-	for (;;)
-	{
-		iLikeliest = 0;
-		iLeast = INT32_MAX;
-		for (i = 0; i < iOuts * iIns; i++)
-		{
-			iFar = GetLikelyFar(&pasOut[i / iIns], &pasIn[i % iIns]);
-			if (iFar < iLeast)
-			{
-				iLeast = iFar;
-				iLikeliest = i;
-			}
-		}
-		iOut = iLikeliest / iIns;
-		iIn = iLikeliest % iIns;
-		if ((iLikeliest == 0) || (pasOut[iOut].bMeasured && pasIn[iIn].bMeasured))
-		{
-			return iLikeliest;
-		}
-		Measure(&pasOut[0], sFrom, pasIn[0].sStreet);
-		Measure(&pasOut[iOut], sFrom, pasIn[0].sStreet);
-		Measure(&pasIn[0], sTo, pasOut[0].sStreet);
-		Measure(&pasIn[iIn], sTo, pasOut[0].sStreet);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which way out and which way in are the shortest between them.  The one that could be the least far is looked for first, and then the next for as long as
-// it might still be shorter than what's been found, or than iOver if there's a way without going out.  The last is by both their own doors, so that it's never
-// longer than that.  With nothing to choose from it isn't looked for, nor is a long trip, that goes by what's likely to be the shortest
-// unless that's over a crossing or down a fire escape and turns out to be longer.
-// Returns how far it is, or ROUTE_LOST if it's none of them.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::FindShortest(SRouteEnd* pasOut, int32 iOuts, SPlace sFrom, SRouteEnd* pasIn, int32 iIns, SPlace sTo, int32 iOver, SRouteEnd** ppsOut, SRouteEnd** ppsIn)
-{
-	bool	abLooked[ROUTE_ENDS * ROUTE_ENDS];
-	int32	iBest;
-	int32	iFar;
-	int32	iNext;
-	int32	iLeast;
-	int32	iLooks;
-	int32	i;
-
-	*ppsOut = pasOut;
-	*ppsIn = pasIn;
-	if ((iOuts * iIns == 1) && (iOver == ROUTE_LOST))
-	{
-		return GetLeastFar(pasOut, pasIn);
-	}
-	for (i = 0; i < iOuts * iIns; i++)
-	{
-		abLooked[i] = false;
-	}
-	iNext = FindLikeliest(pasOut, iOuts, sFrom, pasIn, iIns, sTo);
-	iLeast = GetLikelyFar(&pasOut[iNext / iIns], &pasIn[iNext % iIns]);
-	if (iLeast > ROUTE_NEAR)
-	{
-		if (!(IsByDoor(&pasOut[iNext / iIns]) && IsByDoor(&pasIn[iNext % iIns])) && (GetStreetFar(&pasOut[iNext / iIns], &pasIn[iNext % iIns]) >= GetStreetFar(pasOut, pasIn)))
-		{
-			iNext = 0;
-			iLeast = GetLikelyFar(pasOut, pasIn);
-		}
-		*ppsOut = &pasOut[iNext / iIns];
-		*ppsIn = &pasIn[iNext % iIns];
-		return (iLeast < iOver) ? iLeast : ROUTE_LOST;
-	}
-	iBest = iOver;
-	for (iLooks = 0; iLooks < ROUTE_LOOKS; iLooks++)
-	{
-		iNext = -1;
-		iLeast = iBest;
-		for (i = 0; i < (((iLooks == ROUTE_LOOKS - 1) && !abLooked[0]) ? 1 : iOuts * iIns); i++)
-		{
-			iFar = abLooked[i] ? ROUTE_LOST : GetLeastFar(&pasOut[i / iIns], &pasIn[i % iIns]);
-			if (iFar < iLeast)
-			{
-				iLeast = iFar;
-				iNext = i;
-			}
-		}
-		if (iNext == -1)
-		{
-			break;
-		}
-		abLooked[iNext] = true;
-		iFar = GetStreetFar(&pasOut[iNext / iIns], &pasIn[iNext % iIns]);
-		if (iFar < iBest)
-		{
-			iBest = iFar;
-			*ppsOut = &pasOut[iNext / iIns];
-			*ppsIn = &pasIn[iNext % iIns];
-		}
-	}
-	return (iBest < iOver) ? iBest : ROUTE_LOST;
 }
 
 
@@ -705,91 +665,79 @@ SPlace CCityRoutes::AddWayOver(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Goes through a wide door where the line from inside to the way along the street crosses it, instead of straight out to the pavement and then along that.
+// The parts of a trip that are before the street and after it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::GoStraightOut(CArrayTemplate<SRouteLeg>* pasDest, size uiStreet, uint16 uiDoor)
+void CCityRoutes::AddWayOut(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SRouteEnd* psOut)
 {
-	SRouteLeg*		psStreet;
-	SRouteLeg*		psIndoors;
-	SStreetDoor*	psDoor;
-	int32			iAlong;
-
-	if ((uiDoor == CITY_NONE) || (uiStreet == 0) || (uiStreet >= pasDest->NumElements()) || (pasDest->Get(uiStreet)->uiKind != RL_Street))
+	if (psOut->uiCrossing != CITY_NONE)
 	{
-		return;
+		sFrom = AddWayOver(pasDest, sFrom, psOut->uiCrossing, psOut->bBack);
 	}
-	psDoor = mpcWays->GetDoors()->Get(uiDoor);
-	psStreet = pasDest->Get(uiStreet);
-	psIndoors = pasDest->Get(uiStreet - 1);
-	iAlong = FindAlong(uiDoor, mpcWays->GetGroundFine(psIndoors->sFrom), GetPlaceCell(psStreet->sFrom), GetPlaceCell(psStreet->sTo), true);
-	psIndoors->sTo = MakeCityPlace(psDoor->GetInside(iAlong), 0);
-	psStreet->sFrom = GetStreetPlace(psDoor->GetOutside(iAlong));
+	if (psOut->uiEscape != CITY_NONE)
+	{
+		AddEscape(pasDest, sFrom, psOut->uiEscape);
+	}
+	else if (psOut->uiDoor != CITY_NONE)
+	{
+		AddLeg(pasDest, RL_Indoors, sFrom, psOut->sInside);
+	}
+}
+void CCityRoutes::AddWayIn(CArrayTemplate<SRouteLeg>* pasDest, SRouteEnd* psIn, SPlace sTo)
+{
+	SPlace	sAt;
+
+	sAt = psIn->sInside;
+	if (psIn->uiCrossing != CITY_NONE)
+	{
+		sAt = AddWayOver(pasDest, sAt, psIn->uiCrossing, !psIn->bBack);		//It was found from the place to the street, and is gone over the other way.
+	}
+	if (psIn->uiDoor != CITY_NONE)
+	{
+		AddLeg(pasDest, RL_Indoors, sAt, sTo);
+	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same coming in.
+// Goes through a wide door where the line from inside to the way along the street crosses it, instead of straight out to the pavement and then along that.  The way
+// is masWay, and sPlace is where they are inside or the end of the crossing that they go over.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::GoStraightIn(CArrayTemplate<SRouteLeg>* pasDest, size uiIndoors, uint16 uiDoor)
+void CCityRoutes::GoStraight(SRouteEnd* psEnd, SPlace sPlace, bool bOut)
 {
-	SRouteLeg*		psStreet;
-	SRouteLeg*		psIndoors;
 	SStreetDoor*	psDoor;
-	int32			iAlong;
 
-	if ((uiIndoors == 0) || (pasDest->Get(uiIndoors - 1)->uiKind != RL_Street))
+	psDoor = (psEnd->uiDoor != CITY_NONE) ? mpcWays->GetDoors()->Get(psEnd->uiDoor) : NULL;
+	if ((psDoor == NULL) || (psDoor->uiBefore + psDoor->uiAfter == 0) || masWay.IsEmpty())
 	{
 		return;
 	}
-	psDoor = mpcWays->GetDoors()->Get(uiDoor);
-	psStreet = pasDest->Get(uiIndoors - 1);
-	psIndoors = pasDest->Get(uiIndoors);
-	iAlong = FindAlong(uiDoor, mpcWays->GetGroundFine(psIndoors->sTo), GetPlaceCell(psStreet->sTo), GetPlaceCell(psStreet->sFrom), false);
-	psIndoors->sFrom = MakeCityPlace(psDoor->GetInside(iAlong), 0);
-	psStreet->sTo = GetStreetPlace(psDoor->GetOutside(iAlong));
+	if (psEnd->uiCrossing != CITY_NONE)
+	{
+		sPlace = masCrossings.Get(psEnd->uiCrossing)->asPlaces[psEnd->bBack ? 0 : 1];
+	}
+	SetDoor(psEnd, psEnd->uiDoor, FindOnLine(psDoor, mpcWays->GetGroundFine(sPlace), FindSeen(psEnd, bOut)));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far along a door the shortest way is from a fine cell inside it to the street's way to sFar: by the farthest of that way that can be seen from sStreet, just
-// outside, or for a long one by whichever way along the pavement sFar is.
+// The farthest of the way that can be seen from just outside a wide door.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityRoutes::FindAlong(uint16 uiDoor, SInt32Vec2 sFine, SInt32Vec2 sStreet, SInt32Vec2 sFar, bool bOut)
+SInt32Vec2 CCityRoutes::FindSeen(SRouteEnd* psEnd, bool bOut)
 {
-	SStreetDoor*	psDoor;
-	SInt32Vec2		sMiddle;
-	SInt32Vec2		sFrom;
-	SInt32Vec2		sSeen;
-	SInt32Vec2		sOut;
-	size			ui;
-	int32			iBest;
-	int32			iFar;
-	bool			bBeside;		//It's still along the edge that the door's in, where what's on the pavement is walked round.
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sSeen;
+	SInt32Vec2	sOut;
+	size		ui;
+	bool		bBeside;		//It's still along the edge that the door's in, where what's on the pavement is walked round.
 
-	psDoor = mpcWays->GetDoors()->Get(uiDoor);
-	iBest = psDoor->GetAlong(sStreet);
-	if (psDoor->uiBefore + psDoor->uiAfter == 0)
-	{
-		return iBest;
-	}
-	if (GetCellsApart(sStreet, sFar) * PATTERN_SIZE > ROUTE_NEAR)
-	{
-		sSeen.Init(sStreet.x * PATTERN_SIZE + PATTERN_SIZE / 2, sStreet.y * PATTERN_SIZE + PATTERN_SIZE / 2);
-		iFar = Lesser(Greater(IsAlongX(psDoor->uiSide) ? sFar.y - sStreet.y : sFar.x - sStreet.x, -ROUTE_SEEN), ROUTE_SEEN) * PATTERN_SIZE;
-		sSeen += SInt32Vec2(GetSideAlong(psDoor->uiSide).x * iFar, GetSideAlong(psDoor->uiSide).y * iFar);
-		return FindOnLine(psDoor, sFine, sSeen);
-	}
-	if (!mpcPaths->FindWay(&masWay, bOut ? sStreet : sFar, bOut ? sFar : sStreet))
-	{
-		return iBest;
-	}
 	sMiddle.Init(PATTERN_SIZE / 2, PATTERN_SIZE / 2);
-	sFrom = GetWalkFine(mpcPaths->GetRoom()->GetSpot(sStreet, sMiddle));
+	sFrom = GetWalkFine(mpcPaths->GetRoom()->GetSpot(psEnd->sStreet, sMiddle));
 	sSeen = sFrom;
 	for (ui = 1; (ui < masWay.NumElements()) && (ui <= ROUTE_SEEN); ui++)
 	{
@@ -798,7 +746,7 @@ int32 CCityRoutes::FindAlong(uint16 uiDoor, SInt32Vec2 sFine, SInt32Vec2 sStreet
 		{
 			break;
 		}
-		bBeside = abs(IsAlongX(psDoor->uiSide) ? sOut.x - sStreet.x : sOut.y - sStreet.y) <= 1;
+		bBeside = abs(IsAlongX(mpcWays->GetDoors()->Get(psEnd->uiDoor)->uiSide) ? sOut.x - psEnd->sStreet.x : sOut.y - psEnd->sStreet.y) <= 1;
 		sOut = GetWalkFine(mpcPaths->GetRoom()->GetSpot(sOut, sMiddle));
 		if (!bBeside && !mpcPaths->GetRoom()->IsStraight(sFrom, sOut))
 		{
@@ -806,7 +754,7 @@ int32 CCityRoutes::FindAlong(uint16 uiDoor, SInt32Vec2 sFine, SInt32Vec2 sStreet
 		}
 		sSeen = sOut;
 	}
-	return FindOnLine(psDoor, sFine, sSeen);
+	return sSeen;
 }
 
 
@@ -1101,71 +1049,48 @@ bool CCityRoutes::GoThrough(CArrayTemplate<SRouteLeg>* pasDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The parts of a trip, in order.  Without any bus or train if it's to be on foot.
+// The parts of a trip, in order, for somebody who's so long over each game cell.  Without any bus or train if it's to be on foot.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot, int32 iCellTicks, bool bEscapes)
 {
-	SRouteEnd	asOut[ROUTE_ENDS];
-	SRouteEnd	asIn[ROUTE_ENDS];
 	SRouteEnd*	psOut;
 	SRouteEnd*	psIn;
 	SPlace		sAt;
-	SPlace		sDoor;
 	uint16		uiCrossing;
-	size		uiLegs;
+	uint16		uiStop;
+	uint16		uiStopTo;
 	bool		bBack;
-	int32		iOuts;
-	int32		iIns;
 	int32		iOver;
+	int32		iFar;
 
 	pasDest->ReInit();
-	iOuts = FindEnds(asOut, sFrom, sTo, bEscapes);
-	iIns = FindEnds(asIn, sTo, sFrom, false);
 	if (mpcWays->IsSamePart(sFrom, sTo))
 	{
 		AddLeg(pasDest, RL_Indoors, sFrom, sTo);
 		return;
 	}
-	iOver = ((asOut[0].uiDoor != CITY_NONE) && (asIn[0].uiDoor != CITY_NONE)) ? FindOver(sFrom, sTo, &uiCrossing, &bBack) : ROUTE_LOST;
-	if ((FindShortest(asOut, iOuts, sFrom, asIn, iIns, sTo, iOver, &psOut, &psIn) == ROUTE_LOST) && (iOver != ROUTE_LOST))
+	FindEnds(&masOut, sFrom, bEscapes);
+	FindEnds(&masIn, sTo, false);
+	iOver = ((masOut.Get(0)->uiDoor != CITY_NONE) && (masIn.Get(0)->uiDoor != CITY_NONE)) ? FindOver(sFrom, sTo, &uiCrossing, &bBack) : ROUTE_LOST;
+	iFar = FindShortest(sFrom, sTo, &psOut, &psIn);
+	if ((iOver != ROUTE_LOST) && (iOver <= iFar))
 	{
 		sAt = AddWayOver(pasDest, sFrom, uiCrossing, bBack);
 		AddLeg(pasDest, RL_Indoors, sAt, sTo);
 		return;
 	}
+	if (!bOnFoot && FindRide(psOut->sStreet, psIn->sStreet, (iFar != ROUTE_LOST) ? (int32)masWay.NumElements() * iCellTicks : INT32_MAX, &uiStop, &uiStopTo))
+	{
+		AddRides(pasDest, sFrom, sTo, uiStop, uiStopTo, bEscapes);
+		return;
+	}
 
-	sAt = sFrom;
-	if (psOut->uiCrossing != CITY_NONE)
-	{
-		sAt = AddWayOver(pasDest, sAt, psOut->uiCrossing, psOut->bBack);
-	}
-	if (psOut->uiDoor != CITY_NONE)
-	{
-		AddLeg(pasDest, RL_Indoors, sAt, psOut->sInside);
-	}
-	if (psOut->uiEscape != CITY_NONE)
-	{
-		AddEscape(pasDest, sAt, psOut->uiEscape);
-	}
-	uiLegs = pasDest->NumElements();
-	AddStreet(pasDest, psOut->sStreet, psIn->sStreet, bOnFoot, iCellTicks);
-	GoStraightOut(pasDest, uiLegs, psOut->uiDoor);
-	if (pasDest->NumElements() == uiLegs + 1)
-	{
-		GoThrough(pasDest);
-	}
-	if (psIn->uiDoor != CITY_NONE)
-	{
-		uiLegs = pasDest->NumElements();
-		//Its crossing was found from the place to the street, and is gone over the other way.
-		sDoor = psIn->sInside;
-		if (psIn->uiCrossing != CITY_NONE)
-		{
-			sDoor = AddWayOver(pasDest, sDoor, psIn->uiCrossing, !psIn->bBack);
-		}
-		AddLeg(pasDest, RL_Indoors, sDoor, sTo);
-		GoStraightIn(pasDest, uiLegs, psIn->uiDoor);
-	}
+	GoStraight(psOut, sFrom, true);
+	GoStraight(psIn, sTo, false);
+	AddWayOut(pasDest, sFrom, psOut);
+	AddLeg(pasDest, RL_Street, GetStreetPlace(psOut->sStreet), GetStreetPlace(psIn->sStreet));
+	GoThrough(pasDest);
+	AddWayIn(pasDest, psIn, sTo);
 }
 

@@ -26,6 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TROUBLE_AROUND		2				//Game cells on every side of trouble that are kept off.
 #define WAY_SIDES			(2 * CS_Max)	//Those of a game cell and then its corners, each between the side of the same number and the next.
+#define WAY_ENDS			WAY_SIDES		//In place of one of those, where a way ends.
+#define WAY_FOUND_SIDES		16				//What a game cell's multiplied by to have one of those with it.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -507,26 +509,77 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 {
+	SWayEnd		sFirst;
+	SWayEnd		sLast;
+	size		uiFrom;
+
+	sFirst.sCell = sFrom;
+	sFirst.iFar = 0;
+	sLast.sCell = sTo;
+	sLast.iFar = 0;
+	if (!SearchWay(&sFirst, 1, &sLast, 1, uiShuns, &uiFrom))
+	{
+		return false;
+	}
+	FollowWay(pasDest, sFrom);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same from whichever of some to whichever of others is the least far with what's further at the two, as one search: which they are is puiFrom and puiTo.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::FindWayBetween(CArrayTemplate<SInt32Vec2>* pasDest, CArrayTemplate<SWayEnd>* pasFrom, CArrayTemplate<SWayEnd>* pasTo, size* puiFrom, size* puiTo)
+{
+	SInt32Vec2	sLast;
+	SWayEnd*	psTo;
+	size		ui;
+	int32		iLeast;
+
+	if (!SearchWay(pasFrom->GetData(), pasFrom->NumElements(), pasTo->GetData(), pasTo->NumElements(), 0, puiFrom))
+	{
+		return false;
+	}
+	sLast = FollowWay(pasDest, pasFrom->Get(*puiFrom)->sCell);
+	iLeast = INT32_MAX;
+	for (ui = 0; ui < pasTo->NumElements(); ui++)
+	{
+		psTo = pasTo->Get(ui);
+		if ((psTo->sCell.x == sLast.x) && (psTo->sCell.y == sLast.y) && (psTo->iFar < iLeast))
+		{
+			iLeast = psTo->iFar;
+			*puiTo = ui;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cells of the way that was just searched for, from its beginning.  Returns the last.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CFootPaths::FollowWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom)
+{
 	SFootSearch*	psSearch;
 	SInt32Vec2		sStep;
 	SInt32Vec2		sCell;
 	int32			iSide;
 
-	if (!SearchWay(sFrom, sTo, uiShuns))
-	{
-		return false;
-	}
 	psSearch = GetSearch();
 	pasDest->ReInit();
 	sCell = sFrom;
 	for (;;)
 	{
 		*pasDest->Add() = sCell;
-		if ((sCell.x == sTo.x) && (sCell.y == sTo.y))
-		{
-			return true;
-		}
 		iSide = *psSearch->auiFrom.Get(GetIndex(sCell.x, sCell.y));
+		if (iSide == WAY_ENDS)
+		{
+			return sCell;
+		}
 		if (iSide >= CS_Max)
 		{
 			iSide -= CS_Max;
@@ -543,7 +596,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How long the last way is that was found on this thread, in fine cells, with what's shunned on it counted as more.
+// How long the last way is that was found on this thread, in fine cells, with what's further at its ends, and with what's shunned on it counted as more.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CFootPaths::GetFoundFar(void) { return GetSearch()->iFar * PATTERN_SIZE / WAY_SIDE; }
@@ -559,33 +612,100 @@ bool CFootPaths::IsShunned(size uiCell, uint8 uiShuns) { return (uiShuns != 0) &
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Leaves in auiFrom which side or corner each game cell of a shortest way goes on by.  False if there's none.
+// What a way from a game cell to somewhere in a goal can't be shorter than, with what's further there.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetGoalFar(const SWayGoal* psGoal, int32 x, int32 y)
+{
+	return GetLeastFar(Greater(Greater(psGoal->sLeast.x - x, x - psGoal->sMost.x), 0), Greater(Greater(psGoal->sLeast.y - y, y - psGoal->sMost.y), 0)) + psGoal->iSpare;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much further it is from an end, in what WAY_SIDE is in.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetEndFar(const SWayEnd* psEnd) { return psEnd->iFar * WAY_SIDE / PATTERN_SIZE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those ends of a way that are to be looked at once a way's as long as iFar.  Returns how long it is when the next are, or INT32_MAX if there are no more.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFootPaths::BeginEnds(const SWayEnd* psTo, size uiTos, const SWayGoal* psGoal, int32 iFar, CArrayTemplate<uint32>* pauiFound)
+{
+	uint32	uiFound;
+	size	ui;
+	int32	iEnd;
+	int32	iNext;
+
+	iNext = INT32_MAX;
+	for (ui = 0; ui < uiTos; ui++)
+	{
+		if (!IsWalkable(psTo[ui].sCell.x, psTo[ui].sCell.y))
+		{
+			continue;
+		}
+		iEnd = GetGoalFar(psGoal, psTo[ui].sCell.x, psTo[ui].sCell.y) + GetEndFar(&psTo[ui]);
+		if (iEnd == iFar)
+		{
+			uiFound = (uint32)GetIndex(psTo[ui].sCell.x, psTo[ui].sCell.y) * WAY_FOUND_SIDES + WAY_ENDS;
+			pauiFound->Push(&uiFound);
+		}
+		iNext = ((iEnd > iFar) && (iEnd < iNext)) ? iEnd : iNext;
+	}
+	return iNext;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves in auiFrom which side or corner each game cell of a shortest way goes on by, and which of psFrom it's from in puiFrom.  False if there's none.
 //
 // It's searched for from the end, so that following where each cell was
 // come from leads there.  How far a cell is from the end and how far it
 // is at the least to the start, added, is never more than the way's
 // length.  A step makes that more by as much as it's longer than it
 // takes them nearer: so there are WAY_COSTS lots of cells to look at,
-// those for now and those for when it's more.
+// those for now and those for when it's more.  An end that it's further
+// from is come to when a way's as long as that, and the first start
+// that's come to isn't the least far if it's further from that than from
+// another.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
+bool CFootPaths::SearchWay(const SWayEnd* psFrom, size uiFroms, const SWayEnd* psTo, size uiTos, uint8 uiShuns, size* puiFrom)
 {
 	SFootSearch*	psSearch;
+	SWayGoal		sGoal;
 	SInt32Vec2		sStep;
 	uint32			uiFound;	//A cell, and the side or the corner of it that it was come to from.
 	uint32			uiCell;
-	uint32			uiStart;
 	uint8			uiSteps;
+	size			ui;
 	int32			iNow;
 	int32			iEmpty;
 	int32			iSide;
 	int32			iFar;
 	int32			iCost;
+	int32			iNext;		//How long a way is when the next of its ends are looked at.
+	int32			iBest;
 	int32			x;
 	int32			y;
 
-	if (!IsWalkable(sFrom.x, sFrom.y) || !IsWalkable(sTo.x, sTo.y))
+	sGoal.iSpare = INT32_MAX;
+	for (ui = 0; ui < uiFroms; ui++)
+	{
+		if (IsWalkable(psFrom[ui].sCell.x, psFrom[ui].sCell.y))
+		{
+			sGoal.sLeast = (sGoal.iSpare == INT32_MAX) ? psFrom[ui].sCell : SInt32Vec2(Lesser(sGoal.sLeast.x, psFrom[ui].sCell.x), Lesser(sGoal.sLeast.y, psFrom[ui].sCell.y));
+			sGoal.sMost = (sGoal.iSpare == INT32_MAX) ? psFrom[ui].sCell : SInt32Vec2(Greater(sGoal.sMost.x, psFrom[ui].sCell.x), Greater(sGoal.sMost.y, psFrom[ui].sCell.y));
+			sGoal.iSpare = Lesser(sGoal.iSpare, GetEndFar(&psFrom[ui]));
+		}
+	}
+	iNext = (sGoal.iSpare != INT32_MAX) ? BeginEnds(psTo, uiTos, &sGoal, -1, NULL) : INT32_MAX;
+	if (iNext == INT32_MAX)
 	{
 		return false;
 	}
@@ -593,43 +713,63 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 	//A cell is marked when it's looked at, not when it's found, as a shorter way to it may be found first.
 	psSearch = GetSearch();
 	psSearch->uiSearch++;
-	psSearch->iFar = GetLeastFar(sFrom.x - sTo.x, sFrom.y - sTo.y);
-	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
-	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * WAY_SIDES;
+	psSearch->iFar = iNext;
+	iBest = INT32_MAX;
 	iNow = 0;
 	for (iEmpty = 0; iEmpty < WAY_COSTS; iEmpty++)
 	{
 		psSearch->aauiFound[iEmpty].ReInit();
 	}
-	psSearch->aauiFound[0].Push(&uiFound);
+	iNext = BeginEnds(psTo, uiTos, &sGoal, iNext, &psSearch->aauiFound[0]);
 	for (;;)
 	{
 		for (iEmpty = 0; psSearch->aauiFound[iNow].IsEmpty(); iEmpty++)
 		{
-			if (iEmpty == WAY_COSTS)
+			if ((iEmpty == WAY_COSTS) && (iNext == INT32_MAX))
 			{
-				return false;
+				psSearch->iFar = iBest;
+				return iBest != INT32_MAX;
 			}
-			psSearch->iFar++;
+			psSearch->iFar = (iEmpty < WAY_COSTS) ? psSearch->iFar + 1 : iNext;
 			iNow = (iNow + 1) % WAY_COSTS;
+			if (psSearch->iFar == iNext)
+			{
+				iNext = BeginEnds(psTo, uiTos, &sGoal, iNext, &psSearch->aauiFound[iNow]);
+			}
+			if (psSearch->iFar >= iBest)
+			{
+				psSearch->iFar = iBest;
+				return true;
+			}
 		}
 		psSearch->aauiFound[iNow].Pop(&uiFound);
-		uiCell = uiFound / WAY_SIDES;
+		uiCell = uiFound / WAY_FOUND_SIDES;
 		if (*psSearch->auiSearch.Get(uiCell) == psSearch->uiSearch)
 		{
 			continue;
 		}
 		*psSearch->auiSearch.Get(uiCell) = psSearch->uiSearch;
-		*psSearch->auiFrom.Get(uiCell) = (uint8)(uiFound % WAY_SIDES);
+		*psSearch->auiFrom.Get(uiCell) = (uint8)(uiFound % WAY_FOUND_SIDES);
 		uiSteps = *mauiSteps.Get(uiCell);
-		if (uiCell == uiStart)
-		{
-			return true;
-		}
-
 		x = (int32)(uiCell % msSize.x);
 		y = (int32)(uiCell / msSize.x);
-		iFar = GetLeastFar(sFrom.x - x, sFrom.y - y);
+		iFar = GetGoalFar(&sGoal, x, y);
+		if (iFar == sGoal.iSpare)
+		{
+			for (ui = 0; ui < uiFroms; ui++)
+			{
+				if ((psFrom[ui].sCell.x == x) && (psFrom[ui].sCell.y == y) && (psSearch->iFar - sGoal.iSpare + GetEndFar(&psFrom[ui]) < iBest))
+				{
+					iBest = psSearch->iFar - sGoal.iSpare + GetEndFar(&psFrom[ui]);
+					*puiFrom = ui;
+				}
+			}
+			if (psSearch->iFar >= iBest)
+			{
+				return true;
+			}
+		}
+
 		for (iSide = 0; iSide < WAY_SIDES; iSide++)
 		{
 			if (((uiSteps >> iSide) & 1) == 0)
@@ -642,7 +782,7 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 			{
 				continue;
 			}
-			iCost = GetLeastFar(sFrom.x - x - sStep.x, sFrom.y - y - sStep.y) - iFar + (IsShunned(uiCell, uiShuns) ? WAY_SHUNNED : 0);
+			iCost = GetGoalFar(&sGoal, x + sStep.x, y + sStep.y) - iFar + (IsShunned(uiCell, uiShuns) ? WAY_SHUNNED : 0);
 			if (iSide >= CS_Max)
 			{
 				//Nobody goes by the side of what they shun either.
@@ -650,12 +790,12 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 				{
 					continue;
 				}
-				uiFound = uiCell * WAY_SIDES + CS_Max + (iSide + 2) % CS_Max;
+				uiFound = uiCell * WAY_FOUND_SIDES + CS_Max + (iSide + 2) % CS_Max;
 				iCost += WAY_CORNER;
 			}
 			else
 			{
-				uiFound = uiCell * WAY_SIDES + (iSide + 2) % CS_Max;
+				uiFound = uiCell * WAY_FOUND_SIDES + (iSide + 2) % CS_Max;
 				iCost += WAY_SIDE;
 			}
 			psSearch->aauiFound[(iNow + iCost) % WAY_COSTS].Push(&uiFound);
