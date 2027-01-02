@@ -32,6 +32,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_SUITES(SUITE) \
 	SUITE(TestCityLayout) \
 	SUITE(TestCityChance) \
+	SUITE(TestCityNames) \
 	SUITE(TestCityPlanner) \
 	SUITE(TestCityLifts) \
 	SUITE(TestCityCalls) \

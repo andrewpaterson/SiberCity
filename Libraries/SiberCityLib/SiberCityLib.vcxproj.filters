@@ -1227,6 +1227,9 @@
     <ClCompile Include="BuildingNames.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
+    <ClCompile Include="CityNames.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
     <ClCompile Include="PersonDescription.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
@@ -2268,6 +2271,9 @@
       <Filter>Source\Cards</Filter>
     </ClInclude>
     <ClInclude Include="BuildingNames.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="CityNames.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
     <ClInclude Include="PersonDescription.h">

@@ -96,6 +96,7 @@
     <ClCompile Include="TestCityCards.cpp" />
     <ClCompile Include="TestDebugCard.cpp" />
     <ClCompile Include="TestCityChance.cpp" />
+    <ClCompile Include="TestCityNames.cpp" />
     <ClCompile Include="TestCityHelpers.cpp" />
     <ClCompile Include="TestCityParts.cpp" />
     <ClCompile Include="TestCitySimulation.cpp" />

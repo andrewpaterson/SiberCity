@@ -33,6 +33,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
+#include "SiberCityLib/CityNames.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PeoplePictures.h"
@@ -537,6 +538,8 @@ static bool RunMakeCity(SMakeCityOptions* psOptions)
 		MakeCity(&cCity, psOptions->uiSeed, CITY_CELLS_ACROSS, CITY_CELLS_ACROSS, psOptions->iRelief, 1, psOptions->iPlace);
 	}
 	szReport.Init();
+	AppendCityName(&szReport, cCity.GetSeed());
+	szReport.Append("\n");
 	ReportCity(cCity.GetGrid(), cCity.GetPictures(), &szReport);
 	ReportHills(&cCity, &szReport);
 	cCity.GetRooms()->Report(&szReport);

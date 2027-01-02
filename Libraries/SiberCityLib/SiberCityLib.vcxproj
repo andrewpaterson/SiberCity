@@ -137,6 +137,7 @@
     <ClCompile Include="PersonCard.cpp" />
     <ClCompile Include="WorkCard.cpp" />
     <ClCompile Include="BuildingNames.cpp" />
+    <ClCompile Include="CityNames.cpp" />
     <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPrison.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
@@ -494,6 +495,7 @@
     <ClInclude Include="PersonCard.h" />
     <ClInclude Include="WorkCard.h" />
     <ClInclude Include="BuildingNames.h" />
+    <ClInclude Include="CityNames.h" />
     <ClInclude Include="Valuables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />

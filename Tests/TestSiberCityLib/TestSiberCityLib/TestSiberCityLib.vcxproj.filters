@@ -111,6 +111,9 @@
     <ClCompile Include="TestCityChance.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityNames.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityHelpers.cpp">
       <Filter>Source</Filter>
     </ClCompile>

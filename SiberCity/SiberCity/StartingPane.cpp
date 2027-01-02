@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/CityNames.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/Window.h"
@@ -91,8 +92,8 @@ void CStartingPane::SetCity(uint32 uiSeed)
 {
 	CChars	szCity;
 
-	szCity.Init("City ");
-	szCity.Append(uiSeed);
+	szCity.Init();
+	AppendCityName(&szCity, uiSeed);
 	SetTextOf(mpCity, szCity.Text());
 	szCity.Kill();
 }

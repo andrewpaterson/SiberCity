@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/BuildingNames.h"
 #include "SiberCityLib/CardText.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityNames.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/CityWeather.h"
 #include "SiberCityLib/PersonDescription.h"
@@ -1043,8 +1044,9 @@ void CCityWindow::ShowStatus(void)
 	CChars			szLevels;
 	SInt32Vec2		sMiddle;
 
-	szTitle.Init("City ");
-	szTitle.Append(mpsOptions->uiSeed);
+	szTitle.Init();
+	AppendCityName(&szTitle, mcCity.GetSeed());
+	szTitle.Append(", city ")->Append(mcCity.GetSeed());
 	ShowTime();
 
 	pcPeople = mpSimulation->GetBehaviour();
