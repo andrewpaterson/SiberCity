@@ -178,6 +178,7 @@
     <ClCompile Include="FinePattern.cpp" />
     <ClCompile Include="FootPaths.cpp" />
     <ClCompile Include="GroundMaker.cpp" />
+    <ClCompile Include="GroundEdges.cpp" />
     <ClCompile Include="GroundSlabs.cpp" />
     <ClCompile Include="Guide.cpp" />
     <ClCompile Include="Headlights.cpp" />
@@ -478,6 +479,7 @@
     <ClInclude Include="FinePattern.h" />
     <ClInclude Include="FootPaths.h" />
     <ClInclude Include="GroundMaker.h" />
+    <ClInclude Include="GroundEdges.h" />
     <ClInclude Include="GroundSlabs.h" />
     <ClInclude Include="Guide.h" />
     <ClInclude Include="Headlights.h" />

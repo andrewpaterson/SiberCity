@@ -387,6 +387,7 @@ bool				IsDoorKind(uint16 uiKind);
 bool				IsSlidingDoorKind(uint16 uiKind);
 bool				IsRisingDoorKind(uint16 uiKind);
 bool				IsHardGround(uint16 uiKind);
+bool				IsNaturalKind(uint16 uiKind);
 bool				IsIndoorStair(uint16 uiKind);
 bool				IsIndoorTread(uint16 uiKind);
 const char*			GetFineClassName(EFineClass eClass);

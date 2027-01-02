@@ -219,6 +219,7 @@
     <ClCompile Include="TestSmoothMovers.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
+    <ClCompile Include="TestGroundEdges.cpp" />
     <ClCompile Include="TestCityTrees.cpp" />
     <ClCompile Include="TestPeoplePictures.cpp" />
     <ClCompile Include="TestPictureReader.cpp" />

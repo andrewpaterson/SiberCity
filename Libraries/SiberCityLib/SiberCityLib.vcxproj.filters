@@ -252,6 +252,9 @@
     <ClCompile Include="GroundMaker.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="GroundEdges.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="OpenGround.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
@@ -1353,6 +1356,9 @@
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="GroundMaker.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundEdges.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="OpenGround.h">
