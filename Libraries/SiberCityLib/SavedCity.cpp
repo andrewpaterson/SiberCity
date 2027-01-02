@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <stdlib.h>
 #include "BaseLib/Codabase.h"
 #include "BaseLib/CodabaseFactory.h"
 #include "BaseLib/DiskFile.h"
@@ -355,35 +354,5 @@ void CSavedCity::Forget(Ptr<CCitySimulation> pSimulation)
 		gcObjects.Get(aoiObjects.GetValue(ui))->SetDirty(false);
 	}
 	aoiObjects.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool FindSavedCityFolder(CChars* pszDest)
-{
-	CFileUtil	cFileUtil;
-	const char*	szUser;
-
-	pszDest->Init();
-#ifdef _WIN32
-	szUser = getenv("APPDATA");
-#else
-	szUser = getenv("HOME");
-#endif // _WIN32
-	if (StrEmpty(szUser))
-	{
-		return false;
-	}
-	pszDest->Set(szUser);
-#ifndef _WIN32
-	cFileUtil.AppendToPath(pszDest, ".config");
-#endif // !_WIN32
-	cFileUtil.AppendToPath(pszDest, "SiberCity");
-	cFileUtil.AppendToPath(pszDest, "City");
-	return true;
 }
 

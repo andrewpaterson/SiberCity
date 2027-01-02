@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/Logger.h"
@@ -29,6 +30,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityProgram.h"
 
 
+//From the SiberCity/SiberCity directory, which it runs in.  Git ignores the saves.
+#define PROGRAM_RESOURCES	"Resources"
+#define PROGRAM_SAVED_CITY	"../../Cities/Saves/City"
+
+
 static SCityWindowOptions	gsOptions;
 static CSavedCity			gcSaved;
 static ESavedOpen			geOpened;
@@ -37,13 +43,13 @@ static ESavedOpen			geOpened;
 //////////////////////////////////////////////////////////////////////////
 //
 // What's told on the command line says which store the program's objects are made in, so it's read before there are any: a snapshot has no city to go on
-// with and leaves none.
+// with and leaves none.  Run from anywhere else it has no resources either, and makes no folder there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool InitProgramGlobals(int argc, char* argv[])
 {
-	CChars	szFolder;
-	bool	bResult;
+	CFileUtil	cFileUtil;
+	bool		bResult;
 
 	gcLogger.Init();
 	TypesInit();
@@ -57,8 +63,7 @@ bool InitProgramGlobals(int argc, char* argv[])
 	bResult = ReadCityWindowOptions(argc, argv, &gsOptions);
 	if (bResult && gsOptions.szSnapshot.Empty())
 	{
-		geOpened = FindSavedCityFolder(&szFolder) ? gcSaved.OpenOrPutAside(szFolder.Text(), DS_Yes) : SO_Refused;
-		szFolder.Kill();
+		geOpened = cFileUtil.IsDirectory(PROGRAM_RESOURCES) ? gcSaved.OpenOrPutAside(PROGRAM_SAVED_CITY, DS_Yes) : SO_Refused;
 	}
 	if (!gcSaved.IsOpen())
 	{

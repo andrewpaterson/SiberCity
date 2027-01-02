@@ -82,8 +82,5 @@ protected:
 };
 
 
-bool	FindSavedCityFolder(CChars* pszDest);		//Where the game keeps it, in the user's own folder.  False if there's no such folder.
-
-
 #endif // __SAVED_CITY_H__
 

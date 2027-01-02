@@ -17,8 +17,10 @@ a minute it was saved and however many threads it then has.
   window says so.  Only the last one put aside is kept.
 - A second copy of the game runs, but doesn't save, and says so.
 
-It's in `~/.config/SiberCity/City`, or `%APPDATA%\SiberCity\City` on Windows.  One that's put aside is `City refused`
-beside it.
+It's in `Cities/Saves/City` of the repository, which git ignores, and one that's put aside is `City refused` beside it.
+The game finds it as it does its pictures, from the folder that it runs in, so a packed game has it in its own
+`SiberCity/Cities/Saves`.  A game that's run to try something would save over it: give that one a folder of its own, with
+links to `Pictures`, `Resources` and CommonLibraries where they'd be.
 
 ## How it's kept
 
