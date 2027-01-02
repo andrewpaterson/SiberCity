@@ -18,18 +18,13 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/StdRandom.h"
 #include "GroundMaker.h"
 #include "CliffPatterns.h"
 #include "LineBuilder.h"
 
 
-#define HILL_SIZE			144			//Game cells between the places the land's height is chosen at.
-#define LAND_PARTS			16			//The land's height is in these parts of a fine cell.
 #define ROAD_STEP_COST		100			//Keeps a road from going up and down to follow the land more closely.
 #define ROAD_IMPOSSIBLE		0x3fffffff
-#define VALLEY_FLOOR		8			//Game cells beside a line that are as low as it is,
-#define VALLEY_CELLS		3			//and how many more the land takes to rise a fine cell.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -38,40 +33,26 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityGrid* pcGrid, uint32 uiSeed, int32 iRelief)
 {
-	CRandom	cRandom;
 	size	ui;
-	int32	iHillsDown;
 
 	mpcLayout = pcLayout;
 	mpcStreets = pcStreets;
 	mpcGrid = pcGrid;
-	miRelief = Lesser(iRelief, CITY_HEIGHTS_MOST);
-	miHillsAcross = pcLayout->GetWidth() / HILL_SIZE + 2;
-	iHillsDown = pcLayout->GetDepth() / HILL_SIZE + 2;
-
-	maiHills.Init();
-	maiHills.AddNum((size)miHillsAcross * iHillsDown);
-	cRandom.Init(uiSeed ^ 0x47524f55);
-	for (ui = 0; ui < maiHills.NumElements(); ui++)
-	{
-		*maiHills.Get(ui) = cRandom.Next(0, miRelief * LAND_PARTS);
-	}
-	cRandom.Kill();
+	mcGround.Init(pcLayout->GetWidth(), pcLayout->GetDepth(), uiSeed, iRelief);
 	masRoads.Init();
 	mauiCorners.Init();
 	mauiLots.Init();
 	mauiCells.Init();
 
-	macLowest.Init();
 	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
 	{
-		macLowest.Add(&pcLayout->GetLines()->Get(ui)->cRect);
+		mcGround.AddLowest(&pcLayout->GetLines()->Get(ui)->cRect);
 	}
 	for (ui = 0; ui < pcLayout->GetBlocks()->NumElements(); ui++)
 	{
 		if ((pcLayout->GetBlocks()->Get(ui)->eLine != LK_None) && pcLayout->GetBlocks()->Get(ui)->bDocks)
 		{
-			macLowest.Add(&pcLayout->GetBlocks()->Get(ui)->cRect);
+			mcGround.AddLowest(&pcLayout->GetBlocks()->Get(ui)->cRect);
 		}
 	}
 }
@@ -84,11 +65,10 @@ void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityG
 void CGroundMaker::Kill(void)
 {
 	KillRoads();
-	macLowest.Kill();
 	mauiCells.Kill();
 	mauiLots.Kill();
 	mauiCorners.Kill();
-	maiHills.Kill();
+	mcGround.Kill();
 	mpcGrid = NULL;
 	mpcStreets = NULL;
 	mpcLayout = NULL;
@@ -113,91 +93,9 @@ void CGroundMaker::KillRoads(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far a place is from a rectangle, along x or y by which is further.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetApart(CInt32Rect* pcRect, int32 x, int32 y)
-{
-	int32	iX;
-	int32	iY;
-
-	iX = Greater(Greater(pcRect->GetLeft() - x, x - pcRect->GetRight()), 0);
-	iY = Greater(Greater(pcRect->GetTop() - y, y - pcRect->GetBottom()), 0);
-	return Greater(iX, iY);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether any of a rectangle of corners is on ground that's kept lowest.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CGroundMaker::IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom)
-{
-	CInt32Rect*	pcRect;
-	size		ui;
-
-	for (ui = 0; ui < macLowest.NumElements(); ui++)
-	{
-		pcRect = macLowest.Get(ui);
-		if ((iLeft <= pcRect->GetRight()) && (iRight >= pcRect->GetLeft()) && (iTop <= pcRect->GetBottom()) && (iBottom >= pcRect->GetTop()))
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How high the land is before anything is built on it, in sixteenths of a
-// fine cell, 0 to the relief.  Between the hills' places it's a smooth
-// curve, in whole numbers so it's the same on any machine.  It's no higher
-// than it can rise from the nearest of the lowest ground.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CGroundMaker::GetLand(int32 x, int32 y)
-{
-	int32	iX;
-	int32	iY;
-	int32	iPartX;
-	int32	iPartY;
-	int32	iNorth;
-	int32	iSouth;
-	int32	iLand;
-	int32	iAway;
-	int32*	piHill;
-	size	ui;
-
-	iX = x / HILL_SIZE;
-	iY = y / HILL_SIZE;
-	iPartX = (x % HILL_SIZE) * 256 / HILL_SIZE;
-	iPartY = (y % HILL_SIZE) * 256 / HILL_SIZE;
-	iPartX = iPartX * iPartX * (3 * 256 - 2 * iPartX) / 65536;
-	iPartY = iPartY * iPartY * (3 * 256 - 2 * iPartY) / 65536;
-	piHill = maiHills.Get((size)iY * miHillsAcross + iX);
-	iNorth = piHill[0] * (256 - iPartX) + piHill[1] * iPartX;
-	iSouth = piHill[miHillsAcross] * (256 - iPartX) + piHill[miHillsAcross + 1] * iPartX;
-	iLand = (iNorth / 256 * (256 - iPartY) + iSouth / 256 * iPartY) / 256;
-	for (ui = 0; ui < macLowest.NumElements(); ui++)
-	{
-		iAway = GetApart(macLowest.Get(ui), x, y) - VALLEY_FLOOR;
-		iLand = Lesser(iLand, Greater(iAway, 0) * LAND_PARTS / VALLEY_CELLS);
-	}
-	return iLand;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The relief the roads could be graded over: what was asked for, or less.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CGroundMaker::GetRelief(void) const
-{
-	return miRelief;
-}
+CCityGround* CGroundMaker::GetGround(void) { return &mcGround; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -228,11 +126,7 @@ void CGroundMaker::Plan(void)
 		{
 			break;
 		}
-		miRelief = miRelief * 3 / 4;
-		for (ui = 0; ui < maiHills.NumElements(); ui++)
-		{
-			*maiHills.Get(ui) = Lesser(*maiHills.Get(ui) * 3 / 4, miRelief * LAND_PARTS);
-		}
+		mcGround.Flatten();
 	}
 
 	mauiCorners.ReInit();
@@ -321,7 +215,7 @@ void CGroundMaker::GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, 
 	}
 	for (i = 0; i <= iLength; i++)
 	{
-		*pauiFixed->Add() = (psRoad->bAlongX ? IsLowest(iFrom + i, iFirst, iFrom + i, iLast) : IsLowest(iFirst, iFrom + i, iLast, iFrom + i)) ? GROUND_LOWEST : GROUND_NONE;
+		*pauiFixed->Add() = (psRoad->bAlongX ? mcGround.IsLowest(iFrom + i, iFirst, iFrom + i, iLast) : mcGround.IsLowest(iFirst, iFrom + i, iLast, iFrom + i)) ? GROUND_LOWEST : GROUND_NONE;
 	}
 
 	for (ui = 0; ui < mpcLayout->GetRoads()->NumElements(); ui++)
@@ -370,7 +264,7 @@ void CGroundMaker::GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint16 
 	int32	iStep;
 	int32	iAway;
 
-	for (iHeight = 0; iHeight <= miRelief; iHeight++)
+	for (iHeight = 0; iHeight <= mcGround.GetRelief(); iHeight++)
 	{
 		iBest = (piLast == NULL) ? 0 : piLast[iHeight];
 		iStep = 0;
@@ -381,7 +275,7 @@ void CGroundMaker::GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint16 
 				iBest = piLast[iHeight - 1] + ROAD_STEP_COST;
 				iStep = 1;
 			}
-			if ((iHeight < miRelief) && (piLast[iHeight + 1] + ROAD_STEP_COST < iBest))
+			if ((iHeight < mcGround.GetRelief()) && (piLast[iHeight + 1] + ROAD_STEP_COST < iBest))
 			{
 				iBest = piLast[iHeight + 1] + ROAD_STEP_COST;
 				iStep = -1;
@@ -427,7 +321,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	iFrom = GetStart(&psRoad->cRect, psRoad->bAlongX);
 	iLength = GetEnd(&psRoad->cRect, psRoad->bAlongX) - iFrom;
 	iMiddle = (GetStart(&psRoad->cRect, !psRoad->bAlongX) + GetEnd(&psRoad->cRect, !psRoad->bAlongX)) / 2;
-	iHeights = miRelief + 1;
+	iHeights = mcGround.GetRelief() + 1;
 
 	auiPlain.Init();
 	auiFixed.Init();
@@ -438,7 +332,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	aiSteps.AddNum((size)(iLength + 1) * iHeights);
 	for (i = 0; i <= iLength; i++)
 	{
-		iLand = psRoad->bAlongX ? GetLand(iFrom + i, iMiddle) : GetLand(iMiddle, iFrom + i);
+		iLand = psRoad->bAlongX ? mcGround.GetLand(iFrom + i, iMiddle) : mcGround.GetLand(iMiddle, iFrom + i);
 		GetEdgeCosts((i == 0) ? NULL : aiCosts.Get((size)(i - 1) * iHeights), (i > 0) && (*auiPlain.Get(i - 1) != 0), iLand, *auiFixed.Get(i), aiCosts.Get((size)i * iHeights), aiSteps.Get((size)i * iHeights));
 	}
 
@@ -652,7 +546,7 @@ void CGroundMaker::PlanLot(size uiLot)
 	default:		x = psLot->cRect.GetLeft();		break;
 	}
 	uiHeight = GetCorner(x, y);
-	*mauiLots.Get(uiLot) = (uiHeight != GROUND_NONE) ? uiHeight : (uint16)(GetLand(x, y) / LAND_PARTS + GROUND_LOWEST);
+	*mauiLots.Get(uiLot) = (uiHeight != GROUND_NONE) ? uiHeight : (uint16)(mcGround.GetLand(x, y) / LAND_PARTS + GROUND_LOWEST);
 }
 
 

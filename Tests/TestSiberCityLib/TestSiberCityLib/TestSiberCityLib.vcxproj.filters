@@ -495,6 +495,9 @@
     <ClCompile Include="TestGroundMaker.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityGround.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="TestGroundEdges.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>

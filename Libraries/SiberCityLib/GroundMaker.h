@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __GROUND_MAKER_H__
 #define __GROUND_MAKER_H__
 #include "CityGrid.h"
+#include "CityGround.h"
 #include "CityLayout.h"
 #include "StreetBuilder.h"
 
@@ -28,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GROUND_DROP			3	//Fine cells down from one game cell to the next that there's a railing along, and that walls keep away from.
 
 
-#define CITY_RELIEF			64					//From the lowest ground to the highest, in fine cells: 14 m.
 #define GROUND_NONE			0xffff
 
 
@@ -43,7 +43,7 @@ struct SRoadProfile
 typedef CArrayTemplate<SRoadProfile>	CArrayRoadProfile;
 
 
-//Gives the city's ground its height.  The land rises and falls gently, and the roads are graded over it: a road goes up
+//Gives the city's ground its height.  The land is CCityGround's, which rises and falls gently, and the roads are graded over it: a road goes up
 //or down a step in the length of a game cell, only where it's plain, and it's level where another road meets it and
 //where people cross.  So of the slopes a cell can have, only the four that go up towards a side are used, and only on a
 //few of the streets' patterns.
@@ -61,14 +61,11 @@ protected:
 	CCityLayout*			mpcLayout;
 	CStreetBuilder*			mpcStreets;
 	CCityGrid*				mpcGrid;
-	int32					miRelief;
-	int32					miHillsAcross;
-	CArrayTemplate<int32>	maiHills;		//In sixteenths of a fine cell.
+	CCityGround				mcGround;
 	CArrayRoadProfile		masRoads;
 	CArrayTemplate<uint16>	mauiCorners;	//The height of the ground at every corner of the roads' cells, or GROUND_NONE.
 	CArrayTemplate<uint16>	mauiLots;
 	CArrayTemplate<uint16>	mauiCells;		//The height of a lot's cell that isn't as high as the rest, or GROUND_NONE.
-	CArrayInt32Rect			macLowest;		//Ground that's kept at the lowest height.
 
 public:
 	void	Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityGrid* pcGrid, uint32 uiSeed, int32 iRelief);
@@ -77,8 +74,7 @@ public:
 	void	Plan(void);
 	void	Make(void);
 
-	int32	GetLand(int32 x, int32 y);
-	int32	GetRelief(void) const;
+	CCityGround*	GetGround(void);
 	uint16	GetRoadHeight(size uiRoad, int32 iAlong);
 	uint16	GetLotHeight(size uiLot);
 	void	RaiseLot(size uiLot, int32 iUp);
@@ -93,7 +89,6 @@ protected:
 	void	GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint16 uiFixed, int32* piCosts, int8* piSteps);
 	bool	PlanRoad(size uiRoad);
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
-	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
 	void	SetRoadCorners(size uiRoad);
 	void	PlanLot(size uiLot);
 	void	LevelYard(size uiLot);

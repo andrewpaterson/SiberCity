@@ -177,6 +177,9 @@
     <ClCompile Include="CityGrid.cpp">
       <Filter>Source\City</Filter>
     </ClCompile>
+    <ClCompile Include="CityGround.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
     <ClCompile Include="CityMaker.cpp">
       <Filter>Source\City</Filter>
     </ClCompile>
@@ -1275,6 +1278,9 @@
       <Filter>Source\City</Filter>
     </ClInclude>
     <ClInclude Include="CityGrid.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityGround.h">
       <Filter>Source\City</Filter>
     </ClInclude>
     <ClInclude Include="CityMaker.h">

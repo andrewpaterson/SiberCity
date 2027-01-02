@@ -205,6 +205,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestTrafficSaved) \
 	SUITE(TestWalkersSaved) \
 	SUITE(TestGroundMaker) \
+	SUITE(TestCityGround) \
 	SUITE(TestGroundEdges) \
 	SUITE(TestCityTrees) \
 	SUITE(TestCityRecords) \

@@ -113,7 +113,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cStreets.Init(pcCity->GetLayout(), pcCity->GetGrid());
 	cGround.Init(pcCity->GetLayout(), &cStreets, pcCity->GetGrid(), uiSeed, iRelief);
 	cGround.Plan();
-	pcCity->SetRelief(cGround.GetRelief());
+	pcCity->SetRelief(cGround.GetGround()->GetRelief());
 	if (bScooterShops)
 	{
 		PlaceScooterShops(pcCity->GetLayout(), &cStreets, &cGround);
