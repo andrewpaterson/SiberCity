@@ -96,6 +96,7 @@
     <ClCompile Include="TestDebugCard.cpp" />
     <ClCompile Include="TestCityChance.cpp" />
     <ClCompile Include="TestCityHelpers.cpp" />
+    <ClCompile Include="TestCityParts.cpp" />
     <ClCompile Include="TestCitySimulation.cpp" />
     <ClCompile Include="TestCityTraffic.cpp" />
     <ClCompile Include="TestTrafficOvertaking.cpp" />
@@ -276,6 +277,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestCityHelpers.h" />
+    <ClInclude Include="TestCityParts.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -111,6 +111,9 @@
     <ClCompile Include="TestCityHelpers.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityParts.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestCitySimulation.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -578,6 +581,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestCityHelpers.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="TestCityParts.h">
       <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
