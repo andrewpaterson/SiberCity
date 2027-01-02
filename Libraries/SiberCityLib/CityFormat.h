@@ -283,6 +283,7 @@ enum EHomeKind
 #define SLOPE_MASK			0x0f
 #define GROUND_LEVELS_MOST	18		//Of a column's levels, under the ground: eight storeys, and one for what they stand on.
 #define HIGHEST_STOREYS		20		//The most that any building has.
+#define DEEPEST_STOREYS		8		//And the most of them under the ground.
 
 
 #define RUN_TURN_MASK		0x03

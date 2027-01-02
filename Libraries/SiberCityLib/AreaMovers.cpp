@@ -141,6 +141,10 @@ bool CAreaMovers::IsBelowTop(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 	SInt32Vec2	sCell;
 
 	sCell = GetCellAt(sPlace);
+	if (pArea->IsUnderGround() && (sPlace.z >= mpcGrid->GetGroundHeight(sCell.x, sCell.y) * WALK_UNITS))
+	{
+		return false;	//Deep water's shown up to its banks, but not what floats on it.
+	}
 	return sPlace.z <= (mpcGrid->GetGroundHeight(sCell.x, sCell.y) + pArea->GetLevelsAt(sCell.x, sCell.y) * PATTERN_SIZE) * WALK_UNITS;
 }
 
@@ -162,7 +166,8 @@ SInt32Vec2 CAreaMovers::GetCellAt(SInt32Vec3 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Keeps it, by how near its middle is, if any of it is on the area, or not far past its edges, where it is now or where it was.
+// Keeps it, by how near its middle is, if any of it is on the area, or not far past its edges, where it is now or where it was.  Nothing
+// that's over the ground is there when the area's under it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiWho)
@@ -174,6 +179,10 @@ void CAreaMovers::AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiW
 	{
 		mcPlaces.Keep(psMover->uiMover, psMover->sPlace);
 		psMover->sBack = mcPlaces.GetBack(psMover->uiMover, psMover->sPlace);
+	}
+	if (pArea->IsUnderGround() && !IsBelowTop(pArea, psMover->sPlace))
+	{
+		return;
 	}
 	if (IsOn(pArea, psMover, SInt32Vec2(0, 0), MOVER_PAST) || IsOn(pArea, psMover, GetScreenShift(psMover->sPlace, psMover->sBack), MOVER_PAST))
 	{
@@ -341,7 +350,7 @@ void CAreaMovers::LightRoads(Ptr<CCityArea> pArea, float32 fPart)
 
 	pcHeadlights = pArea->GetGlow()->GetHeadlights();
 	pcHeadlights->Clear();
-	for (ui = 0; ui < masLamps.NumElements(); ui++)
+	for (ui = 0; !pArea->IsUnderGround() && (ui < masLamps.NumElements()); ui++)
 	{
 		psLamps = masLamps.Get(ui);
 		sBy = GetPartBack(psLamps->sBack, fPart);

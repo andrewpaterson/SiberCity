@@ -57,6 +57,9 @@
     <ClCompile Include="TestAreaSteps.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestAreaUnderGround.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestAreaDrawer.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

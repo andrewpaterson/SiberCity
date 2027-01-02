@@ -76,6 +76,7 @@
     <ClCompile Include="TestCityArea.cpp" />
     <ClCompile Include="TestAreaChanges.cpp" />
     <ClCompile Include="TestAreaSteps.cpp" />
+    <ClCompile Include="TestAreaUnderGround.cpp" />
     <ClCompile Include="TestAreaDrawer.cpp" />
     <ClCompile Include="TestAreaGrass.cpp" />
     <ClCompile Include="TestAreaEnlarger.cpp" />

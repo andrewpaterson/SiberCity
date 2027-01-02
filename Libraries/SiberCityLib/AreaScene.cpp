@@ -162,7 +162,7 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 		mcLines.Find(&pArea, pcOver);
 		pcOver = &mcLines;
 	}
-	if (bWind)
+	if (bWind && !pArea->IsUnderGround())
 	{
 		if (!mbArrows)
 		{

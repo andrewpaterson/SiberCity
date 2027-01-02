@@ -115,6 +115,28 @@ static void TestRoomPartsWalls(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A bed without the water on it.  What's only water, or has none, isn't any part.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartDry(void)
+{
+	SFinePattern	sBed;
+	SFinePattern	sPart;
+
+	FillPattern(&sBed, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Water);
+	AssertBool(false, HasRoomPart(&sBed, RP_Dry));
+	FillPattern(&sBed, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, 6, FK_Concrete);
+	AssertBool(true, HasRoomPart(&sBed, RP_Dry));
+	MakeRoomPart(&sPart, &sBed, RP_Dry);
+	AssertInt(5, GetTop(&sPart, 4, 4));
+	AssertInt(5, GetTop(&sPart, 7, 0));
+	AssertInt(FK_Concrete, sPart.auiKinds[GetFineIndex(7, 0, 5)]);
+	AssertBool(false, HasRoomPart(&sPart, RP_Dry));
+}
+
+
 /** The pixels that are the top of a wall that's been cut off: its dark middle or its pale edge. **/
 static int32 CountCutPixels(const SFinePattern* psRoom, ERoomPart ePart)
 {
@@ -386,6 +408,7 @@ void TestRoomParts(void)
 	BeginTests();
 
 	TestRoomPartsWalls();
+	TestRoomPartDry();
 	TestRoomPartsCutTops();
 	TestRoomPartsHas();
 	TestRoomPartsCorner();

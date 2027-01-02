@@ -168,6 +168,7 @@ static const char* const	gaszParts[] =
 	"far walls with the rest of a flight",
 	"a flight's last step",
 	"near doors",
+	"without its water",
 	"all of it",
 };
 static_assert(NUM_ROWS(gaszParts) == RP_Max + 1, "A row for each.");

@@ -198,6 +198,28 @@ static bool MarkDoorways(bool* pabDest, const SFinePattern* psPattern, bool bNea
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's water in it, and something else too.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasWaterOver(const SFinePattern* psPattern)
+{
+	size	ui;
+	bool	bWater;
+	bool	bOther;
+
+	bWater = false;
+	bOther = false;
+	for (ui = 0; ui < PATTERN_CELLS; ui++)
+	{
+		bWater = bWater || (psPattern->auiKinds[ui] == FK_Water);
+		bOther = bOther || ((psPattern->auiKinds[ui] != FK_Water) && (psPattern->auiKinds[ui] != FK_Air));
+	}
+	return bWater && bOther;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern is as it's seen: already turned.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -214,6 +236,10 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 	if (ePart == RP_Landing)
 	{
 		return HasLastStep(psPattern);
+	}
+	if (ePart == RP_Dry)
+	{
+		return HasWaterOver(psPattern);
 	}
 	if (!IsOpen(psPattern))
 	{
@@ -245,7 +271,8 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 //////////////////////////////////////////////////////////////////////////
 //
 // A cut leaves the outside walls on the far sides, with their corners, as
-// they are, and a stair, and every door with its frame.
+// they are, and a stair, and every door with its frame.  What's dry is all
+// there but for the water.
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart ePart)
@@ -291,7 +318,8 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 				bInside = (GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0;
 				bNear = !bInside && (z > FLOOR_SURFACE_Z) && ((bEast && (x == PATTERN_SIZE - 1)) || (bSouth && (y == PATTERN_SIZE - 1)));
 				bFar = (bNorth && (y == 0)) || (bWest && (x == 0));
-				if (((ePart == RP_Far) && (bInside || !bFar) && !abFarDoors[uiCell]) ||
+				if (((ePart == RP_Dry) && (uiKind == FK_Water)) ||
+					((ePart == RP_Far) && (bInside || !bFar) && !abFarDoors[uiCell]) ||
 					((ePart == RP_NearDoors) && !abNearDoors[uiCell]) ||
 					((ePart == RP_Landing) && (uiKind != FK_Banister) && ((z != 0) || !IsIndoorTread(uiKind))) ||
 					((ePart == RP_Flight) && (bInside || !bFar) && !abFarDoors[uiCell] && !IsIndoorStair(uiKind)) ||

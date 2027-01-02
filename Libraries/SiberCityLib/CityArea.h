@@ -26,12 +26,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaDrawer.h"
 #include "AreaGrass.h"
 #include "AreaSteps.h"
+#include "GroundEdges.h"
 #include "PictureStore.h"
 
 
 #define CITY_AREA_ALL_LEVELS	(HIGHEST_STOREYS * LEVELS_IN_STOREY + 1)	//The tallest building's storeys and its roof.
 #define CITY_AREA_OWN_GROUND	-1		//The levels are counted from the ground in the middle.
-#define CITY_AREA_TOP_STOREY	-1		//What's in the middle is on the highest storey that's shown.
+#define CITY_AREA_TOP_STOREY	0x7fff	//What's in the middle is on the highest storey that's shown.
+#define CITY_AREA_DEEPEST		(1 - DEEPEST_STOREYS * LEVELS_IN_STOREY)	//The fewest levels: the lowest storey under the ground.
 #define CITY_AREA_NOT_OPENED	-1		//It isn't known which building is looked down into.
 
 
@@ -60,6 +62,10 @@ struct SAreaPicture
 //
 //With SetSteps it goes down in steps instead, from the back to the front (CAreaSteps).  They're from what's in the middle on one storey,
 //whichever that is: if it stays the same when a storey more's shown, then every building has one more, and none has two.
+//
+//Fewer levels than one are under the ground: -1 for the first storey there, -3 for the second and so on down.  There's nothing of what's
+//over the ground then, and of what's under it, from that storey down, only what's been made where it's against the natural ground
+//(CGroundEdges), in every column by its own ground.
 class CCityArea : public CObject
 {
 CONSTRUCTABLE(CCityArea);
@@ -80,6 +86,7 @@ protected:
 	int32				miGround;		//and the height of the ground that they're over, in fine cells.
 	int32				miStorey;		//The one that what's in the middle is on.
 	CAreaSteps			mcSteps;		//Empty if it's all cut off at the one height.
+	CGroundEdges		mcEdges;
 
 public:
 	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, CCityThreads* pcThreads = NULL, EColourOrder eOrder = CCO_RGB);
@@ -101,6 +108,7 @@ public:
 	SInt32Vec2		GetOffset(void) const;
 	int32			GetLevels(void) const;
 	int32			GetLevelsAt(int32 x, int32 y);
+	bool			IsUnderGround(void) const;
 	int32			GetWidth(void);
 	int32			GetHeight(void);
 	int32			GetReach(void);
@@ -128,6 +136,7 @@ protected:
 	bool			IsWallLower(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsRoadCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
+	void			AddBuried(int32 x, int32 y, SInt32Vec2 sCity);
 	void			AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
 	void			AddNearDoors(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
 	void			AddLanding(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);

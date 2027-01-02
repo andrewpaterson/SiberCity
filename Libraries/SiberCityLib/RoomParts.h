@@ -36,6 +36,7 @@ enum ERoomPart
 	RP_Flight,		//with the rest of its flight of stairs, if it has some of one,
 	RP_Landing,		//and the flight's last step, that's in the storey over it.
 	RP_NearDoors,	//Only its doors on the sides nearest whoever's looking, with their frames, which go over what stands under them.
+	RP_Dry,			//What's in some water without the water.
 
 	RP_Max,
 };

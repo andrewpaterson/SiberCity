@@ -103,7 +103,7 @@ void CDepthView::Find(CCityArea* pcArea, CAreaOver* pcUnder)
 	iMiddle = (pcArea->GetMiddle().x + pcArea->GetMiddle().y) * TRAFFIC_CELL;
 	iAbove = pcArea->GetHeight() / 2 - CELL_HALF_HEIGHT - pcArea->GetOffset().y;
 	iBelow = pcArea->GetHeight() - iAbove;
-	iHigh = Lesser(pcArea->GetLevels() * LEVEL_HEIGHT, pcArea->GetHeight());
+	iHigh = Greater(0, Lesser(pcArea->GetLevels() * LEVEL_HEIGHT, pcArea->GetHeight()));
 	miFar = iMiddle - iAbove * TRAFFIC_CELL / CELL_HALF_HEIGHT;
 	miNear = iMiddle + (iBelow + iHigh) * TRAFFIC_CELL / CELL_HALF_HEIGHT;
 	for (i = 0; i < DEPTH_VIEW_HUES; i++)

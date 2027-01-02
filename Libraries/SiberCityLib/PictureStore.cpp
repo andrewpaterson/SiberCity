@@ -202,7 +202,7 @@ uint64 CPictureStore::GetMadeKey(const SMadePicture* psMade)
 //////////////////////////////////////////////////////////////////////////
 //
 // A cut is from the guide, as a finished picture shows nothing of what's
-// behind the wall, and so are the far walls.  What's in front is some of the
+// behind the wall, and so are the far walls and what's dry.  What's in front is some of the
 // picture it's drawn over.  Either picture may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -232,7 +232,7 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 			MakeRoomPart(&sSome, &sTurned, RP_Cut);
 			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned, RP_Cut, &sLook);
 		}
-		for (y = 0; (psMade->uiPart != RP_Cut) && !IsFarPart((ERoomPart)psMade->uiPart) && (y < pcDest->GetHeight()); y++)
+		for (y = 0; ((psMade->uiPart == RP_Front) || (psMade->uiPart == RP_CutFront)) && (y < pcDest->GetHeight()); y++)
 		{
 			for (x = 0; x < pcDest->GetWidth(); x++)
 			{

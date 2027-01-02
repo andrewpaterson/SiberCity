@@ -63,7 +63,8 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //--map saves the whole city from above as a .png, coloured by what each lot is for, two pixels to a game cell.
 //
-//--levels is how many levels of buildings --view shows, from the ground up, so that what's in them is seen.
+//--levels is how many levels of buildings --view shows, from the ground up, so that what's in them is seen.  -1 is what's under the
+//ground, from the first storey there down, -3 from the second, and so on.
 //
 //--where writes out which game cells a prop is in, by its number in Props.h, and how high.
 //
@@ -243,7 +244,7 @@ static bool ReadOption(SMakeCityOptions* psOptions, int32 iOption, const char* s
 		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iHomes);
 
 	case MCO_Levels:
-		return ReadOptionNumber(szValue, 0, CITY_LEVELS_MAX, &psOptions->iLevels);
+		return ReadOptionNumber(szValue, CITY_AREA_DEEPEST, CITY_LEVELS_MAX, &psOptions->iLevels);
 
 	case MCO_Where:
 		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iWhere);
