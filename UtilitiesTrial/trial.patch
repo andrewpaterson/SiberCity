@@ -1,0 +1,1198 @@
+diff --git a/Libraries/SiberCityLib/BuildingCrossings.cpp b/Libraries/SiberCityLib/BuildingCrossings.cpp
+index bf6fd833..8157da8e 100644
+--- a/Libraries/SiberCityLib/BuildingCrossings.cpp
++++ b/Libraries/SiberCityLib/BuildingCrossings.cpp
+@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+ #include "BuildingCrossings.h"
+ #include "CityChance.h"
+ #include "CityPlaces.h"
++#include "UtilityPlaces.h"
+ 
+ 
+ #define CROSSING_ENDS			2	//Game cells at the ends of an alley that nothing crosses,
+@@ -347,7 +348,7 @@ bool IsEverybodys(uint8 uiRoomKind)
+ //
+ //
+ //////////////////////////////////////////////////////////////////////////
+-bool IsPassedThrough(ELotUse eUse) { return (eUse != LU_School) && (eUse != LU_Police) && (eUse != LU_Prison) && (eUse != LU_PowerStation); }
++bool IsPassedThrough(ELotUse eUse) { return (eUse != LU_School) && (eUse != LU_Police) && (eUse != LU_Prison) && !IsUtilityUse(eUse); }
+ 
+ 
+ //////////////////////////////////////////////////////////////////////////
+diff --git a/Libraries/SiberCityLib/BuildingFeatures.cpp b/Libraries/SiberCityLib/BuildingFeatures.cpp
+index e7934344..337617e4 100644
+--- a/Libraries/SiberCityLib/BuildingFeatures.cpp
++++ b/Libraries/SiberCityLib/BuildingFeatures.cpp
+@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "OpenGround.h"
+ #include "ParkingPlaces.h"
+ #include "TableRows.h"
++#include "UtilityPlaces.h"
+ 
+ 
+ #define SHACK_STEEP_MOST	3		//Game cells across a shack, the way its roof goes down, before that's less steep.
+@@ -190,7 +191,7 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
+ 	psDest->uiFront = GetLaidFront(x, y, iStorey, psDest);
+ 	if (psDest->uiOpening == WO_DoubleDoor)
+ 	{
+-		psDest->uiFront = (uint8)(((psLot->eUse == LU_Police) || (psLot->eUse == LU_DataHall) || (psLot->eUse == LU_PowerStation) || (((1 << psLot->eFront) & SEEN_SIDES) == 0)) ? WF_Dark : WF_Lit);		//Steel, or glass.
++		psDest->uiFront = (uint8)(((psLot->eUse == LU_Police) || (psLot->eUse == LU_DataHall) || IsUtilityUse(psLot->eUse) || (((1 << psLot->eFront) & SEEN_SIDES) == 0)) ? WF_Dark : WF_Lit);		//Steel, or glass.
+ 	}
+ }
+ 
+@@ -224,6 +225,9 @@ bool CBuildingFeatures::HasDoubleDoor(int32 x, int32 y)
+ 	case LU_Clinic:
+ 	case LU_Police:
+ 	case LU_PowerStation:
++	case LU_Waterworks:
++	case LU_Exchange:
++	case LU_DataCentre:
+ 		return true;
+ 	case LU_Apartments:
+ 		return mpcPlan->GetUnit(x, y)->iStoreys >= DOUBLE_DOOR_STOREYS;
+@@ -757,6 +761,9 @@ EStairKind CBuildingFeatures::GetStairKind(int32 x, int32 y)
+ 	case LU_Factory:
+ 	case LU_Warehouse:
+ 	case LU_PowerStation:
++	case LU_Waterworks:
++	case LU_Exchange:
++	case LU_DataCentre:
+ 	case LU_DataHall:
+ 	case LU_Prison:
+ 	case LU_Shops:
+diff --git a/Libraries/SiberCityLib/BuildingFittings.cpp b/Libraries/SiberCityLib/BuildingFittings.cpp
+index 89c66a90..4c1dcac8 100644
+--- a/Libraries/SiberCityLib/BuildingFittings.cpp
++++ b/Libraries/SiberCityLib/BuildingFittings.cpp
+@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "LotPlans.h"
+ #include "IndoorWays.h"
+ #include "PropBoxes.h"
++#include "UtilityPlaces.h"
+ 
+ 
+ #define CRADLE_HEIGHT		22	//With the ropes it hangs by.
+@@ -166,7 +167,7 @@ int32 CBuildingFittings::GetLotChance(int32 iWhat)
+ //
+ //////////////////////////////////////////////////////////////////////////
+ bool CBuildingFittings::IsHome(void) { return IsLivedIn(mpsLot->eUse); }
+-bool CBuildingFittings::IsIndustry(void) { return (mpsLot->eUse == LU_Factory) || (mpsLot->eUse == LU_Warehouse) || (mpsLot->eUse == LU_PowerStation) || (mpsLot->eUse == LU_DataHall); }
++bool CBuildingFittings::IsIndustry(void) { return (mpsLot->eUse == LU_Factory) || (mpsLot->eUse == LU_Warehouse) || (mpsLot->eUse == LU_DataHall) || IsUtilityUse(mpsLot->eUse); }
+ 
+ 
+ //////////////////////////////////////////////////////////////////////////
+@@ -723,7 +724,7 @@ void CBuildingFittings::PutWorks(void)
+ 	int32				x;
+ 	int32				y;
+ 
+-	if (!IsIndustry() || (mpsLot->eUse == LU_DataHall))
++	if (!IsIndustry() || (GetBuiltAs(mpsLot->eUse) == LU_DataHall))
+ 	{
+ 		return;
+ 	}
+diff --git a/Libraries/SiberCityLib/BuildingNames.cpp b/Libraries/SiberCityLib/BuildingNames.cpp
+index d0276c08..dbed7628 100644
+--- a/Libraries/SiberCityLib/BuildingNames.cpp
++++ b/Libraries/SiberCityLib/BuildingNames.cpp
+@@ -46,6 +46,7 @@ static const char* const	gaszBuildings[] =
+ {
+ 	"a vacant lot", "a park", "a car park", "an office building", "a computer bureau", "a hotel", "a shop", "a house", "a school", "a clinic", "a police station", "a factory", "a warehouse", "a power station", "a yard", "a stack of homes",
+ 	"a prison", "the canal", "a railway arch", "a shop under the motorway", "a slip road",
++	"the waterworks", "the reservoir", "a substation", "a water tower", "a telephone exchange", "a data centre",
+ };
+ static_assert(NUM_ROWS(gaszBuildings) == LU_Max, "A row for each use.");
+ 
+diff --git a/Libraries/SiberCityLib/BuildingPlanner.cpp b/Libraries/SiberCityLib/BuildingPlanner.cpp
+index 0d805519..7a6e2b5b 100644
+--- a/Libraries/SiberCityLib/BuildingPlanner.cpp
++++ b/Libraries/SiberCityLib/BuildingPlanner.cpp
+@@ -491,7 +491,7 @@ EBuildingKind CBuildingPlanner::PickKind(size uiLot)
+ 
+ 	for (iKind = 0; iKind < BK_Max; iKind++)
+ 	{
+-		aiWeights[iKind] = CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[mpsLot->eUse] : 0;
++		aiWeights[iKind] = CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[GetBuiltAs(mpsLot->eUse)] : 0;
+ 	}
+ 	iAll = SumWeights(aiWeights, BK_Max);
+ 	eKind = BK_Block;
+diff --git a/Libraries/SiberCityLib/CityFormat.h b/Libraries/SiberCityLib/CityFormat.h
+index e13da262..8ebc20a6 100644
+--- a/Libraries/SiberCityLib/CityFormat.h
++++ b/Libraries/SiberCityLib/CityFormat.h
+@@ -103,10 +103,16 @@ enum ELotUse
+ 	LU_Yard,		//Shared by the buildings round it, and walked through.
+ 	LU_Stack,		//Homes on homes, that whoever lives in them put up.
+ 	LU_Prison,
+-	LU_Canal,		//Water.  This and the rest are a line's.
++	LU_Canal,		//Water.  This and the next three are a line's.
+ 	LU_Arch,		//Under the railway.
+ 	LU_Undercroft,	//Under the motorway.
+ 	LU_Slip,		//A slip road, from a street up to the motorway.
++	LU_Waterworks,	//This and the rest are what the city's supplied from, with the power station: UtilityPlaces.
++	LU_Reservoir,
++	LU_Substation,
++	LU_WaterTower,
++	LU_Exchange,	//The telephones'.
++	LU_DataCentre,	//The biggest computers there are, each for a whole part of the city.
+ 
+ 	LU_Max,
+ };
+@@ -383,7 +389,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
+ //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
+ //A program that doesn't know a section passes over it.
+ #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
+-#define CITY_FILE_VERSION			81
++#define CITY_FILE_VERSION			82
+ #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
+ #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
+ #define CITY_SECTOR_BYTES			512
+diff --git a/Libraries/SiberCityLib/CityHomes.cpp b/Libraries/SiberCityLib/CityHomes.cpp
+index 52d7b162..a79cbb5a 100644
+--- a/Libraries/SiberCityLib/CityHomes.cpp
++++ b/Libraries/SiberCityLib/CityHomes.cpp
+@@ -653,7 +653,7 @@ bool CCityHomes::IsWorkLot(size uiLot)
+ 		}
+ 	}
+ 	uiUse = mpcCity->GetRecords()->GetLot(uiLot)->uiUse;
+-	return (uiUse == LU_Offices) || (uiUse == LU_DataHall);
++	return (uiUse == LU_Offices) || (uiUse == LU_DataHall) || (uiUse == LU_DataCentre);
+ }
+ 
+ 
+diff --git a/Libraries/SiberCityLib/CityLayers.cpp b/Libraries/SiberCityLib/CityLayers.cpp
+index 058e7526..03e88c86 100644
+--- a/Libraries/SiberCityLib/CityLayers.cpp
++++ b/Libraries/SiberCityLib/CityLayers.cpp
+@@ -67,6 +67,8 @@ gasLotWorks[] =
+ 	{LU_Slip,			90},
+ 	{LU_Arch,			40},
+ 	{LU_DataHall,		25},
++	{LU_DataCentre,		25},
++	{LU_Waterworks,		25},
+ 	{LU_CarPark,		25},
+ };
+ 
+diff --git a/Libraries/SiberCityLib/CityLayout.cpp b/Libraries/SiberCityLib/CityLayout.cpp
+index 757168d4..02448c37 100644
+--- a/Libraries/SiberCityLib/CityLayout.cpp
++++ b/Libraries/SiberCityLib/CityLayout.cpp
+@@ -93,6 +93,12 @@ const char* const	gaszLotUseNames[] =
+ 	"railway arch",
+ 	"under the motorway",
+ 	"slip road",
++	"waterworks",
++	"reservoir",
++	"substation",
++	"water tower",
++	"telephone exchange",
++	"data centre",
+ };
+ static_assert(NUM_ROWS(gaszLotUseNames) == LU_Max, "A row for each use.");
+ 
+@@ -104,7 +110,7 @@ static_assert(NUM_ROWS(gaszLotUseNames) == LU_Max, "A row for each use.");
+ //////////////////////////////////////////////////////////////////////////
+ bool IsLineUse(ELotUse eUse)
+ {
+-	return eUse >= LU_Canal;
++	return (eUse >= LU_Canal) && (eUse <= LU_Slip);
+ }
+ 
+ 
+diff --git a/Libraries/SiberCityLib/CityMaker.cpp b/Libraries/SiberCityLib/CityMaker.cpp
+index c8547125..d5839e80 100644
+--- a/Libraries/SiberCityLib/CityMaker.cpp
++++ b/Libraries/SiberCityLib/CityMaker.cpp
+@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "CityLayers.h"
+ #include "CityPlanner.h"
+ #include "DealerPlaces.h"
++#include "UtilityPlaces.h"
+ #include "GroundFittings.h"
+ #include "LineBuilder.h"
+ #include "LineFittings.h"
+@@ -116,6 +117,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
+ 	pcCity->SetRelief(cGround.GetRelief());
+ 	if (bScooterShops)
+ 	{
++		PlaceReservoir(pcCity->GetLayout(), &cGround);
+ 		PlaceScooterShops(pcCity->GetLayout(), &cStreets, &cGround);
+ 	}
+ 	cStreets.Build();
+diff --git a/Libraries/SiberCityLib/CityMap.cpp b/Libraries/SiberCityLib/CityMap.cpp
+index b0b1fce4..f004ebd1 100644
+--- a/Libraries/SiberCityLib/CityMap.cpp
++++ b/Libraries/SiberCityLib/CityMap.cpp
+@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "CityMap.h"
+ #include "ColourPicture.h"
+ #include "TableRows.h"
++#include "UtilityPlaces.h"
+ 
+ 
+ struct SMapColour
+@@ -152,6 +153,12 @@ static const SMapColour	gasUseColours[] =
+ 	{176,	176,	200},	//Railway arch.
+ 	{150,	142,	130},	//Under the motorway.
+ 	{196,	186,	174},	//Slip road.
++	{48,	150,	220},	//Waterworks.
++	{70,	176,	236},	//Reservoir.
++	{255,	120,	70},	//Substation.
++	{110,	196,	240},	//Water tower.
++	{250,	214,	90},	//Exchange.
++	{120,	240,	220},	//Data centre.
+ };
+ static_assert(NUM_ROWS(gasUseColours) == LU_Max, "A row for each use.");
+ 
+@@ -247,7 +254,7 @@ static int32 GetLayerPercent(int32 iAmount)
+ //////////////////////////////////////////////////////////////////////////
+ static bool IsLandmark(ELotUse eUse)
+ {
+-	return (eUse == LU_School) || (eUse == LU_Clinic) || (eUse == LU_Police) || (eUse == LU_PowerStation) || (eUse == LU_Prison);
++	return (eUse == LU_School) || (eUse == LU_Clinic) || (eUse == LU_Police) || (eUse == LU_Prison) || IsUtilityUse(eUse);
+ }
+ 
+ 
+diff --git a/Libraries/SiberCityLib/CityOwners.cpp b/Libraries/SiberCityLib/CityOwners.cpp
+index ca3867ec..56d7c37b 100644
+--- a/Libraries/SiberCityLib/CityOwners.cpp
++++ b/Libraries/SiberCityLib/CityOwners.cpp
+@@ -148,6 +148,10 @@ bool IsCitysUse(uint8 uiUse)
+ 	case LU_Clinic:
+ 	case LU_Police:
+ 	case LU_PowerStation:
++	case LU_Waterworks:		//The exchanges and the data centres are corporations'.
++	case LU_Reservoir:
++	case LU_Substation:
++	case LU_WaterTower:
+ 	case LU_Prison:
+ 	case LU_Canal:
+ 	case LU_Arch:
+diff --git a/Libraries/SiberCityLib/CityPlanner.cpp b/Libraries/SiberCityLib/CityPlanner.cpp
+index 1b71ef48..9b0e60ea 100644
+--- a/Libraries/SiberCityLib/CityPlanner.cpp
++++ b/Libraries/SiberCityLib/CityPlanner.cpp
+@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "TableRows.h"
+ #include "CityPlanner.h"
+ #include "DealerPlaces.h"
++#include "UtilityPlaces.h"
+ #include "LineDivider.h"
+ #include "SlipRoads.h"
+ #include "SlumDivider.h"
+@@ -90,6 +91,12 @@ const SLotUseKind	gasLotUseKinds[] =
+ 	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},
+ 	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},
+ 	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},
++	{1,		2,	{0,		0,	0,	0,	0,	0,	0},		0},		//Waterworks.  This and the rest are put down by PlaceUtilities.
++	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},		//Reservoir.
++	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},		//Substation.
++	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},		//Water tower.
++	{2,		4,	{0,		0,	0,	0,	0,	0,	0},		0},		//Exchange.
++	{3,		4,	{0,		0,	0,	0,	0,	0,	0},		0},		//Data centre.
+ };
+ static_assert(NUM_ROWS(gasLotUseKinds) == LU_Max, "A row for each use.");
+ 
+@@ -1301,6 +1308,7 @@ void CCityPlanner::PlanUses(void)
+ 		SetStoreys(pasLots->Get(ui));
+ 	}
+ 	RaiseTall();
++	PlaceUtilities(mpcLayout);
+ 	PlaceCarDealers(mpcLayout);
+ }
+ 
+diff --git a/Libraries/SiberCityLib/CityRecords.cpp b/Libraries/SiberCityLib/CityRecords.cpp
+index b99e4a07..72c90330 100644
+--- a/Libraries/SiberCityLib/CityRecords.cpp
++++ b/Libraries/SiberCityLib/CityRecords.cpp
+@@ -49,6 +49,12 @@ static const int32	gaiCellsEachJob[] =
+ 	6,	//Railway arch.
+ 	0,	//Under the motorway.
+ 	0,	//Slip road.
++	30,	//Waterworks.
++	0,	//Reservoir, substation and water tower: whoever sees to them comes from somewhere else.
++	0,
++	0,
++	20,	//Exchange.
++	20,	//Data centre.
+ };
+ static_assert(NUM_ROWS(gaiCellsEachJob) == LU_Max, "A row for each use.");
+ 
+diff --git a/Libraries/SiberCityLib/FoundingWork.cpp b/Libraries/SiberCityLib/FoundingWork.cpp
+index 6fa20c4c..39fb6cef 100644
+--- a/Libraries/SiberCityLib/FoundingWork.cpp
++++ b/Libraries/SiberCityLib/FoundingWork.cpp
+@@ -79,11 +79,14 @@ bool CFoundingWork::IsGoneInto(size uiLot)
+ 	{
+ 	case LU_Offices:
+ 	case LU_DataHall:
++	case LU_DataCentre:
+ 	case LU_Shops:
+ 		return true;
+ 	case LU_Factory:
+ 	case LU_Warehouse:
+ 	case LU_PowerStation:
++	case LU_Waterworks:
++	case LU_Exchange:
+ 	case LU_Police:
+ 	case LU_Clinic:
+ 	case LU_School:
+diff --git a/Libraries/SiberCityLib/HomeTables.cpp b/Libraries/SiberCityLib/HomeTables.cpp
+index a19a33da..bb4f7509 100644
+--- a/Libraries/SiberCityLib/HomeTables.cpp
++++ b/Libraries/SiberCityLib/HomeTables.cpp
+@@ -58,6 +58,8 @@ uint8 GetPostDress(uint8 uiUse)
+ 	{
+ 	case LU_Offices:
+ 	case LU_DataHall:
++	case LU_DataCentre:
++	case LU_Exchange:
+ 	case LU_School:
+ 	case LU_Hotel:
+ 		return PDR_Office;
+@@ -68,6 +70,7 @@ uint8 GetPostDress(uint8 uiUse)
+ 	case LU_Factory:
+ 	case LU_Warehouse:
+ 	case LU_PowerStation:
++	case LU_Waterworks:
+ 	case LU_Yard:
+ 		return PDR_Work;
+ 	default:
+diff --git a/Libraries/SiberCityLib/LotPlans.cpp b/Libraries/SiberCityLib/LotPlans.cpp
+index 4dcd5b05..77b2230e 100644
+--- a/Libraries/SiberCityLib/LotPlans.cpp
++++ b/Libraries/SiberCityLib/LotPlans.cpp
+@@ -46,5 +46,32 @@ const SLotPlan	gasLotPlans[] =
+ 	{{BS_RustedSheet, BS_PatchedSheet, BS_SheetSteel, BS_WorksPanels},		0, 0, 0,	YK_Slab,	false,	0,		WO_Shutter,	{IT_None, IT_None},				RT_None,			0,			0},		//Railway arch.
+ 	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Tarmac,	false,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Under the motorway.
+ 	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Tarmac,	false,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Slip road.
++	{{BS_ConcreteSlab, BS_ArmouredHall, BS_ConcreteSlab, BS_ArmouredHall},	2, 1, 1,	YK_Gravel,	true,	0,		WO_Shutter,	{IT_Machine, IT_Machine},		RT_Vent,			0,			0},		//Waterworks.
++	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Grass,	true,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Reservoir.
++	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Gravel,	true,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Substation.
++	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Gravel,	true,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Water tower.
++	{{BS_ConcreteSlab, BS_ArmouredHall, BS_ConcreteSlab, BS_ArmouredHall},	1, 0, 1,	YK_Slab,	true,	0,		WO_Window,	{IT_Mainframe, IT_Desk},		RT_AirConditioner,			0,			0},		//Exchange.
++	{{BS_ArmouredHall, BS_ArmouredHall, BS_ArmouredHall, BS_ArmouredHall},	1, 0, 2,	YK_Slab,	true,	0,		WO_Window,	{IT_Mainframe, IT_TapeDrive},		RT_AirConditioner,			0,			0},		//Data centre.
+ };
+ static_assert(NUM_ROWS(gasLotPlans) == LU_Max, "A row for each use.");
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// Which use's column one goes by where buildings and what's on their roofs are picked.  What the city's supplied from has none of its
++// own, as it's built as something else is.
++//
++//////////////////////////////////////////////////////////////////////////
++ELotUse GetBuiltAs(ELotUse eUse)
++{
++	switch (eUse)
++	{
++	case LU_Waterworks:
++		return LU_PowerStation;
++	case LU_Exchange:
++	case LU_DataCentre:
++		return LU_DataHall;
++	default:
++		return eUse;
++	}
++}
+diff --git a/Libraries/SiberCityLib/LotPlans.h b/Libraries/SiberCityLib/LotPlans.h
+index c4e62fe7..3320e863 100644
+--- a/Libraries/SiberCityLib/LotPlans.h
++++ b/Libraries/SiberCityLib/LotPlans.h
+@@ -45,6 +45,7 @@ struct SLotPlan
+ extern const SLotPlan	gasLotPlans[];
+ 
+ 
++ELotUse		GetBuiltAs(ELotUse eUse);
+ inline bool	IsLivedIn(int32 iUse) { return (iUse == LU_Apartments) || (iUse == LU_Hotel) || (iUse == LU_Stack); }
+ 
+ 
+diff --git a/Libraries/SiberCityLib/OpenGround.cpp b/Libraries/SiberCityLib/OpenGround.cpp
+index fd641cf1..5665aba7 100644
+--- a/Libraries/SiberCityLib/OpenGround.cpp
++++ b/Libraries/SiberCityLib/OpenGround.cpp
+@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "CityChance.h"
+ #include "LotPlans.h"
+ #include "OpenGround.h"
++#include "UtilityPlaces.h"
+ 
+ 
+ #define SUNKEN_PARKS	60		//How many in a hundred gardens and squares have a court that's lower,
+@@ -282,7 +283,7 @@ bool COpenGround::CanBank(int32 x, int32 y)
+ 	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+ 	psLot = mpcLayout->GetLots()->Get(uiLot);
+ 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
+-	if ((psLot->eUse == LU_CarPark) || (sFeatures.uiWalls != 0))
++	if ((psLot->eUse == LU_CarPark) || IsOpenUtility(psLot->eUse) || (sFeatures.uiWalls != 0))
+ 	{
+ 		return false;
+ 	}
+diff --git a/Libraries/SiberCityLib/PersonCard.cpp b/Libraries/SiberCityLib/PersonCard.cpp
+index 306d4425..9fa497ea 100644
+--- a/Libraries/SiberCityLib/PersonCard.cpp
++++ b/Libraries/SiberCityLib/PersonCard.cpp
+@@ -238,6 +238,7 @@ static_assert(NUM_ROWS(gaszHomePhrases) == HK_Firm, "A row for each kind of home
+ static const char* const	gaszWorkplaces[] =
+ {
+ 	"empty lot", "park", "car park", "offices", "data hall", "hotel", "shops", "apartments", "school", "clinic", "police station", "factory", "warehouse", "power station", "yard", "slum", "prison", "canal", "railway arches", "shops under the motorway", "slip road",
++	"waterworks", "reservoir", "substation", "water tower", "telephone exchange", "data centre",
+ };
+ static_assert(NUM_ROWS(gaszWorkplaces) == LU_Max, "A row for each use.");
+ 
+diff --git a/Libraries/SiberCityLib/PropGroups.cpp b/Libraries/SiberCityLib/PropGroups.cpp
+index 722f0e4a..252a5683 100644
+--- a/Libraries/SiberCityLib/PropGroups.cpp
++++ b/Libraries/SiberCityLib/PropGroups.cpp
+@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "NeonDesigns.h"
+ #include "OutdoorSpots.h"
+ #include "PropGroups.h"
++#include "LotPlans.h"
+ #include "ServiceParking.h"
+ 
+ 
+@@ -396,10 +397,10 @@ void FindRoofGardens(SLayoutLot* psLot, CArrayTemplate<SInt32Vec2>* pasDest)
+ 	{
+ 		for (x = psLot->cRect.GetLeft() + 1; x < psLot->cRect.GetRight() - 1; x += GROUP_EVERY)
+ 		{
+-			if (GetChance(x, y, CH_RoofGroup) < gaiRoofChances[psLot->eUse])
++			if (GetChance(x, y, CH_RoofGroup) < gaiRoofChances[GetBuiltAs(psLot->eUse)])
+ 			{
+ 				iPick = GetChance(x, y, CH_RoofGroup + CHANCE_PICK) * 100 + GetChance(x, y, CH_RoofGroup + CHANCE_PICK_LOW);
+-				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), psLot->eUse, iPick);
++				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), GetBuiltAs(psLot->eUse), iPick);
+ 				if ((psGroup != NULL) && HasGarden(psGroup))
+ 				{
+ 					sCell.Init(x + iPick % 2, y + iPick / 2 % 2);
+@@ -702,7 +703,7 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
+ 	{
+ 		for (x = psLot->cRect.GetLeft() + 1; x < psLot->cRect.GetRight() - 1; x += GROUP_EVERY)
+ 		{
+-			if (GetChance(x, y, CH_RoofGroup) >= gaiRoofChances[psLot->eUse])
++			if (GetChance(x, y, CH_RoofGroup) >= gaiRoofChances[GetBuiltAs(psLot->eUse)])
+ 			{
+ 				continue;
+ 			}
+@@ -712,7 +713,7 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
+ 			for (i = 0; i < GROUP_TRIES; i++)
+ 			{
+ 				iPick = GetChance(x, y, CH_RoofGroup + CHANCE_PICK + i) * 100 + GetChance(x, y, CH_RoofGroup + CHANCE_PICK_LOW + i);
+-				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), psLot->eUse, iPick);
++				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), GetBuiltAs(psLot->eUse), iPick);
+ 				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, iWay) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, iWay ^ GROUP_ROUND))
+ 				{
+ 					break;
+@@ -966,7 +967,8 @@ bool CPropGroups::PutItems(const SPropGroup* psGroup, int32 x, int32 y, int32 iW
+ //////////////////////////////////////////////////////////////////////////
+ EGroundPlace CPropGroups::GetGroundPlace(SLayoutLot* psLot)
+ {
+-	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max, GP_Max, GP_Max, GP_Max, GP_Max, GP_Undercroft, GP_Max};
++	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max, GP_Max, GP_Max, GP_Max, GP_Max, GP_Undercroft, GP_Max,
++		GP_Works, GP_Max, GP_Works, GP_Works, GP_Core, GP_Core};
+ 	static const EGroundPlace	aeDistricts[CD_Max] = {GP_Core, GP_Shops, GP_Flats, GP_Houses, GP_Workshops, GP_Works, GP_Slum};
+ 
+ 	if (psLot->eUse == LU_Yard)
+diff --git a/Libraries/SiberCityLib/RoomPlanner.cpp b/Libraries/SiberCityLib/RoomPlanner.cpp
+index 70a3bd0b..c486dc8f 100644
+--- a/Libraries/SiberCityLib/RoomPlanner.cpp
++++ b/Libraries/SiberCityLib/RoomPlanner.cpp
+@@ -40,7 +40,6 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityRooms
+ 	mpcPlan = pcPlan;
+ 	mpcRooms = pcRooms;
+ 	mpcCrossings = pcCrossings;
+-	miStations = 0;
+ 	mcStorey.Init(pcLayout, pcPlan, pcRooms);
+ 	mcWays.Init(this);
+ 	mcDoors.Init(this);
+@@ -80,7 +79,7 @@ void CRoomPlanner::Plan(size uiLot)
+ 	psLot = mcStorey.GetLot();
+ 	psBuilding = mcStorey.GetBuilding();
+ 	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (psBuilding->eKind != BK_Stack) && (psLot->eUse != LU_Apartments) && (psLot->eUse != LU_Hotel) &&
+-		(psLot->eUse != LU_Offices) && (psLot->eUse != LU_DataHall) && (psLot->eUse != LU_Shops) && !mcStorey.IsWorks()))
++		(psLot->eUse != LU_Offices) && (psLot->eUse != LU_DataHall) && (psLot->eUse != LU_DataCentre) && (psLot->eUse != LU_Shops) && !mcStorey.IsWorks()))
+ 	{
+ 		return;
+ 	}
+@@ -132,7 +131,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
+ 		}
+ 		return (GetChance(GetStairCorner(mcStorey.GetUnit()).x + iStorey, GetStairCorner(mcStorey.GetUnit()).y, CH_FlatsAgency) < 25) ? SP_Agencies : SP_Flats;
+ 	}
+-	if ((mcStorey.GetLot()->eUse == LU_Offices) || (mcStorey.GetLot()->eUse == LU_DataHall))
++	if ((mcStorey.GetLot()->eUse == LU_Offices) || (mcStorey.GetLot()->eUse == LU_DataHall) || (mcStorey.GetLot()->eUse == LU_DataCentre))
+ 	{
+ 		return PickOfficePlan(iStorey);
+ 	}
+@@ -184,7 +183,7 @@ EStoreyPlan CRoomPlanner::PickOfficePlan(int32 iStorey)
+ {
+ 	int32	iChance;
+ 
+-	if (mcStorey.GetLot()->eUse == LU_DataHall)
++	if (mcStorey.GetLot()->eUse != LU_Offices)
+ 	{
+ 		return SP_Machines;
+ 	}
+diff --git a/Libraries/SiberCityLib/RoomPlanner.h b/Libraries/SiberCityLib/RoomPlanner.h
+index b64dcba4..1c00efd6 100644
+--- a/Libraries/SiberCityLib/RoomPlanner.h
++++ b/Libraries/SiberCityLib/RoomPlanner.h
+@@ -51,7 +51,6 @@ protected:
+ 	CCityRooms*					mpcRooms;
+ 	CBuildingCrossings*			mpcCrossings;	//NULL if nothing goes over the roads.
+ 	CRandom						mcRandom;		//Each lot's is by its place.
+-	int32						miStations;		//How many of power, water and data there are so far.
+ 
+ 	CStoreyPlan					mcStorey;
+ 	CStoreyWays					mcWays;
+diff --git a/Libraries/SiberCityLib/RoomPlannerWorks.cpp b/Libraries/SiberCityLib/RoomPlannerWorks.cpp
+index 52758cc1..dc1cceff 100644
+--- a/Libraries/SiberCityLib/RoomPlannerWorks.cpp
++++ b/Libraries/SiberCityLib/RoomPlannerWorks.cpp
+@@ -28,22 +28,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #define DEPOT_LEAST			110		//The least of one that vehicles are kept in, and
+ #define DEPOT_CHANCE		30		//how many of 100 with as much are.
+ #define DRAWING_CHANCE		45		//Of a factory's upper storey being offices.
+-#define STATION_KINDS		3
+ 
+ 
+ //////////////////////////////////////////////////////////////////////////
+ //
+-// The stations take turns at being for power, water and data, so that there's
+-// each of them where there are three.  What stands on columns has only the way up at the ground, and what people come in
+-// for is on the storey over that.
++// What stands on columns has only the way up at the ground, and what people come in for is on the storey over that.
+ //
+ //////////////////////////////////////////////////////////////////////////
+ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
+ {
+-	static const EStoreyPlan	aeStations[STATION_KINDS] = {SP_Power, SP_Pumps, SP_Exchange};
+-	int32						iChance;
+-	int32						iCells;
+-	bool						bEntry;
++	int32	iChance;
++	int32	iCells;
++	bool	bEntry;
+ 
+ 	if (mcStorey.GetLot()->eUse == LU_Arch)
+ 	{
+@@ -67,8 +63,11 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
+ 	case LU_Prison:
+ 		return (iStorey == 0) ? SP_PrisonGround : SP_Prison;
+ 	case LU_PowerStation:
+-		miStations += (iStorey == 0) ? 1 : 0;
+-		return aeStations[(miStations - 1) % STATION_KINDS];
++		return SP_Power;
++	case LU_Waterworks:
++		return SP_Pumps;
++	case LU_Exchange:
++		return SP_Exchange;
+ 	case LU_Warehouse:
+ 		return ((iStorey == 0) && (iCells >= DEPOT_LEAST) && (iChance < DEPOT_CHANCE)) ? SP_Depot : ((iStorey == 0) ? SP_Warehouse : SP_StoreFloor);
+ 	default:
+diff --git a/Libraries/SiberCityLib/SiberCityLib.vcxproj b/Libraries/SiberCityLib/SiberCityLib.vcxproj
+index 397352d9..23991f91 100644
+--- a/Libraries/SiberCityLib/SiberCityLib.vcxproj
++++ b/Libraries/SiberCityLib/SiberCityLib.vcxproj
+@@ -294,6 +294,7 @@
+     <ClCompile Include="ParkingPlaces.cpp" />
+     <ClCompile Include="ServiceParking.cpp" />
+     <ClCompile Include="DealerPlaces.cpp" />
++    <ClCompile Include="UtilityPlaces.cpp" />
+     <ClCompile Include="DeathsCard.cpp" />
+     <ClCompile Include="StreetBuilder.cpp" />
+     <ClCompile Include="StreetFittings.cpp" />
+@@ -696,6 +697,7 @@
+     <ClInclude Include="TrafficSpeeds.h" />
+     <ClInclude Include="ServiceParking.h" />
+     <ClInclude Include="DealerPlaces.h" />
++    <ClInclude Include="UtilityPlaces.h" />
+     <ClInclude Include="DeathsCard.h" />
+     <ClInclude Include="FlowerBeds.h" />
+     <ClInclude Include="HedgePieces.h" />
+diff --git a/Libraries/SiberCityLib/SiberCityLib.vcxproj.filters b/Libraries/SiberCityLib/SiberCityLib.vcxproj.filters
+index 0426e33e..f8f9b1a7 100644
+--- a/Libraries/SiberCityLib/SiberCityLib.vcxproj.filters
++++ b/Libraries/SiberCityLib/SiberCityLib.vcxproj.filters
+@@ -213,6 +213,9 @@
+     <ClCompile Include="DealerPlaces.cpp">
+       <Filter>Source\Layout</Filter>
+     </ClCompile>
++    <ClCompile Include="UtilityPlaces.cpp">
++      <Filter>Source\Layout</Filter>
++    </ClCompile>
+     <ClCompile Include="LayoutDivider.cpp">
+       <Filter>Source\Layout</Filter>
+     </ClCompile>
+@@ -1304,6 +1307,9 @@
+     <ClInclude Include="DealerPlaces.h">
+       <Filter>Source\Layout</Filter>
+     </ClInclude>
++    <ClInclude Include="UtilityPlaces.h">
++      <Filter>Source\Layout</Filter>
++    </ClInclude>
+     <ClInclude Include="LayoutDivider.h">
+       <Filter>Source\Layout</Filter>
+     </ClInclude>
+diff --git a/Libraries/SiberCityLib/StoreyPlan.cpp b/Libraries/SiberCityLib/StoreyPlan.cpp
+index d6ddb333..f726bc0d 100644
+--- a/Libraries/SiberCityLib/StoreyPlan.cpp
++++ b/Libraries/SiberCityLib/StoreyPlan.cpp
+@@ -803,6 +803,8 @@ bool CStoreyPlan::IsWorks(void)
+ 	case LU_Factory:
+ 	case LU_Warehouse:
+ 	case LU_PowerStation:
++	case LU_Waterworks:
++	case LU_Exchange:
+ 	case LU_Arch:
+ 		return true;
+ 	default:
+diff --git a/Libraries/SiberCityLib/UtilityPlaces.cpp b/Libraries/SiberCityLib/UtilityPlaces.cpp
+new file mode 100644
+index 00000000..f2b225e2
+--- /dev/null
++++ b/Libraries/SiberCityLib/UtilityPlaces.cpp
+@@ -0,0 +1,472 @@
++/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
++
++Copyright (c) 2026 Andrew Paterson
++
++This file is part of The Codaphela Project: Codaphela SiberCity
++
++Codaphela SiberCity is free software: you can redistribute it and/or modify
++it under the terms of the GNU Lesser General Public License as published by
++the Free Software Foundation, either version 3 of the License, or
++(at your option) any later version.
++
++Codaphela SiberCity is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU Lesser General Public License for more details.
++
++You should have received a copy of the GNU Lesser General Public License
++along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
++
++** ------------------------------------------------------------------------ **/
++#include <stdlib.h>
++#include "BaseLib/IntegerHelper.h"
++#include "CityPlanner.h"
++#include "GroundMaker.h"
++#include "TableRows.h"
++#include "UtilityPlaces.h"
++
++
++#define UTILITY_TOWN		(160 * 160)	//Game cells.  A town that's smaller has no lots to spare.
++#define AREAS_TO_CENTRE		4			//A city has a data centre, and one more for every so many areas.
++#define CENTRES_APART		150			//Game cells from one data centre to another.
++#define UTILITY_STOREYS		5			//Nothing higher than this makes way for one.
++
++//What's worse about a lot, added up: the least is taken.
++#define COST_NO_STREET		200			//It's by an alley, where no lorry gets to it.
++#define COST_NARROW			300
++#define COST_WRONG_PLACE	150			//Something loud or foul among homes, shops or offices.
++#define COST_CENTRE_NEAR	250
++#define COST_SIZE_PART		4			//One for every so many game cells more or fewer than it's to have,
++#define COST_SIZE_MOST		150			//up to this.
++#define COST_AWAY_PART		2			//One for every so many game cells from where it's best.
++#define COST_LOW			6			//For each fine cell that a reservoir's under the highest ground.
++
++
++//What may make way for one, and how much it's missed.
++static const struct
++{
++	ELotUse	eUse;
++	int32	iCost;
++}
++gasMakesWay[] =
++{
++	{LU_PowerStation,	0},		//For another one of its own kind.
++	{LU_Vacant,			0},
++	{LU_CarPark,		40},
++	{LU_Warehouse,		50},
++	{LU_Factory,		90},
++};
++
++
++struct SUtilityKind
++{
++	ELotUse		eUse;
++	int32		iCells;			//What it's best to have, in game cells,
++	int32		iNarrowest;		//and the least that it's to be each way.
++	bool		bByCanal;
++	bool		bFoul;
++};
++
++
++static const SUtilityKind	gsStation = {LU_PowerStation, 650, 14, true, true};
++static const SUtilityKind	gsWaterworks = {LU_Waterworks, 500, 12, true, true};
++static const SUtilityKind	gsDataCentre = {LU_DataCentre, 600, 14, false, false};
++static const SUtilityKind	gsReservoir = {LU_Reservoir, 650, 14, false, false};
++
++
++//What each area has one of, near the middle of it.
++static const SUtilityKind	gasAreaKinds[] =
++{
++	{LU_Exchange,	280, 11, false, false},
++	{LU_Substation,	200, 8, false, false},
++	{LU_WaterTower,	200, 8, false, false},
++};
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// Where a road starts or ends across the way that it goes.
++//
++//////////////////////////////////////////////////////////////////////////
++static int32 GetNearSide(const SLayoutRoad* psRoad) { return psRoad->bAlongX ? psRoad->cRect.GetTop() : psRoad->cRect.GetLeft(); }
++static int32 GetFarSide(const SLayoutRoad* psRoad) { return psRoad->bAlongX ? psRoad->cRect.GetBottom() : psRoad->cRect.GetRight(); }
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// What the arterials that go one way leave between them, from one side of the city to the other.
++//
++//////////////////////////////////////////////////////////////////////////
++static void FindBetween(CCityLayout* pcLayout, bool bAlongX, CArrayTemplate<SInt32Vec2>* pasBetween)
++{
++	SLayoutRoad*	psRoad;
++	SLayoutRoad*	psNext;
++	SInt32Vec2		sBetween;
++	size			ui;
++	int32			iFrom;
++	int32			iEnd;
++
++	iFrom = 0;
++	iEnd = bAlongX ? pcLayout->GetDepth() : pcLayout->GetWidth();
++	while (iFrom < iEnd)
++	{
++		psNext = NULL;
++		for (ui = 0; ui < pcLayout->GetRoads()->NumElements(); ui++)
++		{
++			psRoad = pcLayout->GetRoads()->Get(ui);
++			if ((psRoad->eKind == CG_Arterial) && (psRoad->bAlongX == bAlongX) && (GetNearSide(psRoad) >= iFrom) && ((psNext == NULL) || (GetNearSide(psRoad) < GetNearSide(psNext))))
++			{
++				psNext = psRoad;
++			}
++		}
++		sBetween.Init(iFrom, (psNext == NULL) ? iEnd : GetNearSide(psNext));
++		pasBetween->Add(&sBetween);
++		iFrom = (psNext == NULL) ? iEnd : GetFarSide(psNext);
++	}
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// From the back of the city, along x first.  pacAreas has to have had its Init.
++//
++//////////////////////////////////////////////////////////////////////////
++void FindSupplyAreas(CCityLayout* pcLayout, CArrayInt32Rect* pacAreas)
++{
++	CArrayTemplate<SInt32Vec2>	asAcross;
++	CArrayTemplate<SInt32Vec2>	asDown;
++	CInt32Rect					cRect;
++	size						uiAcross;
++	size						uiDown;
++
++	asAcross.Init();
++	asDown.Init();
++	FindBetween(pcLayout, false, &asAcross);
++	FindBetween(pcLayout, true, &asDown);
++	for (uiDown = 0; uiDown < asDown.NumElements(); uiDown++)
++	{
++		for (uiAcross = 0; uiAcross < asAcross.NumElements(); uiAcross++)
++		{
++			cRect.Init(asAcross.Get(uiAcross)->x, asDown.Get(uiDown)->x, asAcross.Get(uiAcross)->y, asDown.Get(uiDown)->y);
++			pacAreas->Add(&cRect);
++		}
++	}
++	asDown.Kill();
++	asAcross.Kill();
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++//
++//////////////////////////////////////////////////////////////////////////
++bool HasUtilityLots(const CCityLayout* pcLayout) { return pcLayout->GetWidth() * pcLayout->GetDepth() >= UTILITY_TOWN; }
++bool IsUtilityUse(int32 iUse) { return (iUse == LU_PowerStation) || ((iUse >= LU_Waterworks) && (iUse <= LU_DataCentre)); }
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// Whether it's only ground, with a fence round it and what's on it, and no building.
++//
++//////////////////////////////////////////////////////////////////////////
++bool IsOpenUtility(int32 iUse) { return (iUse == LU_Reservoir) || (iUse == LU_Substation) || (iUse == LU_WaterTower); }
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// In game cells, from one's nearest edge to the other's, along x and then along y.
++//
++//////////////////////////////////////////////////////////////////////////
++static int32 GetRectsApart(const CInt32Rect* pcFirst, const CInt32Rect* pcSecond)
++{
++	int32	iAcross;
++	int32	iDown;
++
++	iAcross = Greater(pcFirst->GetLeft() - pcSecond->GetRight(), pcSecond->GetLeft() - pcFirst->GetRight());
++	iDown = Greater(pcFirst->GetTop() - pcSecond->GetBottom(), pcSecond->GetTop() - pcFirst->GetBottom());
++	return Greater(iAcross, 0) + Greater(iDown, 0);
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// 0 for a city that has none.
++//
++//////////////////////////////////////////////////////////////////////////
++static int32 GetFromCanal(CCityLayout* pcLayout, const SLayoutLot* psLot)
++{
++	SLayoutLine*	psLine;
++	size			ui;
++	int32			iBest;
++
++	iBest = INT32_MAX;
++	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
++	{
++		psLine = pcLayout->GetLines()->Get(ui);
++		if (psLine->eKind == LK_Canal)
++		{
++			iBest = Lesser(iBest, GetRectsApart(&psLot->cRect, &psLine->cRect));
++		}
++	}
++	return (iBest == INT32_MAX) ? 0 : iBest;
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// How much it's missed if what a lot's used for makes way, or -1 if it mayn't.
++//
++//////////////////////////////////////////////////////////////////////////
++static int32 GetUseCost(const SLayoutLot* psLot, ELotUse eFor)
++{
++	size	ui;
++
++	if ((psLot->eUse == LU_PowerStation) && (eFor != LU_PowerStation))
++	{
++		return -1;
++	}
++	for (ui = 0; ui < NUM_ROWS(gasMakesWay); ui++)
++	{
++		if (gasMakesWay[ui].eUse == psLot->eUse)
++		{
++			return gasMakesWay[ui].iCost;
++		}
++	}
++	return -1;
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// How much worse a lot is than the best there could be, or -1 if it's not to be taken at all.
++//
++//////////////////////////////////////////////////////////////////////////
++static int32 GetLotCost(CCityLayout* pcLayout, const SLayoutLot* psLot, const SUtilityKind* psKind)
++{
++	ECityDistrict	eDistrict;
++	int32			iCost;
++
++	iCost = GetUseCost(psLot, psKind->eUse);
++	eDistrict = pcLayout->GetDistrictOf(psLot);
++	if ((iCost < 0) || (psLot->iStoreys > UTILITY_STOREYS) || (eDistrict == CD_Slum))
++	{
++		return -1;
++	}
++	iCost += Lesser(abs(psLot->cRect.GetWidth() * psLot->cRect.GetHeight() - psKind->iCells) / COST_SIZE_PART, COST_SIZE_MOST);
++	iCost += (GetShortSide(&psLot->cRect) < psKind->iNarrowest) ? COST_NARROW : 0;
++	iCost += (psLot->eFrontRoad > CG_Street) ? COST_NO_STREET : 0;
++	iCost += (psKind->bFoul && (eDistrict != CD_Industry) && (eDistrict != CD_LightIndustry)) ? COST_WRONG_PLACE : 0;
++	iCost += psKind->bByCanal ? GetFromCanal(pcLayout, psLot) / COST_AWAY_PART : 0;
++	return iCost;
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// As high as its use is at the back of the city, and lower towards the front.
++//
++//////////////////////////////////////////////////////////////////////////
++static void TakeLot(CCityLayout* pcLayout, SLayoutLot* psLot, ELotUse eUse)
++{
++	const SLotUseKind*	psUse;
++	int32				iFront;
++	int32				iAll;
++
++	psUse = &gasLotUseKinds[eUse];
++	iFront = psLot->cRect.GetLeft() + psLot->cRect.GetTop();
++	iAll = pcLayout->GetWidth() + pcLayout->GetDepth();
++	psLot->eUse = eUse;
++	psLot->iStoreys = psUse->iStoreysMax - ((psUse->iStoreysMax - psUse->iStoreysMin) * iFront * 2 + iAll) / (iAll * 2);
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// How many data centres are too near to a lot for it to have another.
++//
++//////////////////////////////////////////////////////////////////////////
++static int32 CountCentresNear(CCityLayout* pcLayout, const SLayoutLot* psLot)
++{
++	SLayoutLot*	psOther;
++	size		ui;
++	int32		iNear;
++
++	iNear = 0;
++	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
++	{
++		psOther = pcLayout->GetLots()->Get(ui);
++		iNear += ((psOther->eUse == LU_DataCentre) && (GetLotsApart(psOther, psLot) < CENTRES_APART)) ? 1 : 0;
++	}
++	return iNear;
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// The best lot for one, or NULL: in the whole city, or if it's given an area then in that, and the nearer its middle the better.
++//
++//////////////////////////////////////////////////////////////////////////
++static SLayoutLot* FindUtilityLot(CCityLayout* pcLayout, const SUtilityKind* psKind, CInt32Rect* pcArea)
++{
++	CInt32Rect	cMiddle;
++	SLayoutLot*	psLot;
++	SLayoutLot*	psBest;
++	size		ui;
++	int32		iCost;
++	int32		iBest;
++	int32		x;
++	int32		y;
++
++	psBest = NULL;
++	iBest = INT32_MAX;
++	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
++	{
++		psLot = pcLayout->GetLots()->Get(ui);
++		iCost = GetLotCost(pcLayout, psLot, psKind);
++		if ((iCost < 0) || ((pcArea != NULL) && !pcArea->ContainsPoint(psLot->cRect.GetLeft(), psLot->cRect.GetTop())))
++		{
++			continue;
++		}
++		if (pcArea != NULL)
++		{
++			x = (pcArea->GetLeft() + pcArea->GetRight()) / 2;
++			y = (pcArea->GetTop() + pcArea->GetBottom()) / 2;
++			cMiddle.Init(x, y, x, y);
++			iCost += GetRectsApart(&psLot->cRect, &cMiddle) / COST_AWAY_PART;
++		}
++		iCost += (psKind->eUse == LU_DataCentre) ? CountCentresNear(pcLayout, psLot) * COST_CENTRE_NEAR : 0;
++		if (iCost < iBest)
++		{
++			psBest = psLot;
++			iBest = iCost;
++		}
++	}
++	return psBest;
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// If there's a lot for it.
++//
++//////////////////////////////////////////////////////////////////////////
++static void PlaceUtility(CCityLayout* pcLayout, const SUtilityKind* psKind, CInt32Rect* pcArea)
++{
++	SLayoutLot*	psLot;
++
++	psLot = FindUtilityLot(pcLayout, psKind, pcArea);
++	if (psLot != NULL)
++	{
++		TakeLot(pcLayout, psLot, psKind->eUse);
++	}
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// There's one where chance put it, or more, and it's moved to where it's best.  What it leaves is a warehouse.
++//
++//////////////////////////////////////////////////////////////////////////
++static void PlaceStation(CCityLayout* pcLayout)
++{
++	SLayoutLot*	psStation;
++	SLayoutLot*	psLot;
++	size		ui;
++
++	psStation = FindUtilityLot(pcLayout, &gsStation, NULL);
++	if (psStation == NULL)
++	{
++		return;
++	}
++	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
++	{
++		psLot = pcLayout->GetLots()->Get(ui);
++		psLot->eUse = (psLot->eUse == LU_PowerStation) ? LU_Warehouse : psLot->eUse;
++	}
++	TakeLot(pcLayout, psStation, LU_PowerStation);
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// All but the reservoir, which waits for the ground's height.  It's done once every lot has its use and its storeys, and takes nothing
++// from chance, so that the rest of the city is as it would have been.
++//
++//////////////////////////////////////////////////////////////////////////
++void PlaceUtilities(CCityLayout* pcLayout)
++{
++	CArrayInt32Rect	acAreas;
++	size			uiArea;
++	size			uiKind;
++	size			ui;
++
++	if (!HasUtilityLots(pcLayout))
++	{
++		return;
++	}
++	acAreas.Init();
++	FindSupplyAreas(pcLayout, &acAreas);
++	PlaceStation(pcLayout);
++	PlaceUtility(pcLayout, &gsWaterworks, NULL);
++	for (ui = 0; ui < 1 + acAreas.NumElements() / AREAS_TO_CENTRE; ui++)
++	{
++		PlaceUtility(pcLayout, &gsDataCentre, NULL);
++	}
++	for (uiArea = 0; uiArea < acAreas.NumElements(); uiArea++)
++	{
++		for (uiKind = 0; uiKind < NUM_ROWS(gasAreaKinds); uiKind++)
++		{
++			PlaceUtility(pcLayout, &gasAreaKinds[uiKind], acAreas.Get(uiArea));
++		}
++	}
++	acAreas.Kill();
++}
++
++
++//////////////////////////////////////////////////////////////////////////
++//
++// As high up as there's a lot for it.  A city of one area has none: its water tower's enough.
++//
++//////////////////////////////////////////////////////////////////////////
++void PlaceReservoir(CCityLayout* pcLayout, CGroundMaker* pcGround)
++{
++	CArrayInt32Rect	acAreas;
++	SLayoutLot*		psLot;
++	SLayoutLot*		psBest;
++	size			uiAreas;
++	size			ui;
++	int32			iCost;
++	int32			iBest;
++
++	acAreas.Init();
++	FindSupplyAreas(pcLayout, &acAreas);
++	uiAreas = acAreas.NumElements();
++	acAreas.Kill();
++	if (!HasUtilityLots(pcLayout) || (uiAreas < 2))
++	{
++		return;
++	}
++
++	psBest = NULL;
++	iBest = INT32_MAX;
++	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
++	{
++		psLot = pcLayout->GetLots()->Get(ui);
++		iCost = (psLot->eDealer == DL_None) ? GetLotCost(pcLayout, psLot, &gsReservoir) : -1;
++		if (iCost < 0)
++		{
++			continue;
++		}
++		iCost += (CITY_RELIEF + GROUND_LOWEST - pcGround->GetLotHeight(ui)) * COST_LOW;
++		if (iCost < iBest)
++		{
++			psBest = psLot;
++			iBest = iCost;
++		}
++	}
++	if (psBest != NULL)
++	{
++		TakeLot(pcLayout, psBest, LU_Reservoir);
++	}
++}
++
+diff --git a/Libraries/SiberCityLib/UtilityPlaces.h b/Libraries/SiberCityLib/UtilityPlaces.h
+new file mode 100644
+index 00000000..6dfdc47f
+--- /dev/null
++++ b/Libraries/SiberCityLib/UtilityPlaces.h
+@@ -0,0 +1,46 @@
++/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
++
++Copyright (c) 2026 Andrew Paterson
++
++This file is part of The Codaphela Project: Codaphela SiberCity
++
++Codaphela SiberCity is free software: you can redistribute it and/or modify
++it under the terms of the GNU Lesser General Public License as published by
++the Free Software Foundation, either version 3 of the License, or
++(at your option) any later version.
++
++Codaphela SiberCity is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU Lesser General Public License for more details.
++
++You should have received a copy of the GNU Lesser General Public License
++along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
++
++** ------------------------------------------------------------------------ **/
++#ifndef __UTILITY_PLACES_H__
++#define __UTILITY_PLACES_H__
++#include "CityLayout.h"
++
++
++class CGroundMaker;
++
++
++//Where the city's electricity, water, telephones and data are made and shared out.  A city's supplied an area at a time, and
++//an area's the ground between its arterials.  Each has a substation, a water tower and an exchange, and the city has one power
++//station, one waterworks, a data centre or more, and a reservoir.
++//
++//They take lots that nobody lives on.  A town too small to spare any has its one power station, which does for all of them.
++
++
++void	FindSupplyAreas(CCityLayout* pcLayout, CArrayInt32Rect* pacAreas);
++bool	HasUtilityLots(const CCityLayout* pcLayout);
++bool	IsUtilityUse(int32 iUse);
++bool	IsOpenUtility(int32 iUse);
++
++void	PlaceUtilities(CCityLayout* pcLayout);
++void	PlaceReservoir(CCityLayout* pcLayout, CGroundMaker* pcGround);
++
++
++#endif // __UTILITY_PLACES_H__
++
+diff --git a/Libraries/SiberCityLib/WallFittings.cpp b/Libraries/SiberCityLib/WallFittings.cpp
+index 3e5a7e7d..9e45c2aa 100644
+--- a/Libraries/SiberCityLib/WallFittings.cpp
++++ b/Libraries/SiberCityLib/WallFittings.cpp
+@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+ #include "WallFittings.h"
+ #include "CityChance.h"
+ #include "TableRows.h"
++#include "UtilityPlaces.h"
+ 
+ 
+ #define AWNING_EACH			7	//Of 100 shops, how many have each kind of awning.
+@@ -292,7 +293,7 @@ void CWallFittings::FitWorkWall(const SWallCell* psWall)
+ 		}
+ 		return;
+ 	}
+-	iMachines = ((mpcFittings->GetLot()->eUse == LU_DataHall) || (mpcFittings->GetLot()->eUse == LU_PowerStation)) ? 16 : 6;
++	iMachines = ((mpcFittings->GetLot()->eUse == LU_DataHall) || IsUtilityUse(mpcFittings->GetLot()->eUse)) ? 16 : 6;
+ 	if (iChance < iMachines)
+ 	{
+ 		mpcHanger->Hang(psWall, MACHINE_UP, PR_WallMachine);

@@ -1,0 +1,128 @@
+city 1, 192 game cells a side
+lots (and game cells) by use: 0:2(813) 1:2(781) 2:4(1517) 3:2(679) 4:3(1468) 5:1(288) 6:5(1670) 7:0(0) 8:2(580) 9:1(336) 10:1(336) 11:17(7014) 12:15(6531) 13:1(552) 14:47(7750) 15:15(495) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1564 rooms, and 398 homes for 463 people: 1 squats, 89 shacks, 0 pod rooms, 0 bunk rooms, 17 studios, 117 hotel rooms, 1 caretakers' flats, 3 shared flats, 0 homes over shops, 4 family flats, 0 houses, 0 open-plan homes, 0 penthouses, 51 firms, 9 computer bureaux, 0 telephone exchanges, 8 agencies, 39 shops, 24 factories, 1 workshops, 20 warehouses, 4 depots, 3 police stations, 2 hospitals, 4 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 2, 192 game cells a side
+lots (and game cells) by use: 0:6(2231) 1:2(1059) 2:3(966) 3:4(929) 4:2(808) 5:3(870) 6:14(3944) 7:12(3693) 8:3(1044) 9:1(190) 10:2(907) 11:11(4508) 12:8(2731) 13:1(276) 14:48(6381) 15:8(246) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2883 rooms, and 828 homes for 1927 people: 1 squats, 132 shacks, 11 pod rooms, 51 bunk rooms, 233 studios, 116 hotel rooms, 10 caretakers' flats, 25 shared flats, 13 homes over shops, 33 family flats, 0 houses, 4 open-plan homes, 0 penthouses, 33 firms, 6 computer bureaux, 1 telephone exchanges, 46 agencies, 67 shops, 15 factories, 1 workshops, 12 warehouses, 0 depots, 7 police stations, 2 hospitals, 6 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 3, 192 game cells a side
+lots (and game cells) by use: 0:5(1467) 1:5(1519) 2:6(1467) 3:6(1420) 4:2(348) 5:1(240) 6:19(4868) 7:13(3616) 8:2(837) 9:1(140) 10:1(414) 11:5(2103) 12:9(3638) 13:1(624) 14:52(7581) 15:11(327) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3102 rooms, and 867 homes for 1862 people: 0 squats, 126 shacks, 27 pod rooms, 11 bunk rooms, 326 studios, 0 hotel rooms, 4 caretakers' flats, 42 shared flats, 19 homes over shops, 64 family flats, 0 houses, 9 open-plan homes, 3 penthouses, 35 firms, 6 computer bureaux, 0 telephone exchanges, 48 agencies, 114 shops, 5 factories, 1 workshops, 14 warehouses, 3 depots, 2 police stations, 2 hospitals, 4 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 4, 192 game cells a side
+lots (and game cells) by use: 0:4(1294) 1:3(907) 2:7(2110) 3:3(656) 4:3(1094) 5:2(375) 6:18(5127) 7:10(3359) 8:2(750) 9:1(230) 10:1(170) 11:6(1920) 12:6(2651) 13:1(481) 14:62(9149) 15:10(330) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2060 rooms, and 541 homes for 1157 people: 1 squats, 92 shacks, 20 pod rooms, 0 bunk rooms, 186 studios, 0 hotel rooms, 7 caretakers' flats, 8 shared flats, 12 homes over shops, 29 family flats, 3 houses, 11 open-plan homes, 0 penthouses, 15 firms, 9 computer bureaux, 0 telephone exchanges, 7 agencies, 108 shops, 10 factories, 0 workshops, 8 warehouses, 1 depots, 3 police stations, 3 hospitals, 6 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 5, 192 game cells a side
+lots (and game cells) by use: 0:6(1733) 1:2(479) 2:7(2078) 3:7(2126) 4:3(1046) 5:2(384) 6:19(5439) 7:12(3253) 8:2(452) 9:1(210) 10:1(234) 11:6(2767) 12:5(1768) 13:1(414) 14:57(7841) 15:10(321) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3001 rooms, and 861 homes for 1233 people: 2 squats, 161 shacks, 0 pod rooms, 0 bunk rooms, 298 studios, 39 hotel rooms, 6 caretakers' flats, 28 shared flats, 12 homes over shops, 38 family flats, 3 houses, 3 open-plan homes, 5 penthouses, 90 firms, 9 computer bureaux, 1 telephone exchanges, 41 agencies, 99 shops, 8 factories, 0 workshops, 3 warehouses, 4 depots, 3 police stations, 2 hospitals, 3 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 6, 192 game cells a side
+lots (and game cells) by use: 0:3(930) 1:4(1602) 2:2(708) 3:3(1125) 4:2(906) 5:2(483) 6:3(819) 7:26(9387) 8:2(699) 9:1(132) 10:1(306) 11:8(4109) 12:2(999) 13:1(432) 14:49(7551) 15:10(326) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+4075 rooms, and 1028 homes for 2833 people: 3 squats, 103 shacks, 38 pod rooms, 34 bunk rooms, 430 studios, 50 hotel rooms, 11 caretakers' flats, 70 shared flats, 4 homes over shops, 110 family flats, 28 houses, 15 open-plan homes, 25 penthouses, 63 firms, 5 computer bureaux, 0 telephone exchanges, 0 agencies, 15 shops, 11 factories, 0 workshops, 4 warehouses, 0 depots, 3 police stations, 2 hospitals, 3 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 7, 192 game cells a side
+lots (and game cells) by use: 0:1(228) 1:5(1553) 2:5(1858) 3:2(640) 4:2(696) 5:1(324) 6:7(2288) 7:10(3594) 8:2(820) 9:1(450) 10:1(374) 11:9(3165) 12:16(5983) 13:1(792) 14:50(7778) 15:10(330) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1626 rooms, and 354 homes for 614 people: 2 squats, 74 shacks, 0 pod rooms, 0 bunk rooms, 81 studios, 25 hotel rooms, 4 caretakers' flats, 6 shared flats, 7 homes over shops, 14 family flats, 13 houses, 3 open-plan homes, 5 penthouses, 23 firms, 6 computer bureaux, 0 telephone exchanges, 7 agencies, 29 shops, 13 factories, 1 workshops, 28 warehouses, 4 depots, 2 police stations, 1 hospitals, 4 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 8, 192 game cells a side
+lots (and game cells) by use: 0:9(3724) 1:9(3350) 2:6(2648) 3:2(528) 4:2(1248) 5:2(942) 6:9(2517) 7:18(6088) 8:2(835) 9:1(300) 10:1(315) 11:0(0) 12:2(616) 13:1(558) 14:45(6988) 15:10(328) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3045 rooms, and 965 homes for 3570 people: 0 squats, 104 shacks, 47 pod rooms, 109 bunk rooms, 309 studios, 183 hotel rooms, 9 caretakers' flats, 29 shared flats, 8 homes over shops, 64 family flats, 11 houses, 14 open-plan homes, 1 penthouses, 13 firms, 5 computer bureaux, 0 telephone exchanges, 10 agencies, 36 shops, 0 factories, 0 workshops, 3 warehouses, 0 depots, 3 police stations, 3 hospitals, 3 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 9, 192 game cells a side
+lots (and game cells) by use: 0:3(678) 1:2(552) 2:5(1480) 3:5(1401) 4:4(1008) 5:1(345) 6:13(3776) 7:4(1273) 8:2(524) 9:2(633) 10:1(132) 11:12(5348) 12:12(4754) 13:1(384) 14:56(7988) 15:9(285) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2227 rooms, and 572 homes for 760 people: 2 squats, 63 shacks, 0 pod rooms, 0 bunk rooms, 66 studios, 175 hotel rooms, 4 caretakers' flats, 6 shared flats, 13 homes over shops, 8 family flats, 0 houses, 3 open-plan homes, 0 penthouses, 70 firms, 12 computer bureaux, 0 telephone exchanges, 36 agencies, 69 shops, 12 factories, 4 workshops, 12 warehouses, 6 depots, 2 police stations, 4 hospitals, 3 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 10, 192 game cells a side
+lots (and game cells) by use: 0:3(1263) 1:2(540) 2:6(2024) 3:2(468) 4:2(703) 5:1(504) 6:2(469) 7:0(0) 8:2(756) 9:1(252) 10:1(300) 11:11(4944) 12:25(10092) 13:1(580) 14:42(7405) 15:10(324) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+887 rooms, and 215 homes for 670 people: 0 squats, 61 shacks, 36 pod rooms, 0 bunk rooms, 2 studios, 0 hotel rooms, 0 caretakers' flats, 0 shared flats, 0 homes over shops, 0 family flats, 0 houses, 0 open-plan homes, 0 penthouses, 24 firms, 6 computer bureaux, 0 telephone exchanges, 8 agencies, 4 shops, 16 factories, 0 workshops, 32 warehouses, 14 depots, 3 police stations, 2 hospitals, 6 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 11, 192 game cells a side
+lots (and game cells) by use: 0:7(2001) 1:2(835) 2:6(2262) 3:3(646) 4:2(848) 5:1(204) 6:8(1911) 7:11(2985) 8:2(594) 9:1(170) 10:1(736) 11:8(3024) 12:11(3778) 13:1(624) 14:65(9731) 15:14(434) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1640 rooms, and 407 homes for 690 people: 1 squats, 124 shacks, 0 pod rooms, 0 bunk rooms, 82 studios, 26 hotel rooms, 4 caretakers' flats, 4 shared flats, 4 homes over shops, 23 family flats, 12 houses, 9 open-plan homes, 0 penthouses, 13 firms, 6 computer bureaux, 0 telephone exchanges, 29 agencies, 26 shops, 13 factories, 2 workshops, 17 warehouses, 2 depots, 3 police stations, 2 hospitals, 3 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 12, 192 game cells a side
+lots (and game cells) by use: 0:5(1988) 1:4(942) 2:3(1121) 3:4(1239) 4:2(408) 5:1(230) 6:11(2623) 7:9(2889) 8:2(816) 9:2(482) 10:1(272) 11:11(4177) 12:13(4808) 13:1(576) 14:59(7962) 15:11(354) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1865 rooms, and 497 homes for 687 people: 1 squats, 89 shacks, 0 pod rooms, 0 bunk rooms, 162 studios, 22 hotel rooms, 6 caretakers' flats, 10 shared flats, 6 homes over shops, 14 family flats, 5 houses, 3 open-plan homes, 2 penthouses, 32 firms, 6 computer bureaux, 0 telephone exchanges, 20 agencies, 68 shops, 13 factories, 2 workshops, 20 warehouses, 3 depots, 3 police stations, 5 hospitals, 2 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 13, 192 game cells a side
+lots (and game cells) by use: 0:3(1026) 1:2(374) 2:3(1016) 3:3(1258) 4:2(796) 5:1(266) 6:5(1472) 7:12(3695) 8:4(1490) 9:1(300) 10:3(1194) 11:8(3048) 12:11(4895) 13:1(663) 14:58(8910) 15:14(462) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2299 rooms, and 529 homes for 1239 people: 0 squats, 112 shacks, 8 pod rooms, 21 bunk rooms, 153 studios, 0 hotel rooms, 3 caretakers' flats, 16 shared flats, 0 homes over shops, 59 family flats, 10 houses, 18 open-plan homes, 2 penthouses, 30 firms, 6 computer bureaux, 0 telephone exchanges, 0 agencies, 36 shops, 9 factories, 2 workshops, 21 warehouses, 1 depots, 8 police stations, 4 hospitals, 8 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 14, 192 game cells a side
+lots (and game cells) by use: 0:0(0) 1:4(1142) 2:8(2723) 3:3(1246) 4:2(582) 5:1(240) 6:12(3061) 7:5(1262) 8:2(466) 9:1(210) 10:1(242) 11:10(3684) 12:19(7335) 13:1(598) 14:54(7436) 15:13(423) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1686 rooms, and 436 homes for 528 people: 2 squats, 73 shacks, 0 pod rooms, 0 bunk rooms, 94 studios, 19 hotel rooms, 5 caretakers' flats, 7 shared flats, 8 homes over shops, 14 family flats, 0 houses, 1 open-plan homes, 5 penthouses, 21 firms, 6 computer bureaux, 1 telephone exchanges, 50 agencies, 69 shops, 14 factories, 1 workshops, 28 warehouses, 6 depots, 2 police stations, 4 hospitals, 3 schools, 2 power and water stations, 1 shrines, 0 prisons
+
+city 15, 192 game cells a side
+lots (and game cells) by use: 0:6(1956) 1:5(1401) 2:7(1974) 3:0(0) 4:3(1074) 5:1(192) 6:6(2029) 7:0(0) 8:2(687) 9:1(506) 10:1(352) 11:12(5367) 12:22(6974) 13:1(506) 14:50(7405) 15:9(277) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+928 rooms, and 249 homes for 265 people: 0 squats, 68 shacks, 6 pod rooms, 0 bunk rooms, 4 studios, 0 hotel rooms, 0 caretakers' flats, 1 shared flats, 0 homes over shops, 3 family flats, 0 houses, 0 open-plan homes, 0 penthouses, 13 firms, 9 computer bureaux, 0 telephone exchanges, 34 agencies, 49 shops, 19 factories, 1 workshops, 24 warehouses, 6 depots, 3 police stations, 2 hospitals, 4 schools, 2 power and water stations, 1 shrines, 0 prisons
+
+city 16, 192 game cells a side
+lots (and game cells) by use: 0:4(1355) 1:6(1661) 2:7(2192) 3:5(1281) 4:2(950) 5:1(247) 6:16(4400) 7:12(4305) 8:2(934) 9:1(154) 10:1(132) 11:7(2588) 12:6(1565) 13:1(609) 14:53(7640) 15:15(458) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2171 rooms, and 607 homes for 800 people: 1 squats, 131 shacks, 0 pod rooms, 8 bunk rooms, 124 studios, 28 hotel rooms, 4 caretakers' flats, 3 shared flats, 1 homes over shops, 25 family flats, 11 houses, 4 open-plan homes, 6 penthouses, 74 firms, 6 computer bureaux, 0 telephone exchanges, 13 agencies, 137 shops, 7 factories, 1 workshops, 9 warehouses, 2 depots, 3 police stations, 2 hospitals, 4 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 17, 192 game cells a side
+lots (and game cells) by use: 0:5(1761) 1:2(711) 2:12(3587) 3:4(792) 4:2(368) 5:1(200) 6:16(3929) 7:3(1317) 8:2(800) 9:1(432) 10:1(200) 11:11(3841) 12:13(4287) 13:1(352) 14:52(7601) 15:9(260) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2013 rooms, and 547 homes for 788 people: 1 squats, 122 shacks, 0 pod rooms, 0 bunk rooms, 122 studios, 21 hotel rooms, 2 caretakers' flats, 34 shared flats, 15 homes over shops, 24 family flats, 0 houses, 1 open-plan homes, 1 penthouses, 28 firms, 6 computer bureaux, 2 telephone exchanges, 55 agencies, 62 shops, 14 factories, 3 workshops, 18 warehouses, 5 depots, 3 police stations, 1 hospitals, 5 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 18, 192 game cells a side
+lots (and game cells) by use: 0:2(495) 1:2(777) 2:3(1297) 3:0(0) 4:2(621) 5:1(266) 6:2(435) 7:0(0) 8:2(458) 9:1(405) 10:1(210) 11:13(5382) 12:26(9612) 13:2(878) 14:59(9743) 15:12(354) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1049 rooms, and 243 homes for 247 people: 0 squats, 82 shacks, 0 pod rooms, 0 bunk rooms, 2 studios, 50 hotel rooms, 1 caretakers' flats, 0 shared flats, 0 homes over shops, 0 family flats, 0 houses, 0 open-plan homes, 0 penthouses, 19 firms, 5 computer bureaux, 0 telephone exchanges, 0 agencies, 5 shops, 19 factories, 2 workshops, 36 warehouses, 8 depots, 3 police stations, 4 hospitals, 3 schools, 4 power and water stations, 0 shrines, 0 prisons
+
+city 19, 192 game cells a side
+lots (and game cells) by use: 0:3(812) 1:3(678) 2:6(2201) 3:1(308) 4:2(356) 5:1(190) 6:15(3108) 7:1(357) 8:2(490) 9:1(180) 10:1(130) 11:12(5659) 12:17(6902) 13:1(390) 14:55(8199) 15:13(426) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1579 rooms, and 448 homes for 523 people: 0 squats, 75 shacks, 0 pod rooms, 0 bunk rooms, 121 studios, 16 hotel rooms, 2 caretakers' flats, 8 shared flats, 7 homes over shops, 9 family flats, 0 houses, 1 open-plan homes, 0 penthouses, 13 firms, 6 computer bureaux, 0 telephone exchanges, 34 agencies, 101 shops, 18 factories, 0 workshops, 19 warehouses, 5 depots, 3 police stations, 2 hospitals, 4 schools, 3 power and water stations, 1 shrines, 0 prisons
+
+city 20, 192 game cells a side
+lots (and game cells) by use: 0:5(1705) 1:2(525) 2:6(1944) 3:1(182) 4:2(944) 5:1(220) 6:13(3362) 7:3(934) 8:2(628) 9:1(176) 10:1(506) 11:12(4266) 12:20(6221) 13:1(391) 14:51(8337) 15:12(364) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1283 rooms, and 366 homes for 388 people: 0 squats, 105 shacks, 0 pod rooms, 5 bunk rooms, 23 studios, 14 hotel rooms, 1 caretakers' flats, 2 shared flats, 3 homes over shops, 0 family flats, 7 houses, 0 open-plan homes, 0 penthouses, 20 firms, 5 computer bureaux, 0 telephone exchanges, 41 agencies, 76 shops, 20 factories, 0 workshops, 31 warehouses, 5 depots, 2 police stations, 2 hospitals, 3 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 21, 192 game cells a side
+lots (and game cells) by use: 0:4(1576) 1:4(1048) 2:6(2031) 3:3(1034) 4:3(1293) 5:1(176) 6:11(3045) 7:4(1881) 8:2(684) 9:1(220) 10:1(288) 11:7(3216) 12:12(4958) 13:1(984) 14:49(8176) 15:9(275) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1367 rooms, and 408 homes for 1591 people: 1 squats, 114 shacks, 7 pod rooms, 99 bunk rooms, 26 studios, 0 hotel rooms, 1 caretakers' flats, 11 shared flats, 11 homes over shops, 7 family flats, 0 houses, 0 open-plan homes, 0 penthouses, 19 firms, 9 computer bureaux, 0 telephone exchanges, 10 agencies, 54 shops, 9 factories, 2 workshops, 15 warehouses, 2 depots, 3 police stations, 4 hospitals, 2 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 22, 192 game cells a side
+lots (and game cells) by use: 0:3(1477) 1:2(632) 2:5(2090) 3:2(448) 4:2(610) 5:1(414) 6:3(890) 7:1(315) 8:2(444) 9:1(644) 10:1(312) 11:19(9044) 12:18(6272) 13:1(690) 14:33(6229) 15:9(261) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1789 rooms, and 507 homes for 668 people: 0 squats, 96 shacks, 0 pod rooms, 0 bunk rooms, 53 studios, 215 hotel rooms, 2 caretakers' flats, 0 shared flats, 0 homes over shops, 7 family flats, 0 houses, 3 open-plan homes, 0 penthouses, 40 firms, 6 computer bureaux, 0 telephone exchanges, 7 agencies, 10 shops, 30 factories, 2 workshops, 21 warehouses, 6 depots, 2 police stations, 2 hospitals, 4 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 23, 192 game cells a side
+lots (and game cells) by use: 0:4(1264) 1:3(1541) 2:7(1999) 3:6(2825) 4:2(848) 5:1(450) 6:21(5069) 7:11(4247) 8:2(741) 9:2(640) 10:1(340) 11:2(924) 12:1(532) 13:1(418) 14:58(8853) 15:10(337) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3697 rooms, and 1019 homes for 1596 people: 2 squats, 110 shacks, 0 pod rooms, 0 bunk rooms, 262 studios, 212 hotel rooms, 6 caretakers' flats, 25 shared flats, 14 homes over shops, 68 family flats, 13 houses, 13 open-plan homes, 15 penthouses, 79 firms, 6 computer bureaux, 0 telephone exchanges, 49 agencies, 126 shops, 4 factories, 0 workshops, 2 warehouses, 0 depots, 2 police stations, 6 hospitals, 4 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 24, 192 game cells a side
+lots (and game cells) by use: 0:2(594) 1:3(947) 2:7(1997) 3:4(846) 4:2(684) 5:2(510) 6:30(8797) 7:16(4655) 8:2(764) 9:1(230) 10:1(200) 11:5(3028) 12:0(0) 13:1(374) 14:52(6631) 15:10(324) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3179 rooms, and 991 homes for 1963 people: 1 squats, 83 shacks, 21 pod rooms, 21 bunk rooms, 395 studios, 41 hotel rooms, 8 caretakers' flats, 25 shared flats, 14 homes over shops, 20 family flats, 10 houses, 7 open-plan homes, 11 penthouses, 20 firms, 6 computer bureaux, 0 telephone exchanges, 58 agencies, 232 shops, 9 factories, 0 workshops, 0 warehouses, 0 depots, 2 police stations, 1 hospitals, 4 schools, 1 power and water stations, 1 shrines, 0 prisons
+
+city 25, 192 game cells a side
+lots (and game cells) by use: 0:3(984) 1:3(791) 2:5(2585) 3:0(0) 4:2(720) 5:1(209) 6:8(2302) 7:18(6158) 8:2(672) 9:1(230) 10:1(441) 11:9(4197) 12:7(3179) 13:1(330) 14:47(7494) 15:10(292) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3114 rooms, and 833 homes for 1813 people: 0 squats, 83 shacks, 20 pod rooms, 1 bunk rooms, 453 studios, 0 hotel rooms, 6 caretakers' flats, 40 shared flats, 5 homes over shops, 74 family flats, 17 houses, 8 open-plan homes, 9 penthouses, 27 firms, 6 computer bureaux, 0 telephone exchanges, 11 agencies, 40 shops, 11 factories, 1 workshops, 10 warehouses, 2 depots, 3 police stations, 3 hospitals, 2 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 26, 192 game cells a side
+lots (and game cells) by use: 0:5(1340) 1:4(1731) 2:11(3455) 3:2(648) 4:2(724) 5:2(576) 6:8(1916) 7:22(7417) 8:2(546) 9:1(264) 10:1(240) 11:3(1593) 12:3(1563) 13:1(660) 14:51(7618) 15:10(342) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2765 rooms, and 701 homes for 1790 people: 0 squats, 99 shacks, 29 pod rooms, 0 bunk rooms, 325 studios, 0 hotel rooms, 9 caretakers' flats, 18 shared flats, 4 homes over shops, 81 family flats, 24 houses, 16 open-plan homes, 5 penthouses, 19 firms, 6 computer bureaux, 1 telephone exchanges, 20 agencies, 23 shops, 4 factories, 0 workshops, 6 warehouses, 0 depots, 3 police stations, 2 hospitals, 4 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 27, 192 game cells a side
+lots (and game cells) by use: 0:3(1518) 1:4(1640) 2:3(1304) 3:4(2256) 4:2(1066) 5:1(180) 6:2(760) 7:18(6484) 8:2(697) 9:1(374) 10:1(368) 11:5(2027) 12:9(3791) 13:1(684) 14:38(7040) 15:12(418) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+4001 rooms, and 1067 homes for 2273 people: 1 squats, 153 shacks, 0 pod rooms, 25 bunk rooms, 496 studios, 10 hotel rooms, 7 caretakers' flats, 106 shared flats, 0 homes over shops, 144 family flats, 7 houses, 11 open-plan homes, 17 penthouses, 40 firms, 6 computer bureaux, 0 telephone exchanges, 8 agencies, 5 shops, 8 factories, 0 workshops, 12 warehouses, 2 depots, 2 police stations, 2 hospitals, 2 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 28, 192 game cells a side
+lots (and game cells) by use: 0:6(2959) 1:2(632) 2:5(1684) 3:3(820) 4:2(444) 5:3(837) 6:15(4153) 7:2(462) 8:2(545) 9:1(330) 10:1(195) 11:10(3783) 12:11(3578) 13:1(594) 14:55(9140) 15:12(375) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1906 rooms, and 542 homes for 919 people: 2 squats, 129 shacks, 0 pod rooms, 19 bunk rooms, 19 studios, 169 hotel rooms, 3 caretakers' flats, 3 shared flats, 13 homes over shops, 1 family flats, 0 houses, 0 open-plan homes, 0 penthouses, 37 firms, 6 computer bureaux, 0 telephone exchanges, 29 agencies, 69 shops, 11 factories, 3 workshops, 15 warehouses, 2 depots, 2 police stations, 2 hospitals, 5 schools, 3 power and water stations, 0 shrines, 0 prisons
+
+city 29, 192 game cells a side
+lots (and game cells) by use: 0:5(1600) 1:6(2092) 2:7(3059) 3:1(224) 4:2(1092) 5:1(192) 6:3(988) 7:2(689) 8:2(772) 9:1(255) 10:1(255) 11:14(4859) 12:14(5408) 13:1(345) 14:54(8597) 15:10(355) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+1051 rooms, and 278 homes for 356 people: 2 squats, 121 shacks, 0 pod rooms, 0 bunk rooms, 21 studios, 14 hotel rooms, 1 caretakers' flats, 0 shared flats, 0 homes over shops, 0 family flats, 4 houses, 0 open-plan homes, 0 penthouses, 37 firms, 6 computer bureaux, 0 telephone exchanges, 0 agencies, 16 shops, 22 factories, 1 workshops, 21 warehouses, 2 depots, 2 police stations, 2 hospitals, 4 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 30, 192 game cells a side
+lots (and game cells) by use: 0:5(1972) 1:3(1051) 2:10(3536) 3:1(168) 4:2(850) 5:2(612) 6:6(1987) 7:6(1830) 8:2(861) 9:1(323) 10:1(168) 11:13(6352) 12:7(2634) 13:1(580) 14:50(7180) 15:13(435) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2038 rooms, and 594 homes for 952 people: 0 squats, 103 shacks, 0 pod rooms, 0 bunk rooms, 139 studios, 210 hotel rooms, 5 caretakers' flats, 3 shared flats, 4 homes over shops, 6 family flats, 5 houses, 5 open-plan homes, 4 penthouses, 30 firms, 6 computer bureaux, 0 telephone exchanges, 21 agencies, 11 shops, 19 factories, 1 workshops, 11 warehouses, 1 depots, 3 police stations, 1 hospitals, 4 schools, 2 power and water stations, 0 shrines, 0 prisons
+
+city 31, 192 game cells a side
+lots (and game cells) by use: 0:2(930) 1:5(1667) 2:2(760) 3:2(390) 4:3(793) 5:4(1231) 6:11(3164) 7:12(4582) 8:2(1175) 9:2(768) 10:1(506) 11:5(3244) 12:5(2526) 13:1(408) 14:51(7766) 15:16(521) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3396 rooms, and 1008 homes for 2479 people: 0 squats, 133 shacks, 32 pod rooms, 16 bunk rooms, 467 studios, 73 hotel rooms, 9 caretakers' flats, 68 shared flats, 7 homes over shops, 64 family flats, 3 houses, 5 open-plan homes, 8 penthouses, 10 firms, 9 computer bureaux, 0 telephone exchanges, 20 agencies, 53 shops, 9 factories, 1 workshops, 9 warehouses, 1 depots, 2 police stations, 5 hospitals, 3 schools, 1 power and water stations, 0 shrines, 0 prisons
+
+city 32, 192 game cells a side
+lots (and game cells) by use: 0:4(1840) 1:3(975) 2:4(1620) 3:7(2200) 4:3(767) 5:1(525) 6:8(2424) 7:11(4769) 8:2(1016) 9:1(220) 10:3(1173) 11:7(2855) 12:3(1000) 13:1(512) 14:47(8597) 15:12(408) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+3075 rooms, and 749 homes for 1325 people: 1 squats, 113 shacks, 0 pod rooms, 13 bunk rooms, 230 studios, 69 hotel rooms, 9 caretakers' flats, 31 shared flats, 7 homes over shops, 57 family flats, 4 houses, 4 open-plan homes, 22 penthouses, 115 firms, 8 computer bureaux, 1 telephone exchanges, 3 agencies, 33 shops, 6 factories, 2 workshops, 6 warehouses, 0 depots, 6 police stations, 1 hospitals, 4 schools, 3 power and water stations, 1 shrines, 0 prisons
+

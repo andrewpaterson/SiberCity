@@ -241,6 +241,7 @@ Steps marked LOOK stop there until the user has looked.
    time a tick), and what landlords, corporations and households make, and what those who work are paid, to know what they
    can pay. Also how many children have no desk, and how far people live from police, schools and hospitals.
    The small cities for twenty weeks and the big ones for five, as the later stages are.
+   - Tools/MeasureCity does this. What it said before main was joined on 2027-01-02 is in UtilitiesTrial/Measured.
    - Why hunger grows is found out first, before anything new is taken from people. In two weeks of city 11 it went up
      through each week, to 432 of 17,494 in the first and 1,050 in the second. Cities 6 and 8 did the same. If it's a fault
      it's mended before stage 1, and this is measured again.
@@ -337,14 +338,15 @@ On 2027-01-02:
 What a trial showed
 ===================
 Claude began the measuring and the lots on 2027-01-02 before it was told to, and took them out again. They're in
-D:\SiberCityWork\UtilitiesStage1: a patch, the new files, and the commit they were made from. It compiled, but no suite
-was run.
+UtilitiesTrial, as a patch to an older commit, with what the cities did in two weeks. Its README.md says how to see it. It
+compiled, but no suite was run.
 - It took an area between main roads for a district, so nine in a full-size city. Even with 27 lots for those, six full-size
   cities lost about 1.5% of their homes and 32 small ones about 2%. Two districts take fewer, but
   with the civic buildings it's 31 lots now, so it may be about as much.
 - Lots can be chosen after everything that's by chance, so that in any seed only the lots that are taken change. The power
   station's block can't, as blocks are cut before that, so more of a full-size city changes.
-- Tools/MeasureCity, a program for stage 0, is in there too.
+- Tools/MeasureCity is from it too, and is kept: it's the program for stage 0. What people earn, children with no desk and
+  how far it is to a hospital aren't in it yet.
 
 Left out
 --------

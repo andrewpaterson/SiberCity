@@ -1,0 +1,17 @@
+city 9, 192 game cells a side
+lots (and game cells) by use: 0:3(678) 1:2(552) 2:5(1480) 3:5(1401) 4:4(1008) 5:1(345) 6:13(3776) 7:4(1273) 8:2(524) 9:2(633) 10:1(132) 11:12(5348) 12:12(4754) 13:1(384) 14:56(7988) 15:9(285) 16:0(0) 17:0(0) 18:0(0) 19:0(0) 20:0(0)
+2227 rooms, and 572 homes for 760 people: 2 squats, 63 shacks, 0 pod rooms, 0 bunk rooms, 66 studios, 175 hotel rooms, 4 caretakers' flats, 6 shared flats, 13 homes over shops, 8 family flats, 0 houses, 3 open-plan homes, 0 penthouses, 70 firms, 12 computer bureaux, 0 telephone exchanges, 36 agencies, 69 shops, 12 factories, 4 workshops, 12 warehouses, 6 depots, 2 police stations, 4 hospitals, 3 schools, 2 power and water stations, 0 shrines, 0 prisons
+day 1: people 687 jobs 398/220 working 209 hungry 1 dead 0 crimes 24 city 187067 tax 20 homes 236805 ms 0.14
+day 2: people 687 jobs 398/220 working 203 hungry 1 dead 1 crimes 34 city 181944 tax 20 homes 258537 ms 0.14
+day 3: people 687 jobs 397/221 working 194 hungry 1 dead 1 crimes 39 city 177144 tax 20 homes 279556 ms 0.14
+day 4: people 687 jobs 397/221 working 196 hungry 11 dead 1 crimes 45 city 171512 tax 20 homes 305906 ms 0.15
+day 5: people 687 jobs 397/221 working 207 hungry 12 dead 1 crimes 50 city 166427 tax 20 homes 328583 ms 0.17
+day 6: people 687 jobs 397/221 working 75 hungry 19 dead 1 crimes 52 city 163171 tax 20 homes 328991 ms 0.18
+day 7: people 687 jobs 397/221 working 75 hungry 19 dead 1 crimes 55 city 160086 tax 20 homes 331880 ms 0.16
+day 8: people 687 jobs 397/221 working 197 hungry 4 dead 1 crimes 72 city 140816 tax 20 homes 295755 ms 0.15
+day 9: people 687 jobs 397/221 working 193 hungry 2 dead 1 crimes 87 city 135834 tax 20 homes 318420 ms 0.15
+day 10: people 687 jobs 396/222 working 182 hungry 2 dead 1 crimes 97 city 131092 tax 20 homes 340151 ms 0.16
+day 11: people 687 jobs 387/231 working 195 hungry 5 dead 1 crimes 101 city 125628 tax 20 homes 361536 ms 0.15
+day 12: people 687 jobs 385/233 working 191 hungry 17 dead 1 crimes 107 city 120335 tax 20 homes 385282 ms 0.14
+day 13: people 687 jobs 384/234 working 74 hungry 41 dead 1 crimes 111 city 117043 tax 20 homes 384914 ms 0.16
+day 14: people 687 jobs 383/235 working 68 hungry 41 dead 1 crimes 112 city 114179 tax 20 homes 387959 ms 0.16
