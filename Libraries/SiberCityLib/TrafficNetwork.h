@@ -21,11 +21,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __TRAFFIC_NETWORK_H__
 #define __TRAFFIC_NETWORK_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec2.h"
 #include "CitySides.h"
 #include "CityFormat.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCity;
 struct SLayoutLine;
 struct SLayoutLot;
@@ -66,6 +69,8 @@ struct STrafficLane
 	int32		iLetIn;			//How far along it somebody waits to come into it from the side, and has for so long that they're let in.  INT32_MAX for nobody.
 };
 
+DATA_OF_FIXED_WIDTH(STrafficLane, 36);
+
 
 //Where roads meet: the square both cover, with the places people cross at its sides.
 struct STrafficJunction
@@ -74,6 +79,7 @@ struct STrafficJunction
 	SInt32Vec2	sHalf;									//From its middle to its sides.
 	bool		bLights;
 	bool		bSlip;									//It's a slip road's, with no more of a crossing road than that.
+	uint16		uiPad;
 	int32		iLightsAt;								//How far ahead of the others' its lights are, in ticks.
 	int32		iMain;									//Ticks that the larger road's light is green for.
 	bool		bMainAlongX;							//Its larger road is, whose light is green for longer.
@@ -82,6 +88,7 @@ struct STrafficJunction
 	uint8		uiUrgent;								//The same of those that have been called and have their lights on,
 	uint8		uiUrgentNear;							//and of those of them that are nearly there.
 	bool		bAsked;									//Somebody's waiting to go over one of its crossings, since its lights last let people.
+	uint16		uiPadHeld;
 	int32		iHeld;									//How long a light has stayed green for one.
 	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
 	uint16		aauiOut[CS_Max][TRAFFIC_LANES];
@@ -91,6 +98,8 @@ struct STrafficJunction
 														//over it: where vehicles come in, and where they go out.
 	int32		aiWaited[CS_Max];						//How long a vehicle has waited to go over it.
 };
+
+DATA_OF_FIXED_WIDTH(STrafficJunction, 140);
 
 
 //A city's roads as they're driven: its lanes, the junctions between them and where people cross.  It's the same from when it's made, but for who's
@@ -107,6 +116,8 @@ protected:
 public:
 	void				Init(void);
 	void				Kill(void);
+	bool				Write(CFileWriter* pcFile);
+	bool				Read(CFileReader* pcFile);		//Once it's made.
 
 	bool				IsOnCrossing(SInt32Vec2 sCell);
 	size				NumLanes(void) const;

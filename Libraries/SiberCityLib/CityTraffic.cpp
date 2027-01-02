@@ -20,13 +20,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
-#include "StandardLib/ObjectReader.h"
-#include "StandardLib/ObjectWriter.h"
 #include "City.h"
 #include "SlipRoads.h"
 #include "VehicleColours.h"
 #include "CityChance.h"
 #include "CityTraffic.h"
+#include "SavedItems.h"
 #include "TrafficSpeeds.h"
 #include "CityUnits.h"
 
@@ -189,7 +188,7 @@ void CCityTraffic::Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same, after Read.  Its vehicles aren't saved yet and come in afresh, but chance goes on from where it was, and the lights with
+// The same, after ReadChance.  Its vehicles aren't taken from the saved city yet and come in afresh, but chance goes on from where it was, and the lights with
 // the ticks there have been.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -209,8 +208,52 @@ void CCityTraffic::GoOn(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 i
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::Write(CObjectWriter* pcFile) { return mcRandom.Write(pcFile); }
-bool CCityTraffic::Read(CObjectReader* pcFile) { return mcRandom.Read(pcFile); }
+bool CCityTraffic::WriteChance(CFileWriter* pcFile) { return mcRandom.Write(pcFile); }
+bool CCityTraffic::ReadChance(CFileReader* pcFile) { return mcRandom.Read(pcFile); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every vehicle, where it is and where it goes, and who waits for whom.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(mcRandom.Write(pcFile));
+	ReturnOnFalse(pcFile->WriteInt32(miTick));
+	ReturnOnFalse(pcFile->WriteInt32(miMinute));
+	ReturnOnFalse(pcFile->WriteBool(mbEverywhere));
+	ReturnOnFalse(WriteItems(pcFile, &masVehicles));
+	ReturnOnFalse(mcNetwork.Write(pcFile));
+	ReturnOnFalse(mcLights.Write(pcFile));
+	ReturnOnFalse(mcPeople.Write(pcFile));
+	ReturnOnFalse(mcBuses.Write(pcFile));
+	ReturnOnFalse(mcTrips.Write(pcFile));
+	ReturnOnFalse(mcWeaving.Write(pcFile));
+	return mcOvertaking.Write(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In place of those that it was made with, of which there have to be as many.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(mcRandom.Read(pcFile));
+	ReturnOnFalse(pcFile->ReadInt32(&miTick));
+	ReturnOnFalse(pcFile->ReadInt32(&miMinute));
+	ReturnOnFalse(pcFile->ReadBool(&mbEverywhere));
+	ReturnOnFalse(ReadAllItems(pcFile, &masVehicles));
+	ReturnOnFalse(mcNetwork.Read(pcFile));
+	ReturnOnFalse(mcLights.Read(pcFile));
+	ReturnOnFalse(mcPeople.Read(pcFile));
+	ReturnOnFalse(mcBuses.Read(pcFile));
+	ReturnOnFalse(mcTrips.Read(pcFile));
+	ReturnOnFalse(mcWeaving.Read(pcFile));
+	return mcOvertaking.Read(pcFile);
+}
 
 
 //////////////////////////////////////////////////////////////////////////

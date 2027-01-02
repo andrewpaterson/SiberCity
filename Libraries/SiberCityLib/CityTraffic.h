@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_TRAFFIC_H__
 #define __CITY_TRAFFIC_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/StdRandom.h"
 #include "BaseLib/Int32Vec2.h"
 #include "BaseLib/Int32Vec3.h"
@@ -39,10 +40,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TrafficWeaving.h"
 
 
-class CObjectReader;
-class CObjectWriter;
-
-
+class CFileReader;
+class CFileWriter;
 class CCity;
 
 
@@ -83,12 +82,17 @@ struct SCityVehicle
 	int32		iStands;		//Ticks until it goes on from the stop, or comes back into the city.
 	int32		iStood;			//How long it has stood there.
 	uint8		uiService;		//EBusService.
+	uint8		uiPad;
 	uint16		uiCallOnly;		//Where an empty one stands all the same, or CITY_NONE.
 	uint16		uiTrip;			//Its own trip, or CITY_NONE if it just drives about.
 	uint8		uiWeaves;		//EWeaving.
+	uint8		uiPadWeaves;
 	uint16		uiShaken;		//Ticks more that it stands by where it has hit somebody, once it has stopped there.
 	uint8		uiLetBefore;	//How many scooters have come into the line right before it as it stood, since it came onto the lane.
+	uint8		uiPadEnd;
 };
+
+DATA_OF_FIXED_WIDTH(SCityVehicle, 80);
 
 
 //The traffic of a city: vehicles that come in by the roads that leave it, drive about on the left and leave again.
@@ -124,8 +128,10 @@ public:
 
 	void				Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute = 12 * 60);
 	void				GoOn(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute, int32 iTick);
-	bool				Write(CObjectWriter* pcFile);
-	bool				Read(CObjectReader* pcFile);
+	bool				WriteChance(CFileWriter* pcFile);
+	bool				ReadChance(CFileReader* pcFile);
+	bool				Write(CFileWriter* pcFile);
+	bool				Read(CFileReader* pcFile);		//Once it's made.
 	void				FillStreets(size uiMost);
 	void				SetMinute(int32 iMinute);
 	void				Tick(void);

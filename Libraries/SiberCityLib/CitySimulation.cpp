@@ -194,8 +194,8 @@ void CCitySimulation::Free(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::Save(CObjectWriter* pcFile)
 {
-	ReturnOnFalse(mcTraffic.Write(pcFile));
-	return mcRailway.Write(pcFile);
+	ReturnOnFalse(mcTraffic.WriteChance(pcFile));
+	return mcRailway.WriteChance(pcFile);
 }
 
 
@@ -207,8 +207,8 @@ bool CCitySimulation::Save(CObjectWriter* pcFile)
 bool CCitySimulation::Load(CObjectReader* pcFile)
 {
 	InitParts(1);
-	ReturnOnFalse(mcTraffic.Read(pcFile));
-	return mcRailway.Read(pcFile);
+	ReturnOnFalse(mcTraffic.ReadChance(pcFile));
+	return mcRailway.ReadChance(pcFile);
 }
 
 

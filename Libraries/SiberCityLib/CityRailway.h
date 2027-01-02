@@ -36,11 +36,15 @@ struct SCityTrain
 	uint8		uiSide;		//ECitySide: the way it goes.
 	bool		bRunning;	//It's in the city, or as far outside as it's long.
 	bool		bCalled;	//At the station that's next: it has stopped there and goes on.
+	uint8		uiPad;
 	uint16		uiStation;	//The next one, in the order it comes to them, or as many as there are.
+	uint16		uiPadAlong;
 	int32		iAlong;		//How far its front is along the line, from where it comes in.
 	int32		iSpeed;		//A tick.
 	int32		iWait;		//Ticks until it leaves the station, or comes in again.
 };
+
+DATA_OF_FIXED_WIDTH(SCityTrain, 20);
 
 
 //Where a train stops.
@@ -72,8 +76,10 @@ public:
 
 	void		Make(CCity* pcCity, int32 iMinute = 12 * 60);
 	void		GoOn(CCity* pcCity, int32 iMinute);
-	bool		Write(CObjectWriter* pcFile);
-	bool		Read(CObjectReader* pcFile);
+	bool		WriteChance(CFileWriter* pcFile);
+	bool		ReadChance(CFileReader* pcFile);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 	void		SetMinute(int32 iMinute);
 	void		Tick(void);
 

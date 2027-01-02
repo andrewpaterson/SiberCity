@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "City.h"
 #include "CityTraffic.h"
 #include "BusRounds.h"
+#include "SavedItems.h"
 #include "CityUnits.h"
 
 
@@ -53,6 +54,15 @@ void CBusRounds::Kill(void)
 	masRounds.Kill();
 	mpcLines = NULL;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which bus stands at each stop, and when the last one left.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBusRounds::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masCalls); }
+bool CBusRounds::Read(CFileReader* pcFile) { return ReadAllItems(pcFile, &masCalls); }
 
 
 //////////////////////////////////////////////////////////////////////////

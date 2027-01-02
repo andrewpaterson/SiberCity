@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "City.h"
 #include "CityTraffic.h"
 #include "TrafficTrips.h"
+#include "SavedItems.h"
 #include "ParkingPlaces.h"
 #include "TrafficSpeeds.h"
 #include "VehicleColours.h"
@@ -122,6 +123,33 @@ void CTrafficTrips::Kill(void)
 	mauiDriven.Kill();
 	masTrips.Kill();
 	mcDriveWays.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those on their way, and the cells that are kept for them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(pcFile->WriteInt32((uint32)muiFirstTrip));
+	return WriteItems(pcFile, &masTrips) && WriteFew(pcFile, &mauiDriven);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::Read(CFileReader* pcFile)
+{
+	uint32	uiFirst;
+
+	ReturnOnFalse(pcFile->ReadInt32(&uiFirst));
+	muiFirstTrip = (size)uiFirst;
+	return ReadAllItems(pcFile, &masTrips) && ReadFew(pcFile, &mauiDriven);
 }
 
 

@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SlipRoads.h"
 #include "CityTraffic.h"
 #include "TrafficNetwork.h"
+#include "SavedItems.h"
 #include "TrafficSpeeds.h"
 #include "CityUnits.h"
 
@@ -63,6 +64,15 @@ void CTrafficNetwork::Kill(void)
 	masJunctions.Kill();
 	masLanes.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who's in each lane and junction, and how the lights are.  The roads come with them, as they were made.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficNetwork::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masLanes) && WriteItems(pcFile, &masJunctions); }
+bool CTrafficNetwork::Read(CFileReader* pcFile) { return ReadAllItems(pcFile, &masLanes) && ReadAllItems(pcFile, &masJunctions); }
 
 
 //////////////////////////////////////////////////////////////////////////

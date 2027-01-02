@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "TrafficOvertaking.h"
+#include "SavedItems.h"
 #include "CityTraffic.h"
 #include "TrafficSpeeds.h"
 
@@ -60,6 +61,15 @@ void CTrafficOvertaking::Kill(void)
 {
 	mauiChanging.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficOvertaking::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &mauiChanging) && pcFile->WriteInt32(miChanges); }
+bool CTrafficOvertaking::Read(CFileReader* pcFile) { return ReadItems(pcFile, &mauiChanging, mpcTraffic->NumVehicles()) && pcFile->ReadInt32(&miChanges); }
 
 
 //////////////////////////////////////////////////////////////////////////

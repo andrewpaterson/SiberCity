@@ -25,6 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySides.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityTraffic;
 class CTrafficNetwork;
 struct SCityVehicle;
@@ -44,6 +46,8 @@ protected:
 public:
 	void		Init(CCityTraffic* pcTraffic);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);
 
 	void		Clear(void);
 	void		Add(SInt32Vec2 sCell, SInt32Vec2 sGoing);

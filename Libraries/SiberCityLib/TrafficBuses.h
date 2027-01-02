@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BusRounds.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityTraffic;
 class CTrafficNetwork;
 struct SBusCall;
@@ -52,6 +54,8 @@ protected:
 public:
 	void		Init(CCityTraffic* pcTraffic);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	CBusRounds*	GetRounds(void);
 	void		Make(size uiMost);

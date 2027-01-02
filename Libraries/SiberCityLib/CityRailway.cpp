@@ -18,10 +18,9 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "StandardLib/ObjectReader.h"
-#include "StandardLib/ObjectWriter.h"
 #include "City.h"
 #include "CityRailway.h"
+#include "SavedItems.h"
 #include "ServiceHours.h"
 #include "CityUnits.h"
 
@@ -117,7 +116,7 @@ void CCityRailway::Make(CCity* pcCity, int32 iMinute)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same, after Read.  Its trains aren't saved yet and begin afresh, but chance goes on from where it was.
+// The same, after ReadChance.  Its trains aren't taken from the saved city yet and begin afresh, but chance goes on from where it was.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityRailway::GoOn(CCity* pcCity, int32 iMinute)
@@ -135,8 +134,17 @@ void CCityRailway::GoOn(CCity* pcCity, int32 iMinute)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityRailway::Write(CObjectWriter* pcFile) { return mcRandom.Write(pcFile); }
-bool CCityRailway::Read(CObjectReader* pcFile) { return mcRandom.Read(pcFile); }
+bool CCityRailway::WriteChance(CFileWriter* pcFile) { return mcRandom.Write(pcFile); }
+bool CCityRailway::ReadChance(CFileReader* pcFile) { return mcRandom.Read(pcFile); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where each train is.  They're read in place of those that it was made with.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRailway::Write(CFileWriter* pcFile) { return mcRandom.Write(pcFile) && pcFile->WriteInt32(miMinute) && WriteItems(pcFile, &masTrains); }
+bool CCityRailway::Read(CFileReader* pcFile) { return mcRandom.Read(pcFile) && pcFile->ReadInt32(&miMinute) && ReadAllItems(pcFile, &masTrains); }
 
 
 //////////////////////////////////////////////////////////////////////////

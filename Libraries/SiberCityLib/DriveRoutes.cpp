@@ -235,7 +235,10 @@ int32 CDriveRoutes::Find(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiL
 
 	psEnd = mpcWays->GetEnd(uiTo);
 	pauiLanes[0] = uiLane;
-	pauiLanes[1] = CITY_NONE;
+	for (i = 1; i < DRIVE_LANES_MOST; i++)
+	{
+		pauiLanes[i] = CITY_NONE;		//All of them are saved.
+	}
 	if ((uiLane == psEnd->uiLane) && (iAlong <= psEnd->iAlong - DRIVE_LEAVES))
 	{
 		return GetLaneTicks(uiLane, psEnd->iAlong - iAlong);
@@ -259,7 +262,6 @@ int32 CDriveRoutes::Find(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiL
 	{
 		return INT32_MAX;
 	}
-	pauiLanes[iLanes + 1] = CITY_NONE;
 	ui = uiBest;
 	for (i = iLanes; i > 0; i--)
 	{

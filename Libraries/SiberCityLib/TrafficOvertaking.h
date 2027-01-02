@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityTraffic;
 class CTrafficNetwork;
 struct SCityVehicle;
@@ -41,6 +43,8 @@ protected:
 public:
 	void	Init(CCityTraffic* pcTraffic);
 	void	Kill(void);
+	bool	Write(CFileWriter* pcFile);
+	bool	Read(CFileReader* pcFile);
 
 	void	FindAll(void);
 	void	ChangeLane(SCityVehicle* psVehicle);

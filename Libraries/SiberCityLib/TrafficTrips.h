@@ -25,6 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "DriveWays.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityTraffic;
 class CTrafficNetwork;
 struct SCityVehicle;
@@ -55,13 +57,17 @@ struct SCityTrip
 	uint8		uiState;		//ETripState.
 	bool		bMarked;		//All of the way off the road is kept for it.
 	bool		bOver;			//It has leave to go over the pavement.
+	uint8		uiPad;
 	uint16		uiAt;			//Which of its lanes it's on.
 	uint16		auiLanes[DRIVE_LANES_MOST];	//CITY_NONE after the last.
+	uint16		uiPadWay;
 	SDriveWay	sWay;			//Off the road, out or in.
 	int32		iGone;			//How far it is along that,
 	int32		iCleared;		//and how much of it isn't kept for it any more.
 	int32		iWaited;		//Ticks that it has stood for others to be out of its way, in or out.
 };
+
+DATA_OF_FIXED_WIDTH(SCityTrip, 528);
 
 
 //The vehicles that go from one place to park to another when they're told to (SetOff), along the lanes by the shortest way.  Off the road
@@ -79,6 +85,8 @@ protected:
 public:
 	void			Init(CCityTraffic* pcTraffic);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(void);
 	CDriveWays*		GetDriveWays(void);

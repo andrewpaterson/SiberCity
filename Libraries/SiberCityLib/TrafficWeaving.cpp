@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySides.h"
 #include "CityTraffic.h"
 #include "TrafficWeaving.h"
+#include "SavedItems.h"
 #include "TrafficSpeeds.h"
 #include "CityUnits.h"
 
@@ -71,6 +72,15 @@ void CTrafficWeaving::Kill(void)
 {
 	mauiWeaving.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficWeaving::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &mauiWeaving); }
+bool CTrafficWeaving::Read(CFileReader* pcFile) { return ReadItems(pcFile, &mauiWeaving, mpcTraffic->NumVehicles()); }
 
 
 //////////////////////////////////////////////////////////////////////////

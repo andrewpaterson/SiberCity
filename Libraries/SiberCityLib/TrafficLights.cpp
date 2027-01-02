@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityTraffic.h"
 #include "TrafficLights.h"
+#include "SavedItems.h"
 #include "TrafficSpeeds.h"
 #include "CityUnits.h"
 
@@ -118,6 +119,15 @@ void CTrafficLights::Init(CCityTraffic* pcTraffic)
 	mpcNetwork = pcTraffic->GetNetwork();
 	mbUrgent = false;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long each light has been as it is goes with its junction (CTrafficNetwork).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficLights::Write(CFileWriter* pcFile) { return pcFile->WriteBool(mbUrgent); }
+bool CTrafficLights::Read(CFileReader* pcFile) { return pcFile->ReadBool(&mbUrgent); }
 
 
 //////////////////////////////////////////////////////////////////////////

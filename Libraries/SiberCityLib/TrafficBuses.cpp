@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 #include "CityTraffic.h"
 #include "TrafficBuses.h"
+#include "SavedItems.h"
 #include "CityUnits.h"
 
 
@@ -56,6 +57,15 @@ void CTrafficBuses::Kill(void)
 {
 	mcRounds.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficBuses::Write(CFileWriter* pcFile) { return mcRounds.Write(pcFile); }
+bool CTrafficBuses::Read(CFileReader* pcFile) { return mcRounds.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityTraffic.h"
 #include "TrafficPeople.h"
+#include "SavedItems.h"
 #include "TrafficSpeeds.h"
 #include "CityUnits.h"
 
@@ -61,6 +62,15 @@ void CTrafficPeople::Kill(void)
 {
 	masInRoad.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficPeople::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masInRoad); }
+bool CTrafficPeople::Read(CFileReader* pcFile) { return ReadItems(pcFile, &masInRoad, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUSES_APART		66
 
 
+class CFileReader;
+class CFileWriter;
 class CCity;
 class CCityTraffic;
 
@@ -38,8 +40,11 @@ struct SBusCall
 	uint16		uiLane;		//The traffic's.
 	int32		iAlong;		//Where its middle is then.
 	uint16		uiBus;		//The vehicle that's standing there, CITY_NONE if there isn't one.
+	uint16		uiPad;
 	int32		iLeft;		//When the last one left.
 };
+
+DATA_OF_FIXED_WIDTH(SBusCall, 16);
 
 
 struct SBusRound
@@ -64,6 +69,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Make(CCity* pcCity, CCityTraffic* pcTraffic);
 

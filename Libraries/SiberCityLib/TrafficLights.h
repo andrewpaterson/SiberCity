@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySides.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityTraffic;
 class CTrafficNetwork;
 struct STrafficJunction;
@@ -49,6 +51,8 @@ protected:
 
 public:
 	void			Init(CCityTraffic* pcTraffic);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);
 
 	ETrafficLight	Get(STrafficJunction* psJunction, ECitySide eSide);
 	bool			Find(int32 x, int32 y, ECitySide eSide, ETrafficLight* peLight);
