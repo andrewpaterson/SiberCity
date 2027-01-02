@@ -2,8 +2,8 @@ Status: being planned 2027-01-02 - nothing built
 Next: stage 0, then stage 1, once the user says to start
 Waiting on the user: the word to start
 
-SiberCity Utilities Plan: power, water, sewage, telephones and data
-===================================================================
+SiberCity Utilities Plan: power, water, sewage, telephones and data, and the civic buildings
+============================================================================================
 
 What it is
 ----------
@@ -13,7 +13,7 @@ What it is
 - They fail from the start. Something breaks, those past it lose what it fed, people act on that, and a crew mends it.
 - Before any of them, the city's own money is put right, as it couldn't pay the crews.
 - The user decided on 2027-01-02:
-  - These come before the civic buildings (a town hall, a court and the rest), which are kept in mind for later.
+  - These come before the civic buildings, which are built after them. Room for both is set aside at once.
   - The networks are connected, and fail from the start. This brings forward D11 of IndoorsPeopleAndBehaviourPlan.txt.
   - Computers are the size of the late 1970s' in a cyberpunk future, as CLAUDE.md says under "The setting".
 - What else they decided is under "What the user answered". The rest is Claude's, numbers too, to change on their word.
@@ -183,6 +183,33 @@ What people do
 - People are a little less content after each, and grumble about it. Long or frequent ones lower an area's land value, and
   so its rents and its rates.
 
+The civic buildings
+===================
+None of them is in the city now. They're the city's, which pays who works there, so rates and tax have to cover them too.
+In a full-size city, a lot each:
+- Town hall, one: counters where rates are paid, clerks, a hall of records, and a computer on a line to the data centre.
+- Courthouse, one: today a fine, hours in a cell or days in prison are given with no trial. They wait in a cell, a judge
+  hears it, and they pay, go free or go to prison.
+- Mortuary and crematorium, one: today the dead are taken off and are gone. Their family comes to a funeral, and the ashes go
+  in a wall of niches.
+- Rubbish tip and incinerator, one, by the industry and away from homes: the trucks empty there. The poor pick it over, and
+  the incinerator makes a little power.
+- Welfare office, with a shelter and a soup kitchen, one for each district: food money comes to people by itself today. They
+  queue for it here, and who has no home gets a bed.
+- Fire station, one for each district. Buildings can't burn now, so fires come with it: from transformers, candles in the
+  dark, stoves and wiring. People get out, an engine comes, and the owner pays to have it mended. Somebody dies seldom.
+- Public baths and toilets, one for each district: cheap, and there for the slum and for when water or sewage fails. It's on
+  a generator and has a tank of its own. Toilets by themselves also stand in parks and by stations, on no lot.
+- Post office, one: letters, parcels and bills, with people who take them round. It has the couriers' tapes and cards too.
+- Library, community hall and sports hall, one of each: somewhere that's free to go after work.
+- Technical college, one: grown people learn there in the evening, and can get work that pays better.
+- Museum, one: old machines, for looking at.
+That's sixteen lots. In a small town, which has 50 to 74 buildings, they share and are five lots:
+- A civic house, with the town hall, court, welfare office, post office and library on its floors.
+- The baths with the shelter and soup kitchen. A hall for both meetings and sport. The mortuary and crematorium. The tip.
+- Its fire engine stands in the crews' yard. It has no college and no museum.
+Until it's built, a lot that's set aside is a building site with a fence and a board that says what's coming.
+
 What's seen in the window
 =========================
 - The map has a colour for each network: what's fed from where, and what's off.
@@ -200,17 +227,22 @@ Steps marked LOOK stop there until the user has looked.
 
 0. Before anything: how cities 5 to 9 and three full-size ones do now (at work, hungry, crime, deaths, the city's money,
    time a tick), and what landlords, corporations and households make, and what those who work are paid, to know what they
-   can pay.
+   can pay. The small cities for twenty weeks and the big ones for five, as the later stages are.
+   - Why hunger grows is found out first, before anything new is taken from people. In two weeks of city 11 it went up
+     through each week, to 432 of 17,494 in the first and 1,050 in the second. Cities 6 and 8 did the same. If it's a fault
+     it's mended before stage 1, and this is measured again.
 1. The city's money.
    1. Rates, tax on wages and on rent that a person gets, and none on food stalls. What the city takes and pays is in the
       window.
-   2. Measured: no city loses money from week ten to week twenty, with as much set aside for crews as they'll cost (stage
-      3.3), and no more are hungry and no more businesses fail than in stage 0. LOOK.
+   2. Measured: no city loses money from week ten to week twenty, with as much set aside as the crews (stage 3.3) and
+      those who'll work in the civic buildings will cost, and no more are hungry and no more businesses fail than in
+      stage 0. LOOK.
 2. The ground.
    1. Room is set aside when a city is planned. Once in a city: the power station's block, treatment works, sewage works, a
       reservoir, the crews' yard and the relay tower. In each district: a data centre, a substation, a water tower, a
-      pumping station and an exchange. That's a block and fifteen lots in a full-size city. They come from vacant lots, car
-      parks and industry first. All of it is done at once, as every seed's city changes here, and only here.
+      pumping station and an exchange. That's a block and fifteen lots in a full-size city. The civic buildings' sixteen
+      are set aside with them. They come from vacant lots, car parks and industry first. All of it is done at once, as
+      every seed's city changes here, and only here.
    2. The network class, its places and lines, saved with the city. A test follows every building back to a source.
    3. Stage 0 is measured again, as the cities have changed. It's what each later stage is compared with.
 3. Power.
@@ -226,8 +258,16 @@ Steps marked LOOK stop there until the user has looked.
 7. Data: the same, bills too. Data centres, which terminal is on which computer, couriers with tapes, banks and the police
    register.
 8. All five together: one taking another with it, and the whole city going dark and coming back.
-How stages 3 to 8 are measured: the small cities for twenty weeks and a full-size one for five. Failures of a district and of
-the whole city are too seldom to wait for, so they're brought about in runs of their own.
+9. Town hall and courthouse. LOOK.
+10. Mortuary and crematorium, and the tip with its incinerator. LOOK.
+11. Welfare offices, shelters and soup kitchens. Measured, hunger above all. LOOK.
+12. Fires, and the fire stations. Measured. LOOK.
+13. Daily life. LOOK after each.
+   1. Public baths and toilets, and the post office.
+   2. Library, community hall and sports hall.
+   3. Technical college, and the museum.
+How stages 3 to 13 are measured: the small cities for twenty weeks and a full-size one for five. Failures of a district and
+of the whole city are too seldom to wait for, so they're brought about in runs of their own.
 
 Checks
 ------
@@ -246,8 +286,10 @@ What may go wrong
 -----------------
 - Money. Rates and the tax on wages take what people would have spent. If that shuts shops, empties homes or leaves more
   hungry, they're lower and the city does less.
-- Space. Housing and work are finely balanced, and these lots come out of them. Stage 2 measures homes and jobs before and
-  after, and makes cities a little larger if they're short.
+- Space. Housing and work are finely balanced, and these lots come out of them: 31 and a block in a full-size city. Stage 2
+  measures homes and jobs before and after, and makes cities a little larger if they're short.
+- Workers. City 11 has about 400 posts already that nobody's in, and every new building adds some. If they can't be filled,
+  a building has fewer people or the city has more homes.
 - Illness. If foul water makes too many ill at once the hospitals fill, so it's seldom and short.
 - Too much going wrong. If people can't work, eat or get help, a city slides. The numbers above are to be turned down then.
 - Dark junctions may jam the traffic. TrafficStress has to pass with a whole district dark.
@@ -265,7 +307,7 @@ On 2027-01-02:
 2. Somebody may die of it, as when nobody can ring for an ambulance, but seldom.
 3. Nobody's cut off. Bills were to be part of the rent at first. Later that day it became rates on buildings, as the city's
    money has to be put right first.
-4. Gangs that cut lines and thieves that steal cable come after stage 8, as a part of its own.
+4. Gangs that cut lines and thieves that steal cable come after the last stage, as a part of its own.
 5. Corporations have the telephones and the computers. Power, water and sewage are the city's.
 6. Sales are taxed, but not what's sold informally or at stands.
 7. Those with a home of their own pay rates too, and less if they've little money.
@@ -274,6 +316,7 @@ On 2027-01-02:
 10. Today's computer bureaux stay.
 11. A district and the whole city fail as seldom as above, and the test switch is there to see it.
 12. Sewage and tax on wages are in the plan.
+13. All the civic buildings above are in it too, those for daily life as well.
 
 What a trial showed
 ===================
@@ -281,7 +324,8 @@ Claude began the measuring and the lots on 2027-01-02 before it was told to, and
 D:\SiberCityWork\UtilitiesStage1: a patch, the new files, and the commit they were made from. It compiled, but no suite
 was run.
 - It took an area between main roads for a district, so nine in a full-size city. Even with 27 lots for those, six full-size
-  cities lost about 1.5% of their homes and 32 small ones about 2%. Two districts take fewer.
+  cities lost about 1.5% of their homes and 32 small ones about 2%. Two districts take fewer, but
+  with the civic buildings it's 31 lots now, so it may be about as much.
 - Lots can be chosen after everything that's by chance, so that in any seed only the lots that are taken change. The power
   station's block can't, as blocks are cut before that, so more of a full-size city changes.
 - Tools/MeasureCity, a program for stage 0, is in there too.
@@ -289,4 +333,3 @@ was run.
 Left out
 --------
 - Gas and heating by pipe, weather, and building or moving lines by hand.
-- The civic buildings, which are to have a plan of their own.
