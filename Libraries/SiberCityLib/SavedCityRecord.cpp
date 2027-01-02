@@ -38,6 +38,8 @@ void CSavedCityRecord::Init(void)
 	PreInit();
 	mpSimulation = NULL;
 	masSums.Init();
+	memset(&msView, 0, sizeof(SSavedView));
+	muiHash = 0;
 	PostInit();
 }
 
@@ -51,6 +53,8 @@ void CSavedCityRecord::Class(void)
 {
 	M_Pointer(mpSimulation);
 	U_Unknown(CArrayTemplate<SSavedSum>, masSums);
+	U_Data(SSavedView, msView);
+	U_UInt64(muiHash);
 }
 
 
@@ -70,11 +74,11 @@ void CSavedCityRecord::Free(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CSavedCityRecord::Save(CObjectWriter* pcFile) { return WriteItems(pcFile, &masSums); }
+bool CSavedCityRecord::Save(CObjectWriter* pcFile) { return WriteItems(pcFile, &masSums) && WriteItem(pcFile, &msView) && WriteItem(pcFile, &muiHash); }
 bool CSavedCityRecord::Load(CObjectReader* pcFile)
 {
 	masSums.Init();
-	return ReadItems(pcFile, &masSums, SAVED_OBJECTS_MOST);
+	return ReadItems(pcFile, &masSums, SAVED_OBJECTS_MOST) && ReadItem(pcFile, &msView) && ReadItem(pcFile, &muiHash);
 }
 
 
@@ -85,6 +89,16 @@ bool CSavedCityRecord::Load(CObjectReader* pcFile)
 //////////////////////////////////////////////////////////////////////////
 void CSavedCityRecord::SetSimulation(Ptr<CCitySimulation> pSimulation) { mpSimulation = pSimulation; }
 Ptr<CCitySimulation> CSavedCityRecord::GetSimulation(void) { return mpSimulation; }
+void CSavedCityRecord::SetView(const SSavedView* psView) { msView = *psView; }
+const SSavedView* CSavedCityRecord::GetView(void) const { return &msView; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of what's in the record itself, as nothing else has a sum of that.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CSavedCityRecord::FindHash(void) { return FNVHash64(&msView, sizeof(SSavedView), FNVHash64(masSums.GetData(), masSums.NumElements() * sizeof(SSavedSum))); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -136,6 +150,7 @@ bool CSavedCityRecord::SetSums(CCodabase* pcDatabase, CArrayOIndex* paoiObjects)
 		ReturnOnFalse(FindSum(pcDatabase, paoiObjects->GetValue(ui), &sSum));
 		masSums.Add(&sSum);
 	}
+	muiHash = FindHash();
 	SetDirty(true);
 	return true;
 }
@@ -151,7 +166,7 @@ bool CSavedCityRecord::IsWhole(CCodabase* pcDatabase)
 	SSavedSum	sSum;
 	size		ui;
 
-	if (masSums.IsEmpty() || (masSums.Get(0)->oi != mpSimulation.GetIndex()))
+	if (masSums.IsEmpty() || (muiHash != FindHash()) || (masSums.Get(0)->oi != mpSimulation.GetIndex()))
 	{
 		return false;
 	}

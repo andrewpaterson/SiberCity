@@ -332,6 +332,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	SCityParted				sExpected;
 	SCityParted				asLater[TEST_SAVED_HOURS];
 	SCityParted				sActual;
+	SSavedView				sView;
 	size					uiRoots;
 	int32					iDay;
 	int32					iMinuteSaved;
@@ -339,6 +340,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
 	AssertFalse(pcSaved->IsAny());
+	memset(&sView, 0, sizeof(SSavedView));
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, (size)TEST_SAVED_PEOPLE);
 	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
 	TickTimes(&pSimulation, iTicks);
@@ -353,7 +355,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, (size)TEST_SAVED_PEOPLE, (size)TRAFFIC_VEHICLES_MOST, 3);
 	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
 	TickTimes(&pSimulation, iTicks / 3);
-	AssertTrue(pcSaved->Save(pSimulation));
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
 	uiRoots = ORoot()->NumObjects();
 	TickTimes(&pSimulation, iTicks - iTicks / 3);
 	FindParted(&sActual, pcCity, &pSimulation);
@@ -361,7 +363,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	AssertTrue(pSimulation->GetBehaviour()->NumOut() > 20);
 	AssertInt(iTicksInMinute, pSimulation->GetBehaviour()->GetTicksInMinute());
 
-	AssertTrue(pcSaved->Save(pSimulation));
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
 	AssertInt((int32)uiRoots, (int32)ORoot()->NumObjects());
 	FindParted(&sActual, pcCity, &pSimulation);
 	AssertSameParts(&sExpected, &sActual);
@@ -373,7 +375,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
 	AssertTrue(pcSaved->IsAny());
-	pSimulation = pcSaved->Load();
+	pSimulation = pcSaved->Load(&sView);
 	AssertTrue(pSimulation.IsNotNull());
 	RemakeCity(pcCity, pSimulation->GetRecipe());
 	AssertTrue(pSimulation->GoOn(pcCity, 3));

@@ -456,6 +456,7 @@
     <ClInclude Include="CitySimulation.h" />
     <ClInclude Include="SavedCity.h" />
     <ClInclude Include="SavedCityRecord.h" />
+    <ClInclude Include="SavedView.h" />
     <ClInclude Include="SavedItems.h" />
     <ClInclude Include="CityTally.h" />
     <ClInclude Include="CityTraffic.h" />

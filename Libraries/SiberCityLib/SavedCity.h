@@ -20,13 +20,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __SAVED_CITY_H__
 #define __SAVED_CITY_H__
+#include "BaseLib/Chars.h"
 #include "BaseLib/DurableSync.h"
 #include "SavedCityRecord.h"
 
 
+#define CITY_SAVED_ASIDE	" refused"		//After a folder's name, that of the last one that couldn't be used.
 #define CITY_SAVED_NAME		"City"			//The record's.
 #define CITY_SAVED_SCHEMA	"SiberCity"
-#define CITY_SAVED_VERSION	3				//One more whenever what a Save writes changes: what another version saved isn't loaded.
+#define CITY_SAVED_VERSION	4				//One more whenever what a Save writes changes: what another version saved isn't loaded.
 
 
 enum ESavedOpen
@@ -45,29 +47,39 @@ class CSequence;
 //of a record that the root has (CSavedCityRecord).  Open and Close are in place of ObjectsInit and ObjectsKill, as it's the store that every object is made in.
 //Whatever isn't to be saved has to be transient, or not be held by the root.
 //
-//A save is one commit, so a crash in the middle of it leaves the city as it was saved before.
+//A save is one commit, so a crash in the middle of it leaves the city as it was saved before.  Another city takes its place with the first save
+//of that, and not before.
 class CSavedCity
 {
 protected:
 	CSequence*	mpcSequence;
 	CCodabase*	mpcDatabase;
+	CChars		mszDirectory;		//Empty unless it's open.
 
 public:
 	void					Init(void);
 	void					Kill(void);
 
 	ESavedOpen				Open(const char* szDirectory, EDurableSync eSync);
+	ESavedOpen				OpenOrPutAside(const char* szDirectory, EDurableSync eSync);	//IsOpen says whether there's one to save in.
 	bool					Close(void);
+	bool					IsOpen(void) const;
 
-	bool					Save(Ptr<CCitySimulation> pSimulation);
+	bool					Save(Ptr<CCitySimulation> pSimulation, const SSavedView* psView, bool bWait);
 	bool					IsAny(void);
-	Ptr<CCitySimulation>	Load(void);
+	Ptr<CCitySimulation>	Load(SSavedView* psDest);
+	void					Forget(Ptr<CCitySimulation> pSimulation);
+	bool					CopyAside(void);
 
 protected:
 	void					AddConstructors(void);
 	bool					IsInUse(const char* szDirectory);
+	void					GetAside(CChars* pszDest, const char* szDirectory);
 	bool					IsWhole(void);
 };
+
+
+bool	FindSavedCityFolder(CChars* pszDest);		//Where the game keeps it, in the user's own folder.  False if there's no such folder.
 
 
 #endif // __SAVED_CITY_H__

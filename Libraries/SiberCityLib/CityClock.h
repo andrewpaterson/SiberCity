@@ -48,12 +48,14 @@ public:
 	void	SetDrawn(void);
 
 	void	ChangeSpeed(int32 iBy);
+	void	ChooseSpeed(int32 iSpeed);			//Which of them, as GetChosenSpeed says.
 	void	StopOrGo(void);
 	void	SetSteady(bool bSteady);
 
 	bool	IsDrawingDue(void) const;
 	bool	IsStopped(void) const;
 	int32	GetSpeed(void) const;				//Times that people walk at.
+	int32	GetChosenSpeed(void) const;
 	int64	GetAnimated(void) const;
 	float32	GetPart(void) const;				//How far on it is from the tick that was found before the last one to that one.
 	int32	GetWait(bool bDrawn) const;			//Milliseconds until the city goes on, or it's to be drawn again if it is at all.

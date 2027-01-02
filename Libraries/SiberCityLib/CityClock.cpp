@@ -97,7 +97,8 @@ void CCityClock::SetSteady(bool bSteady) { mbSteady = bSteady; }
 // Faster or slower by so many of gaiCitySpeeds, as far as they go.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityClock::ChangeSpeed(int32 iBy) { miSpeed = Greater(0, Lesser(miSpeed + iBy, (int32)NUM_ROWS(gaiCitySpeeds) - 1)); }
+void CCityClock::ChangeSpeed(int32 iBy) { ChooseSpeed(miSpeed + iBy); }
+void CCityClock::ChooseSpeed(int32 iSpeed) { miSpeed = Greater(0, Lesser(iSpeed, (int32)NUM_ROWS(gaiCitySpeeds) - 1)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -108,6 +109,7 @@ void CCityClock::ChangeSpeed(int32 iBy) { miSpeed = Greater(0, Lesser(miSpeed + 
 bool CCityClock::IsDrawingDue(void) const { return miAnimated - miDrawn >= CITY_CLOCK_FRAME; }
 bool CCityClock::IsStopped(void) const { return mbStopped; }
 int32 CCityClock::GetSpeed(void) const { return gaiCitySpeeds[miSpeed]; }
+int32 CCityClock::GetChosenSpeed(void) const { return miSpeed; }
 int64 CCityClock::GetAnimated(void) const { return miAnimated; }
 float32 CCityClock::GetPart(void) const { return mbSteady ? 1.0f : fminf(1.0f, (float32)miBehind / (float32)CITY_CLOCK_TICK); }
 

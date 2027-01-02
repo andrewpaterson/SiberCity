@@ -54,6 +54,42 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It's the same view from then on, to be drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::GetSaved(SSavedView* psDest) const
+{
+	psDest->sMiddle = msMiddle;
+	psDest->sOffset = msOffset;
+	psDest->sPast = msPast;
+	psDest->sOpened = msOpened;
+	psDest->iPastLevels = miPastLevels;
+	psDest->iLevels = miLevels;
+	psDest->iGround = miGround;
+	psDest->iStorey = miStorey;
+	psDest->iLevelsOutside = miLevelsOutside;
+	psDest->iMiddleStorey = miMiddleStorey;
+	psDest->iMovedFor = miMovedFor;
+}
+void CCityView::SetSaved(const SSavedView* psView)
+{
+	msMiddle = psView->sMiddle;
+	msOffset = psView->sOffset;
+	msPast = psView->sPast;
+	msOpened = psView->sOpened;
+	miPastLevels = psView->iPastLevels;
+	miLevels = psView->iLevels;
+	miGround = psView->iGround;
+	miStorey = psView->iStorey;
+	miLevelsOutside = psView->iLevelsOutside;
+	miMiddleStorey = psView->iMiddleStorey;
+	miMovedFor = psView->iMovedFor;
+	mbMoved = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityView::GetMiddle(void) const { return msMiddle; }

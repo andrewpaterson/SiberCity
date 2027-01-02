@@ -55,18 +55,50 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every number of it another.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeView(SSavedView* psDest, int32 iFrom)
+{
+	size	ui;
+
+	for (ui = 0; ui < sizeof(SSavedView) / sizeof(int32); ui++)
+	{
+		((int32*)psDest)[ui] = iFrom + (int32)ui;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertView(const SSavedView* psView, int32 iFrom)
+{
+	SSavedView	sExpected;
+
+	MakeView(&sExpected, iFrom);
+	AssertInt(0, memcmp(&sExpected, psView, sizeof(SSavedView)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCitySaved(CTestSavedCity* pcSaved, CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
+	SSavedView				sView;
 
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
 	AssertFalse(pcSaved->IsAny());
-	AssertTrue(pcSaved->Load().IsNull());
+	AssertTrue(pcSaved->Load(&sView).IsNull());
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_SAFE_PEOPLE);
-	AssertTrue(pcSaved->Save(pSimulation));
+	MakeView(&sView, 7);
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());
 }
@@ -81,12 +113,14 @@ static void TestCityRefused(CTestSavedCity* pcSaved)
 {
 	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
+	SSavedView				sView;
 
 	cCity.Init();
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
-	pSimulation = pcSaved->Load();
+	pSimulation = pcSaved->Load(&sView);
 	AssertTrue(pSimulation.IsNotNull());
 	AssertInt(TEST_SAFE_SEED, (int32)pSimulation->GetRecipe()->uiSeed);
+	AssertView(&sView, 7);
 	AssertInt(TEST_SAFE_SIZE, pSimulation->GetRecipe()->iWidth);
 	MakeCity(&cCity, TEST_SAFE_SEED + 1, TEST_SAFE_SIZE, TEST_SAFE_SIZE);
 	gcLogger.SetBreakOnError(false);
@@ -182,13 +216,15 @@ static void TestCityDamaged(CTestSavedCity* pcSaved)
 static void TestCityReplaced(CTestSavedCity* pcSaved, CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
+	SSavedView				sView;
 	CTestSavedCity			cSecond;
 	size					uiRecords;
 
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
 	uiRecords = pcSaved->GetDatabase()->NumIndices();
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60, (size)TEST_SAFE_PEOPLE);
-	AssertTrue(pcSaved->Save(pSimulation));
+	MakeView(&sView, 8);
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
 	AssertSize(uiRecords, pcSaved->GetDatabase()->NumIndices());
 
 	cSecond.Init();
@@ -200,9 +236,10 @@ static void TestCityReplaced(CTestSavedCity* pcSaved, CCity* pcCity)
 
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
 	AssertSize(uiRecords, pcSaved->GetDatabase()->NumIndices());
-	pSimulation = pcSaved->Load();
+	pSimulation = pcSaved->Load(&sView);
 	AssertTrue(pSimulation.IsNotNull());
 	AssertInt(TEST_SAFE_SEED + 1, (int32)pSimulation->GetRecipe()->uiSeed);
+	AssertView(&sView, 8);
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());
 }
@@ -216,6 +253,7 @@ static void TestCityReplaced(CTestSavedCity* pcSaved, CCity* pcCity)
 static void TestCityStopped(CTestSavedCity* pcSaved, CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
+	SSavedView				sView;
 	SLogConfig				sLogConfig;
 	int32					iTicks;
 	int32					iBefore;
@@ -225,7 +263,7 @@ static void TestCityStopped(CTestSavedCity* pcSaved, CCity* pcCity)
 	bool					bSaved;
 
 	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
-	pSimulation = pcSaved->Load();
+	pSimulation = pcSaved->Load(&sView);
 	iTicks = pSimulation->GetTicks();
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());
@@ -236,7 +274,7 @@ static void TestCityStopped(CTestSavedCity* pcSaved, CCity* pcCity)
 	for (uiSteps = 0; !bSaved; uiSteps++)
 	{
 		AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
-		pSimulation = pcSaved->Load();
+		pSimulation = pcSaved->Load(&sView);
 		AssertTrue(pSimulation.IsNotNull());
 		RemakeCity(pcCity, pSimulation->GetRecipe());
 		AssertTrue(pSimulation->GoOn(pcCity));
@@ -247,13 +285,13 @@ static void TestCityStopped(CTestSavedCity* pcSaved, CCity* pcCity)
 		}
 		sLogConfig = gcLogger.SetSilent();
 		pcSaved->GetDatabase()->StopCommitAfter(uiSteps);
-		bSaved = pcSaved->Save(pSimulation);
+		bSaved = pcSaved->Save(pSimulation, &sView, true);
 		pSimulation = NULL;
 		pcSaved->Crash();
 		gcLogger.SetConfig(&sLogConfig);
 
 		AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
-		pSimulation = pcSaved->Load();
+		pSimulation = pcSaved->Load(&sView);
 		AssertTrue(pSimulation.IsNotNull());
 		if (pSimulation->GetTicks() == iTicks)
 		{
@@ -275,6 +313,132 @@ static void TestCityStopped(CTestSavedCity* pcSaved, CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A city that's refused is put aside.  There's an empty one in its place, and what was put
+// aside before is gone.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityPutAside(CTestSavedCity* pcSaved, CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	SSavedView				sView;
+	CFileUtil				cFileUtil;
+	CCodabase*				pcDatabase;
+	CTestSavedCity			cSecond;
+	size					uiRecords;
+
+	MakeView(&sView, 9);
+	AssertInt(SO_Opened, pcSaved->OpenOrPutAside(TEST_SAFE_FOLDER, DS_No));
+	AssertTrue(pcSaved->IsOpen());
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60, (size)TEST_SAFE_PEOPLE);
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
+
+	//Another copy of the program leaves it alone.
+	cSecond.Init();
+	gcLogger.SetBreakOnError(false);
+	AssertInt(SO_InUse, cSecond.OpenOrPutAside(TEST_SAFE_FOLDER, DS_No));
+	AssertFalse(cSecond.IsOpen());
+	AssertFalse(cFileUtil.Exists(TEST_SAFE_FOLDER CITY_SAVED_ASIDE));
+
+	//It's copied while it's open, and the copy's whole.
+	AssertTrue(pcSaved->CopyAside());
+	uiRecords = (size)pcSaved->GetDatabase()->NumIndices();
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+	AssertFalse(pcSaved->IsOpen());
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER CITY_SAVED_ASIDE, DS_No));
+	AssertSize(uiRecords, (size)pcSaved->GetDatabase()->NumIndices());
+	pSimulation = pcSaved->Load(&sView);
+	AssertTrue(pSimulation.IsNotNull() && pSimulation->GoOn(pcCity));
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+
+	//It's damaged.
+	pcDatabase = CCodabaseFactory::Create(TEST_SAFE_FOLDER, DS_No);
+	AssertTrue(pcDatabase->Open());
+	AssertTrue(pcDatabase->Remove(CITY_SAVED_NAME));
+	AssertTrue(pcDatabase->Close());
+	SafeKill(pcDatabase);
+	AssertInt(SO_Refused, pcSaved->OpenOrPutAside(TEST_SAFE_FOLDER, DS_No));
+	gcLogger.SetBreakOnError(true);
+	AssertTrue(pcSaved->IsOpen());
+	AssertFalse(pcSaved->IsAny());
+	AssertTrue(cFileUtil.IsDirectory(TEST_SAFE_FOLDER CITY_SAVED_ASIDE));
+
+	//And a city's saved where it was.
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60, (size)TEST_SAFE_PEOPLE);
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+	AssertInt(SO_Opened, pcSaved->OpenOrPutAside(TEST_SAFE_FOLDER, DS_No));
+	AssertTrue(pcSaved->IsAny());
+	AssertTrue(pcSaved->Close());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A window goes on to another city: the first's memory is freed, and what it came to since it was saved isn't.  The database has it until the other's
+// saved, on its own thread.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityForgotten(CTestSavedCity* pcSaved, CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	SSavedView				sView;
+	OIndex					oi;
+	int32					iTicks;
+	int32					i;
+
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
+	for (i = 0; i < 2; i++)
+	{
+		pSimulation = pcSaved->Load(&sView);
+		AssertTrue(pSimulation.IsNotNull() && pSimulation->GoOn(pcCity));
+		iTicks = pSimulation->GetTicks();
+		oi = pSimulation.GetIndex();
+		pSimulation->Tick();
+		pcSaved->Forget(pSimulation);
+		pSimulation = NULL;
+		AssertFalse(gcObjects.TestGetFromMemory(oi).IsNotNull());
+		AssertTrue(pcSaved->GetDatabase()->Contains(oi));
+		AssertTrue(pcSaved->Close());
+
+		AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
+		pSimulation = pcSaved->Load(&sView);
+		AssertInt(iTicks, pSimulation->GetTicks());
+		pSimulation = NULL;
+		AssertTrue(pcSaved->Close());
+		AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
+	}
+
+	pSimulation = pcSaved->Load(&sView);
+	AssertTrue(pSimulation->GoOn(pcCity));
+	oi = pSimulation.GetIndex();
+	pcSaved->Forget(pSimulation);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 10 * 60, (size)TEST_SAFE_PEOPLE);
+	MakeView(&sView, 10);
+	for (i = 0; i < 3; i++)
+	{
+		pSimulation->Tick();
+		AssertTrue(pcSaved->Save(pSimulation, &sView, false));
+	}
+	AssertFalse(pcSaved->GetDatabase()->Contains(oi));
+	iTicks = pSimulation->GetTicks();
+	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAFE_FOLDER, DS_No));
+	pSimulation = pcSaved->Load(&sView);
+	AssertInt(iTicks, pSimulation->GetTicks());
+	AssertView(&sView, 10);
+	pSimulation = NULL;
+	AssertTrue(pcSaved->Close());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -288,6 +452,7 @@ void TestSavedCitySafe(void)
 	ImageChannelDescriptorInit();
 	cFileUtil.RemoveDir(TEST_OTHER_FOLDER);
 	cFileUtil.RemoveDir(TEST_SAFE_FOLDER);
+	cFileUtil.RemoveDir(TEST_SAFE_FOLDER CITY_SAVED_ASIDE);
 	AssertTrue(cFileUtil.TouchDir(TEST_SAFE_FOLDER));
 	cCity.Init();
 	MakeCity(&cCity, TEST_SAFE_SEED, TEST_SAFE_SIZE, TEST_SAFE_SIZE);
@@ -299,11 +464,14 @@ void TestSavedCitySafe(void)
 	MakeCity(&cCity, TEST_SAFE_SEED + 1, TEST_SAFE_SIZE, TEST_SAFE_SIZE);
 	TestCityReplaced(&cSaved, &cCity);
 	TestCityStopped(&cSaved, &cCity);
+	TestCityPutAside(&cSaved, &cCity);
+	TestCityForgotten(&cSaved, &cCity);
 
 	cSaved.Kill();
 	cCity.Kill();
 	cFileUtil.RemoveDir(TEST_OTHER_FOLDER);
 	cFileUtil.RemoveDir(TEST_SAFE_FOLDER);
+	cFileUtil.RemoveDir(TEST_SAFE_FOLDER CITY_SAVED_ASIDE);
 	ImageChannelDescriptorKill();
 	TestStatistics();
 }

@@ -183,6 +183,9 @@ static void TestCityViewMiddle(CCityGrid* pcGrid, CPictureStore* pcStore)
 static void TestCityViewMoves(CCityGrid* pcGrid)
 {
 	CCityView	cView;
+	CCityView	cSaved;
+	SSavedView	sView;
+	SSavedView	sAgain;
 
 	cView.Init(SInt32Vec2(10, 20), 15);
 	cView.MoveTo(SInt32Vec2(10, 20), SInt32Vec2(0, 0));
@@ -210,6 +213,22 @@ static void TestCityViewMoves(CCityGrid* pcGrid)
 	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
 	cView.SetMoved();
 	AssertTrue(cView.IsMoved());
+
+	//What's saved of it is all of it.
+	memset(&sView, 0, sizeof(SSavedView));
+	memset(&sAgain, 0, sizeof(SSavedView));
+	cView.ShowStorey(3, 7, SInt32Vec2(40, 50));
+	cView.GetSaved(&sView);
+	cSaved.Init(SInt32Vec2(0, 0), 1);
+	cSaved.SetSaved(&sView);
+	AssertTrue(cSaved.IsMoved());
+	AssertInt(3, cSaved.GetStorey());
+	AssertInt(7, cSaved.GetGround());
+	AssertInt(40, cSaved.GetOpened().x);
+	AssertInt(cView.GetMiddle().y, cSaved.GetMiddle().y);
+	AssertInt(cView.GetLevels(), cSaved.GetLevels());
+	cSaved.GetSaved(&sAgain);
+	AssertInt(0, memcmp(&sView, &sAgain, sizeof(SSavedView)));
 }
 
 
@@ -467,6 +486,9 @@ static void TestCityClock(CCity* pcCity)
 	iFrom = cClock.GetSpeed();
 	cClock.ChangeSpeed(1);
 	AssertInt(iFrom, cClock.GetSpeed());
+	cClock.ChooseSpeed(2);
+	AssertInt(2, cClock.GetChosenSpeed());
+	AssertInt(3, cClock.GetSpeed());
 
 	cClock.Init();
 	cClock.SetSteady(true);

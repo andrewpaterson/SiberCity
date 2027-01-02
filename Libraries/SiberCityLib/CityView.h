@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_VIEW_H__
 #include "CityArea.h"
 #include "CitySimulation.h"
+#include "SavedView.h"
 
 
 #define CITY_VIEW_ALL_LEVELS	CITY_AREA_ALL_LEVELS
@@ -57,6 +58,8 @@ protected:
 
 public:
 	void		Init(SInt32Vec2 sMiddle, int32 iLevels);
+	void		GetSaved(SSavedView* psDest) const;		//Its part of it.
+	void		SetSaved(const SSavedView* psView);
 
 	void		MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset);
 	void		MoveBy(Ptr<CCityArea> pArea, int32 x, int32 y);

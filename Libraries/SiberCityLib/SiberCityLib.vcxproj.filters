@@ -1778,6 +1778,9 @@
     <ClInclude Include="SavedCityRecord.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="SavedView.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="SavedItems.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
