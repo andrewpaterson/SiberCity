@@ -24,6 +24,7 @@ What I've decided
 - The W65C816 is left out of this plan (2027-01-02).
 - Heights are to be 16 bits, before CCityGround's built, so that how deep the city goes and how high its hills are don't
   take from each other (2027-01-02).
+- The city is eight storeys deep, though most rooms under the ground will be only one down (2027-01-02).
 Everything else is proposed, and what matters most of it is under "Questions".
 
 What there was before step 1 (checked in the code, 2027-01-02)
@@ -48,24 +49,28 @@ Counted in city 1, made by a MakeCity of 2026-12-29 (file version 56, where it's
 
 Heights
 =======
-In fine cells of 21.875 cm, with a storey of 16 and GROUND_LOWEST at 64 in place of 16:
+In fine cells of 21.875 cm, with a storey of 16. GROUND_LOWEST was 16, is 64 from step 1 and 144 from step 3:
 
-	                                before  since step 2
-	The bottom of the file          0       0
-	Floor of a third basement       -       16      At the city's lowest ground.  Higher ground has more under it.
-	The canal's bed, its bottom     0       32
-	The canal's bed, its top        1       38
-	The canal's water, its top      2       50
-	The quays, their top            18      66
-	The lowest ground               16      64
-	The highest ground              80      128
-	The motorway's road             64      112
+	                                before  step 2  step 3
+	The bottom of the file          0       0       0
+	Floor of an eighth basement     -       -       16      At the city's lowest ground.  Higher ground has more under it.
+	Floor of a third basement       -       16      96
+	Floor of a first basement       -       48      128
+	The canal's bed, its bottom     0       32      112
+	The canal's bed, its top        1       38      118
+	The canal's water, its top      2       50      130
+	The quays, their top            18      66      146
+	The lowest ground               16      64      144
+	The highest ground              80      128     208
+	The motorway's road             64      112     192
 
-- So there are three storeys under the lowest ground, with 16 left under them for a slab, its footings and the ground.
-- A height was 8 bits: 255 less 64 leaves room for 191 of relief, which is 42 m, where the city has 14 m now. Step 3 makes
-  it 16 bits, which is 14 km, so neither the depth nor the simulator's relief is held back by it.
-- How many levels of a column are under the ground is 4 bits of its own, and stays so: 15 at most, which is 7 storeys.
-  A cave or a tunnel deeper than that needs a way of its own to be kept.
+- So there are eight storeys under the lowest ground, 28 m, with 16 left under them for a slab, its footings and the ground.
+- A height was 8 bits, so depth and hills took from each other. Step 3 makes it 16 bits, which is 14 km.
+- How many levels of a column are under the ground was 4 bits, 15 at most, and is a byte of its own from step 3. The most
+  is 18, which is the eight storeys and the one under them. A deeper cave or tunnel needs a way of its own to be kept.
+- CITY_HEIGHTS_MOST, 64, is how far apart the highest and the lowest ground may be. It isn't how high they are, but how far
+  round the middle of the screen has to be looked at for what shows on it. The simulator's relief needs it raised, which
+  costs some drawing.
 
 The ground, and what the simulator will give
 ============================================
@@ -116,11 +121,11 @@ The canal
 Basements
 =========
 How they're kept
-- Storeys under the ground are -1, -2 and -3, and the ground's stays 0, so whatever is about the ground storey or those
+- Storeys under the ground are -1 down to -8, and the ground's stays 0, so whatever is about the ground storey or those
   over it stays right. A storey in the file is an int8.
 - A building's basement is in its columns' foundation levels, two to a storey.
 - SRoomCore gets its lowest storey, as it has iStoreys, and stairs and lifts go down to it. The lifts' calls are a bit
-  for each storey of 32: 20 and 3 fit, counted from the lowest.
+  for each storey of 32: 20 and 8 fit, counted from the lowest.
 - Where there's a basement its walls hold up the ground, and a retaining wall isn't needed there as well.
 
 What's in them
@@ -134,7 +139,7 @@ What's in them
 - None under stacks, prisons, factories' floors, sheds, or anything that's the railway's or the motorway's.
 
 Where they are
-- By a table, by use and storeys: how likely one is, and how many storeys of it.
+- By a table, by use and storeys: how likely one is, and how many storeys of it. Most are one deep, and few are over two.
 - Less where rock is near the top, and none deeper than the water in the ground without a pump room, a sump and damp on
   the walls. So the simulator's ground changes the city and isn't only looked at.
 - None within 3 game cells of the canal's water, its quay, as its wall is there.
@@ -161,8 +166,8 @@ As a dollhouse
 - The streets and the buildings over the ground aren't drawn, as they'd cover it.
 
 Getting there
-- It's further down the same way: Page Down, the wheel or the gauge, from the ground storey to -1, -2 and -3. Each cuts
-  everything off at the top of that storey.
+- It's further down the same way: Page Down, the wheel or the gauge, from the ground storey to -1 and on to -8. Each
+  cuts everything off at the top of that storey.
 - Only what's near enough to be seen is looked at, and the faces of a game cell are found once and kept. What's all
   ground costs nothing.
 - From over the ground, levels that can't be seen mustn't cost anything either. Those under the canal's water are left out
@@ -180,8 +185,9 @@ The steps
    Built 2027-01-02: that's so in three planned cities and a whole one (CountCanalFaults). City 1's basin and a bridge
    look as they did, and at the city's edge there's water where a strip of earth was. It adds 66 KB to city 1's file.
 3. Heights of 16 bits: a column's, and those of roads, lots, lines, stations and whatever else keeps one over the city's 0.
-   A column goes from 4 bytes to 6, about 740 KB more for city 1, and the file has a new version. Nothing else changes: the
-   same city looks the same, and a test puts ground over 255 and has it built, drawn, walked on and read back.
+   A column goes from 4 bytes to 6, about 740 KB more for city 1, and the file has a new version. The lowest ground goes up
+   to 144, for eight storeys. Nothing else changes: the same city looks the same, and every suite passes on one that's
+   put 2,048 higher.
 4. CCityGround, with the hills that there are. Every height in the city is as before.
 5. The layers: the new kinds, the section in the file, and GetPatternKind's answer. D's pane says what's in the ground.
 6. Storeys under 0: the counting, the file, the rooms, stairs, lifts and people's ways, with a boiler room under one
