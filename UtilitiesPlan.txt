@@ -1,0 +1,292 @@
+Status: being planned 2027-01-02 - nothing built
+Next: stage 0, then stage 1, once the user says to start
+Waiting on the user: the word to start
+
+SiberCity Utilities Plan: power, water, sewage, telephones and data
+===================================================================
+
+What it is
+----------
+- Five networks that really serve the city: electricity, water, sewage, telephones, and data lines to the big shared
+  computers.
+- Each goes from where it's made to the buildings it serves, over poles, pipes and cables that are seen.
+- They fail from the start. Something breaks, those past it lose what it fed, people act on that, and a crew mends it.
+- Before any of them, the city's own money is put right, as it couldn't pay the crews.
+- The user decided on 2027-01-02:
+  - These come before the civic buildings (a town hall, a court and the rest), which are kept in mind for later.
+  - The networks are connected, and fail from the start. This brings forward D11 of IndoorsPeopleAndBehaviourPlan.txt.
+  - Computers are the size of the late 1970s' in a cyberpunk future, as CLAUDE.md says under "The setting".
+- What else they decided is under "What the user answered". The rest is Claude's, numbers too, to change on their word.
+
+What's there now
+----------------
+From the code, and from pictures of seed 1, on 2027-01-02.
+- Power: LU_PowerStation is a hall with turbines in it and chimneys on its roof. CStreetFittings strings wires along some
+  streets by chance, and they end at the last pole. PR_Substation stands in yards by chance (CPropGroups).
+- Water: pump houses with settling tanks in them, and tanks on roofs. No reservoir, water tower or main.
+- Telephones: exchanges on some office floors and in some stations, street cabinets, booths and telephones at home.
+  People do ring for help and for food.
+- Sewage: toilets in every building, and shared ones in the slum's yards. Nothing says where any of it goes.
+- Data: computer bureaux in halls and offices. No terminal belongs to any computer.
+- Station lots take turns at power, water and telephones (CRoomPlanner::PickWorksPlan). A city is only sure of one such
+  lot, so a small one may have no waterworks.
+- SCityLot::uiServices and a layer each for power, water and data are saved. CCityRecords::MakeServices sets them all to
+  on, and only a test reads them. There's none for sewage or telephones, and nothing for what's in a street and on no lot.
+- CBrokenThings already breaks televisions and machines, finds a mender, and has somebody pay.
+
+The city's money
+================
+How it is now (CCityMoney):
+- Tax is collected once a week, at a rate that moves between 8 and 25 of 100. Shops, works and offices pay it on all that
+  they take, food stalls too. Corporations pay it on rent, and owners on what they get beyond what they need to live on.
+- Wages aren't taxed. They're paid in cash after each shift, mostly 60 to 130 a day. Nor is rent that a person gets for a
+  building taxed. Nothing is charged for a building itself.
+- In their first week cities 5 to 9 lost from 9 to 25 of 100 of what they had, and the big city 11 lost 20. Over ten weeks
+  none went into debt (EconomyPlan.txt), but city 8 still lost 6,000 a week with the tax as high as it goes.
+
+Rates, which are new:
+- Every building pays each week by its floors' area and by the land value there, which CCityLayers has already. So where
+  there's crime or foul air it pays less. Vacant lots and car parks pay by their ground.
+- Its owner pays: a corporation, a person who lets it, or a household in a home of its own. A household with little money
+  pays less. The city's own buildings, shacks and squats pay nothing.
+- They pay for power, water and sewage, so nobody has a bill for those. Telephones and data are corporations', who charge
+  whoever has a telephone or a terminal.
+- Rents stay as they are at first, as some homes go hungry already. Rates come out of what the landlord makes.
+- An owner who can't pay owes it, and nobody loses a home by it.
+- How much they are moves each week, as the tax does, so that the city covers what it pays out and the tax needn't be at its
+  most.
+Tax:
+- A person who lets a building pays tax on the rent, as a corporation does.
+- Wages are taxed at the city's rate, but only what's over 60 a day, which is the least that most are paid. At 20 of 100
+  somebody on 130 a day pays 14. Whoever they work for keeps it back from their pay and the city has it at once.
+- The city's own people pay it too. Pensions and food money aren't taxed, nor is what's made by a gang, in a taxi or at a
+  stall, as nobody keeps books there.
+- A home may cost up to 70 of 100 of what those in it earn. That's reckoned from what they get after tax from now on.
+- As there's more that's taxed, the rate on what shops and works take can be lower.
+- Food stalls in the street, and whatever else people sell to each other, pay none.
+
+How a network works
+===================
+One class does all five, with a table row for each, so that the second is mostly new pictures and new behaviour.
+- It's made of places (a source, a district's, a neighbourhood's, a street's, a building) and the lines between them.
+  Each line has the game cells it goes along, and what's drawn there is that line and nothing else.
+- Each building hangs on one street's place, that on one neighbourhood's, and that on one district's. Street lamps, traffic
+  lights and telephone booths hang on a street's place too, as they're on no lot.
+- A district is about 10,000 people (the user). Lots are chosen before anybody lives there, so it goes by the city's size: a
+  full-size city always has two and a small one has one. It isn't one of the map's coloured districts, which are far
+  smaller. The line between two goes along a main road, the canal or the railway, wherever it parts the homes most evenly.
+- A neighbourhood is about 2,000 people on one main cable, pipe or trunk line from their district's place. A full-size city
+  has eight or nine.
+- Between districts there's a spare link that's open, and can be closed to feed one from the other. It can't carry all of it,
+  so some neighbourhoods take turns to be off.
+- What has a supply is worked out again only when something breaks, is mended or is switched, not every tick.
+- Sewage goes the other way, from the buildings down to the works. What breaks stops whatever comes to it from above.
+- It sets uiServices, with new flags for sewage and telephones, and the layers for the map. Whatever asks about one
+  building or one lamp asks the network, as a layer's squares are too coarse for that.
+
+             Made at          District's place  Neighbourhood's     Street's place         Goes along
+Power        power station    substation        switch box          transformer on a pole  pylons, then poles
+Water        treatment works  water tower       wheel valve         valve box              riveted mains, then underground
+Sewage       sewage works     pumping station   main sewer          manhole                under the street, to the canal
+Telephones   the exchange     exchange          trunk cabinet       street cabinet         ducts, then poles and walls
+Data         data centre      exchange          trunk cabinet       street cabinet         the telephones' ducts and poles
+
+Who's served:
+- Power, water and sewage: every building. In the slum that's its shared toilets and taps. Telephones: every building, and
+  in the slum the booths and stalls. Data: banks, police stations, hospitals and big offices, each to one named computer in
+  a data centre. Small firms have none, and send tapes and cards by courier to a bureau near by.
+
+They need each other, and that's where the big failures come from:
+- Pumps, exchanges, data centres and the sewage works need power. Data centres need water to cool them. Data goes through
+  the exchanges, so a fire in one takes the telephones and the data of its district.
+- The power station is cooled from the canal and not from the mains, so power and water can't keep each other off.
+- Without water nothing's flushed, so sewage needs water too.
+- Each has something in hand, so that one failure doesn't take all five at once: a water tower holds 6 hours, a pumping
+  station's tank holds 4, an exchange has batteries for 8, and a data centre, a hospital and a police station have
+  generators for 12.
+- The power station has a diesel to start itself and the treatment works' pumps, so the city can always be brought back.
+
+Small towns have less:
+- None of 32 had a canal, a railway or a motorway. So there are no pylons or big mains: power goes on tall poles along the
+  widest street, and water is all underground. The station and the treatment works have an intake with a pond of its own,
+  and the sewage works has beds that it drains into.
+- There's one district and one neighbourhood in it, so either failing takes the whole town. There's no reservoir, and the
+  relay tower is a mast on the exchange.
+- A town under 160 game cells a side has no lots to spare, and has its one power station, which does for all five.
+
+What it looks like
+==================
+A full-size city is about 1 km across, so everything's compact.
+- Power station: a block of its own by the canal, as the prison has one, since lots are at most 42 m deep. Coal comes by
+  barge to a crane and a conveyor. Two to four squat cooling towers with steam, a boiler house, tall chimneys, and a
+  switchyard of transformers and insulators behind a fence.
+- Pylons: along the canal, the railway or the motorway, where nothing's built, and never over a tall building.
+- Substation: a walled lot in each district, with humming transformers and a red lamp.
+- Poles: today's, with drum transformers and a wire down to each building. In the slum they're a tangle of tapped cables.
+- Treatment works: on the canal, with round settling tanks, sluices and a pump hall.
+- Reservoir: on the highest ground, with a sloping concrete wall, a catwalk and dark water.
+- Mains: fat riveted pipes on concrete feet by the canal and the railway, with wheel valves, gauges and a leak or two.
+- Sewage works: on the canal, past where the treatment works takes its water in, and away from homes as it stinks. Round
+  beds with arms that turn over them, sludge tanks, a small flare of gas and a fat outfall pipe.
+- Pumping station: a squat concrete drum with a tall vent pipe, one for each district.
+- Sewers: iron manhole covers in the streets, a few with steam, and vent pipes on corners. In the slum a tanker lorry empties
+  the shared toilets.
+- Water tower: one for each district, far bigger than a roof's tank, on legs, with a lamp on top.
+- Exchange: a windowless block of two to four storeys. Switch racks clatter on every floor. Those on office floors now are
+  offices instead.
+- Relay tower: one, a concrete stalk with drums and horns, for calls between exchanges and out of the city.
+- Data centre: one for each district. A huge block with no windows and one computer to a floor, its tapes,
+  disks, printers and operators round it. Chillers and cooling towers stand outside, with a substation and generators of
+  its own. Only the lamps on the panels are bright.
+- Computer bureaux: today's stay, as small computers that small firms near by share. The data centres are for banks, police,
+  hospitals and big offices.
+- Crews' yard: sheds, vans, a water truck, a tanker lorry, poles, pipes and drums of cable.
+- The substations, exchange cabinets and wires that are put about by chance now go, or are the network's.
+Most of this is drawn from models by PaintCity. What should be painted in PixelLab goes on PixelLabList.txt.
+
+What fails, and how it's mended
+===============================
+How often, in a full-size city, for all five networks together. Each has a fifth of it, so there's less until all are
+built. A small town has as many fewer as it has fewer people.
+- A street: a transformer, a valve box, a blocked drain or a cabinet. About one a day. Some 5 to 20 buildings, for 1 to 4
+  hours.
+- A neighbourhood: a main cable, a burst main, a sewer that falls in or a cut trunk line. About one a week. 2 to 8 hours.
+- A district: a substation, a pumping station, a fire in an exchange, or a computer that stops. About one a month, as it's
+  half the city.
+- The whole city: once in two or three months. Power comes back a neighbourhood at a time.
+- Why: age, too much load (in the evening, when everybody's home and the neon's on), a vehicle that hits a pole, and one
+  network that takes another with it.
+- When there's too little power, neighbourhoods take turns to be off for two hours each, poorest first. A hospital, a police
+  station or a pump that's in one is on its generator.
+- Who mends it: linesmen, pipe fitters, sewer men and women, and telephone engineers, who work for the city or the
+  corporation that has the network. They've a yard, a van and shifts. They drive there, put barriers up, climb or dig, and
+  go on to the next.
+- Hospitals, pumps and police come first, then whatever feeds the most people.
+- It's the city's or a corporation's money, from rates and bills, and every coin is somebody's, as it is now.
+
+What people do
+==============
+- No power: windows, signs and street lamps go dark. Lifts go to the next floor on a battery and stop. Junctions have no
+  lights, so each vehicle waits its turn. Doors slide, and are pushed open by hand, with their locks on batteries. Works,
+  arcades and cash machines stop. Shops sell by lamplight, as tills have keys. People light candles, come out to the
+  street, go to bed early, or go where there's light. Dark streets are less safe, which the city knows already, so there's
+  more crime.
+- No water: nobody showers or does laundry, and bathhouses, barbers and noodle bars shut. People queue at a tap with
+  buckets, and a water truck comes to a neighbourhood that's without for long.
+- No sewage: toilets can't be flushed, so people use one somewhere else, or go in an alley. After some hours foul water comes
+  up through the manholes, the air there is foul, and people walk round it. Whoever lives by it may be ill for a few days.
+  Noodle bars and bathhouses shut.
+- No telephones: nobody can ring for an ambulance, the police, a taxi or food. They run to a booth that works, which is one
+  on another street's cabinet, to a police station or to a street medic.
+- No data: terminal workers sit idle. A bank pays out only a little, by hand from a printed list. The police can't look up
+  whose a car or a gun is.
+- People are a little less content after each, and grumble about it. Long or frequent ones lower an area's land value, and
+  so its rents and its rates.
+
+What's seen in the window
+=========================
+- The map has a colour for each network: what's fed from where, and what's off.
+- Pressing a pole, a pipe, a cabinet or a substation says what it feeds, what feeds it, and whether it's broken, since
+  when and who's coming.
+- A building's card says which substation, tower, exchange and computer it's on, and what it pays in rates.
+- What the city takes in and pays out each week, by what it's for.
+- A test switch in the window breaks whatever is pressed, so that it can be tried without waiting. A day takes 36 minutes at
+  the usual speed, so a district fails about once in 18 hours of watching.
+
+Stages
+======
+Power is finished whole, failures and all, before water begins. Each step is tested and committed by itself, and not pushed.
+Steps marked LOOK stop there until the user has looked.
+
+0. Before anything: how cities 5 to 9 and three full-size ones do now (at work, hungry, crime, deaths, the city's money,
+   time a tick), and what landlords, corporations and households make, and what those who work are paid, to know what they
+   can pay.
+1. The city's money.
+   1. Rates, tax on wages and on rent that a person gets, and none on food stalls. What the city takes and pays is in the
+      window.
+   2. Measured: no city loses money from week ten to week twenty, with as much set aside for crews as they'll cost (stage
+      3.3), and no more are hungry and no more businesses fail than in stage 0. LOOK.
+2. The ground.
+   1. Room is set aside when a city is planned. Once in a city: the power station's block, treatment works, sewage works, a
+      reservoir, the crews' yard and the relay tower. In each district: a data centre, a substation, a water tower, a
+      pumping station and an exchange. That's a block and fifteen lots in a full-size city. They come from vacant lots, car
+      parks and industry first. All of it is done at once, as every seed's city changes here, and only here.
+   2. The network class, its places and lines, saved with the city. A test follows every building back to a source.
+   3. Stage 0 is measured again, as the cities have changed. It's what each later stage is compared with.
+3. Power.
+   1. What's seen: station, pylons, substations, and poles that go to buildings. LOOK.
+   2. What's off is dark: rooms, signs, lamps, lifts, traffic lights, machines. The map, the cards and the test switch. LOOK.
+   3. Faults, load and turns at being off. Linesmen, their yard and their van. Batteries and generators.
+   4. What people do, and crime in the dark. How content they are, and land value. Measured. LOOK.
+4. Water: the same four steps. The reservoir, towers, mains, taps and water truck.
+5. Sewage: the same. The works, pumping stations, manholes and the tanker lorry. Foul water in the street, and who's ill of
+   it.
+6. Telephones: the same, and the corporations' bills. Exchanges, cabinets and the relay tower. Ringing for anything asks
+   whether both ends work.
+7. Data: the same, bills too. Data centres, which terminal is on which computer, couriers with tapes, banks and the police
+   register.
+8. All five together: one taking another with it, and the whole city going dark and coming back.
+How stages 3 to 8 are measured: the small cities for twenty weeks and a full-size one for five. Failures of a district and of
+the whole city are too seldom to wait for, so they're brought about in runs of their own.
+
+Checks
+------
+- Every building of 32 cities of each size is fed by each network that serves it, and no line ends nowhere or goes through a
+  building.
+- Breaking any one thing takes its own network, at once, from just what's past it. What that takes with it in the others
+  comes when their batteries, tanks and generators run out. Mending it gives it all back.
+- After the whole city has gone dark it always comes back by itself.
+- Nobody's stuck: in a lift, behind a door, at a dark junction, or waiting for a crew that never comes.
+- The money adds up each week, and every household is whole.
+- No more than 0.2 ms on a tick of a full-size city, with nothing allocated while it runs.
+- A city that's saved with something broken, or with rates owing, goes on just as it would have.
+- Every suite, in Release and in Debug, on Windows.
+
+What may go wrong
+-----------------
+- Money. Rates and the tax on wages take what people would have spent. If that shuts shops, empties homes or leaves more
+  hungry, they're lower and the city does less.
+- Space. Housing and work are finely balanced, and these lots come out of them. Stage 2 measures homes and jobs before and
+  after, and makes cities a little larger if they're short.
+- Illness. If foul water makes too many ill at once the hospitals fill, so it's seldom and short.
+- Too much going wrong. If people can't work, eat or get help, a city slides. The numbers above are to be turned down then.
+- Dark junctions may jam the traffic. TrafficStress has to pass with a whole district dark.
+- Tall things hide what's behind them. Towers and pylons go to the far side of a street where they can, as tall
+  buildings do.
+- City files from before this don't open.
+- Other sessions work in this checkout too. Stage 3's pictures are agreed on with the one that has PaintCity and
+  PixelLabList.txt.
+
+What the user answered
+======================
+On 2027-01-02:
+1. Things fail about as often as above. First it was one district a week. When a district became 10,000 people, that became
+   one neighbourhood a week and one district a month.
+2. Somebody may die of it, as when nobody can ring for an ambulance, but seldom.
+3. Nobody's cut off. Bills were to be part of the rent at first. Later that day it became rates on buildings, as the city's
+   money has to be put right first.
+4. Gangs that cut lines and thieves that steal cable come after stage 8, as a part of its own.
+5. Corporations have the telephones and the computers. Power, water and sewage are the city's.
+6. Sales are taxed, but not what's sold informally or at stands.
+7. Those with a home of their own pay rates too, and less if they've little money.
+8. A person who gets rent pays tax on it, as a corporation does.
+9. Without power a door can be pushed open by hand, and its lock is on a battery. Nobody's shut in by one.
+10. Today's computer bureaux stay.
+11. A district and the whole city fail as seldom as above, and the test switch is there to see it.
+12. Sewage and tax on wages are in the plan.
+
+What a trial showed
+===================
+Claude began the measuring and the lots on 2027-01-02 before it was told to, and took them out again. They're in
+D:\SiberCityWork\UtilitiesStage1: a patch, the new files, and the commit they were made from. It compiled, but no suite
+was run.
+- It took an area between main roads for a district, so nine in a full-size city. Even with 27 lots for those, six full-size
+  cities lost about 1.5% of their homes and 32 small ones about 2%. Two districts take fewer.
+- Lots can be chosen after everything that's by chance, so that in any seed only the lots that are taken change. The power
+  station's block can't, as blocks are cut before that, so more of a full-size city changes.
+- Tools/MeasureCity, a program for stage 0, is in there too.
+
+Left out
+--------
+- Gas and heating by pipe, weather, and building or moving lines by hand.
+- The civic buildings, which are to have a plan of their own.
