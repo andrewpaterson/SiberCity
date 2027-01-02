@@ -218,33 +218,31 @@ static int32 CountUnlike(CColourPicture* pcOne, CColourPicture* pcOther, int32 i
 // A plate's where it is on the table all through a mouthful.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestPlateOnTable(void)
+void TestPlateOnTable(CPeoplePictures* pcPeople)
 {
 	static const EPersonPose	aePoses[] = {PO_SittingReaching, PO_SittingToHead};
-	CPeoplePictures				cPeople;
 	SPersonWear					sWear;
 	SPersonJoint				sPlate;
 	SPersonJoint				sHands;
 	uint32						uiPerson;
 	uint8						uiFacing;
 
-	cPeople.Init(TEST_WORK_PICTURES);
+	pcPeople->Restart();
 	for (uiPerson = 0; uiPerson < 8; uiPerson++)
 	{
 		MakePersonWear(&sWear, uiPerson, (uiPerson < 6) ? AG_Grown : AG_Child, (uiPerson & 1) != 0);
 		DressPerson(&sWear, uiPerson, (uiPerson < 6) ? AG_Grown : AG_Child, PDR_Street);
 		for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
 		{
-			sPlate = cPeople.Draw(&sWear, PO_SittingForward, uiFacing, 0, TH_Meal)->sHands;
+			sPlate = pcPeople->Draw(&sWear, PO_SittingForward, uiFacing, 0, TH_Meal)->sHands;
 			for (EPersonPose ePose : aePoses)
 			{
-				sHands = cPeople.Draw(&sWear, ePose, uiFacing, 0, TH_Meal)->sHands;
+				sHands = pcPeople->Draw(&sWear, ePose, uiFacing, 0, TH_Meal)->sHands;
 				AssertInt(sPlate.iX, sHands.iX);
 				AssertInt(sPlate.iY, sHands.iY);
 			}
 		}
 	}
-	cPeople.Kill();
 }
 
 
@@ -253,9 +251,8 @@ void TestPlateOnTable(void)
 // A welder's mask is over their face before the torch is lit, and its arc lights them.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestWelding(void)
+void TestWelding(CPeoplePictures* pcPictures)
 {
-	CPeoplePictures	cPictures;
 	SPersonWear		sWear;
 	SPersonPicture*	psUp;
 	SPersonPicture*	psDown;
@@ -267,21 +264,20 @@ void TestWelding(void)
 	uint8			uiFacing;
 	int32			iWrong;
 
-	cPictures.Init(TEST_WORK_PICTURES);
-	AssertString("", cPictures.GetThingProblems());
+	pcPictures->Restart();
+	AssertString("", pcPictures->GetThingProblems());
 	MakePersonWear(&sWear, 5, AG_Grown, false);
 	for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
 	{
-		cPictures.Restart();
-		psNone = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0);
-		psUp = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_Torch);
-		psDown = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_TorchReady);
-		psLit = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_TorchBright);
+		pcPictures->Restart();
+		psNone = pcPictures->Draw(&sWear, PO_StoopingWelding, uiFacing, 0);
+		psUp = pcPictures->Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_Torch);
+		psDown = pcPictures->Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_TorchReady);
+		psLit = pcPictures->Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_TorchBright);
 		AssertTrue(CountUnlike(&psNone->cColours, &psDown->cColours, 0, PERSON_FEET_Y - 32) > 0);
 		AssertTrue(CountUnlike(&psUp->cColours, &psDown->cColours, 0, PERSON_FEET_Y - 32) > 20);
 		AssertTrue(CountUnlike(&psDown->cColours, &psLit->cColours, 0, PERSON_PICTURE_HEIGHT) > TEST_LIT);
 	}
-	cPictures.Kill();
 
 	//It's never lit with the mask still up.
 	iWrong = 0;
@@ -302,6 +298,8 @@ void TestWelding(void)
 //////////////////////////////////////////////////////////////////////////
 void TestWorkMovements(void)
 {
+	CPeoplePictures	cPictures;
+
 	BeginTests();
 	ObjectsInit();
 
@@ -309,8 +307,10 @@ void TestWorkMovements(void)
 	TestOutOfStep();
 	TestThingsInHands();
 	TestHandsAtWork();
-	TestWelding();
-	TestPlateOnTable();
+	cPictures.Init(TEST_WORK_PICTURES);		//Once for both: it reads every painting.
+	TestWelding(&cPictures);
+	TestPlateOnTable(&cPictures);
+	cPictures.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

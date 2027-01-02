@@ -73,9 +73,8 @@ void TestPartPixels(void)
 // Everything of a gang's jacket that's its colour is another gang's in another's, and nothing else is.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestGangJackets(void)
+void TestGangJackets(CPeoplePictures* pcPictures)
 {
-	CPeoplePictures		cPictures;
 	SPersonWear			sWear;
 	SPersonPicture*		psPicture;
 	ARGB32				asFirst[PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT];
@@ -87,7 +86,7 @@ void TestGangJackets(void)
 	int32				iWoman;
 	int32				i;
 
-	cPictures.Init(TEST_PICTURES);
+	pcPictures->Restart();
 	for (iWoman = 0; iWoman < 2; iWoman++)
 	{
 		MakePersonWear(&sWear, 5, AG_Grown, iWoman == 1);
@@ -101,7 +100,7 @@ void TestGangJackets(void)
 			{
 				sWear.auiCloths[PS_Top] = (uint8)(PERSON_CLOTH_GANGS + uiGang);
 				MatchCloths(&sWear);
-				psPicture = cPictures.Draw(&sWear, PO_Standing, uiFacing, 0);
+				psPicture = pcPictures->Draw(&sWear, PO_Standing, uiFacing, 0);
 				iSame = 0;
 				iOther = 0;
 				for (i = 0; i < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; i++)
@@ -120,7 +119,6 @@ void TestGangJackets(void)
 			}
 		}
 	}
-	cPictures.Kill();
 }
 
 
@@ -154,10 +152,9 @@ static bool IsSamePerson(SPersonPicture* psPicture, SPersonPicture* psOther)
 // pockets or dawdles is as they are with their arms down there, and there's nothing between for what isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestPeopleTurned(void)
+void TestPeopleTurned(CPeoplePictures* pcPictures)
 {
 	static const EPersonPose	aePoses[] = {PO_Standing, PO_StandingForward, PO_Walking, PO_WalkingForward, PO_WalkingInPockets, PO_Dawdling, PO_DawdlingInPockets, PO_Running, PO_RunningForward, PO_WalkingBowed};
-	CPeoplePictures		cPictures;
 	SPersonWear			sWear;
 	SPersonPicture*		apsPictures[3];
 	SPersonPicture*		psDown;
@@ -166,7 +163,7 @@ void TestPeopleTurned(void)
 	uint8				uiFacing;
 	int32				iTwist;
 
-	cPictures.Init(TEST_PICTURES);
+	pcPictures->Restart();
 	for (uiWho = 0; uiWho < 12; uiWho++)
 	{
 		MakePersonWear(&sWear, uiWho * 7919, (uiWho % 4 == 0) ? AG_Child : AG_Grown, (uiWho & 1) != 0);
@@ -174,23 +171,22 @@ void TestPeopleTurned(void)
 		{
 			for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
 			{
-				cPictures.Restart();
+				pcPictures->Restart();
 				for (iTwist = -1; iTwist <= 1; iTwist++)
 				{
-					apsPictures[iTwist + 1] = cPictures.Draw(&sWear, aePoses[uiPose], uiFacing, 3, TH_None, iTwist);
+					apsPictures[iTwist + 1] = pcPictures->Draw(&sWear, aePoses[uiPose], uiFacing, 3, TH_None, iTwist);
 				}
 				AssertBool(aePoses[uiPose] == PO_WalkingBowed, IsSamePerson(apsPictures[0], apsPictures[1]));
 				AssertBool(aePoses[uiPose] == PO_WalkingBowed, IsSamePerson(apsPictures[2], apsPictures[1]));
 				AssertBool(aePoses[uiPose] == PO_WalkingBowed, IsSamePerson(apsPictures[0], apsPictures[2]));
 				if (aePoses[uiPose] == PO_WalkingInPockets)
 				{
-					psDown = cPictures.Draw(&sWear, PO_Dawdling, uiFacing, 3, TH_None, 1);
+					psDown = pcPictures->Draw(&sWear, PO_Dawdling, uiFacing, 3, TH_None, 1);
 					AssertTrue(IsSamePerson(apsPictures[2], psDown));
 				}
 			}
 		}
 	}
-	cPictures.Kill();
 }
 
 
@@ -1447,17 +1443,13 @@ static void TestStandingToWork(CPersonPaintings* pcPaintings)
 // The city's own paintings.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestPaintingsMended(void)
+void TestPaintingsMended(CPeoplePictures* pcPictures)
 {
-	CPersonPaintings	cPaintings;
-
-	cPaintings.Init(TEST_PICTURES);
-	AssertString("", cPaintings.GetProblems());
-	TestPoliceLights(&cPaintings);
-	TestHeadsFromBehind(&cPaintings);
-	TestJacketsEven(&cPaintings);
-	TestStandingToWork(&cPaintings);
-	cPaintings.Kill();
+	AssertString("", pcPictures->GetPaintingProblems());
+	TestPoliceLights(pcPictures->GetPaintings());
+	TestHeadsFromBehind(pcPictures->GetPaintings());
+	TestJacketsEven(pcPictures->GetPaintings());
+	TestStandingToWork(pcPictures->GetPaintings());
 }
 
 
@@ -1484,9 +1476,8 @@ void TestFrameUnits(void)
 // Nothing of somebody's under the water that they're in, and all that's over it is as it was.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCutAtWater(void)
+void TestCutAtWater(CPeoplePictures* pcPeople)
 {
-	CPeoplePictures	cPeople;
 	SPersonWear		sWear;
 	SPersonPicture*	psWhole;
 	SPersonPicture*	psCut;
@@ -1496,14 +1487,14 @@ void TestCutAtWater(void)
 	int32			x;
 	int32			y;
 
-	cPeople.Init(TEST_PICTURES);
+	pcPeople->Restart();
 	MakePersonWear(&sWear, 7, AG_Grown, false);
 	for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
 	{
-		cPeople.Restart();
-		psWhole = cPeople.Draw(&sWear, PO_Sitting, uiFacing, 0);
-		psCut = cPeople.Draw(&sWear, PO_Sitting, uiFacing, 0);
-		cPeople.CutAtWater(psCut, TEST_WATER);
+		pcPeople->Restart();
+		psWhole = pcPeople->Draw(&sWear, PO_Sitting, uiFacing, 0);
+		psCut = pcPeople->Draw(&sWear, PO_Sitting, uiFacing, 0);
+		pcPeople->CutAtWater(psCut, TEST_WATER);
 		iSeen = 0;
 		iLine = 0;
 		for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
@@ -1530,7 +1521,6 @@ void TestCutAtWater(void)
 		AssertTrue(iSeen > 100);
 		AssertTrue(iLine > 8);
 	}
-	cPeople.Kill();
 }
 
 
@@ -1540,14 +1530,17 @@ void TestCutAtWater(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPeoplePictures(void)
 {
+	CPeoplePictures	cPictures;
+
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
+	cPictures.Init(TEST_PICTURES);		//Once for all that the city's own paintings do for: it reads every one.
 	TestPartPixels();
-	TestGangJackets();
-	TestPeopleTurned();
-	TestCutAtWater();
+	TestGangJackets(&cPictures);
+	TestPeopleTurned(&cPictures);
+	TestCutAtWater(&cPictures);
 	TestPersonParts();
 	TestPersonWear();
 	TestWardrobes();
@@ -1558,7 +1551,8 @@ void TestPeoplePictures(void)
 	TestPersonPaintings();
 	TestTurnedPaintings();
 	TestEveryonePainted();
-	TestPaintingsMended();
+	TestPaintingsMended(&cPictures);
+	cPictures.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

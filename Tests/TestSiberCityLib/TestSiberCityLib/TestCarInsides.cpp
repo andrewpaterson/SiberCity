@@ -214,9 +214,8 @@ static void TestParkedNumbers(CCitySimulation* pcSimulation)
 // What's drawn of one and pressed at each pixel of it: how many of them have uiWho, and how many have it.  Nobody else is ever there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, uint16 uiOwned, uint16 uiWho, int32* piWho, int32* piVehicle, int32* piOutsiders)
+static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CAreaMovers* pcMovers, CCitySimulation* pcSimulation, uint16 uiOwned, uint16 uiWho, int32* piWho, int32* piVehicle, int32* piOutsiders)
 {
-	CAreaMovers		cMovers;
 	Ptr<CCityArea>	pArea;
 	CCityBehaviour*	pcPeople;
 	SCarrierPart	sPart;
@@ -228,27 +227,24 @@ static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pc
 	*piVehicle = 0;
 	*piOutsiders = 0;
 	GetCarrierPart(pcPeople, GetOwnedNumber(pcPeople, uiOwned), 0, &sPart);
-	cMovers.Init(pcCity->GetGrid(), pcStore, TEST_CAR_PICTURES);
-	cMovers.GetProps()->SetFlames(false);
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_CAR_WIDTH, TEST_CAR_HEIGHT);
 	pArea->Show(SInt32Vec2(sPart.sPlace.x / TRAFFIC_CELL, sPart.sPlace.y / TRAFFIC_CELL), 1);
-	DrawMovers(pArea, &cMovers, pcSimulation);
+	DrawMovers(pArea, pcMovers, pcSimulation);
 	sMiddle = GetMoverPlace(pArea, sPart.sPlace);
 	for (sPoint.y = sMiddle.y - VEHICLE_BOX_Y; sPoint.y < sMiddle.y + VEHICLE_BOX_HEIGHT - VEHICLE_BOX_Y; sPoint.y++)
 	{
 		for (sPoint.x = sMiddle.x - VEHICLE_BOX_X; sPoint.x < sMiddle.x + VEHICLE_BOX_X; sPoint.x++)
 		{
-			*piWho += ((uiWho != BEHAVIOUR_NONE) && (cMovers.GetSeen()->FindWhoAt(pArea, sPoint) == uiWho)) ? 1 : 0;
-			if (cMovers.GetSeen()->FindVehicleAt(pArea, sPoint) == uiOwned)
+			*piWho += ((uiWho != BEHAVIOUR_NONE) && (pcMovers->GetSeen()->FindWhoAt(pArea, sPoint) == uiWho)) ? 1 : 0;
+			if (pcMovers->GetSeen()->FindVehicleAt(pArea, sPoint) == uiOwned)
 			{
 				(*piVehicle)++;
-				*piOutsiders += (cMovers.GetSeen()->FindDriverAt(pArea, sPoint) != BEHAVIOUR_NONE) ? 1 : 0;
+				*piOutsiders += (pcMovers->GetSeen()->FindDriverAt(pArea, sPoint) != BEHAVIOUR_NONE) ? 1 : 0;
 			}
 		}
 	}
-	AssertSize(0, cMovers.NumWrong());
+	AssertSize(0, pcMovers->NumWrong());
 	pArea = NULL;
-	cMovers.Kill();
 }
 
 
@@ -261,6 +257,7 @@ static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pc
 static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CPictureStore	cStore;
+	CAreaMovers		cMovers;
 	CCityBehaviour*	pcPeople;
 	SCarrierPart	sPart;
 	SPersonShown	sShown;
@@ -338,6 +335,8 @@ static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 	AssertInt(0, iWrong);
 
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_CAR_PICTURES);		//Once for all of them: it reads every painting.
+	cMovers.GetProps()->SetFlames(false);
 	gcObjects.DisableValidation();
 	iSeen = 0;
 	iVehicle = 0;
@@ -352,7 +351,7 @@ static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 			//go away from whoever looks.  A scooter's too small for this.
 			if ((iSeen <= TEST_CAR_HEAD) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind != VK_Scooter) && pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)))
 			{
-				LookAtCar(pcCity, &cStore, pcSimulation, uiOwned, pcPeople->GetDrives()->GetDriver(uiOwned), &iSeen, &iVehicle, &iOutsiders);
+				LookAtCar(pcCity, &cStore, &cMovers, pcSimulation, uiOwned, pcPeople->GetDrives()->GetDriver(uiOwned), &iSeen, &iVehicle, &iOutsiders);
 				AssertInt(0, iOutsiders);
 			}
 		}
@@ -367,12 +366,13 @@ static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 	iInSight = 0;
 	for (i = 0; i < iParked; i++)
 	{
-		LookAtCar(pcCity, &cStore, pcSimulation, auiParked[i], BEHAVIOUR_NONE, &iSeen, &iVehicle, &iOutsiders);
+		LookAtCar(pcCity, &cStore, &cMovers, pcSimulation, auiParked[i], BEHAVIOUR_NONE, &iSeen, &iVehicle, &iOutsiders);
 		iInSight += (iVehicle > 1000) ? 1 : 0;
 		AssertInt(0, iOutsiders);
 	}
 	AssertTrue(iInSight * 2 >= iParked);
 	gcObjects.EnableValidation();
+	cMovers.Kill();
 	cStore.Kill();
 }
 

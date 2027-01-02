@@ -108,9 +108,8 @@ static void TestSmoothMoversPlaces(void)
 // Everyone's drawn from where they were a tick ago to where they are, and what that looks like at the tick is what it was before there was anything between.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CCityGrid* pcGrid, CPictureStore* pcStore)
+static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAreaMovers* pcMovers)
 {
-	CAreaMovers					cMovers;
 	CArrayTemplate<uint32>		auiFound;
 	CArrayTemplate<SInt32Vec3>	asBefore;
 	SInt32Vec3					sPlace;
@@ -128,8 +127,6 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 	size						uiWhos;
 
 	uiWhos = pcSimulation->GetBehaviour()->NumWhos();
-	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
-	cMovers.GetProps()->SetFlames(false);
 	asBefore.Init();
 	asBefore.AddNum(uiWhos);
 	for (uiWho = 0; uiWho < uiWhos; uiWho++)
@@ -144,18 +141,18 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 	uiOrder = 0;
 	for (iTick = 0; iTick < TEST_SMOOTH_TICKS; iTick++)
 	{
-		cMovers.Find(pArea, pcSimulation, pcSimulation->GetTicks());
+		pcMovers->Find(pArea, pcSimulation, pcSimulation->GetTicks());
 		for (uiWho = 0; uiWho < uiWhos; uiWho++)
 		{
 			psBefore = asBefore.Get(uiWho);
-			if (!cMovers.GetBlended(uiWho, 1.0f, &sPlace))
+			if (!pcMovers->GetBlended(uiWho, 1.0f, &sPlace))
 			{
 				psBefore->Init(-1, -1, -1);
 				continue;
 			}
 			if (psBefore->x >= 0)
 			{
-				cMovers.GetBlended(uiWho, 0.0f, &sPart);
+				pcMovers->GetBlended(uiWho, 0.0f, &sPart);
 				if ((sPart.x == sPlace.x) && (sPart.y == sPlace.y) && (sPart.z == sPlace.z))
 				{
 					iPut += ((abs(psBefore->x - sPlace.x) > WALK_UNITS) || (abs(psBefore->y - sPlace.y) > WALK_UNITS)) ? 1 : 0;
@@ -165,7 +162,7 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 					iMoved++;
 					//Whoever's in something goes with that, and may walk about in it.
 					iWrong += ((abs(sPart.x - psBefore->x) <= WALK_UNITS * 2) && (abs(sPart.y - psBefore->y) <= WALK_UNITS * 2)) ? 0 : 1;
-					cMovers.GetBlended(uiWho, 0.5f, psBefore);
+					pcMovers->GetBlended(uiWho, 0.5f, psBefore);
 					iWrong += ((abs(psBefore->x * 2 - sPart.x - sPlace.x) <= 1) && (abs(psBefore->y * 2 - sPart.y - sPlace.y) <= 1) && (abs(psBefore->z * 2 - sPart.z - sPlace.z) <= 1)) ? 0 : 1;
 				}
 			}
@@ -173,22 +170,22 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 		}
 		if (iTick % 10 == 9)
 		{
-			pArea->Draw(&cMovers);
+			pArea->Draw(pcMovers);
 			KeepColours(pArea->GetImage(), &auiFound);
 			for (iPart = 0; iPart < TEST_SMOOTH_PARTS; iPart++)
 			{
-				cMovers.Blend(pArea, (float32)iPart / (float32)TEST_SMOOTH_PARTS);
-				uiOrder += cMovers.NumWrong();
-				pArea->Draw(&cMovers);
+				pcMovers->Blend(pArea, (float32)iPart / (float32)TEST_SMOOTH_PARTS);
+				uiOrder += pcMovers->NumWrong();
+				pArea->Draw(pcMovers);
 				iBetween += (CountChangedColours(pArea->GetImage(), &auiFound) > 0) ? 1 : 0;
 			}
-			cMovers.Blend(pArea, 1.0f);
-			pArea->Draw(&cMovers);
+			pcMovers->Blend(pArea, 1.0f);
+			pArea->Draw(pcMovers);
 			iChanged += CountChangedColours(pArea->GetImage(), &auiFound);
-			cMovers.Find(pArea, pcSimulation, pcSimulation->GetTicks());	//Again, at the same tick.
-			cMovers.Blend(pArea, 0.5f);
-			cMovers.Blend(pArea, 1.0f);
-			pArea->Draw(&cMovers);
+			pcMovers->Find(pArea, pcSimulation, pcSimulation->GetTicks());	//Again, at the same tick.
+			pcMovers->Blend(pArea, 0.5f);
+			pcMovers->Blend(pArea, 1.0f);
+			pArea->Draw(pcMovers);
 			iChanged += CountChangedColours(pArea->GetImage(), &auiFound);
 			auiFound.Kill();
 		}
@@ -202,7 +199,6 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 	AssertTrue(iBetween > TEST_SMOOTH_TICKS / 10 * TEST_SMOOTH_PARTS / 2);		//Somebody slow may be at the same pixel.
 	AssertSize(0, uiOrder);
 	asBefore.Kill();
-	cMovers.Kill();
 }
 
 
@@ -211,41 +207,37 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 // An area that's moved by a few pixels shows what was found before as if it was found again.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestSmoothMoversMovedArea(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CCityGrid* pcGrid, CPictureStore* pcStore)
+static void TestSmoothMoversMovedArea(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAreaMovers* pcMovers)
 {
-	CAreaMovers				cMovers;
 	CArrayTemplate<uint32>	auiMoved;
 	SInt32Vec2				sMiddle;
 	SInt32Vec2				asOffsets[] = {SInt32Vec2(13, 7), SInt32Vec2(-20, 11), SInt32Vec2(30, -17), SInt32Vec2(0, -40)};
 	size					ui;
 
-	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
-	cMovers.GetProps()->SetFlames(false);
 	sMiddle = pArea->GetMiddle();
 	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	AssertFalse(cMovers.IsFoundFor(pArea));
-	cMovers.Find(pArea, pcSimulation, 0);
-	AssertTrue(cMovers.IsFoundFor(pArea));
+	AssertFalse(pcMovers->IsFoundFor(pArea));
+	pcMovers->Find(pArea, pcSimulation, 0);
+	AssertTrue(pcMovers->IsFoundFor(pArea));
 	for (ui = 0; ui < sizeof(asOffsets) / sizeof(asOffsets[0]); ui++)
 	{
 		pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-		cMovers.Find(pArea, pcSimulation, 0);
+		pcMovers->Find(pArea, pcSimulation, 0);
 		pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, asOffsets[ui], CITY_AREA_OWN_GROUND);
-		AssertTrue(cMovers.IsFoundFor(pArea));
-		cMovers.Blend(pArea, 1.0f);
-		pArea->Draw(&cMovers);
+		AssertTrue(pcMovers->IsFoundFor(pArea));
+		pcMovers->Blend(pArea, 1.0f);
+		pArea->Draw(pcMovers);
 		KeepColours(pArea->GetImage(), &auiMoved);
-		cMovers.Find(pArea, pcSimulation, 0);
-		pArea->Draw(&cMovers);
+		pcMovers->Find(pArea, pcSimulation, 0);
+		pArea->Draw(pcMovers);
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiMoved));
 		auiMoved.Kill();
 	}
 	pArea->Choose(sMiddle, 1, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	AssertFalse(cMovers.IsFoundFor(pArea));
+	AssertFalse(pcMovers->IsFoundFor(pArea));
 	pArea->Choose(SInt32Vec2(sMiddle.x + 4, sMiddle.y), CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	AssertFalse(cMovers.IsFoundFor(pArea));
+	AssertFalse(pcMovers->IsFoundFor(pArea));
 	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	cMovers.Kill();
 }
 
 
@@ -275,9 +267,8 @@ static uint16 FindSomebodyGoing(CAreaMovers* pcMovers, CCitySimulation* pcSimula
 // Somebody who's followed is always in the middle, and the city goes by them evenly.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CCityGrid* pcGrid, CPictureStore* pcStore)
+static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAreaMovers* pcMovers)
 {
-	CAreaMovers	cMovers;
 	CCityView	cView;
 	SInt32Vec3	sPlace;
 	SInt32Vec3	sLast;
@@ -290,13 +281,11 @@ static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSi
 	int32		iJumps;
 	int32		iFar;
 
-	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
-	cMovers.GetProps()->SetFlames(false);
 	uiWho = 0;
 	for (iTick = 0; iTick < TEST_SMOOTH_SOMEBODY; iTick++)
 	{
-		cMovers.Find(pArea, pcSimulation, 0);
-		uiWho = FindSomebodyGoing(&cMovers, pcSimulation, &sPlace);
+		pcMovers->Find(pArea, pcSimulation, 0);
+		uiWho = FindSomebodyGoing(pcMovers, pcSimulation, &sPlace);
 		if (uiWho != BEHAVIOUR_NONE)
 		{
 			break;
@@ -312,18 +301,18 @@ static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSi
 	iFar = 0;
 	for (iTick = 0; iTick < TEST_SMOOTH_FOLLOWS; iTick++)
 	{
-		cMovers.Find(pArea, pcSimulation, 0);
+		pcMovers->Find(pArea, pcSimulation, 0);
 		for (iPart = 0; iPart < TEST_SMOOTH_PARTS; iPart++)
 		{
-			if (!cMovers.GetBlended(uiWho, (float32)iPart / (float32)TEST_SMOOTH_PARTS, &sPlace))
+			if (!pcMovers->GetBlended(uiWho, (float32)iPart / (float32)TEST_SMOOTH_PARTS, &sPlace))
 			{
 				continue;	//They've gone in somewhere.
 			}
 			cView.GoToPoint(pArea, sPlace);
 			pArea->Choose(cView.GetMiddle(), cView.GetLevels(), cView.GetOffset(), cView.GetGround());
-			if (!cMovers.IsFoundFor(pArea))
+			if (!pcMovers->IsFoundFor(pArea))
 			{
-				cMovers.Find(pArea, pcSimulation, 0);
+				pcMovers->Find(pArea, pcSimulation, 0);
 				iAgain++;
 			}
 			sMiddle = GetMoverPlace(pArea, sPlace);
@@ -338,7 +327,6 @@ static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSi
 	AssertInt(1, iAgain);		//Only for going to them to begin with.
 	AssertInt(0, iOff);
 	AssertInt(0, iJumps);
-	cMovers.Kill();
 }
 
 
@@ -350,6 +338,7 @@ static void TestSmoothMoversCity(void)
 {
 	CCity					cCity;
 	CPictureStore			cStore;
+	CAreaMovers				cMovers;
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
 	SCityVehicle*			psVehicle;
@@ -376,15 +365,18 @@ static void TestSmoothMoversCity(void)
 			break;
 		}
 	}
+	cMovers.Init(cCity.GetGrid(), &cStore, TEST_PICTURES);		//Once for all of them: it reads every painting.
+	cMovers.GetProps()->SetFlames(false);
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOOTH_WIDTH, TEST_SMOOTH_HEIGHT);
 	pArea->Choose(sMiddle, LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);		//No roofs, which might hide everybody.
-	TestSmoothMoversTicks(pArea, &pSimulation, cCity.GetGrid(), &cStore);
-	TestSmoothMoversMovedArea(pArea, &pSimulation, cCity.GetGrid(), &cStore);
-	TestSmoothMoversFollowed(pArea, &pSimulation, cCity.GetGrid(), &cStore);
+	TestSmoothMoversTicks(pArea, &pSimulation, &cMovers);
+	TestSmoothMoversMovedArea(pArea, &pSimulation, &cMovers);
+	TestSmoothMoversFollowed(pArea, &pSimulation, &cMovers);
 	pArea = NULL;
 	pSimulation = NULL;
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
+	cMovers.Kill();
 	cStore.Kill();
 	cCity.Kill();
 }
