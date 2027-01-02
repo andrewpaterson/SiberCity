@@ -43,6 +43,7 @@ public:
 
 	int32	GetAsideToMakeWay(STrafficLane* psLane);
 	int32	FindWayMade(SCityVehicle* psVehicle);
+	int32	GetAsideByStanding(SCityVehicle* psVehicle);
 	void	MoveAside(SCityVehicle* psVehicle, int32 iAside);
 	int32	GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside);
 	uint16	GetNextAhead(SCityVehicle* psVehicle);

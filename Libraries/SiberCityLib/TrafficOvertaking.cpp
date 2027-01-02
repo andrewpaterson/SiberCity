@@ -413,14 +413,24 @@ void CTrafficOvertaking::ChangeLane(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// To the middle of its new lane, as it goes on.
+// To the middle of its new lane, as it goes on.  By one that stands in the road there it's over once there's just room left to go by, and then
+// it goes round that as the others do.  If it came any farther they'd wait for each other, as it can't go back once it has stopped.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTrafficOvertaking::ComeOver(SCityVehicle* psVehicle)
 {
 	int32	iStep;
+	int32	iAside;
 
 	iStep = psVehicle->iSpeed / CHANGE_ACROSS;
+	iAside = (psVehicle->iAside < 0) ? mpcTraffic->GetUrgent()->GetAsideByStanding(psVehicle) : 0;
+	if ((iAside != 0) && (psVehicle->iAside + iStep >= iAside))
+	{
+		psVehicle->iAside = Greater(psVehicle->iAside, iAside);
+		psVehicle->bMakesWay = true;
+		psVehicle->bChangesLane = false;
+		return;
+	}
 	psVehicle->iAside = (psVehicle->iAside > 0) ? Greater(psVehicle->iAside - iStep, 0) : Lesser(psVehicle->iAside + iStep, 0);
 	psVehicle->bChangesLane = psVehicle->iAside != 0;
 }
@@ -428,11 +438,19 @@ void CTrafficOvertaking::ComeOver(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many of VEHICLE_HEADINGS its nose is turned, while it's between the lanes.
+// How many of VEHICLE_HEADINGS its nose is turned, while it's between the lanes.  It's straight again by the time it's beside one that stands
+// in the road, as there's no room for its corners there.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CTrafficOvertaking::GetTurned(SCityVehicle* psVehicle)
 {
+	int32	iAside;
+
+	iAside = (psVehicle->iAside < 0) ? mpcTraffic->GetUrgent()->GetAsideByStanding(psVehicle) : 0;
+	if ((iAside != 0) && (psVehicle->iAside + CHANGE_CLEAR >= iAside))
+	{
+		return 0;
+	}
 	if ((Absolute(psVehicle->iAside) < LANE_WIDE / 5) || (Absolute(psVehicle->iAside) > LANE_WIDE * 4 / 5))
 	{
 		return 0;

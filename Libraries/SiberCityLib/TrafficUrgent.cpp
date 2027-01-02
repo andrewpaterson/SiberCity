@@ -154,6 +154,14 @@ int32 CTrafficUrgent::GetAsideToGetBy(STrafficLane* psLane) { return (psLane->ui
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far to its lane's left it's to be while it's by one that stands in the road, or is about to be, and 0 if it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CTrafficUrgent::GetAsideByStanding(SCityVehicle* psVehicle) { return IsByStanding(psVehicle) ? GetAsideToGetBy(mpcNetwork->GetLane(psVehicle->uiLane)) : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How far to its lane's left it's to be: by the kerb if something with its lights on comes behind it, or to the right for that one while it
 // goes by, as it is for one that stands in the road.  0 for the rest, and for whoever has one between them that can't make way, as when it's
 // going round one that stands in the road: it'd be no use, and they'd wait for each other.

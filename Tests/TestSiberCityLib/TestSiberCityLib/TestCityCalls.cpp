@@ -57,6 +57,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_BESIDE_TICKS	8000		//At most, until both are there.
 #define TEST_CALLS_BY_IT		8			//Quarters of a game cell from the one that stands, that something's going round it already,
 #define TEST_CALLS_ROUND		515			//and so far beside it, from the middle of one to the middle of the other.
+#define TEST_CALLS_CHANGES		24			//Times that something's changing into the lane of one that stands in the road, close behind it.
+#define TEST_CALLS_CHANGE_SPEED	60
 #define TEST_CALLS_BETWEEN		24			//Times that something goes round one that stands in the road, with another before it and an ambulance behind it.
 
 
@@ -702,6 +704,85 @@ static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Something's half way into the lane by the kerb, close behind an ambulance that stands in the road there.  It goes round that and on to where
+// it's going.  They used to wait for each other: it was too far over to go by, and couldn't go back as it only came over as it went on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestChangeBehind(CCity* pcCity)
+{
+	static const uint8	auiKind[3] = { VK_Car, VK_Truck, VK_Ambulance };
+	static const int32	aiBefore[3] = { 12, 14, 20 };					//Quarters of a game cell.
+	static const int32	aiAside[4] = { -900, -500, -240, -60 };
+	CFootPaths			cPaths;
+	CTestTraffic		cTraffic;
+	CDriveWays*			pcWays;
+	STrafficLane*		psLane;
+	SCityVehicle*		psChanges;
+	uint32				uiRandom;
+	uint16				uiPlaces;
+	uint16				uiRoad;
+	uint16				uiFrom;
+	uint16				uiTo;
+	uint16				uiChanges;
+	int32				iTimes;
+	int32				iStuck;
+	int32				iTouching;
+	int32				iTick;
+
+	InitTestPaths(&cPaths, pcCity);
+	cTraffic.Init();
+	cTraffic.Make(pcCity, &cPaths, 1);
+	pcWays = cTraffic.GetTrips()->GetDriveWays();
+	uiPlaces = (uint16)pcCity->GetGrid()->GetParking()->NumElements();
+	uiRandom = 7;
+	iTimes = 0;
+	iStuck = 0;
+	iTouching = 0;
+	for (uiRoad = 0; (uiRoad < uiPlaces) && (iTimes < TEST_CALLS_CHANGES); uiRoad++)
+	{
+		if (!pcWays->IsReached(uiRoad) || !pcWays->GetEnd(uiRoad)->bInRoad)
+		{
+			continue;
+		}
+		psLane = cTraffic.GetNetwork()->GetLane(pcWays->GetEnd(uiRoad)->uiLane);
+		uiFrom = FindByKerb(pcWays, 0, uiPlaces, pcWays->GetEnd(uiRoad)->uiLane);
+		if ((uiFrom >= uiPlaces) || (psLane->uiBeside == CITY_NONE) || (psLane->uiLane != 0) || (psLane->uiTo == CITY_NONE) || (pcWays->GetEnd(uiRoad)->iAlong < TRAFFIC_CELL * 10) ||
+			(psLane->iLength - pcWays->GetEnd(uiRoad)->iAlong < TRAFFIC_CELL * 5) || (cTraffic.NumInLane(pcWays->GetEnd(uiRoad)->uiLane) > 0) || !cTraffic.GetTrips()->StandInRoad(VK_Ambulance, BEACON_RED, uiRoad))
+		{
+			continue;
+		}
+		uiTo = PickFarPlace(pcCity, pcWays, uiFrom, uiFrom, BEHAVIOUR_NONE, &uiRandom);
+		uiChanges = cTraffic.GetTrips()->SetOff(auiKind[iTimes % 3], (uint8)BEACON_OUT, uiFrom, uiTo);
+		AssertTrue(uiChanges != CITY_NONE);
+		cTraffic.PutInLane(uiChanges, pcWays->GetEnd(uiRoad)->iAlong - aiBefore[iTimes / 3 % 3] * TRAFFIC_CELL / 4, TEST_CALLS_CHANGE_SPEED);
+		psChanges = cTraffic.GetVehicle(uiChanges);
+		psChanges->iAside = aiAside[iTimes % 4];
+		psChanges->bChangesLane = true;
+		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && !cTraffic.GetTrips()->IsThere(uiChanges); iTick++)
+		{
+			cTraffic.Tick();
+			iTouching += CountTouching(&cTraffic);
+		}
+		if (!cTraffic.GetTrips()->IsThere(uiChanges))
+		{
+			iStuck++;
+			cTraffic.TakeOff(uiChanges);
+		}
+		cTraffic.GetTrips()->End(uiChanges);
+		cTraffic.GetTrips()->TakeAway(uiRoad);
+		iTimes++;
+	}
+	gcLogger.Info2(IntToString(iTimes), " changed lane close behind one in the road, ", IntToString(iStuck), " of them didn't get on, and ", IntToString(iTouching), " times two touched", NULL);
+	AssertInt(TEST_CALLS_CHANGES, iTimes);
+	AssertInt(0, iStuck);
+	AssertInt(0, iTouching);
+	cTraffic.Kill();
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An ambulance that's left standing in the road is at its own place within the hour, but not while somebody would see it go, or while it's
 // wanted for somebody who's hurt.
 //
@@ -1147,6 +1228,7 @@ void TestCityCalls(void)
 	TestStandingInRoad(&cCity);
 	TestBetween(&cCity, auiCall, aiBeforeCall);
 	TestBetween(&cCity, auiTruck, aiBeforeTruck);
+	TestChangeBehind(&cCity);
 	cCity.Kill();
 
 	cCity.Init();
