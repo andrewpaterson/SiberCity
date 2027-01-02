@@ -467,7 +467,13 @@ static void TestKeptAndMarked(CTestSavedCity* pcSaved, CCity* pcCity)
 	pcPaths = pSimulation->GetBehaviour()->GetParts()->pcPaths;
 	AssertFalse(pcPaths->IsMarked(sCell));
 	pcPaths->MarkTrouble(sCell, true);
-	AssertTrue(pcSaved->Save(pSimulation, &sView, true));
+	AssertInt(CP_None, pcSaved->GetProgress());
+	AssertTrue(pcSaved->Save(pSimulation, &sView, false));
+	while (pcSaved->GetProgress() == CP_UnderWay)
+	{
+		//As the window does while it closes.
+	}
+	AssertInt(CP_None, pcSaved->GetProgress());
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());
 

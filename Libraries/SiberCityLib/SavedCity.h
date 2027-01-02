@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __SAVED_CITY_H__
 #define __SAVED_CITY_H__
 #include "BaseLib/Chars.h"
+#include "BaseLib/DataConnection.h"
 #include "BaseLib/DurableSync.h"
 #include "SavedCityRecord.h"
 
@@ -67,6 +68,7 @@ public:
 	bool					IsOpen(void) const;
 
 	bool					Save(Ptr<CCitySimulation> pSimulation, const SSavedView* psView, bool bWait);
+	ECommitProgress			GetProgress(void);		//Of the last Save that wasn't to be waited for.
 	bool					IsAny(void);
 	Ptr<CCitySimulation>	Load(SSavedView* psDest);
 	void					Forget(Ptr<CCitySimulation> pSimulation);

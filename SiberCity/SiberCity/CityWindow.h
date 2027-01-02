@@ -46,6 +46,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaCanvasDraw.h"
 #include "CityPanes.h"
 #include "CityWindowOptions.h"
+#include "ClosingPane.h"
 #include "MapPane.h"
 #include "StartingPane.h"
 
@@ -56,6 +57,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_BOARD_WIDTH		320		//The boards' screens.
 #define CITY_WINDOW_BOARD_HEIGHT	240
 #define CITY_WINDOW_SAVE_MILLISECONDS	(5 * 60 * 1000)	//From one time that a city's saved to the next, unless its time has been stopped since.
+#define CITY_WINDOW_CLOSING_MILLISECONDS	15	//From one tick to the next while it's being saved as the window closes.
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
 
 
@@ -68,6 +70,17 @@ enum ECityStart
 	CTS_People,
 	CTS_Pass,		//Over many ticks: its first day, before it's seen.
 	CTS_Pictures,
+};
+
+
+//What's done next of closing the window, the same way.
+enum ECityClose
+{
+	CTC_None,		//It isn't closing.
+	CTC_Show,		//That it's closing is to be drawn.
+	CTC_Save,		//Once the save before is on the disk, if there's one under way.
+	CTC_Write,		//It's being written.
+	CTC_Saved,
 };
 
 
@@ -113,7 +126,8 @@ enum ECityStart
 //
 //There's one saved city (CSavedCity), and nothing's pressed to save or load it: the window goes on with it, from where it was and as it was being looked at, unless it's told a
 //seed.  It's saved every CITY_WINDOW_SAVE_MILLISECONDS and as the window closes, but not while its first day goes by, so the one that was saved
-//before is there until then.  Where it can't be, the area's pane says so.
+//before is there until then.  Where it can't be, the area's pane says so.  As it closes the window has only a bar that goes from side to side (CClosingPane) until
+//the city's on the disk, and closing it again then has it gone at once, with the city saved after that.
 //
 //It's given its arguments (SCityWindowOptions) by the program, which keeps them and the saved city.  The finished pictures are read from Pictures in the
 //repository.
@@ -134,6 +148,7 @@ protected:
 	Ptr<CWindow>				mpWindow;
 	Ptr<CWindowTheme>			mpTheme;
 	Ptr<CStartingPane>			mpStarting;
+	Ptr<CClosingPane>			mpClosing;
 	Ptr<CCityPanes>				mpPanes;
 	Ptr<CMapPane>				mpMap;
 	Ptr<CCanvas>				mpAreaCanvas;
@@ -157,6 +172,7 @@ protected:
 	bool						mbBoard;		//The area is about the size of the boards' screens.
 	bool						mbMade;			//There's a city, and what draws it.
 	ECityStart					meStart;
+	ECityClose					meClose;
 	int32						miPassed;		//Ticks of its first day that have gone by, of
 	int32						miToPass;		//so many.
 	bool						mbValid;
@@ -175,6 +191,7 @@ public:
 
 	bool	Run(void);
 	void	Tick(Ptr<CWindow> pWindow, int64 iMilliseconds);
+	bool	ApproveClose(void);
 
 	void	AreaPressed(int x, int y);
 	void	AreaGrabbed(int x, int y);
@@ -217,6 +234,7 @@ protected:
 	bool	IsAreaFitting(void);
 	void	StartCity(void);
 	void	GoOnStarting(void);
+	void	GoOnClosing(int64 iMilliseconds);
 	void	ClearCity(void);
 	void	LoadCity(void);
 	void	MovePeopleIn(void);

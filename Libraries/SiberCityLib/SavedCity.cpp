@@ -232,6 +232,7 @@ bool CSavedCity::Close(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+ECommitProgress CSavedCity::GetProgress(void) { return mpcDatabase->CommitProgress(); }
 bool CSavedCity::IsOpen(void) const { return mpcDatabase != NULL; }
 
 

@@ -9,6 +9,8 @@ a minute it was saved and however many threads it then has.
   speed and map colours.  `--place`, `--map` and `--who` come before what was saved.
 - There's nothing to press.  It's saved as the window closes, and every 5 minutes that it's open unless its time has been
   stopped since.  A city isn't saved while its first day goes by.
+- As it closes, the window says so over a bar that goes from side to side until the city's on the disk.  Closing it again
+  takes the window away at once, and the city's saved after that.
 - N and `--seed` make another city.  The one that was saved is there until the other is first saved.
 - A snapshot neither loads nor saves.  `--time` and `--pass` are only for a new city.
 - A saved city that's damaged, or that another version of the game saved, is put aside and there's a new one.  The
@@ -45,7 +47,8 @@ made and what it refers to is there.
 1. Every object of the simulation is marked changed, as they don't say so themselves.
 2. They're flushed to the database's session, and summed from what it then has.
 3. Objects of the city that was saved before, if it was another, are removed.
-4. All of it is one commit.  On closing it's waited for; every 5 minutes it's made on the Codabase's own thread.
+4. All of it is one commit, made on the Codabase's own thread: the city goes on meanwhile, or the closing window's bar
+   (`CCityWindow::GoOnClosing`).  It's only waited for if the window has gone.
 
 A crash in the middle of one leaves the city as it was saved before (TestSavedCitySafe stops a commit at every step).
 

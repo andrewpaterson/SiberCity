@@ -57,6 +57,9 @@
     <ClCompile Include="PersonPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="ClosingPane.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="StartingPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
@@ -117,6 +120,9 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="PersonPane.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="ClosingPane.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="StartingPane.h">

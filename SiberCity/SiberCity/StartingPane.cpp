@@ -25,12 +25,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StartingPane.h"
 
 
-#define STARTING_PANE_CITY_SIZE		40.0f
-#define STARTING_PANE_WIDTH			420		//Of the bar, and what's over it and under it.
-#define STARTING_PANE_BAR_HEIGHT	6
-#define STARTING_PANE_GAP			10
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // All of it's in the middle.

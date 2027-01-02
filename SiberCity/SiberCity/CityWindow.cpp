@@ -66,6 +66,7 @@ void CCityWindow::Init(void)
 	mcCity.Init();
 	mbMade = false;
 	meStart = CTS_None;
+	meClose = CTC_None;
 	miPassed = 0;
 	miToPass = 0;
 	mpsOptions = NULL;
@@ -174,6 +175,7 @@ void CCityWindow::AddComponents(Ptr<CFontColours> pFontColours, Ptr<CFontFamily>
 	AddKeys();  //Whichever of them has the focus.
 	mpStarting = OTMalloc<CStartingPane>(mpWindow, mpTheme, pFontColours, pFontFamily);
 	mpStarting->AddInputAction(IAF_KeyDown, "Escape", this, &CCityWindow::BeginNowKey);
+	mpClosing = OTMalloc<CClosingPane>(mpWindow, mpTheme, pFontFamily);
 	SetContainer(mpStarting);
 	mpPanes->ShowMapColours(mpMap->GetColours());
 }
@@ -253,6 +255,7 @@ void CCityWindow::Class(void)
 	M_Pointer(mpWindow);
 	M_Pointer(mpTheme);
 	M_Pointer(mpStarting);
+	M_Pointer(mpClosing);
 	M_Pointer(mpPanes);
 	M_Pointer(mpMap);
 	M_Pointer(mpAreaCanvas);
@@ -276,6 +279,7 @@ void CCityWindow::Class(void)
 	U_Bool(mbBoard);
 	U_Bool(mbMade);
 	U_Enum(meStart);
+	U_Enum(meClose);
 	U_Int32(miPassed);
 	U_Int32(miToPass);
 	U_Bool(mbValid);
@@ -328,15 +332,22 @@ bool CCityWindow::Load(CObjectReader* pcFile)
 //////////////////////////////////////////////////////////////////////////
 //
 // Runs the window until it is closed (if Setup worked), then takes the
-// component input out of the window.
+// component input out of the window.  The city's saved here if the window
+// went before it was.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWindow::Run(void)
 {
 	if (mbValid)
 	{
+		mpWindow->SetCloseApprover(this, &CCityWindow::ApproveClose);
 		mpWindow->Show();
-		SaveCity(true);
+		mpWindow->ClearCloseApprover();
+		mpWindow->TakeOffScreen();		//Freeing the city takes a while.
+		if (meClose != CTC_Saved)
+		{
+			SaveCity(true);
+		}
 	}
 	if (mbInputs)
 	{
@@ -355,6 +366,12 @@ bool CCityWindow::Run(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 {
+	if (meClose != CTC_None)
+	{
+		GoOnClosing(iMilliseconds);
+		pWindow->RequestTick(CITY_WINDOW_CLOSING_MILLISECONDS);
+		return;
+	}
 	if (meStart != CTS_None)
 	{
 		GoOnStarting();
@@ -746,6 +763,54 @@ void CCityWindow::LookAsSaved(void)
 	}
 	mcClock.ChooseSpeed(msSaved.iSpeed);
 	mbBoard = (msSaved.iBoard != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the close button closes the window now.  If there's a city to save it's told not to, and the window goes by itself once that's on the disk.  Whoever
+// presses it again won't wait for that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::ApproveClose(void)
+{
+	if (!mpcSaved->IsOpen() || (meStart != CTS_None) || mpSimulation.IsNull() || (meClose != CTC_None))
+	{
+		return true;
+	}
+	meClose = CTC_Show;
+	SetContainer(mpClosing);
+	mpWindow->GetFocus()->SetFocus(mpClosing);
+	mpWindow->RequestTick(0);
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next part of closing the window.  The Codabase writes the city on a thread of its own, so the bar moves meanwhile.  If that fails Run tries once more.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GoOnClosing(int64 iMilliseconds)
+{
+	mpClosing->Advance(iMilliseconds);
+	if (meClose == CTC_Show)
+	{
+		meClose = CTC_Save;
+	}
+	else if (mpcSaved->GetProgress() != CP_UnderWay)
+	{
+		if (meClose == CTC_Save)
+		{
+			SaveCity(false);
+			meClose = CTC_Write;
+		}
+		else
+		{
+			meClose = (!mbUnsaved && (mpcSaved->GetProgress() == CP_None)) ? CTC_Saved : CTC_Write;
+			mpWindow->Stop();
+		}
+	}
 }
 
 

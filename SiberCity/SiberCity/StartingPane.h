@@ -29,6 +29,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/WindowTheme.h"
 
 
+#define STARTING_PANE_CITY_SIZE		40.0f
+#define STARTING_PANE_WIDTH			420		//Of the bar, and what's over it and under it.
+#define STARTING_PANE_BAR_HEIGHT	6
+#define STARTING_PANE_GAP			10
+
+
 //What fills the window while a city's made and its first day goes by: which city, what's being done, and how much of it all has been.
 class CStartingPane : public CFillContainer
 {
