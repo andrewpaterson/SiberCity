@@ -239,6 +239,11 @@ the command checks: in a step of the walk it goes 1.0 fine cells forward, in one
 Step 8 in all of these and in the stooping ones is them standing, as `lord` or `lord-on-foot` has them. It isn't on the sheets. A run
 starts from that picture: `poses = { "3 8", "3 0", "3 1", ... "3 7" }`.
 
+`horse-still`, `lord-mounted-still`, `lady-mounted-still`, `lord-still` and `lady-still` are what they do standing still, headings 3, 6,
+9 and 0. Step 0 is them standing, the first thing they do is steps 10 and on, the second 20 and on, up to 120: the command says what each
+is. The sheets have a row to each, heading 3 on the left and 9 on the right. They look and turn towards us first, and the horse uses the
+legs that are nearest. Cloaks, ears and breath have no joints, so the prompt has to say what those do.
+
 On the sheets blue is their own right and red their left.
 
 ## Holding a weapon

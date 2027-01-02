@@ -94,23 +94,35 @@ Ready to paint, in this order. <who> is lord or lady.
 - To change one part of a picture use `inpaint` on a piece of it. `edit` repaints everything else a little.
 - "Circle" or "ring on his hair" gets a halo that floats: say "a gold band fitted tightly around the forehead".
 
-Not ready: these have no stick figures yet, and aren't to be painted until PaintCity draws them.
+And what they do standing still, in 4 directions and only once the horse is still. Each has step 0, them standing, to start from, and
+comes back to it. Those with a * come first.
 
-  What                                                              Directions   Pictures for each
-  Standing still: breathing, tail swishing, ear flicking            4            16, and 16 for the horse alone
+  Rig                            Steps         What                                            Pictures for one direction
+  riders horse-still.txt, and riders <who>-mounted-still.txt with each rider
+                                 10 to 13      * breathing, its tail swishing                  4
+                                 20 to 23      * shifting its weight, a hind hoof on its tip   4
+                                 30 to 35      * tossing its head                              6
+                                 40 to 45      pawing the ground                               6
+                                 50 to 53      turning its head to look                        4
+                                 60 to 63      snorting, with a puff of breath                 4
+                                 70 to 75      lowering its head to sniff the ground           6
+                                 none          * flicking an ear: the same ear, the other one and both, by `inpaint`   4
+  riders <who>-mounted-still.txt only
+                                 80 to 85      * looking slowly left and then right            6
+                                 90 to 95      * leaning forward to pat the horse's neck       6
+                                 100 to 103    cloak stirring in the wind                      4
+                                 110 to 113    gathering up the reins and sitting taller       4
+                                 120 to 125    turning in the saddle to look behind            6
+  riders <who>-still.txt         10 to 13      * breathing, with the cloak stirring            4
+                                 20 to 25      * looking slowly around, chin up                6
+  riders lord-still.txt          30 to 33      clasping his hands behind his back              4
+                                 40 to 45      drawing his cloak closed                        6
+  riders lady-still.txt          30 to 35      sweeping her hair back over her shoulder        6
+                                 40 to 43      smoothing her glove                             4
 
-And more for when they're standing still, in 4 directions and only once the horse is still. Those with a * come first. The pictures are
-for one direction.
-
-  The horse, alone and with each rider      * shifting its weight, a hind hoof on its tip 4;  * tossing its head 6;
-                                            pawing the ground 6;  turning its head to look 4;  snorting, with a puff of breath 4;
-                                            lowering its head to sniff the ground 6
-  Mounted, lord and lady                    * looking slowly left and then right 6;  * leaning forward to pat the horse's neck 6;
-                                            cloak stirring in the wind 4;  gathering up the reins and sitting taller 4;
-                                            turning in the saddle to look behind 6
-  On foot, lord and lady                    * breathing, with the cloak stirring 4;  * looking slowly around, chin up 6
-  On foot, lord                             clasping his hands behind his back 4;  drawing his cloak closed 6
-  On foot, lady                             sweeping her hair back over her shoulder 6;  smoothing her glove 4
+- A run takes up to 15 new pictures, so two or three of these go in one: "3 0", "3 10" to "3 13", "3 20" to "3 23".
+- Cloaks, ears and breath have no joints: the prompt says what they do.
+- Hands behind his back end there: run them backwards to let go again.
 
 Before the horse's own are painted under each rider, try its head, tail and ears as pieces that are laid over the standing
 picture, in one direction: if the joins don't show, one painting does for both riders and the horse alone.

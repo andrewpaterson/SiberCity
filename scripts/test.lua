@@ -125,14 +125,38 @@ for i, heading in ipairs{ 3, 6, 9, 0 } do
   for _, step in ipairs{ 8, 0, 1, 2, 3, 4, 5, 6, 7 } do table.insert(stoops[i], heading .. " " .. step) end
 end
 for _, who in ipairs{ "lord", "lady", "both", "horse", "lord-on-foot", "lady-on-foot", "lord-mounting", "lady-mounting", "lord-stooping", "lady-stooping",
-  "lord-mounted-walk", "lady-mounted-walk", "lord-mounted-gallop", "lady-mounted-gallop", "lord-walk", "lady-walk" } do
+  "lord-mounted-walk", "lady-mounted-walk", "lord-mounted-gallop", "lady-mounted-gallop", "lord-walk", "lady-walk",
+  "horse-still", "lord-mounted-still", "lady-mounted-still", "lord-still", "lady-still" } do
   local file = io.open(here .. "/peoplepainted/made/riders " .. who .. ".txt")
   if file then
     local rig = PL.rig(file:read("a"))
     file:close()
     local big = Sprite(rig.size, rig.size, ColorMode.RGB)
     big:newCel(big.layers[1], 1, fig, Point(0, 0))
-    for _, poses in ipairs(who:find("mounting", 1, true) and mounts or (who:find("stooping", 1, true) or who:find("walk", 1, true) or who:find("gallop", 1, true)) and stoops or turns) do
+    local stills = {}
+    if who:find("still", 1, true) then
+      -- Every pose that it has, and then a run to each way of the first step of each thing they do.
+      for i, heading in ipairs{ 3, 6, 9, 0 } do
+        local all = { heading .. " 0" }
+        stills[i] = { heading .. " 0" }
+        for tens = 10, 120, 10 do
+          for step = tens, tens + 5 do
+            if rig.at[heading .. " " .. step] then table.insert(all, heading .. " " .. step) end
+          end
+          if rig.at[heading .. " " .. tens] then table.insert(stills[i], heading .. " " .. tens) end
+        end
+        local _, frames = PL.turn_rig(rig, all)
+        local whole, inside = #all > 16, true
+        for _, frame in ipairs(frames) do
+          for _, joint in ipairs(rig.joints) do
+            local p = frame[joint.name]
+            inside = inside and p.x > 0 and p.y > 0 and p.x < rig.size and p.y < rig.size
+          end
+        end
+        check("rig of " .. who .. " at heading " .. heading .. ": every pose whole and in the picture", whole and inside, #all)
+      end
+    end
+    for _, poses in ipairs(#stills > 0 and stills or who:find("mounting", 1, true) and mounts or (who:find("stooping", 1, true) or who:find("walk", 1, true) or who:find("gallop", 1, true)) and stoops or turns) do
       local name, first = "rig of " .. who .. " from " .. poses[1], #sent + 1
       local run = PL.run{ tool = "rig", source = big, takes = { { prompt = "one", action = "turn", rig = rig, poses = poses } } }
       settle(run)
