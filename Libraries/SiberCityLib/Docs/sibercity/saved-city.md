@@ -80,6 +80,8 @@ same 3 hours on, until somebody does something because of the air.
   written to read them.
 - TestSavedCity compares each part of a city that was saved with one that never was, hours later, and names the first
   that differs.
+- `Tools/SavedCityDay` does that for whole days of full-size cities, and finds what a small one doesn't have: run it
+  after a large change to the people or the traffic.
 
 ## Figures
 

@@ -37,8 +37,9 @@ has to agree with.
 - The `*Plan.txt` files are each a piece of work with its decisions: the `Status:` line says whether it's finished.
   A finished one is a record, not a list of what's to be done.
 - `Tools/`: PaintCity makes the pictures, MakeCity a city's file, TreeBuilder the trees, WatchPeople films people,
-  TrafficStress looks for vehicles that touch, DrawingChecks compares and times what's drawn, and RunSuites runs the test
-  suites that are named side by side.
+  TrafficStress looks for vehicles that touch, DrawingChecks compares and times what's drawn, SavedCityDay checks that a
+  full-size city that's been loaded goes on as if it had never been saved, and RunSuites runs the test suites that are
+  named side by side.
 - The saved city, and what to do when something's added to the simulation:
   `Libraries/SiberCityLib/Docs/sibercity/saved-city.md`. Whenever what's saved changes, `CITY_SAVED_VERSION` is one more.
 - `SiberCityLinux.py` builds and runs it on Linux, and `SiberCityWindows.py` builds it on Windows.
