@@ -103,7 +103,7 @@ uint16 FindColumnProp(const SCityProp* pasProps, uint16 uiProps, uint8 uiColumn)
 //////////////////////////////////////////////////////////////////////////
 uint8 GetGroundLevel(const SCityColumn* psColumn)
 {
-	return psColumn->uiSlope >> GROUND_LEVEL_SHIFT;
+	return psColumn->uiUnder;
 }
 
 
@@ -113,9 +113,9 @@ uint8 GetGroundLevel(const SCityColumn* psColumn)
 // round by way of the north east, in the order of the SLOPE_ flags.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner)
+uint16 GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner)
 {
-	return psColumn->uiBase + GetGroundLevel(psColumn) * PATTERN_SIZE + ((psColumn->uiSlope >> uiCorner) & 1);
+	return (uint16)(psColumn->uiBase + GetGroundLevel(psColumn) * PATTERN_SIZE + ((psColumn->uiSlope >> uiCorner) & 1));
 }
 
 

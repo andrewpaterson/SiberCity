@@ -57,8 +57,8 @@ void TestCityGridColumns(void)
 	STurnedPattern	asLevels[6];
 
 	AssertSize(4, sizeof(SCityRun));
-	AssertSize(4, sizeof(SCityColumn));
-	AssertSize(1028, sizeof(SCityRegionColumns));
+	AssertSize(6, sizeof(SCityColumn));
+	AssertSize(1542, sizeof(SCityRegionColumns));
 
 	MakeTestPatterns(&cTable, &sFloor, &sWall, &sBlock);
 	cGrid.Init(40, 20, &cTable);
@@ -194,6 +194,16 @@ void TestCityGridKinds(void)
 	AssertInt(FK_Air, cGrid.GetKind(3 * 8, 4 * 8, 3));
 	AssertInt(FK_Earth, cGrid.GetKind(3 * 8 + 6, 4 * 8, 2));
 	AssertInt(FK_FloorSlab, cGrid.GetKind(3 * 8 + 6, 4 * 8, 3));
+
+	//And as much higher as a byte can't say.
+	cGrid.SetGround(3, 4, 2002, SLOPE_NORTH_EAST | SLOPE_SOUTH_EAST);
+	AssertInt(2002, cGrid.GetBase(3, 4));
+	AssertInt(2002, cGrid.GetGroundHeight(3, 4));
+	AssertInt(2003, GetCornerHeight(cGrid.GetColumn(3, 4), 1));
+	AssertInt(FK_Earth, cGrid.GetKind(3 * 8, 4 * 8, 2001));
+	AssertInt(FK_FloorSlab, cGrid.GetKind(3 * 8, 4 * 8, 2002));
+	AssertInt(FK_Air, cGrid.GetKind(3 * 8, 4 * 8, 2003));
+	AssertInt(FK_FloorSlab, cGrid.GetKind(3 * 8 + 6, 4 * 8, 2003));
 	cGrid.Kill();
 	cTable.Kill();
 }
@@ -215,6 +225,7 @@ void TestGroundRise(void)
 	{
 		sColumn.uiBase = 5;
 		sColumn.uiSlope = uiSlope;
+		sColumn.uiUnder = 0;
 		for (uiCorner = 0; uiCorner < 4; uiCorner++)
 		{
 			i = ((uiCorner == 1) || (uiCorner == 2)) ? 16 : 0;

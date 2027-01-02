@@ -57,6 +57,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 			psRegion->sColumns.asColumns[uiColumn].uiFirstRun = 0;
 			psRegion->sColumns.asColumns[uiColumn].uiBase = 0;
 			psRegion->sColumns.asColumns[uiColumn].uiSlope = SLOPE_FLAT;
+			psRegion->sColumns.asColumns[uiColumn].uiUnder = 0;
 		}
 	}
 }
@@ -283,13 +284,14 @@ int32 CCityGrid::GetLevels(int32 x, int32 y)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityGrid::SetGround(int32 x, int32 y, uint8 uiBase, uint8 uiSlope)
+void CCityGrid::SetGround(int32 x, int32 y, uint16 uiBase, uint8 uiSlope)
 {
 	SCityColumn*	psColumn;
 
 	psColumn = GetColumn(x, y);
 	psColumn->uiBase = uiBase;
 	psColumn->uiSlope = uiSlope;
+	psColumn->uiUnder = 0;
 }
 
 
@@ -297,8 +299,8 @@ void CCityGrid::SetGround(int32 x, int32 y, uint8 uiBase, uint8 uiSlope)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityGrid::GetBase(int32 x, int32 y) { return IsInside(x, y) ? GetColumn(x, y)->uiBase : 0; }
-uint8 CCityGrid::GetSlope(int32 x, int32 y) { return IsInside(x, y) ? GetColumn(x, y)->uiSlope & SLOPE_MASK : SLOPE_FLAT; }
+uint16 CCityGrid::GetBase(int32 x, int32 y) { return IsInside(x, y) ? GetColumn(x, y)->uiBase : 0; }
+uint8 CCityGrid::GetSlope(int32 x, int32 y) { return IsInside(x, y) ? GetColumn(x, y)->uiSlope : SLOPE_FLAT; }
 int32 CCityGrid::GetGroundLevel(int32 x, int32 y) { return IsInside(x, y) ? ::GetGroundLevel(GetColumn(x, y)) : 0; }
 int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetGroundLevel(x, y) * PATTERN_SIZE; }
 
@@ -397,8 +399,8 @@ void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPatt
 	}
 
 	psColumn = GetColumn(x, y);
-	psColumn->uiBase = (uint8)(psColumn->uiBase - iLevels * PATTERN_SIZE);
-	psColumn->uiSlope = (uint8)((psColumn->uiSlope & SLOPE_MASK) | (iLevels << GROUND_LEVEL_SHIFT));
+	psColumn->uiBase = (uint16)(psColumn->uiBase - iLevels * PATTERN_SIZE);
+	psColumn->uiUnder = (uint8)iLevels;
 }
 
 
@@ -703,9 +705,9 @@ uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 	iMask = PATTERN_SIZE - 1;
 	psColumn = GetColumn(x, y);
 	iFineZ -= psColumn->uiBase;
-	if ((psColumn->uiSlope & SLOPE_MASK) != SLOPE_FLAT)
+	if (psColumn->uiSlope != SLOPE_FLAT)
 	{
-		iFineZ -= GetRiseUnder(psColumn->uiSlope & SLOPE_MASK, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1));
+		iFineZ -= GetRiseUnder(psColumn->uiSlope, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1));
 	}
 	if (iFineZ < 0)
 	{
@@ -759,7 +761,7 @@ bool CCityGrid::GetInFront(SInt32Vec3 sFine, SInt32Vec3* psDest)
 	uint8		uiFlags;
 	int32		iTop;
 
-	iTop = (CITY_LEVELS_MAX + 1) * PATTERN_SIZE;
+	iTop = sFine.z + CITY_HEIGHTS_MOST + (CITY_LEVELS_MAX + 1) * PATTERN_SIZE;
 	sLast = sFine;
 	sPlace.Init(sFine.x * IN_FRONT_UNITS + IN_FRONT_UNITS / 2, sFine.y * IN_FRONT_UNITS + IN_FRONT_UNITS / 2, sFine.z * IN_FRONT_UNITS + IN_FRONT_UNITS / 2);
 	for (;;)

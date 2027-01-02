@@ -94,7 +94,7 @@ enum EParkPlan
 
 struct SOpenCell
 {
-	uint8	uiHeight;	//Its ground's where that isn't its lot's, or GROUND_NONE.
+	uint16	uiHeight;	//Its ground's where that isn't its lot's, or GROUND_NONE.
 	uint8	uiYard;		//EYardKind, or YARD_AS_LOT.
 	uint8	uiThing;	//EOpenThing.
 	uint8	uiSide;		//A bench's.

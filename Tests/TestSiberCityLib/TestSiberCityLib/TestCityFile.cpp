@@ -339,6 +339,7 @@ void TestCityFile(void)
 	CFileUtil		cFileUtil;
 	CCity			cCity;
 	CCityFile		cFile;
+	int32			i;
 
 	BeginTests();
 	ObjectsInit();
@@ -349,6 +350,12 @@ void TestCityFile(void)
 	cCity.Init();
 	MakeCity(&cCity, 3, 256, 192);
 	TestCityFormatSizes();
+
+	//Higher than a byte can say.
+	for (i = 0; i < cCity.GetGrid()->GetWidth() * cCity.GetGrid()->GetDepth(); i++)
+	{
+		cCity.GetGrid()->GetColumn(i % cCity.GetGrid()->GetWidth(), i / cCity.GetGrid()->GetWidth())->uiBase += 2000;
+	}
 	AssertTrue(WriteCity(&cCity, NULL, TEST_CITY_FILE));
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_CITY_FILE));

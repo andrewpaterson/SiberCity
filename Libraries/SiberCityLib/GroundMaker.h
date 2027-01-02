@@ -29,14 +29,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_RELIEF			64					//From the lowest ground to the highest, in fine cells: 14 m.
-#define GROUND_NONE			0xff
+#define GROUND_NONE			0xffff
 
 
 //How high a road is at each game cell's edge along it.  It's level from side to side.
 struct SRoadProfile
 {
 	int32					iFrom;		//The game cell it starts at.
-	CArrayTemplate<uint8>	auiHeights;	//One more than its cells.
+	CArrayTemplate<uint16>	auiHeights;	//One more than its cells.
 };
 
 
@@ -65,9 +65,9 @@ protected:
 	int32					miHillsAcross;
 	CArrayTemplate<int32>	maiHills;		//In sixteenths of a fine cell.
 	CArrayRoadProfile		masRoads;
-	CArrayTemplate<uint8>	mauiCorners;	//The height of the ground at every corner of the roads' cells, or GROUND_NONE.
-	CArrayTemplate<uint8>	mauiLots;
-	CArrayTemplate<uint8>	mauiCells;		//The height of a lot's cell that isn't as high as the rest, or GROUND_NONE.
+	CArrayTemplate<uint16>	mauiCorners;	//The height of the ground at every corner of the roads' cells, or GROUND_NONE.
+	CArrayTemplate<uint16>	mauiLots;
+	CArrayTemplate<uint16>	mauiCells;		//The height of a lot's cell that isn't as high as the rest, or GROUND_NONE.
 	CArrayInt32Rect			macLowest;		//Ground that's kept at the lowest height.
 
 public:
@@ -79,18 +79,18 @@ public:
 
 	int32	GetLand(int32 x, int32 y);
 	int32	GetRelief(void) const;
-	uint8	GetRoadHeight(size uiRoad, int32 iAlong);
-	uint8	GetLotHeight(size uiLot);
+	uint16	GetRoadHeight(size uiRoad, int32 iAlong);
+	uint16	GetLotHeight(size uiLot);
 	void	RaiseLot(size uiLot, int32 iUp);
-	void	SetCellHeight(int32 x, int32 y, uint8 uiHeight);
+	void	SetCellHeight(int32 x, int32 y, uint16 uiHeight);
 	int32	GetHeight(int32 x, int32 y);
 	bool	IsLevel(int32 x, int32 y);
 	size	NumMismatches(void);
 
 protected:
 	void	KillRoads(void);
-	void	GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, CArrayTemplate<uint8>* pauiFixed);
-	void	GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint8 uiFixed, int32* piCosts, int8* piSteps);
+	void	GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, CArrayTemplate<uint16>* pauiFixed);
+	void	GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint16 uiFixed, int32* piCosts, int8* piSteps);
 	bool	PlanRoad(size uiRoad);
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
 	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
@@ -100,8 +100,8 @@ protected:
 	void	SetCell(int32 x, int32 y);
 	void	SetFoundation(int32 x, int32 y);
 	void	SetCanal(int32 x, int32 y, bool bBridge);
-	uint8	GetCorner(int32 x, int32 y);
-	uint8	GetCellHeight(int32 x, int32 y);
+	uint16	GetCorner(int32 x, int32 y);
+	uint16	GetCellHeight(int32 x, int32 y);
 };
 
 

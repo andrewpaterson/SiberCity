@@ -169,7 +169,7 @@ void CCityRecords::MakeLines(CCityLayout* pcLayout)
 		psDest->uiDepth = (uint16)psLine->cRect.GetHeight();
 		psDest->uiKind = (uint8)psLine->eKind;
 		psDest->uiAlongX = psLine->bAlongX ? 1 : 0;
-		psDest->uiHeight = (uint8)GetLineHeight(psLine->eKind);
+		psDest->uiHeight = (uint16)GetLineHeight(psLine->eKind);
 	}
 	for (ui = 0; ui < pcLayout->GetStations()->NumElements(); ui++)
 	{
@@ -181,7 +181,7 @@ void CCityRecords::MakeLines(CCityLayout* pcLayout)
 		psDestStation->uiWidth = (uint8)psStation->cRect.GetWidth();
 		psDestStation->uiDepth = (uint8)psStation->cRect.GetHeight();
 		psDestStation->uiLine = psStation->uiLine;
-		psDestStation->uiHeight = (uint8)(GetLineHeight(LK_Railway) + PLATFORM_Z);
+		psDestStation->uiHeight = (uint16)(GetLineHeight(LK_Railway) + PLATFORM_Z);
 	}
 }
 

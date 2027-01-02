@@ -295,7 +295,7 @@ bool CGroundMaker::IsPlain(SLayoutRoad* psRoad, int32 iAlong)
 // meets a road that's been planned before it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGroundMaker::GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, CArrayTemplate<uint8>* pauiFixed)
+void CGroundMaker::GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, CArrayTemplate<uint16>* pauiFixed)
 {
 	SLayoutRoad*	psRoad;
 	SLayoutRoad*	psOther;
@@ -363,7 +363,7 @@ void CGroundMaker::GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, 
 // only height it can be, or GROUND_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGroundMaker::GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint8 uiFixed, int32* piCosts, int8* piSteps)
+void CGroundMaker::GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint16 uiFixed, int32* piCosts, int8* piSteps)
 {
 	int32	iHeight;
 	int32	iBest;
@@ -409,7 +409,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	SLayoutRoad*			psRoad;
 	SRoadProfile*			psProfile;
 	CArrayTemplate<uint8>	auiPlain;	//For each cell along it.
-	CArrayTemplate<uint8>	auiFixed;	//For each edge.
+	CArrayTemplate<uint16>	auiFixed;	//For each edge.
 	CArrayTemplate<int32>	aiCosts;	//For each height, at each edge.
 	CArrayTemplate<int8>	aiSteps;	//The step that came to it.
 	int32					iFrom;
@@ -457,7 +457,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 		psProfile->auiHeights.AddNum(iLength + 1);
 		for (i = iLength; i >= 0; i--)
 		{
-			*psProfile->auiHeights.Get(i) = (uint8)(iBest + GROUND_LOWEST);
+			*psProfile->auiHeights.Get(i) = (uint16)(iBest + GROUND_LOWEST);
 			iBest -= *aiSteps.Get((size)i * iHeights + iBest);
 		}
 	}
@@ -475,7 +475,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 // iAlong is in game cells from the city's edge.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CGroundMaker::GetRoadHeight(size uiRoad, int32 iAlong)
+uint16 CGroundMaker::GetRoadHeight(size uiRoad, int32 iAlong)
 {
 	SRoadProfile*	psProfile;
 
@@ -488,7 +488,7 @@ uint8 CGroundMaker::GetRoadHeight(size uiRoad, int32 iAlong)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CGroundMaker::GetLotHeight(size uiLot)
+uint16 CGroundMaker::GetLotHeight(size uiLot)
 {
 	return *mauiLots.Get(uiLot);
 }
@@ -501,7 +501,7 @@ uint8 CGroundMaker::GetLotHeight(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::RaiseLot(size uiLot, int32 iUp)
 {
-	*mauiLots.Get(uiLot) = (uint8)(GetLotHeight(uiLot) + iUp);
+	*mauiLots.Get(uiLot) = (uint16)(GetLotHeight(uiLot) + iUp);
 }
 
 
@@ -511,7 +511,7 @@ void CGroundMaker::RaiseLot(size uiLot, int32 iUp)
 // Make.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGroundMaker::SetCellHeight(int32 x, int32 y, uint8 uiHeight)
+void CGroundMaker::SetCellHeight(int32 x, int32 y, uint16 uiHeight)
 {
 	size	ui;
 
@@ -528,11 +528,11 @@ void CGroundMaker::SetCellHeight(int32 x, int32 y, uint8 uiHeight)
 // Of a lot's.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CGroundMaker::GetCellHeight(int32 x, int32 y)
+uint16 CGroundMaker::GetCellHeight(int32 x, int32 y)
 {
-	uint8	uiHeight;
+	uint16	uiHeight;
 
-	uiHeight = (mauiCells.NumElements() != 0) ? *mauiCells.Get(mpcLayout->GetCellIndex(x, y)) : (uint8)GROUND_NONE;
+	uiHeight = (mauiCells.NumElements() != 0) ? *mauiCells.Get(mpcLayout->GetCellIndex(x, y)) : (uint16)GROUND_NONE;
 	return (uiHeight != GROUND_NONE) ? uiHeight : GetLotHeight(mpcLayout->GetCell(x, y)->uiLot);
 }
 
@@ -617,7 +617,7 @@ size CGroundMaker::NumMismatches(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CGroundMaker::GetCorner(int32 x, int32 y)
+uint16 CGroundMaker::GetCorner(int32 x, int32 y)
 {
 	return *mauiCorners.Get((size)y * (mpcLayout->GetWidth() + 1) + x);
 }
@@ -634,12 +634,12 @@ void CGroundMaker::PlanLot(size uiLot)
 	SLayoutLot*	psLot;
 	int32		x;
 	int32		y;
-	uint8		uiHeight;
+	uint16		uiHeight;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	if (IsLineUse(psLot->eUse))
 	{
-		*mauiLots.Get(uiLot) = (uint8)(GROUND_LOWEST + ((psLot->eUse == LU_Canal) ? gasLineKinds[LK_Canal].iHeight : 0));
+		*mauiLots.Get(uiLot) = (uint16)(GROUND_LOWEST + ((psLot->eUse == LU_Canal) ? gasLineKinds[LK_Canal].iHeight : 0));
 		return;
 	}
 	x = psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2;
@@ -652,7 +652,7 @@ void CGroundMaker::PlanLot(size uiLot)
 	default:		x = psLot->cRect.GetLeft();		break;
 	}
 	uiHeight = GetCorner(x, y);
-	*mauiLots.Get(uiLot) = (uiHeight != GROUND_NONE) ? uiHeight : (uint8)(GetLand(x, y) / LAND_PARTS + GROUND_LOWEST);
+	*mauiLots.Get(uiLot) = (uiHeight != GROUND_NONE) ? uiHeight : (uint16)(GetLand(x, y) / LAND_PARTS + GROUND_LOWEST);
 }
 
 
@@ -730,8 +730,8 @@ void CGroundMaker::Make(void)
 void CGroundMaker::SetCell(int32 x, int32 y)
 {
 	SLayoutLot*	psLot;
-	uint8		auiCorners[4];
-	uint8		uiBase;
+	uint16		auiCorners[4];
+	uint16		uiBase;
 	uint8		uiSlope;
 	int32		i;
 
@@ -745,7 +745,7 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 	auiCorners[1] = GetCorner(x + 1, y);
 	auiCorners[2] = GetCorner(x + 1, y + 1);
 	auiCorners[3] = GetCorner(x, y + 1);
-	uiBase = (uint8)Lesser(Lesser(auiCorners[0], auiCorners[1]), Lesser(auiCorners[2], auiCorners[3]));
+	uiBase = (uint16)Lesser(Lesser(auiCorners[0], auiCorners[1]), Lesser(auiCorners[2], auiCorners[3]));
 	uiSlope = 0;
 	for (i = 0; i < 4; i++)
 	{

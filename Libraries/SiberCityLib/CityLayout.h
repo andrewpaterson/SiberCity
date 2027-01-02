@@ -69,7 +69,7 @@ struct SLayoutRoad
 #define LINE_LANE_WIDTH		2					//Of the lanes along the railway and the motorway.
 #define SLIP_WIDTH			2
 #define QUAY_WIDTH			3
-#define GROUND_LOWEST		(8 * PATTERN_SIZE)	//In fine cells: room for three storeys under it, and for what those stand on.
+#define GROUND_LOWEST		(GROUND_LEVELS_MOST * PATTERN_SIZE)	//In fine cells: room for all that can be under it.
 
 
 struct SLineKind

@@ -84,8 +84,8 @@ public:
 	STurnedPattern		GetNeighbour(int32 x, int32 y, int32 iLevel, ECitySide eSide);
 	int32				GetLevels(int32 x, int32 y);
 
-	void				SetGround(int32 x, int32 y, uint8 uiBase, uint8 uiSlope);
-	uint8				GetBase(int32 x, int32 y);
+	void				SetGround(int32 x, int32 y, uint16 uiBase, uint8 uiSlope);
+	uint16				GetBase(int32 x, int32 y);
 	uint8				GetSlope(int32 x, int32 y);
 	uint8				GetPictureSlope(int32 x, int32 y, STurnedPattern sPattern);
 	void				SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPattern* pasLevels);

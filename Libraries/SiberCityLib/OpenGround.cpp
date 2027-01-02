@@ -363,8 +363,8 @@ void COpenGround::PlanBank(int32 x, int32 y)
 	}
 	if (iHeight != iOwn)
 	{
-		GetCell(x, y)->uiHeight = (uint8)iHeight;
-		mpcGround->SetCellHeight(x, y, (uint8)iHeight);
+		GetCell(x, y)->uiHeight = (uint16)iHeight;
+		mpcGround->SetCellHeight(x, y, (uint16)iHeight);
 	}
 }
 
@@ -806,7 +806,7 @@ void COpenGround::SinkPark(size uiLot)
 			iFrom = Lesser(iFrom - SUNKEN_FROM + 1, SUNKEN_STEPS);
 			if ((iFrom > 0) && IsOpen(x, y))
 			{
-				GetCell(x, y)->uiHeight = (uint8)(iOwn - iFrom * SUNKEN_STEP);
+				GetCell(x, y)->uiHeight = (uint16)(iOwn - iFrom * SUNKEN_STEP);
 				mpcGround->SetCellHeight(x, y, GetCell(x, y)->uiHeight);
 				GetCell(x, y)->uiBank = 0;
 			}

@@ -37,6 +37,8 @@ void TestGroundFoundation(void)
 	SFinePattern	sPattern;
 	STurnedPattern	sGround;
 	STurnedPattern	asWall[2];
+	STurnedPattern	asDeep[GROUND_LEVELS_MOST];
+	int32			i;
 
 	cTable.Init();
 	cGrid.Init(16, 16, &cTable);
@@ -47,6 +49,23 @@ void TestGroundFoundation(void)
 	asWall[1] = cTable.Add(&sPattern);
 	FillPattern(&sPattern, 0, 0, 0, 8, 8, 8, FK_RockFace);
 	asWall[0] = cTable.Add(&sPattern);
+
+	//As deep as it goes: eight storeys, and a storey under them, on the lowest ground.
+	AssertInt(9 * LEVELS_IN_STOREY, GROUND_LEVELS_MOST);
+	for (i = 0; i < GROUND_LEVELS_MOST; i++)
+	{
+		asDeep[i] = asWall[(i == 0) ? 0 : 1];
+	}
+	cGrid.SetColumn(5, 5, &sGround, 1);
+	cGrid.SetGround(5, 5, GROUND_LOWEST, SLOPE_NORTH_WEST);
+	cGrid.SetFoundation(5, 5, GROUND_LEVELS_MOST, asDeep);
+	AssertInt(GROUND_LEVELS_MOST, cGrid.GetGroundLevel(5, 5));
+	AssertInt(0, cGrid.GetBase(5, 5));
+	AssertInt(GROUND_LOWEST, cGrid.GetGroundHeight(5, 5));
+	AssertInt(SLOPE_NORTH_WEST, cGrid.GetSlope(5, 5));
+	AssertInt(FK_RockFace, cGrid.GetKind(47, 47, 0));
+	AssertInt(FK_RetainingWall, cGrid.GetKind(47, 47, GROUND_LOWEST - 1));
+	AssertInt(FK_PavingSlab, cGrid.GetKind(47, 47, GROUND_LOWEST));
 
 	cGrid.SetColumn(3, 3, &sGround, 1);
 	cGrid.SetGround(3, 3, 20, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST);

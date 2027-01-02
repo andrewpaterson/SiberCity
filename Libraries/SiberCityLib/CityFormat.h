@@ -281,8 +281,7 @@ enum EHomeKind
 #define LEAN_OVER			0x20	//or over air or another that leans.
 #define GROUND_RISE_PARTS	16			//Of a fine cell, that GetGroundRise is in.
 #define SLOPE_MASK			0x0f
-#define GROUND_LEVEL_SHIFT	4		//The rest of a column's uiSlope: how many of its levels are under the ground.
-#define GROUND_LEVELS_MOST	15
+#define GROUND_LEVELS_MOST	18		//Of a column's levels, under the ground: eight storeys, and one for what they stand on.
 #define HIGHEST_STOREYS		20		//The most that any building has.
 
 
@@ -305,10 +304,11 @@ DATA_OF_FIXED_WIDTH(SCityRun, 4);
 struct SCityColumn
 {
 	uint16		uiFirstRun;
-	uint8		uiBase;			//How high the bottom of its first level is, in fine cells: its ground, but for a foundation.
-	uint8		uiSlope;		//SLOPE_... flags, and its foundation's levels (GetGroundLevel).
+	uint16		uiBase;			//How high the bottom of its first level is, in fine cells: its ground, but for a foundation.
+	uint8		uiSlope;		//SLOPE_... flags.
+	uint8		uiUnder;		//How many of its levels are under the ground: its foundation's (GetGroundLevel).
 };
-DATA_OF_FIXED_WIDTH(SCityColumn, 4);
+DATA_OF_FIXED_WIDTH(SCityColumn, 6);
 
 
 //A region is a block of the game grid that is read and held as one: these columns, x first, with one more after them
@@ -317,7 +317,7 @@ struct SCityRegionColumns
 {
 	SCityColumn	asColumns[REGION_COLUMNS + 1];
 };
-DATA_OF_FIXED_WIDTH(SCityRegionColumns, 1028);
+DATA_OF_FIXED_WIDTH(SCityRegionColumns, 1542);
 
 
 //Something that stands on a column and is no part of its patterns.  A region's are in the order of their columns, those
@@ -383,7 +383,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			82
+#define CITY_FILE_VERSION			83
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
@@ -515,7 +515,8 @@ struct SCityLot
 	uint8		uiUse;			//ELotUse.
 	uint8		uiStoreys;		//0 where nothing is built.
 	uint8		uiFront;		//ECitySide.
-	uint8		uiHeight;		//Its ground's, in fine cells.
+	uint8		uiPad;
+	uint16		uiHeight;		//Its ground's, in fine cells.
 	uint16		uiDistrict;
 	uint16		uiDoorX;		//The pavement in front of its door.
 	uint16		uiDoorY;
@@ -527,7 +528,6 @@ struct SCityLot
 	uint16		uiWorkers;
 	uint8		uiServices;		//CITY_SERVICE_... flags.
 	uint8		uiCondition;
-	uint16		uiPad;
 };
 DATA_OF_FIXED_WIDTH(SCityLot, 32);
 
@@ -611,11 +611,12 @@ struct SCityLine
 	uint16		uiDepth;
 	uint8		uiKind;			//ELineKind.
 	uint8		uiAlongX;
-	uint8		uiHeight;		//Its water's, or that of what runs on it, in fine cells.
-	uint8		uiCondition;	//The simulation's, as is all after.
-	uint16		auiTraffic[2];	//Eastwards or southwards, and back.
+	uint16		uiHeight;		//Its water's, or that of what runs on it, in fine cells.
+	uint16		auiTraffic[2];	//Eastwards or southwards, and back: the simulation's, as is all after.
+	uint8		uiCondition;
+	uint8		auiPad[15];
 };
-DATA_OF_FIXED_WIDTH(SCityLine, 16);
+DATA_OF_FIXED_WIDTH(SCityLine, 32);
 
 
 //Where trains stop.
@@ -626,10 +627,10 @@ struct SCityStation
 	uint8		uiWidth;
 	uint8		uiDepth;
 	uint16		uiLine;
-	uint8		uiHeight;		//Its platforms', in fine cells.
-	uint8		uiCondition;	//The simulation's, as is all after.
-	uint16		auiWaiting[2];	//How many are, on the north or west platform and on the other.
-	uint16		uiPad;
+	uint16		uiHeight;		//Its platforms', in fine cells.
+	uint16		auiWaiting[2];	//How many are, on the north or west platform and on the other: the simulation's, as is all after.
+	uint8		uiCondition;
+	uint8		uiPad;
 };
 DATA_OF_FIXED_WIDTH(SCityStation, 16);
 
@@ -677,7 +678,7 @@ DATA_OF_FIXED_WIDTH(SCityBusLine, 8);
 const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel);
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
 uint16			FindColumnProp(const SCityProp* pasProps, uint16 uiProps, uint8 uiColumn);
-uint8			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);
+uint16			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);
 uint8			GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z);
 uint16			FindCityLot(const SCityLot* pasLots, const uint16* puiRegionLots, const uint16* puiLotNumbers, uint16 uiX, uint16 uiY);
 uint16			GetLayerSectors(uint16 uiWidth, uint16 uiDepth);
