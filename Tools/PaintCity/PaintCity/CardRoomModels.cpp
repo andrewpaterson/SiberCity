@@ -59,7 +59,7 @@ static SPaint GetWheelPaint(const SPoint& p, const SPoint& n)
 	{
 		return gsMahogany;
 	}
-	fRound = (atan2(p.y - WHEEL_Y, p.x - WHEEL_X) + M_PI) / (2 * M_PI) * WHEEL_POCKETS;
+	fRound = (atan2(p.y - WHEEL_Y, p.x - WHEEL_X) + PI_MODEL) / (2 * PI_MODEL) * WHEEL_POCKETS;
 	return (((int32)fRound & 1) != 0) ? gsRedPocket : gsBlackPocket;
 }
 
@@ -255,7 +255,7 @@ static void MakeDartBoard(CModels* pcModels)
 		bool	bOdd;
 
 		fOut = PyHypot(p.x - 2.2, p.z - 6.4);
-		fRound = (atan2(p.z - 6.4, p.x - 2.2) + M_PI) / (2 * M_PI) * 10;
+		fRound = (atan2(p.z - 6.4, p.x - 2.2) + PI_MODEL) / (2 * PI_MODEL) * 10;
 		bOdd = ((int32)fRound & 1) != 0;
 		if ((fOut > 1.4) || (n.y < .5))
 		{

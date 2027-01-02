@@ -3038,7 +3038,7 @@ static void MakeCatwalkSteps(CModels* pcModels)
 	for (i = 0; i < CATWALK_STEPS; i++)
 	{
 		z = CATWALK_DECK * (i + 1) / CATWALK_STEPS;
-		pcModel->Box(2, i * 2, z - .5, 6, Lesser(i * 2 + 2.2, 8.0), z, PaintGrate, FK_CatwalkGrating);
+		pcModel->Box(2, i * 2, z - .5, 6, i * 2 + 2, z, PaintGrate, FK_CatwalkGrating);
 	}
 	for (i = 0; i < 2; i++)
 	{
