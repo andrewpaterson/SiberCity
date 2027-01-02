@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "CityNumbers.h"
 #include "CliffPatterns.h"
 
 
@@ -98,8 +99,8 @@ static uint16 GetCliffKind(char c)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's under a road over the canal: the water, and a level up from it the
-// beams that the road is on.
+// What's under a road over the canal: the top of the water, and a level up
+// from it the beams that the road is on.
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeBridgePattern(SFinePattern* psDest, bool bBeams)
@@ -111,8 +112,34 @@ void MakeBridgePattern(SFinePattern* psDest, bool bBeams)
 		return;
 	}
 	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Air);
-	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, 1, FK_Earth);
-	FillPattern(psDest, 0, 0, 1, PATTERN_SIZE, PATTERN_SIZE, 2, FK_Water);
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, CANAL_SURFACE, FK_Water);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's iUnder levels under the one that the top of the canal's water is
+// in: more of the water, and its bed.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeCanalPattern(SFinePattern* psDest, int32 iUnder)
+{
+	int32	iBed;	//How much of the level is its bed.
+
+	iBed = Lesser(Greater(iUnder * PATTERN_SIZE + CANAL_SURFACE - CANAL_DEEP, 0), PATTERN_SIZE);
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Water);
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, iBed, FK_Concrete);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A level of the canal's wall that's all under the water, or beside its bed.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeCanalFootPattern(SFinePattern* psDest)
+{
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Concrete);
 }
 
 

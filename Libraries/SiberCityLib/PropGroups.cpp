@@ -1161,7 +1161,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || mpcGrid->HasProps(x, y) || IsUsedFrom(x, y))
+	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiYard == YK_Canal) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || mpcGrid->HasProps(x, y) || IsUsedFrom(x, y))
 	{
 		return false;
 	}

@@ -47,6 +47,22 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The canal's water is as deep everywhere, the basin and what's under the bridges too, on concrete, and there's a wall all along it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCanalDeep(CCity* pcCity)
+{
+	int32	iColumns;
+	int32	iWalls;
+
+	AssertInt(0, CountCanalFaults(pcCity->GetLayout(), pcCity->GetGrid(), 0, &iColumns, &iWalls));
+	AssertTrue(iColumns > 1000 * PATTERN_SIZE * PATTERN_SIZE);
+	AssertTrue(iWalls > 500);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each city has one of each, the railway and the motorway right across it,
 // with nothing of the city's in its strip but the roads that cross it.
 //
@@ -1092,6 +1108,7 @@ void TestCityLines(void)
 	cCity.Init();
 	MakeCity(&cCity, 1);
 	TestLinesBuilt(&cCity);
+	TestCanalDeep(&cCity);
 	TestQuayCorners(&cCity);
 	TestSlipRoadsBuilt(&cCity);
 	TestSlipRoadsCut(&cCity);

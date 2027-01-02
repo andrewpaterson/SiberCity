@@ -541,9 +541,9 @@ bool CCityArea::IsRoadCut(int32 x, int32 y, int32 iLevel)
 //////////////////////////////////////////////////////////////////////////
 //
 // Pictures for the levels of a column that are on the image, from its
-// foundation up, and for what stands on each.  The levels shown are those
-// from the ground.  What hangs on a building's wall is over the top of a
-// lower column, and the near walls of a room are over what's in it.  What's
+// foundation up, but for those of it that are never seen, and for what
+// stands on each.  The levels shown are those from the ground.  What hangs
+// on a building's wall is over the top of a lower column, and the near walls of a room are over what's in it.  What's
 // taller than its level is drawn in pieces, each with the walls it's level
 // with, so that those behind it aren't drawn over it.  A room
 // that's looked down into has them cut off low, but for its doors.
@@ -573,7 +573,7 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 	iLevels = mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y);
 	iTop = mpcGrid->GetLevels(x, y);
 	iDepth = (x + y) * PATTERN_SIZE * DEPTH_UNITS;
-	for (iLevel = 0; (iLevel < iLevels) && ((uiFirst < uiProps) || (iLevel < iTop)); iLevel++)
+	for (iLevel = mpcGrid->GetHiddenLevels(x, y); (iLevel < iLevels) && ((uiFirst < uiProps) || (iLevel < iTop)); iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
 		bCut = false;

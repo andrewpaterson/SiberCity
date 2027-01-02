@@ -28,6 +28,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityRoutes.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityTraffic.h"
+#include "SiberCityLib/CliffPatterns.h"
 #include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/IndoorWays.h"
 #include "SiberCityLib/PictureStore.h"
@@ -72,6 +73,7 @@ void	KillTestCity(STestCity* psCity);
 void	InitTestGround(STestGround* psGround);
 void	KillTestGround(STestGround* psGround);
 void	FillTestGround(CCityGrid* pcGrid);
+int32	CountCanalFaults(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 iSkipped, int32* piColumns, int32* piWalls);
 
 void	InitTestRows(SAreaRows* psRows, CCityArea* pcArea, uint32* puiColours, int32* piDepths);
 void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CColourPicture* pcDest);

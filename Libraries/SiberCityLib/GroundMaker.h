@@ -49,7 +49,8 @@ typedef CArrayTemplate<SRoadProfile>	CArrayRoadProfile;
 //few of the streets' patterns.
 //
 //The strips that the canal, the railway and the motorway have are all at the lowest height, and the land goes down to
-//them.  A road over the canal is a bridge: its foundation is water, with the beams it's on.
+//them.  The canal's foundation is the rest of its water and its bed.  A road over it is a bridge: its foundation is the same,
+//with the beams it's on over that.  What's beside the canal has its wall, which goes down as far as the bed does.
 //
 //A lot is level, at the height of its door.  Where the ground drops from one cell to the next, the higher has foundation
 //levels under it that go down past the lower's ground: a retaining wall, or rock under a lot that's open ground, each a
@@ -98,6 +99,7 @@ protected:
 	void	LevelYard(size uiLot);
 	void	SetCell(int32 x, int32 y);
 	void	SetFoundation(int32 x, int32 y);
+	void	SetCanal(int32 x, int32 y, bool bBridge);
 	uint8	GetCorner(int32 x, int32 y);
 	uint8	GetCellHeight(int32 x, int32 y);
 };

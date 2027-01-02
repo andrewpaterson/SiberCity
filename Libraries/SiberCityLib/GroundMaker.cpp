@@ -696,7 +696,8 @@ void CGroundMaker::LevelYard(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 //
 // The columns have to be there already: they're lifted to the ground's
-// height, and the foundations are put in under them.
+// height, and the foundations are put in under them.  No ground is lower
+// than the level that the top of the canal's water is in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::Make(void)
@@ -718,6 +719,7 @@ void CGroundMaker::Make(void)
 			SetFoundation(x, y);
 		}
 	}
+	mpcGrid->SetHidden(GetLineHeight(LK_Canal));
 }
 
 
@@ -757,7 +759,7 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 //
 // A pattern of ground is at least one fine cell deep, so the next cell's
 // ground has to be two or more lower for anything under it to be seen.
-// Under a bridge there's always the same.
+// Beside the canal what's under it goes on down, as far as the bed.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::SetFoundation(int32 x, int32 y)
@@ -771,19 +773,17 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 	SInt32Vec2		sStep;
 	ECliffKind		eKind;
 	bool			bCanal;
+	bool			bBridge;
+	int32			iFeet;		//Levels that are under the water.
 	int32			iLevels;
 	int32			iSide;
 	int32			iDrop;
 	int32			i;
 
-	if ((mpcLayout->GetCell(x, y)->uiMarks & LAYOUT_WATER) != 0)
+	bBridge = (mpcLayout->GetCell(x, y)->uiMarks & LAYOUT_WATER) != 0;
+	if (bBridge || IsCanalWater(mpcLayout, x, y))
 	{
-		for (i = 0; i < 2; i++)
-		{
-			MakeBridgePattern(&sPattern, i == 1);
-			asLevels[i] = mpcGrid->GetPatterns()->Add(&sPattern);
-		}
-		mpcGrid->SetFoundation(x, y, 2, asLevels);
+		SetCanal(x, y, bBridge);
 		return;
 	}
 
@@ -821,10 +821,46 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 	psLot = mpcLayout->GetLotAt(x, y);
 	eKind = ((psLot != NULL) && (psLot->iStoreys == 0) && !IsLineUse(psLot->eUse)) ? CK_Rock : CK_Wall;
 	eKind = bCanal ? CK_Canal : eKind;
-	iLevels = Lesser((iDrop - 1 + PATTERN_SIZE - 1) / PATTERN_SIZE, GROUND_LEVELS_MOST);
+	iFeet = bCanal ? CANAL_UNDER : 0;
+	iLevels = Lesser((iDrop - 1 + PATTERN_SIZE - 1) / PATTERN_SIZE, GROUND_LEVELS_MOST - iFeet);
+	for (i = 0; i < iFeet; i++)
+	{
+		MakeCanalFootPattern(&sPattern);
+		asLevels[i] = mpcGrid->GetPatterns()->Add(&sPattern);
+	}
 	for (i = 0; i < iLevels; i++)
 	{
 		MakeCliffPattern(&sPattern, eKind, iLevels, iLevels - 1 - i);
+		asLevels[iFeet + i] = mpcGrid->GetPatterns()->Add(&sPattern);
+	}
+	mpcGrid->SetFoundation(x, y, iFeet + iLevels, asLevels);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The canal's water under its top and its bed under that, and for a bridge
+// what's over them as well.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundMaker::SetCanal(int32 x, int32 y, bool bBridge)
+{
+	STurnedPattern	asLevels[GROUND_LEVELS_MOST];
+	SFinePattern	sPattern;
+	int32			iLevels;
+	int32			i;
+
+	iLevels = CANAL_UNDER + (bBridge ? 2 : 0);
+	for (i = 0; i < iLevels; i++)
+	{
+		if (i < CANAL_UNDER)
+		{
+			MakeCanalPattern(&sPattern, CANAL_UNDER - i);
+		}
+		else
+		{
+			MakeBridgePattern(&sPattern, i > CANAL_UNDER);
+		}
 		asLevels[i] = mpcGrid->GetPatterns()->Add(&sPattern);
 	}
 	mpcGrid->SetFoundation(x, y, iLevels, asLevels);

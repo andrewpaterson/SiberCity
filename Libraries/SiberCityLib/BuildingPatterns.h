@@ -229,6 +229,7 @@ enum EYardKind
 	YK_Water,
 	YK_PatchyGrass,
 	YK_DryGrass,
+	YK_Canal,		//Water with no ground under it: that's the canal's foundation (MakeCanalPattern).
 
 	YK_Max,
 };

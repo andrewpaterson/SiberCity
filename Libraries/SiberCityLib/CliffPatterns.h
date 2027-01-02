@@ -26,6 +26,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CLIFF_HEIGHTS		3		//In levels.  What's higher is the highest with more of its middle.
 
+#define CANAL_SURFACE		2		//Fine cells up the level that the top of the canal's water is in, and
+#define CANAL_DEEP			12		//how many of water there are under that, down to its bed.
+#define CANAL_UNDER			2		//Levels under that one: the rest of its water, and the concrete that it's on.
+
 
 //What's seen where the ground drops from one game cell to the next.
 enum ECliffKind
@@ -43,6 +47,8 @@ extern const char*	gaszCliffNames[CK_Max];
 
 
 void	MakeBridgePattern(SFinePattern* psDest, bool bBeams);
+void	MakeCanalPattern(SFinePattern* psDest, int32 iUnder);
+void	MakeCanalFootPattern(SFinePattern* psDest);
 void	MakeCliffPattern(SFinePattern* psDest, ECliffKind eKind, int32 iLevels, int32 iFromTop);
 
 

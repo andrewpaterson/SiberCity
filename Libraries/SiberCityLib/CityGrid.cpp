@@ -44,6 +44,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
 	masParking.Init();
+	miHidden = 0;
 	masRegions.Init();
 	masRegions.AddNum((size)msRegions.x * msRegions.y);
 	for (ui = 0; ui < masRegions.NumElements(); ui++)
@@ -399,6 +400,16 @@ void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPatt
 	psColumn->uiBase = (uint8)(psColumn->uiBase - iLevels * PATTERN_SIZE);
 	psColumn->uiSlope = (uint8)((psColumn->uiSlope & SLOPE_MASK) | (iLevels << GROUND_LEVEL_SHIFT));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many levels at the foot of a column are never seen from over the
+// ground, as they're all under the height that nothing is seen below.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::SetHidden(int32 iHeight) { miHidden = iHeight; }
+int32 CCityGrid::GetHiddenLevels(int32 x, int32 y) { return (miHidden > GetBase(x, y)) ? (miHidden - GetBase(x, y)) >> PATTERN_SHIFT : 0; }
 
 
 //////////////////////////////////////////////////////////////////////////

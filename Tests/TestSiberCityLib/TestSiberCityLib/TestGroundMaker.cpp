@@ -69,6 +69,16 @@ void TestGroundFoundation(void)
 	AssertInt(FK_RockFace, cGrid.GetKind(28, 31, 4));
 	AssertInt(FK_Earth, cGrid.GetKind(28, 31, 3));
 
+	//Only the levels that are all under the height that nothing's seen below are hidden.
+	AssertInt(0, cGrid.GetHiddenLevels(3, 3));
+	cGrid.SetHidden(11);
+	AssertInt(0, cGrid.GetHiddenLevels(3, 3));
+	cGrid.SetHidden(12);
+	AssertInt(1, cGrid.GetHiddenLevels(3, 3));
+	cGrid.SetHidden(20);
+	AssertInt(2, cGrid.GetHiddenLevels(3, 3));
+	cGrid.SetHidden(0);
+
 	//Its neighbour with no foundation is at another level of the column.
 	cGrid.SetColumn(4, 3, &sGround, 1);
 	AssertInt(sGround.uiPattern, cGrid.GetNeighbour(3, 3, 2, CS_East).uiPattern);
@@ -99,9 +109,12 @@ void TestGroundOfCity(uint32 uiSeed)
 	int32				iNotPlain;
 	int32				iHoles;
 	int32				iFoundations;
+	int32				iHidden;
 	int32				iDrop;
 	int32				iSteps;
 	int32				iBeside;
+	int32				iColumns;
+	int32				iWalls;
 	int32				i;
 	int32				x;
 	int32				y;
@@ -123,6 +136,7 @@ void TestGroundOfCity(uint32 uiSeed)
 	iNotPlain = 0;
 	iHoles = 0;
 	iFoundations = 0;
+	iHidden = 0;
 	for (y = 0; y < sGround.cLayout.GetDepth(); y++)
 	{
 		for (x = 0; x < sGround.cLayout.GetWidth(); x++)
@@ -131,6 +145,7 @@ void TestGroundOfCity(uint32 uiSeed)
 			iLowest = Lesser(iLowest, sGround.cGrid.GetGroundHeight(x, y));
 			iHighest = Greater(iHighest, sGround.cGrid.GetGroundHeight(x, y));
 			iFoundations += (sGround.cGrid.GetGroundLevel(x, y) > 0) ? 1 : 0;
+			iHidden += (sGround.cGrid.GetHiddenLevels(x, y) <= sGround.cGrid.GetGroundLevel(x, y)) ? 0 : 1;	//Never the ground itself.
 			aiSlopes[sGround.cGrid.GetSlope(x, y)]++;
 			if (sGround.cGrid.GetSlope(x, y) != SLOPE_FLAT)
 			{
@@ -151,6 +166,12 @@ void TestGroundOfCity(uint32 uiSeed)
 	AssertInt(0, iNotPlain);
 	AssertInt(0, iHoles);
 	AssertBool(true, iFoundations > 0);
+	AssertInt(0, iHidden);
+
+	//The canal under its top, which is its lots' own and not the ground's.
+	AssertInt(0, CountCanalFaults(&sGround.cLayout, &sGround.cGrid, CANAL_SURFACE, &iColumns, &iWalls));
+	AssertBool(true, iColumns > 1000 * PATTERN_SIZE * PATTERN_SIZE);
+	AssertBool(true, iWalls > 500);
 
 	//Only up towards a side.
 	iOtherSlopes = 0;

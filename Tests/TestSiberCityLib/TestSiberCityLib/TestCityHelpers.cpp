@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <stdlib.h>
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
+#include "SiberCityLib/LineBuilder.h"
 #include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "TestCityHelpers.h"
@@ -665,5 +666,73 @@ SInt32Vec2 FindBusyPlace(CCityTraffic* pcTraffic)
 	}
 	AssertTrue(iMost > 0);
 	return sBusy;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many fine cells of the canal aren't what they should be: its water from the top to its bed, the concrete under that, and the wall beside it from its
+// quay to as far down as the bed goes.  Under a bridge it's the same.  The first iSkipped from the top of the water aren't looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CountCanalFaults(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 iSkipped, int32* piColumns, int32* piWalls)
+{
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sWall;
+	SInt32Vec2	sStep;
+	int32		iTop;		//The highest of its water.
+	int32		iBottom;	//The lowest of its bed.
+	int32		iFaults;
+	int32		iSide;
+	int32		x;
+	int32		y;
+	int32		z;
+	int32		i;
+
+	iTop = GetLineHeight(LK_Canal) + CANAL_SURFACE - 1;
+	iBottom = GetLineHeight(LK_Canal) - CANAL_UNDER * PATTERN_SIZE;
+	iFaults = 0;
+	*piColumns = 0;
+	*piWalls = 0;
+	for (y = 0; y < pcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < pcLayout->GetWidth(); x++)
+		{
+			if (!IsCanalWater(pcLayout, x, y) && ((pcLayout->GetCell(x, y)->uiMarks & LAYOUT_WATER) == 0))
+			{
+				continue;
+			}
+			for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+			{
+				for (z = iTop - iSkipped; z >= iBottom; z--)
+				{
+					iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, z) == ((z > iTop - CANAL_DEEP) ? FK_Water : FK_Concrete)) ? 0 : 1;
+				}
+				iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, iBottom - 1) == FK_Earth) ? 0 : 1;
+				(*piColumns)++;
+			}
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				sBeside.Init(x + sStep.x, y + sStep.y);
+				if (!pcLayout->IsInside(sBeside.x, sBeside.y) || IsCanalWater(pcLayout, sBeside.x, sBeside.y) || ((pcLayout->GetCell(sBeside.x, sBeside.y)->uiMarks & LAYOUT_WATER) != 0))
+				{
+					continue;
+				}
+				for (i = 0; i < PATTERN_SIZE; i++)
+				{
+					//The fine cells of it that are against the water.
+					sWall.Init(sBeside.x * PATTERN_SIZE + ((sStep.x == 0) ? i : ((sStep.x > 0) ? 0 : PATTERN_SIZE - 1)),
+						sBeside.y * PATTERN_SIZE + ((sStep.y == 0) ? i : ((sStep.y > 0) ? 0 : PATTERN_SIZE - 1)));
+					for (z = iBottom; z < pcGrid->GetGroundHeight(sBeside.x, sBeside.y); z++)
+					{
+						iFaults += (IsFineKindSolid(pcGrid->GetPatternKind(sWall.x, sWall.y, z)) && (pcGrid->GetPatternKind(sWall.x, sWall.y, z) != FK_Earth)) ? 0 : 1;
+					}
+				}
+				(*piWalls)++;
+			}
+		}
+	}
+	return iFaults;
 }
 

@@ -61,6 +61,7 @@ protected:
 	CPropTable					mcProps;
 	CPropOrder					mcOrder;
 	CArrayTemplate<SParkingPlace>	masParking;		//Where vehicles can stand, a row of the city at a time.
+	int32						miHidden;	//Under this height nothing's seen from over the ground, in fine cells.
 
 public:
 	void				Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns);
@@ -88,6 +89,8 @@ public:
 	uint8				GetSlope(int32 x, int32 y);
 	uint8				GetPictureSlope(int32 x, int32 y, STurnedPattern sPattern);
 	void				SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPattern* pasLevels);
+	void				SetHidden(int32 iHeight);
+	int32				GetHiddenLevels(int32 x, int32 y);
 	int32				GetGroundLevel(int32 x, int32 y);
 	int32				GetGroundHeight(int32 x, int32 y);
 	uint16				GetGroundKind(int32 x, int32 y);
