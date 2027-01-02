@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CellLines.h"
 #include "CityAir.h"
 #include "CitySmoke.h"
+#include "DepthView.h"
 #include "SmokeSources.h"
 #include "WindArrows.h"
 
@@ -38,7 +39,7 @@ class CPictureStore;
 
 
 //What there is over an area of a city that goes on while it's looked at: people and vehicles, doors, fans, screens and signs, plants in the wind, windows that are lit
-//or have somebody in them, what's left lying about, smoke, and the wind as arrows and the edges of the fine cells if they're to be seen.  Find comes whenever the area's chosen anew, and Draw as
+//or have somebody in them, what's left lying about, smoke, and the wind as arrows, the edges of the fine cells and how near everything is if they're to be seen.  Find comes whenever the area's chosen anew, and Draw as
 //often as it's drawn, with what moves where it is between two of the city's ticks.
 class CAreaScene
 {
@@ -55,6 +56,7 @@ protected:
 	CCitySmoke		mcSmoke;
 	CWindArrows		mcArrows;
 	CCellLines		mcLines;
+	CDepthView		mcDepths;
 	bool			mbArrows;		//There are some, as the wind's been seen.
 	bool			mbLines;		//And so are there of these.
 	CCityGrid*		mpcGrid;		//Not held, nor is any of the rest of the city.
@@ -65,7 +67,7 @@ public:
 
 	void	Find(Ptr<CCityArea> pArea, CCity* pcCity, CCityThreads* pcThreads);
 	void	FindMovers(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds);
-	void	Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind, bool bCells);
+	void	Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind, bool bCells, bool bDepths);
 
 	CAreaMovers*	GetMovers(void);
 };

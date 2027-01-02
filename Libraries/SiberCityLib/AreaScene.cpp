@@ -46,6 +46,7 @@ void CAreaScene::Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pc
 	mcSmokeSources.Init(mpcGrid);
 	mcSmokeSources.AddRooms(pcPeople);
 	mcSmoke.Init(&mcSmokeSources);
+	mcDepths.Init();
 	mbArrows = false;
 	mbLines = false;
 }
@@ -68,6 +69,7 @@ void CAreaScene::Kill(void)
 		mcArrows.Kill();
 		mbArrows = false;
 	}
+	mcDepths.Kill();
 	mcSmoke.Kill();
 	mcSmokeSources.Kill();
 	mcAir.Kill();
@@ -124,7 +126,7 @@ void CAreaScene::FindMovers(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 // What moves has been found, and is so much of the way (fPart) to where it was.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind, bool bCells)
+void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind, bool bCells, bool bDepths)
 {
 	CCityBehaviour*	pcPeople;
 	CAreaOver*		pcOver;
@@ -145,6 +147,11 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 	mcPanes.Choose(pcSimulation, iStep, &mcMarks, &mcMarks);
 	mcSmoke.Find(&pArea, &mcAir, iMilliseconds, &mcPanes, mcMovers.GetProps()->GetFlames());
 	pcOver = &mcSmoke;
+	if (bDepths)
+	{
+		mcDepths.Find(&pArea, pcOver);
+		pcOver = &mcDepths;
+	}
 	if (bCells)
 	{
 		if (!mbLines)

@@ -85,7 +85,8 @@ enum ECityStart
 //pressed or dragged to show more or fewer of them, as Page Up and Page Down and the mouse's wheel do.  Dragging the area with
 //the middle button moves the city under the pointer.  The cursor keys move the area, Z goes between that and showing as
 //little of it as the boards' screens do, M goes between the map's colours, whose name is its pane's title, and N makes the
-//next seed's city.  W shows the wind, and what the traffic stirs of it, as arrows (CWindArrows), and C the edges of its fine cells and which can be stood at (CCellLines).  Space stops the city's time and starts it again, and + and - make it faster and slower.
+//next seed's city.  W shows the wind, and what the traffic stirs of it, as arrows (CWindArrows), and C the edges of its fine cells and which can be stood at (CCellLines).  B shows how near
+//everything is in place of what it looks like (CDepthView), and the other two can be seen over that.  Space stops the city's time and starts it again, and + and - make it faster and slower.
 //
 //A click on someone chooses them: they're outlined, and their pane has a picture of them with what they're doing and why and
 //who they are (CPersonPane).  A button there opens a pane of whom and which doors they know and what they own
@@ -140,6 +141,7 @@ protected:
 	CCityView					mcPressedView;	//and what the area was of then.
 	bool						mbWind;			//The air's shown as arrows.
 	bool						mbCells;		//The fine cells' edges are shown.
+	bool						mbDepths;		//How near everything is is shown, and not what it looks like.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
 	bool						mbMade;			//There's a city, and what draws it.
 	ECityStart					meStart;
@@ -190,6 +192,7 @@ public:
 	void	BeginNowKey(SComponentInputEvent* psEvent);
 	void	WindKey(SComponentInputEvent* psEvent);
 	void	CellsKey(SComponentInputEvent* psEvent);
+	void	DepthsKey(SComponentInputEvent* psEvent);
 	void	StopKey(SComponentInputEvent* psEvent);
 	void	FasterKey(SComponentInputEvent* psEvent);
 	void	SlowerKey(SComponentInputEvent* psEvent);

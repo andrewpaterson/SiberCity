@@ -450,6 +450,9 @@
     <ClCompile Include="TestCellLines.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestDepthView.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestCitySmoke.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
