@@ -21,9 +21,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __WALKER_MEETINGS_H__
 #define __WALKER_MEETINGS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "CityUnits.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityWalkers;
 struct SCityWalker;
 struct SIndoorStep;
@@ -47,13 +50,18 @@ struct SBlocked
 	uint16	uiOther;
 };
 
+DATA_OF_FIXED_WIDTH(SBlocked, 4);
+
 
 //Someone who isn't going anywhere, but stands where others walk.
 struct SStander
 {
 	uint16		uiWho;
+	uint16		uiSpare;
 	SInt32Vec3	sPlace;
 };
+
+DATA_OF_FIXED_WIDTH(SStander, 16);
 
 
 //How those who are walking and are seen get by each other: who goes to which side, who gives way and where to, and who can't get by at all.
@@ -68,6 +76,8 @@ protected:
 public:
 	void		Init(CCityWalkers* pcWalkers);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		AddPassed(SCityWalker* psWalker);
 	void		LookAhead(void);

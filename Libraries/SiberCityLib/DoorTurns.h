@@ -21,6 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __DOOR_TURNS_H__
 #define __DOOR_TURNS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define DOOR_OUT_TICKS		36		//While people keep coming out of a door they do so for as long as this,
@@ -36,6 +41,8 @@ struct SDoorTurn
 	int32	iUntil;			//and when the last of them is clear.
 };
 
+DATA_OF_FIXED_WIDTH(SDoorTurn, 12);
+
 
 //The doors, of lifts and of whatever's ridden, that people are getting out of, so that those who'd get in stand aside first.
 class CDoorTurns
@@ -46,6 +53,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		LetOut(uint32 uiDoor, int32 iTick, int32 iTicks);
 	void		Open(uint32 uiDoor, int32 iTick, int32 iTicks);

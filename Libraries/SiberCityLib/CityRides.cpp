@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ServiceHours.h"
 #include "City.h"
 #include "CityRides.h"
+#include "SavedItems.h"
 
 
 #define RIDE_BUS_CELL_TICKS	10		//How long a bus takes for each game cell, with its stops and the lights.
@@ -61,6 +62,15 @@ void CCityRides::Kill(void)
 	mcStops.Kill();
 	mpcLayout = NULL;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRides::Write(CFileWriter* pcFile) { return mcVehicles.Write(pcFile); }
+bool CCityRides::Read(CFileReader* pcFile) { return mcVehicles.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

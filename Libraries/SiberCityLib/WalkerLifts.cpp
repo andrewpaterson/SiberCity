@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WalkerLifts.h"
 #include "TableRows.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define STEP_OUT_MOST		240					//Ticks that they'd stay in a lift for others to get out of the way.
@@ -73,6 +74,15 @@ void CWalkerLifts::Kill(void)
 	masByStair.Kill();
 	mcLiftCars.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerLifts::Write(CFileWriter* pcFile) { return mcLiftCars.Write(pcFile); }
+bool CWalkerLifts::Read(CFileReader* pcFile) { return mcLiftCars.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

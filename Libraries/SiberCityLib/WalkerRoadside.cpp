@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWalkers.h"
 #include "WalkerRoadside.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define ROAD_OUT		104		//How far from the kerb they walk, between it and what drives by.
@@ -78,6 +79,15 @@ void CWalkerRoadside::Kill(void)
 	masByCrossing.Kill();
 	masShoves.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masShoves); }
+bool CWalkerRoadside::Read(CFileReader* pcFile) { return ReadItems(pcFile, &masShoves, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////

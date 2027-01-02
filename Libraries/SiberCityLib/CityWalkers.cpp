@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWalkers.h"
 #include "MoverOrder.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define WALKERS_EACH			64		//How many a thread sees to at a time.
@@ -40,6 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HEADING_KEPT			87		//And they're drawn as they were for as long as that's within 21 degrees of the way they go: the square of its cosine, in hundredths.
 #define TURN_TICKS				2		//That 30 degrees take somebody who walks.  Whoever runs does it in one.
 #define HEADINGS_SIDEWAYS		2		//How far round of that somebody turns to get by another on a stair.
+#define WALKER_STEPS_MOST		1000000	//More than any way has, for what's read.
 #define STOOD_TICKS				2		//Until they don't look as if they walk.
 #define STOOD_MOST				10000
 #define CUT_WAIT				160		//Ticks that someone waits for a gap, before they go round by a crossing.
@@ -144,6 +146,31 @@ void SCityWalker::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool SCityWalker::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItem<SWalkerNow>(pcFile, this));
+	ReturnOnFalse(WriteItems(pcFile, &asRoute));
+	ReturnOnFalse(WriteItems(pcFile, &asWay));
+	ReturnOnFalse(WriteItems(pcFile, &asIndoors));
+	ReturnOnFalse(WriteItems(pcFile, &asClimb));
+	return WriteItems(pcFile, &asRoom);
+}
+bool SCityWalker::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItem<SWalkerNow>(pcFile, this));
+	ReturnOnFalse(ReadItems(pcFile, &asRoute, WALKER_STEPS_MOST));
+	ReturnOnFalse(ReadItems(pcFile, &asWay, WALKER_STEPS_MOST));
+	ReturnOnFalse(ReadItems(pcFile, &asIndoors, WALKER_STEPS_MOST));
+	ReturnOnFalse(ReadItems(pcFile, &asClimb, WALKER_STEPS_MOST));
+	return ReadItems(pcFile, &asRoom, WALKER_STEPS_MOST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The part of the trip that they're on, and where they are on their way but for how far aside of it they've gone.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -213,6 +240,71 @@ void CCityWalkers::Kill(void)
 	mauiWaiting.Kill();
 	mauiWalking.Kill();
 	masWalkers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody, and all that they're in the middle of.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::Write(CFileWriter* pcFile)
+{
+	size	ui;
+
+	ReturnOnFalse(pcFile->WriteInt32(miTick));
+	ReturnOnFalse(WriteItem(pcFile, &msShown));
+	ReturnOnFalse(pcFile->WriteInt32(miShownFar));
+	ReturnOnFalse(pcFile->WriteInt32((uint32)masWalkers.NumElements()));
+	for (ui = 0; ui < masWalkers.NumElements(); ui++)
+	{
+		ReturnOnFalse(masWalkers.Get(ui)->Write(pcFile));
+	}
+	ReturnOnFalse(WriteItems(pcFile, &mauiWalking));
+	ReturnOnFalse(WriteItems(pcFile, &mauiWaiting));
+	ReturnOnFalse(WriteItems(pcFile, &masOthersInRoad));
+	ReturnOnFalse(mcPassing.Write(pcFile));
+	ReturnOnFalse(mcTurns.Write(pcFile));
+	ReturnOnFalse(mcCompany.Write(pcFile));
+	ReturnOnFalse(mcMeetings.Write(pcFile));
+	ReturnOnFalse(mcLifts.Write(pcFile));
+	ReturnOnFalse(mcRiding.Write(pcFile));
+	return mcRoadside.Write(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's watched is what was: who walks where nobody looks isn't moved as somebody who's seen is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::Read(CFileReader* pcFile)
+{
+	uint32	uiPeople;
+	size	ui;
+
+	ReturnOnFalse(pcFile->ReadInt32(&miTick));
+	ReturnOnFalse(ReadItem(pcFile, &msShown));
+	ReturnOnFalse(pcFile->ReadInt32(&miShownFar));
+	ReturnOnFalse(pcFile->ReadInt32(&uiPeople));
+	if (uiPeople != masWalkers.NumElements())
+	{
+		return gcLogger.Error2(__METHOD__, " There aren't as many people saved as there are in the city.", NULL);
+	}
+	for (ui = 0; ui < masWalkers.NumElements(); ui++)
+	{
+		ReturnOnFalse(masWalkers.Get(ui)->Read(pcFile));
+	}
+	ReturnOnFalse(ReadItems(pcFile, &mauiWalking, masWalkers.NumElements()));
+	ReturnOnFalse(ReadItems(pcFile, &mauiWaiting, masWalkers.NumElements()));
+	ReturnOnFalse(ReadItems(pcFile, &masOthersInRoad, UINT16_MAX));
+	ReturnOnFalse(mcPassing.Read(pcFile, this));
+	ReturnOnFalse(mcTurns.Read(pcFile));
+	ReturnOnFalse(mcCompany.Read(pcFile));
+	ReturnOnFalse(mcMeetings.Read(pcFile));
+	ReturnOnFalse(mcLifts.Read(pcFile));
+	ReturnOnFalse(mcRiding.Read(pcFile));
+	return mcRoadside.Read(pcFile);
 }
 
 

@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourPlace.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityWalkers;
 struct SCityWalker;
 struct SRoomSpot;
@@ -40,6 +42,8 @@ protected:
 public:
 	void						Init(CCityWalkers* pcWalkers);
 	void						Kill(void);
+	bool						Write(CFileWriter* pcFile);
+	bool						Read(CFileReader* pcFile);		//Once it's made.
 
 	uint8						CountParty(SCityWalker* psWalker);
 	void						Start(SCityWalker* psWalker);

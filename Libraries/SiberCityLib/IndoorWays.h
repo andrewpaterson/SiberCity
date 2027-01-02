@@ -20,11 +20,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __INDOOR_WAYS_H__
 #define __INDOOR_WAYS_H__
+#include "BaseLib/DataOnDisk.h"
 #include "CityPlaces.h"
 #include "FootPaths.h"
 #include "RoomFloor.h"
 #include "IndoorDoors.h"
 #include "IndoorFloors.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define INDOOR_LIFT_TICKS	30		//Of waiting for one,
@@ -43,7 +48,10 @@ struct SIndoorStep
 	bool		bLift;			//They've gone from the step before in the lift.
 	bool		bHead;			//It's the last step of a flight, a fine cell under its storey's floor.
 	uint16		uiCore;			//Whose lift or stair they've come by, CITY_NONE along a floor.
+	uint16		uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SIndoorStep, 16);
 
 
 //What a way isn't to go by.
@@ -75,6 +83,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CCityThreads* pcThreads = NULL);
 

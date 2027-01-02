@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FootPaths.h"
 #include "TableRows.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define LIFT_CAR_STOREYS	5					//One more car for each so many that it goes to.
@@ -63,6 +64,7 @@ void SLiftCar::Init(uint16 uiCoreOf, SRoomCore* psCore, int32 iStoreyAt, int32 i
 	iUsed = iTick;
 	bGlass = psCore->bGlass;
 	bGoods = psCore->bGoods;
+	memset(auiSpare, 0, sizeof(auiSpare));
 }
 int32 SLiftCar::GetStoreyTicks(void) const { return bGlass ? LIFT_GLASS_TICKS : (bGoods ? LIFT_GOODS_TICKS : LIFT_STOREY_TICKS); }
 int32 SLiftCar::GetHeight(void) const { return iStorey * LIFT_STOREY_HIGH + iWay * iGone * LIFT_STOREY_HIGH / GetStoreyTicks(); }
@@ -76,6 +78,7 @@ int32 SLiftCar::GetHeight(void) const { return iStorey * LIFT_STOREY_HIGH + iWay
 void SLiftCalls::Init(uint16 uiCoreOf)
 {
 	uiCore = uiCoreOf;
+	uiSpare = 0;
 	uiUp = 0;
 	uiDown = 0;
 }
@@ -102,6 +105,23 @@ void CLiftCars::Kill(void)
 {
 	masCalls.Kill();
 	masCars.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLiftCars::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &masCars));
+	return WriteItems(pcFile, &masCalls);
+}
+bool CLiftCars::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItems(pcFile, &masCars, UINT16_MAX));
+	return ReadItems(pcFile, &masCalls, UINT16_MAX);
 }
 
 

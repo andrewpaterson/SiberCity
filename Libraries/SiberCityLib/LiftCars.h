@@ -21,8 +21,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __LIFT_CARS_H__
 #define __LIFT_CARS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "CityRooms.h"
 #include "CityUnits.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define LIFT_CAR_HOLDS		9		//As many as there are gasLiftPlaces.
@@ -62,29 +67,35 @@ struct SLiftCar
 	int16	iQuiet;			//Since somebody last got in or out.
 	int16	iHome;			//The storey that it waits at while nobody wants it.
 	bool	bComing;		//Somebody has been on their way to its doors since the last tick.
+	bool	bGlass;			//It's seen wherever it is, so it's never forgotten.
 	uint16	uiPlaces;		//A bit for each that's taken,
 	uint16	uiPlacesNow;	//and for each that has been since the last tick.
 	uint32	uiTo;			//A bit for each storey that somebody in it goes to,
 	uint32	uiToNow;		//and the same since the last tick.
 	int32	iUsed;			//The tick that somebody last was in it or called it.
-	bool	bGlass;			//It's seen wherever it is, so it's never forgotten.
 	bool	bGoods;
+	uint8	auiSpare[3];
 
 	void	Init(uint16 uiCoreOf, SRoomCore* psCore, int32 iStoreyAt, int32 iTick);
 	int32	GetStoreyTicks(void) const;
 	int32	GetHeight(void) const;	//Of its floor over the ground storey's, in WALK_UNITS.
 };
 
+DATA_OF_FIXED_WIDTH(SLiftCar, 36);
+
 
 //The storeys of a lift that people wait on.
 struct SLiftCalls
 {
 	uint16	uiCore;
+	uint16	uiSpare;
 	uint32	uiUp;			//A bit for each where somebody wants to go up,
 	uint32	uiDown;			//or down.
 
 	void	Init(uint16 uiCoreOf);
 };
+
+DATA_OF_FIXED_WIDTH(SLiftCalls, 12);
 
 
 //Somebody's place in one of them.
@@ -106,6 +117,8 @@ struct SLiftRide
 	uint16	uiTicks;		//Of their uiState.
 };
 
+DATA_OF_FIXED_WIDTH(SLiftRide, 6);
+
 
 //The cars of the lifts that are being watched.  Each goes on the way it's going while anybody in it, or waiting, wants to go further
 //that way, and stops for whoever goes that way too, until it's full.  A lift that nobody's watching has none, and only takes as long as it
@@ -121,6 +134,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Call(uint16 uiCore, SRoomCore* psCore, int32 iStorey, int32 iTo, int32 iTick);
 	uint16		FindOpen(uint16 uiCore, int32 iStorey, int32 iTo, uint8 uiPeople);

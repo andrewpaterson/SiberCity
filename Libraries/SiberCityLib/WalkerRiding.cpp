@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityWalkers.h"
 #include "WalkerRiding.h"
+#include "SavedItems.h"
 
 
 #define RIDE_OFF_TICKS		8	//One in this many of those who get off does on each tick.
@@ -61,6 +62,15 @@ void CWalkerRiding::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRiding::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masTaken); }
+bool CWalkerRiding::Read(CFileReader* pcFile) { return ReadItems(pcFile, &masTaken, mpcWalkers->NumPeople()); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody and those at their side, who each have a place in what they ride in.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -90,6 +100,7 @@ void CWalkerRiding::AddTaken(SCityWalker* psWalker)
 	SRideTaken	sTaken;
 	size		ui;
 
+	sTaken.uiSpare = 0;
 	sTaken.uiWith = mpcWalkers->GetWho(psWalker);
 	sTaken.uiWho = sTaken.uiWith;
 	sTaken.bTrain = mpcWalkers->GetRoutes()->GetRides()->IsTrain(psWalker->GetLeg()->uiLine);

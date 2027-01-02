@@ -20,10 +20,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __WAY_ROOMS_H__
 #define __WAY_ROOMS_H__
+#include "BaseLib/DataOnDisk.h"
 #include "CityPassing.h"
 #include "CityRoutes.h"
 #include "CityTraffic.h"
 #include "LiftCars.h"
+
+
+class CFileReader;
+class CFileWriter;
 
 
 #define HEADING_NONE	0xff
@@ -77,7 +82,10 @@ struct SRideTaken
 	uint16	uiWho;
 	uint16	uiWith;		//Whom they're beside, or themselves.
 	bool	bTrain;
+	uint8	uiSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SRideTaken, 6);
 
 
 //Whether somebody paid for the ride that they're on.
@@ -89,7 +97,8 @@ enum ERideTicket
 };
 
 
-struct SCityWalker
+//All of somebody who walks but the way that they've to go.
+struct SWalkerNow
 {
 	SPlace						sFrom;
 	SPlace						sGoal;
@@ -100,7 +109,6 @@ struct SCityWalker
 	SInt32Vec2					sKeep;		//Which of a game cell's fine cells they keep to out of doors.
 	uint32						uiWalked;	//How far since they set off, for the walk's frames.
 	int32						iHidden;	//Ticks until they can be seen again: until they're there if their leg's hidden, or in a lift.
-	bool						bUnseen;	//They're beside somebody who can't be seen.
 	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
 	uint16						uiRide;		//The vehicle they're on, if they're getting on or riding,
 	uint8						uiParty;	//and how many places there they and whoever's at their side have.
@@ -110,8 +118,10 @@ struct SCityWalker
 	bool						bDozes;		//They're asleep on what they ride in, and don't get off.
 	uint8						uiTicket;	//ERideTicket, of the last ride that they had on this way.
 	uint16						uiStep;		//Which of the way's game cells, of the steps indoors, of the crossing's cells or of the turns up to a stop sNext is.
+	uint16						uiRoom;		//Of asRoom, the place that sNext is.
 	uint16						uiKerbStep;	//The uiStep that uiKerb is of.
 	uint8						uiKerb;		//EWayKerb.  It's asked of everybody each tick, and is the same until their next step or another way.
+	bool						bStill;		//They stand where they are, to look at something.
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
@@ -124,18 +134,19 @@ struct SCityWalker
 	uint16						uiBreath;	//How much more they can run, BREATH_RUN for each tick of it,
 	uint16						uiBreathMost;	//and how much once they've rested.
 	bool						bPuffed;	//It's gone, and they walk until they've half of it again.
-	int32						iBreathAt;	//The tick that uiBreath is right at.
 	bool						bVia;		//They go round by sVia, on foot.
-	SPlace						sVia;
-	bool						bClimbs;	//They get in at a window that's over sVia,
-	SPlace						sClimbsTo;	//and this is where they are then.
+	bool						bClimbs;	//They get in at a window that's over sVia, and are at sClimbsTo then.
 	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
+	int32						iBreathAt;	//The tick that uiBreath is right at.
+	SPlace						sVia;
+	SPlace						sClimbsTo;
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	uint16						uiStood;	//Ticks since they last moved.
 	uint16						uiWaited;		//Ticks that they've waited, on this way, for whoever's where they're going.
 	uint16						uiKnocks;	//Whose door they've to be let in at, or CITY_NONE: an SCityHome.
 	uint16						uiKnocked;	//Ticks that they've stood at it.
 	bool						bStranger;	//They don't know the code of the door where they're going, and nobody's let them in yet.
+	bool						bUnseen;	//They're beside somebody who can't be seen.
 	uint16						uiBeside;	//Whom they're beside, or PASS_NONE,
 	uint8						uiBesideAt;	//and which of BESIDE_MOST places they have: at their side, behind them, or behind whoever's at their side.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
@@ -144,13 +155,18 @@ struct SCityWalker
 	bool						bNoRides;	//They walk where others would go by bus or train.
 	uint8						uiRoadFrom;	//How many there have to be in front of them until they'd sooner walk in the road.  0 if they never would.
 	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they don't, and then they wait for the lights too.
-	bool						bStill;		//They stand where they are, to look at something.
 	uint8						uiSeat;		//1 more than which of a bus stop's they wait on, or 0 if they stand.
 	uint8						uiBack;		//EBackUse, of what they're going in.
 	bool						bStowed;	//What they were carrying is in the back of it.
-	uint16						uiRoom;		//Of asRoom, the place that sNext is.
-	SPassing					sPassing;
 	SLiftRide					sLift;		//In a lift that's watched.
+	SPassing					sPassing;
+};
+
+DATA_OF_FIXED_WIDTH(SWalkerNow, 224);
+
+
+struct SCityWalker : public SWalkerNow
+{
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
@@ -159,6 +175,8 @@ struct SCityWalker
 
 	void		Init(CRandom* pcRandom);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);
 
 	SRouteLeg*	GetLeg(void);
 	SInt32Vec3	GetLine(void);

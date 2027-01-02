@@ -21,10 +21,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_PASSING_H__
 #define __CITY_PASSING_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/DataOnDisk.h"
 #include "BaseLib/Int32Vec2.h"
 #include "BaseLib/Int32Vec3.h"
 #include "FootPaths.h"
 #include "CityUnits.h"
+
+
+class CFileReader;
+class CFileWriter;
+class CCityWalkers;
 
 
 #define PASS_BODY			168					//How far apart the middles of two are who hardly touch,
@@ -83,6 +89,8 @@ struct SWayRoom
 	uint16		uiStep;			//The step of the way that it's on.
 };
 
+DATA_OF_FIXED_WIDTH(SWayRoom, 20);
+
 
 //How someone gets along among others, beside the line of their way.
 struct SPassing
@@ -107,6 +115,7 @@ struct SPassing
 	bool		bRoadRuns;		//It's close by.
 	bool		bMisjudges;		//They run out in front of something that can't stop.
 	uint8		uiShoved;		//Ticks more that they stumble to one side,
+	uint8		uiSpare;
 	SInt32Vec2	sShove;			//so far in each.
 	int16		iDown;			//How far under their line they are, in the road.
 	bool		bCrowd;			//There are so many about that they brush by one another.
@@ -119,6 +128,8 @@ struct SPassing
 	bool	IsClose(void) const;
 };
 
+DATA_OF_FIXED_WIDTH(SPassing, 72);
+
 
 //Where someone's line will be, some time ahead.
 struct SPassAt
@@ -128,16 +139,18 @@ struct SPassAt
 	int16		iLeft;			//The room to each side.
 	int16		iRight;
 	int16		iRoad;			//As SWayRoom has it, or 0 if it isn't known.
+	int16		iSpare;
 };
+
+DATA_OF_FIXED_WIDTH(SPassAt, 28);
 
 
 //Someone there, as whoever's near sees them.
-struct SPassed
+struct SPassedAt
 {
 	SPassAt		asAt[PASS_SAMPLES + 1];		//Of someone who walks at their whole pace.
 	SInt32Vec3	sPlace;
 	SInt32Vec3	sGoal;						//Where the last of asAt is.
-	SPassing*	psPassing;					//NULL for someone who stands still.
 	int32		iPace;
 	uint16		uiWho;
 	uint16		uiBeside;					//Who doesn't mind them, as they walk together.  PASS_NONE for nobody.
@@ -145,9 +158,18 @@ struct SPassed
 	bool		bRunning;
 	bool		bWaits;						//At a kerb.
 	bool		bOnStair;					//Where there's only just room for two, and nobody slows down for that.
-	bool		bToKerb;					//They'll have to wait at one, which is their next step or where they are,
-	SInt32Vec2	sKerb;						//and this is it: a game cell.
 	bool		bEnds;						//sGoal is where their whole way ends.
+	bool		bToKerb;					//They'll have to wait at one, which is their next step or where they are,
+	uint8		uiSpare;
+	SInt32Vec2	sKerb;						//and this is it: a game cell.
+};
+
+DATA_OF_FIXED_WIDTH(SPassedAt, 412);
+
+
+struct SPassed : public SPassedAt
+{
+	SPassing*	psPassing;					//NULL for someone who stands still.
 };
 
 
@@ -176,6 +198,8 @@ protected:
 public:
 	void		Init(void);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile, CCityWalkers* pcWalkers);		//Once it's made, and they're read.
 	void		Make(size uiPeople);
 
 	void		Begin(void);

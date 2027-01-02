@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityWalkers.h"
 #include "WalkerMeetings.h"
+#include "SavedItems.h"
 
 
 #define LANE_ROOM_LOOK	10	//How many places ahead people see that there'll be less room.
@@ -73,6 +74,23 @@ void CWalkerMeetings::Kill(void)
 	masStanders.Kill();
 	masRound.Kill();
 	masBlocked.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerMeetings::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &masBlocked));
+	return WriteItems(pcFile, &masStanders);
+}
+bool CWalkerMeetings::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadItems(pcFile, &masBlocked, UINT16_MAX));
+	return ReadItems(pcFile, &masStanders, mpcWalkers->NumPeople());
 }
 
 
@@ -1065,6 +1083,7 @@ void CWalkerMeetings::AddStander(uint16 uiWho, SInt32Vec3 sPlace)
 
 	psStander = masStanders.Add();
 	psStander->uiWho = uiWho;
+	psStander->uiSpare = 0;
 	psStander->sPlace = sPlace;
 }
 void CWalkerMeetings::ClearStanders(void) { masStanders.ReInit(); }

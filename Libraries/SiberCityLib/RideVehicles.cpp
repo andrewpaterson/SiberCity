@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Carriers.h"
 #include "CityRides.h"
 #include "RideVehicles.h"
+#include "SavedItems.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -45,6 +46,15 @@ void CRideVehicles::Kill(void)
 {
 	mauiAboard.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRideVehicles::Write(CFileWriter* pcFile) { return WriteFew(pcFile, &mauiAboard); }
+bool CRideVehicles::Read(CFileReader* pcFile) { return ReadFew(pcFile, &mauiAboard); }
 
 
 //////////////////////////////////////////////////////////////////////////

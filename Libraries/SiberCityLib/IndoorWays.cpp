@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "IndoorWays.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define AVOIDED_FAR		4		//Fine cells, each way, that a way round something keeps clear of it.
@@ -58,6 +59,23 @@ void CIndoorWays::Kill(void)
 	masLine.Kill();
 	mauiAtLifts.Kill();
 	mauiOnStairs.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many are on the stairs and by the lifts.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteFew(pcFile, &mauiOnStairs));
+	return WriteFew(pcFile, &mauiAtLifts);
+}
+bool CIndoorWays::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadFew(pcFile, &mauiOnStairs));
+	return ReadFew(pcFile, &mauiAtLifts);
 }
 
 
@@ -213,6 +231,7 @@ void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlac
 	psStep->bLift = bLift;
 	psStep->bHead = false;
 	psStep->uiCore = uiCore;
+	psStep->uiSpare = 0;
 }
 
 
@@ -613,6 +632,7 @@ SIndoorStep MakeFootStep(SPlace sPlace)
 	sStep.bLift = false;
 	sStep.bHead = false;
 	sStep.uiCore = CITY_NONE;
+	sStep.uiSpare = 0;
 	return sStep;
 }
 

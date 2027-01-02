@@ -28,6 +28,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FootMeasures.h"
 
 
+class CFileReader;
+class CFileWriter;
+
+
 #define WALK_STEP_HEIGHT	2	//Fine cells that are stepped up or down.
 #define WAY_COSTS		25	//What a step may add to a way's length, from nothing to 24 of these:
 #define WAY_SIDE		5	//how long a step to a side is,
@@ -66,6 +70,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pcThreads = NULL);
 	size			DropCutOff(void);

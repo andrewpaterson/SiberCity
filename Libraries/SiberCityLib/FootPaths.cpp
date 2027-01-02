@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "FootPaths.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define TROUBLE_AROUND		2				//Game cells on every side of trouble that are kept off.
@@ -84,6 +85,23 @@ void CFootPaths::Kill(void)
 	mauiSteps.Kill();
 	mauiKept.Kill();
 	mauiWalkable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the streets are known for.  The rest is found again as it's asked for.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::Write(CFileWriter* pcFile)
+{
+	ReturnOnFalse(WriteItems(pcFile, &mauiTrouble));
+	return WriteFew(pcFile, &mauiMarked);
+}
+bool CFootPaths::Read(CFileReader* pcFile)
+{
+	ReturnOnFalse(ReadAllItems(pcFile, &mauiTrouble));
+	return ReadFew(pcFile, &mauiMarked);
 }
 
 

@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Int32Vec2.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityRides;
 
 
@@ -37,6 +39,8 @@ protected:
 public:
 	void		Init(CCityRides* pcRides);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		Make(size uiVehicles);
 

@@ -36,6 +36,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WalkerRoadside.h"
 
 
+class CFileReader;
+class CFileWriter;
+
+
 #define PACE_SLOWEST	17					//WALK_UNITS a tick: 20 is 1.4 m in a second.
 #define PACE_FASTEST	24
 #define RUN_FASTER		2					//Whoever runs than whoever walks.
@@ -94,6 +98,8 @@ protected:
 public:
 	void				Init(void);
 	void				Kill(void);
+	bool				Write(CFileWriter* pcFile);
+	bool				Read(CFileReader* pcFile);		//Once it's made.
 
 	void				Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed, CCityThreads* pcThreads = NULL);
 	void				SetDrives(CCityDrives* pcDrives);

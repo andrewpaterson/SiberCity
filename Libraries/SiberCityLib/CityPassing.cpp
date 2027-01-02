@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 #include "CityTraffic.h"
 #include "CityUnits.h"
+#include "CityWalkers.h"
+#include "SavedItems.h"
 
 
 #define PASS_BUCKET_WIDE	3072	//WALK_UNITS: as far as two who walk towards each other see.
@@ -54,6 +56,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void SPassing::Init(void)
 {
 	iKeep = PASS_LANE_KEPT;
+	uiSpare = 0;
+	memset(auiNear, 0, sizeof(auiNear));
 	Clear();
 }
 
@@ -246,6 +250,59 @@ void CCityPassing::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+bool CCityPassing::Write(CFileWriter* pcFile)
+{
+	SPassed*	psPassed;
+	size		ui;
+
+	ReturnOnFalse(pcFile->WriteInt32((uint32)muiSqueezes));
+	ReturnOnFalse(pcFile->WriteData(mauiBuckets, sizeof(mauiBuckets)));
+	ReturnOnFalse(pcFile->WriteInt32((uint32)masPassed.NumElements()));
+	for (ui = 0; ui < masPassed.NumElements(); ui++)
+	{
+		psPassed = masPassed.Get(ui);
+		ReturnOnFalse(WriteItem<SPassedAt>(pcFile, psPassed));
+		ReturnOnFalse(pcFile->WriteBool(psPassed->psPassing != NULL));
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPassing::Read(CFileReader* pcFile, CCityWalkers* pcWalkers)
+{
+	SPassed*	psPassed;
+	uint32		uiSqueezes;
+	uint32		uiPassed;
+	uint32		ui;
+	bool		bWalks;
+
+	Begin();
+	ReturnOnFalse(pcFile->ReadInt32(&uiSqueezes));
+	muiSqueezes = uiSqueezes;
+	ReturnOnFalse(pcFile->ReadData(mauiBuckets, sizeof(mauiBuckets)));
+	ReturnOnFalse(pcFile->ReadInt32(&uiPassed));
+	for (ui = 0; ui < uiPassed; ui++)
+	{
+		psPassed = masPassed.Add();
+		ReturnOnFalse(ReadItem<SPassedAt>(pcFile, psPassed));
+		ReturnOnFalse(pcFile->ReadBool(&bWalks));
+		psPassed->psPassing = bWalks ? &pcWalkers->Get(psPassed->uiWho)->sPassing : NULL;
+		*mauiIndex.Get(psPassed->uiWho) = (uint16)ui;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CCityPassing::Make(size uiPeople)
 {
 	uint16	uiNone;
@@ -314,6 +371,7 @@ SPassed* CCityPassing::Add(uint16 uiWho, SPassing* psPassing, SInt32Vec3 sPlace,
 	psPassed->bToKerb = false;
 	psPassed->sKerb.Init(0, 0);
 	psPassed->bEnds = false;
+	psPassed->uiSpare = 0;
 	for (i = 0; i <= PASS_SAMPLES; i++)
 	{
 		psPassed->asAt[i].sPlace = sPlace;
@@ -321,6 +379,7 @@ SPassed* CCityPassing::Add(uint16 uiWho, SPassing* psPassing, SInt32Vec3 sPlace,
 		psPassed->asAt[i].iLeft = 0;
 		psPassed->asAt[i].iRight = 0;
 		psPassed->asAt[i].iRoad = 0;
+		psPassed->asAt[i].iSpare = 0;
 	}
 	puiBucket = &mauiBuckets[GetBucket(sPlace.x / PASS_BUCKET_WIDE, sPlace.y / PASS_BUCKET_WIDE)];
 	psPassed->uiNext = *puiBucket;

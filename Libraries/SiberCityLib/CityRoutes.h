@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_ROUTES_H__
 #define __CITY_ROUTES_H__
+#include "BaseLib/DataOnDisk.h"
 #include "CityRides.h"
 #include "DoorDetours.h"
 #include "FireEscapes.h"
@@ -51,6 +52,8 @@ struct SRouteLeg
 	SPlace		sFrom;
 	SPlace		sTo;		//On a street both are the middles of game cells.
 };
+
+DATA_OF_FIXED_WIDTH(SRouteLeg, 18);
 
 
 //A walkway or a bridge that both ends can be walked to of.

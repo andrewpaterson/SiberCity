@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 
 
+class CFileReader;
+class CFileWriter;
 class CCityWalkers;
 struct SBlocked;
 struct SCityWalker;
@@ -39,6 +41,8 @@ protected:
 public:
 	void		Init(CCityWalkers* pcWalkers);
 	void		Kill(void);
+	bool		Write(CFileWriter* pcFile);
+	bool		Read(CFileReader* pcFile);		//Once it's made.
 
 	void		SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);
 	void		SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom);

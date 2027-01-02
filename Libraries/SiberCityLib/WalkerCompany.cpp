@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWalkers.h"
 #include "WalkerCompany.h"
 #include "CityUnits.h"
+#include "SavedItems.h"
 
 
 #define BESIDE_FAR			88					//Between the middles of two who walk side by side.
@@ -57,6 +58,15 @@ void CWalkerCompany::Kill(void)
 {
 	mauiAtSides.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerCompany::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &mauiAtSides); }
+bool CWalkerCompany::Read(CFileReader* pcFile) { return ReadItems(pcFile, &mauiAtSides, mpcWalkers->NumPeople()); }
 
 
 //////////////////////////////////////////////////////////////////////////

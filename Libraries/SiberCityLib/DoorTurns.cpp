@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityNumbers.h"
 #include "DoorTurns.h"
+#include "SavedItems.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -29,6 +30,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CDoorTurns::Init(void) { masDoors.Init(); }
 void CDoorTurns::Kill(void) { masDoors.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDoorTurns::Write(CFileWriter* pcFile) { return WriteItems(pcFile, &masDoors); }
+bool CDoorTurns::Read(CFileReader* pcFile) { return ReadItems(pcFile, &masDoors, UINT16_MAX); }
 
 
 //////////////////////////////////////////////////////////////////////////

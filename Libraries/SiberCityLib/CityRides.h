@@ -28,6 +28,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RideVehicles.h"
 
 
+class CFileReader;
+class CFileWriter;
+
+
 //Where in a city can be got to by bus or train, and how.  This has the lines, the buses' and then the railway's one each way: which stops each calls at, how long
 //it takes from one to another with the wait, and whether it still runs.  It's reckoned once, from how fast they usually get along while they run, and then only
 //looked up.
@@ -49,6 +53,8 @@ protected:
 public:
 	void			Init(void);
 	void			Kill(void);
+	bool			Write(CFileWriter* pcFile);
+	bool			Read(CFileReader* pcFile);		//Once it's made.
 
 	void			Make(CCity* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
 	void			SetMinute(int32 iMinute);
