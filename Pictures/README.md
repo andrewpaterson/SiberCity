@@ -141,7 +141,8 @@ roof painted together, with cracks, repairs, grates and puddles. `gasGroundSlabs
 kind has slabs they're shown in place of its tile. Half are laid mirrored, so there can be no lettering on one.
 The glass and old sheet roofs of workshops are slabs too, and `scripts/plainblocks` has how they, the gravel and the motorway were painted.
 The canal's water is four such slabs and an oily one, made by `PaintCity grounds water`: no ripple crosses a slab's
-edge, so they need no matching.
+edge, so they need no matching. Its bed is six more and `concrete under the water` in `Facades` is the foot of its walls,
+made by `PaintCity grounds bed`. They're only seen from under the ground, with the water out.
 
 A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at
 the same size and under the same name in `Props`, with the background still clear. It may go a few pixels outside its

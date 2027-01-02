@@ -706,7 +706,7 @@ int32 CountCanalFaults(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 iSkipped,
 			{
 				for (z = iTop - iSkipped; z >= iBottom; z--)
 				{
-					iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, z) == ((z > iTop - CANAL_DEEP) ? FK_Water : FK_Concrete)) ? 0 : 1;
+					iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, z) == ((z > iTop - CANAL_DEEP) ? FK_Water : FK_SunkConcrete)) ? 0 : 1;
 				}
 				iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, iBottom - 1) == FK_Earth) ? 0 : 1;
 				(*piColumns)++;

@@ -23,6 +23,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/GroundSlabs.h"
+#include "SiberCityLib/LineBuilder.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
@@ -252,6 +253,66 @@ void TestGroundSlabsInCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The canal's bed has slabs with its water out, though it's under the ground and its picture's of water.  With its water it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestBedSlabs(void)
+{
+	CCity			cCity;
+	CPictureStore	cStore;
+	SInt32Vec2		sPlace;
+	size			uiPicture;
+	size			uiShown;
+	size			uiFirst;
+	int32			iBeds;
+	int32			iSlabs;
+	int32			iSame;
+	int32			iWrong;
+	int32			iLevel;
+	int32			x;
+	int32			y;
+
+	cCity.Init();
+	MakeCity(&cCity, 1, 512, 512);
+	SaveTestSlabs(0, 1);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_SLAB_PICTURES);
+	iBeds = 0;
+	iSlabs = 0;
+	iSame = 0;
+	iWrong = 0;
+	uiFirst = 0;
+	for (y = 0; y < cCity.GetLayout()->GetDepth(); y += 2)
+	{
+		for (x = 0; x < cCity.GetLayout()->GetWidth(); x += 2)
+		{
+			iLevel = cCity.GetGrid()->GetGroundLevel(x, y) - CANAL_UNDER;
+			if (!IsCanalWater(cCity.GetLayout(), x, y) || !cStore.FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
+			{
+				continue;
+			}
+			iBeds++;
+			iWrong += cStore.HasSlab(uiPicture) ? 1 : 0;
+			uiShown = uiPicture;
+			if (cStore.FindDryPart(&uiShown, x, y))
+			{
+				iSlabs += cStore.HasSlab(uiShown) ? 1 : 0;
+				uiFirst = (uiFirst == 0) ? uiShown : uiFirst;
+				iSame += (uiShown == uiFirst) ? 1 : 0;
+				iWrong += ((cStore.GetSize(uiShown).x == cStore.GetColours(uiShown)->GetWidth()) && (cStore.GetSize(uiShown).y == cStore.GetColours(uiShown)->GetHeight())) ? 0 : 1;
+			}
+		}
+	}
+	AssertTrue(iBeds > 200);
+	AssertInt(iBeds, iSlabs);
+	AssertTrue(iSame < iBeds / 10);
+	AssertInt(0, iWrong);
+	cStore.Kill();
+	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A glass roof's panes go out, though they're a slab's, and no other slab changes.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -325,6 +386,7 @@ void TestGroundSlabs(void)
 	TestGroundSlabWeights();
 	TestGroundSlabParts();
 	TestGroundSlabsInCity();
+	TestBedSlabs();
 	TestLitRoofs();
 
 	ImageChannelDescriptorKill();

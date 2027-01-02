@@ -73,7 +73,7 @@ static int32 DrawExpectedGround(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<C
 				sPlace.Init(sPlace.x + sNorth.x, sPlace.y + sNorth.y);
 				if ((sPlace.x < pArea->GetWidth()) && (sPlace.y < pArea->GetHeight()) && (sPlace.x > -PICTURE_WIDTH) && (sPlace.y > -PICTURE_HEIGHT))
 				{
-					pcStore->FindPart(&uiPicture, RP_Dry);
+					pcStore->FindDryPart(&uiPicture, x, y);
 					pcDest->Draw(pcStore->GetColours(uiPicture), sPlace.x, sPlace.y);
 					iShown++;
 				}

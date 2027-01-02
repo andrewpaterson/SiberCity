@@ -22,13 +22,13 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <stdlib.h>
 #include "Grounds.h"
+#include "NoiseField.h"
 #include "PythonMath.h"
 #include "Sheet.h"
 #include "TurfBlades.h"
 #include "TurfPaints.h"
 
 
-#define NOISE_PLACES		34		//The most along a field either way.
 #define FLOWERS_OF_EACH		16
 
 
@@ -88,20 +88,6 @@ static const SWaterSlab	gasWater[] =
 };
 
 
-//Smooth noise over a slab, 0 to 1, from places so many game cells apart.
-class CNoiseField
-{
-protected:
-	float64	mafPlaces[NOISE_PLACES][NOISE_PLACES];
-	float64	mfApart;
-
-public:
-	void	Init(uint32 uiSeed, float64 fApart);
-
-	float64	Get(float64 x, float64 y) const;
-};
-
-
 //Whether what's at a pixel of a slab is grass, how light it is, and how far in from the slab's edge: 0 to 1.
 struct SGrassPlace
 {
@@ -110,54 +96,6 @@ struct SGrassPlace
 	float64	fEarth;		//Less where it's barer.
 	bool	bGreen;
 };
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CNoiseField::Init(uint32 uiSeed, float64 fApart)
-{
-	CPythonRandom	cRandom;
-	int32			iPlaces;
-	int32			x;
-	int32			y;
-
-	mfApart = fApart;
-	cRandom.Init(uiSeed);
-	iPlaces = (int32)(3 / fApart) + 3;
-	for (y = 0; y < iPlaces; y++)
-	{
-		for (x = 0; x < iPlaces; x++)
-		{
-			mafPlaces[y][x] = cRandom.Random();
-		}
-	}
-	cRandom.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-float64 CNoiseField::Get(float64 x, float64 y) const
-{
-	float64	u;
-	float64	v;
-	int32	iX;
-	int32	iY;
-
-	u = x / mfApart;
-	v = y / mfApart;
-	iX = (int32)u;
-	iY = (int32)v;
-	u -= iX;
-	v -= iY;
-	u = u * u * (3 - 2 * u);
-	v = v * v * (3 - 2 * v);
-	return (mafPlaces[iY][iX] * (1 - u) + mafPlaces[iY][iX + 1] * u) * (1 - v) + (mafPlaces[iY + 1][iX] * (1 - u) + mafPlaces[iY + 1][iX + 1] * u) * v;
-}
 
 
 //////////////////////////////////////////////////////////////////////////

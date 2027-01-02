@@ -128,7 +128,7 @@ void MakeCanalPattern(SFinePattern* psDest, int32 iUnder)
 
 	iBed = Lesser(Greater(iUnder * PATTERN_SIZE + CANAL_SURFACE - CANAL_DEEP, 0), PATTERN_SIZE);
 	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Water);
-	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, iBed, FK_Concrete);
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, iBed, FK_SunkConcrete);
 }
 
 
@@ -139,7 +139,7 @@ void MakeCanalPattern(SFinePattern* psDest, int32 iUnder)
 //////////////////////////////////////////////////////////////////////////
 void MakeCanalFootPattern(SFinePattern* psDest)
 {
-	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Concrete);
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_SunkConcrete);
 }
 
 

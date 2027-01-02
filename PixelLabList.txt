@@ -94,6 +94,10 @@ These look right as they are, and a painting gives them wear. They were only to 
 - Somebody asleep where they sit. They sit as those do who are awake. About 4 pictures for each kind of person.
 - A child's head with their own hair. The only painted ones have a cap with goggles on, or the school's, and so they sleep and bathe in
   it. Seen from two sides: about 2 pictures for each kind of hair.
+- The canal's bed and the foot of its walls (since 2027-01-02), which are seen from under the ground with the water out. "PaintCity
+  grounds bed" draws them in code, and they look right, but the same tyre, wheel and pipe lie on every slab with litter on it. Six
+  slabs and a level of the wall: 7 pictures. Bigger things that were thrown in, such as a safe, a scooter and a trolley on its
+  side, would be props: about 4 pictures of each.
 
 Looked at, and fine as it is
 ----------------------------

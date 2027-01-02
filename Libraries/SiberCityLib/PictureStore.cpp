@@ -181,7 +181,7 @@ size CPictureStore::GetMadeLook(SFacadeLook* psDest, size uiPicture)
 	psDest->Init(psMade->uiLook);
 	if (psMade->uiSlab != 0)
 	{
-		psDest->uiLaidKind = *mauiSlabKinds.Get(psMade->uiPicture);
+		psDest->uiLaidKind = (psMade->uiPart == RP_Dry) ? (uint16)FK_SunkConcrete : *mauiSlabKinds.Get(psMade->uiPicture);
 		psDest->pasLaid = mcSlabs.Get(psMade->uiSlab - 1);
 	}
 	return psMade->uiPicture;
@@ -443,6 +443,31 @@ bool CPictureStore::FindPart(size* puiPicture, ERoomPart ePart)
 	}
 	sMade.uiPart = (uint8)ePart;
 	*puiPicture = FindMade(&sMade);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture of water in a game cell without the water, and its bed as it's laid there.  False if it has no bed.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::FindDryPart(size* puiPicture, int32 x, int32 y)
+{
+	SMadePicture	sMade;
+	size			uiSlab;
+
+	if (!FindPart(puiPicture, RP_Dry))
+	{
+		return false;
+	}
+	uiSlab = mcSlabs.Find(FK_SunkConcrete, x, y);
+	if (uiSlab != SLAB_NONE)
+	{
+		sMade = *GetMade(*puiPicture);
+		sMade.uiSlab = (uint16)(uiSlab + 1);
+		*puiPicture = FindMade(&sMade);
+	}
 	return true;
 }
 

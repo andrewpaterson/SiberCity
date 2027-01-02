@@ -39,6 +39,9 @@
     <ClCompile Include="BrokenModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="CanalBed.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="CanalModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -143,6 +146,9 @@
     </ClCompile>
     <ClCompile Include="Model.cpp">
       <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="NoiseField.cpp">
+      <Filter>Source\NoiseFields</Filter>
     </ClCompile>
     <ClCompile Include="ModelPaints.cpp">
       <Filter>Source\Models</Filter>
@@ -541,6 +547,9 @@
     </ClInclude>
     <ClInclude Include="Model.h">
       <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="NoiseField.h">
+      <Filter>Source\NoiseFields</Filter>
     </ClInclude>
     <ClInclude Include="ModelPaints.h">
       <Filter>Source\Models</Filter>

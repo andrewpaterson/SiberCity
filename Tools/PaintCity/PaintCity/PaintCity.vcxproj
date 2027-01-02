@@ -87,6 +87,7 @@
     <ClCompile Include="BackModels.cpp" />
     <ClCompile Include="BankModels.cpp" />
     <ClCompile Include="BrokenModels.cpp" />
+    <ClCompile Include="CanalBed.cpp" />
     <ClCompile Include="CanalModels.cpp" />
     <ClCompile Include="DealerModels.cpp" />
     <ClCompile Include="LawStar.cpp" />
@@ -123,6 +124,7 @@
     <ClCompile Include="LimbFigure.cpp" />
     <ClCompile Include="LimbPaints.cpp" />
     <ClCompile Include="Model.cpp" />
+    <ClCompile Include="NoiseField.cpp" />
     <ClCompile Include="ModelPaints.cpp" />
     <ClCompile Include="Models.cpp" />
     <ClCompile Include="MoneyModels.cpp" />
@@ -254,6 +256,7 @@
     <ClInclude Include="LimbPaints.h" />
     <ClInclude Include="ListOf.h" />
     <ClInclude Include="Model.h" />
+    <ClInclude Include="NoiseField.h" />
     <ClInclude Include="ModelPaints.h" />
     <ClInclude Include="ModelParts.h" />
     <ClInclude Include="Models.h" />

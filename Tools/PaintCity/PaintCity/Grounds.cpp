@@ -977,6 +977,7 @@ static const SCommand	gasGroundCommands[] =
 {
 	{"grass",	0,	DrawGrass,	"",				"the slabs of grass, with the turf that's painted in " PLANTS_FOLDER},
 	{"water",	0,	DrawWater,	"",				"the slabs of the canal's water, drawn"},
+	{"bed",		0,	DrawCanalBed,	"",			"the slabs of the canal's bed and the foot of its walls, as they are with the water out, drawn"},
 	{"tin",		0,	DrawTin,	"",				"the slabs of the slum's roofs, drawn"},
 	{"gutters",	0,	DrawGutters,	"",			"the tiles of a road's gutter, its drains and an alley's gutter, drawn"},
 	{"guides",	1,	DrawGuides,	"<strip.png>",	"\"feature <name> guide.png\" of each slab and cliff as it is now, to paint"},

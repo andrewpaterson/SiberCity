@@ -59,6 +59,13 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_Water,		"neon water slab",		5},
 	{FK_Water,		"oily water slab",		4},
 
+	{FK_SunkConcrete,	"canal bed slab",			30},	//Made by "PaintCity grounds bed".
+	{FK_SunkConcrete,	"worn canal bed slab",		26},
+	{FK_SunkConcrete,	"silted canal bed slab",	16},
+	{FK_SunkConcrete,	"drifted canal bed slab",	14},
+	{FK_SunkConcrete,	"rusty canal bed slab",		8},
+	{FK_SunkConcrete,	"littered canal bed slab",	6},
+
 	//Roofs'.
 	{FK_RoofingFelt,	"roofing felt slab",			80},
 	{FK_RoofingFelt,	"patched roofing felt slab",	20},

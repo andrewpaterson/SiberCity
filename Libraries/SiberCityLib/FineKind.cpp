@@ -335,6 +335,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_ShackRoofAcross,				"shack roof of corrugated sheets across",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
 	{FK_AlleyGutter,					"alley gutter",						19,		27,		32,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_VaultDoor,						"vault door",						112,	122,	128,		FC_Door,		KIND_USED | KIND_INSIDE, 0},
+	{FK_SunkConcrete,					"concrete under the water",			50,		66,		63,		FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 

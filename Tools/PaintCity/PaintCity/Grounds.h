@@ -31,6 +31,7 @@ bool	RunGroundCommand(int iArguments, char** aszArguments);
 
 bool	DrawGrass(int iArguments, char** aszArguments);
 bool	DrawWater(int iArguments, char** aszArguments);
+bool	DrawCanalBed(int iArguments, char** aszArguments);
 
 
 #endif // __GROUNDS_H__

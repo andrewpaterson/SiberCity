@@ -359,6 +359,8 @@ enum EFineKind
 
 	FK_VaultDoor,			//Where an FK_InsideDoor is for any other room.
 
+	FK_SunkConcrete,		//The canal's bed, and its walls as far up as the water.
+
 	FK_Max,
 };
 

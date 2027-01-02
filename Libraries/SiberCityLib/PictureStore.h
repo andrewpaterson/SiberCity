@@ -60,7 +60,7 @@ struct SMadePicture
 //Last are those that are made from the list's when they're first found: ground and roofs with a slab's part on them, walls in
 //their building's look, some with holes for their windows' glass, and parts of what has rooms in it (RoomParts.h).  A city has many
 //thousands and few are ever seen, so there are more pictures as more of the city is, and each is drawn when it's first asked
-//for.  Only FindShownCell and FindPart give one of these; FindCell gives the list's.
+//for.  Only FindShownCell, FindPart and FindDryPart give one of these; FindCell gives the list's.
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
@@ -103,6 +103,7 @@ public:
 	SCityPicture*		FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size				GetIndex(SCityPicture* psPicture);
 	size				GetListed(size uiPicture);
+	bool				FindDryPart(size* puiPicture, int32 x, int32 y);	//Water's bed.
 	bool				FindPart(size* puiPicture, ERoomPart ePart);
 	size				GetFirstMade(void);
 	SMadePicture*		GetMade(size uiPicture);

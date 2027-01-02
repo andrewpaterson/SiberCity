@@ -657,7 +657,7 @@ void CCityArea::AddBuried(int32 x, int32 y, SInt32Vec2 sCity)
 	{
 		if (mcEdges.IsShown(x, y, iLevel) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
-			mpcStore->FindPart(&uiPicture, RP_Dry);
+			mpcStore->FindDryPart(&uiPicture, x, y);
 			AddPicture(uiPicture, uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
 		}
 	}
