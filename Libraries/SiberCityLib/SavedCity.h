@@ -49,6 +49,7 @@ class CSequence;
 //
 //A save is one commit, so a crash in the middle of it leaves the city as it was saved before.  Another city takes its place with the first save
 //of that, and not before.
+//Design page: Docs/sibercity/saved-city.md
 class CSavedCity
 {
 protected:
