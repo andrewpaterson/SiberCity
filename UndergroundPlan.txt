@@ -21,6 +21,7 @@ What I've decided
 - The view under the ground is a dollhouse one, and shows only the edges of things where they meet natural ground. So a
   cave or the canal is drawn, and a rock in soil is left out (2027-01-02).
 - Everything here keeps the geological simulator in mind.
+- The W65C816 is left out of this plan (2027-01-02).
 Everything else is proposed, and what matters most of it is under "Questions".
 
 What there was before step 1 (checked in the code, 2027-01-02)
@@ -183,7 +184,6 @@ The steps
 6. The view under the ground. It can be tried on the canal as soon as 2 is built, and comes before 5 if it's wanted
    sooner. Tests, with ground that's made up for them: a cave is drawn and so is the canal, and a rock in soil isn't.
 7. Basements for every use, furnished, with their jobs moved down and what they need to be walked to.
-8. The W65C816: what of this its file keeps. The classes are enough for all of it, so nothing should be lost.
 5 is the riskiest, as it's in the most code. 1 to 4 don't need it.
 
 Later, each on my word
