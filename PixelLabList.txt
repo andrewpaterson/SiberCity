@@ -76,25 +76,27 @@ Ready to paint, in this order. <who> is lord or lady.
   On foot, standing             riders <who>-on-foot.txt     every heading, step 0                     12
   Mounting, and dismounting     riders <who>-mounting.txt    4 directions, step 9 back to 0            36, as step 9 is "standing"
   Stooping through a doorway    riders <who>-stooping.txt    4 directions, steps 0 to 7                32
+  Mounted, walking              riders <who>-mounted-walk.txt    every heading, steps 0 to 7           96
+  Mounted, galloping            riders <who>-mounted-gallop.txt  every heading, steps 0 to 7           96
+  On foot, walking              riders <who>-walk.txt        every heading, steps 0 to 7               96
 
-- No horse's rig has been given to PixelLab yet. Try one run of the lord first, and look at it before any more.
+- PixelLab follows the horse's rig: the lord's first run, from heading 3 to six others, came back as the same man and horse (2027-01-02).
+- Step 8 in the rigs of those who walk, gallop or stoop is them standing, so a run starts from that heading's standing picture:
+  "3 8", "3 0", "3 1" and on to "3 7". Steps 0 to 7 come round to 0 again.
 - A run can't change which side is nearest, so headings 11 to 4 go in one and 5 to 10 in another. For the second, start from
   heading 3's picture in a mirror, which is heading 6 but for what their hands do: mend those with `inpaint`.
 - On foot there's nothing to start from yet. Paint heading 3 first, over the stick figure, with the mounted picture for its colours.
 - Mounting runs backwards, from the mounted picture at step 9. They get on from the side that's nearest us. Dismounting is the same
   pictures, the last first.
-- Stooping is in step with a walk. Paint its step 0 over the stick figure, from the standing picture, and run the rest from that. Keep
-  it: it's the walk's first picture too. The door frame on the sheet is only there to look at, so don't paint it. It's 9 fine cells
-  high, and they have to fit under it.
+- Stooping is in step with the walk on foot, and its step 0 is the same as the walk's. The door frame on the sheet is only there to look
+  at, so don't paint it. It's 9 fine cells high, and they have to fit under it.
+- In a gallop his cloak and its mane and tail stream out behind, and nobody's joints say so but the tail's: say it in the prompt.
 - To change one part of a picture use `inpaint` on a piece of it. `edit` repaints everything else a little.
 - "Circle" or "ring on his hair" gets a halo that floats: say "a gold band fitted tightly around the forehead".
 
 Not ready: these have no stick figures yet, and aren't to be painted until PaintCity draws them.
 
   What                                                              Directions   Pictures for each
-  Mounted, walking, 8 steps                                         12           96
-  Mounted, galloping, 8 steps                                       12           96
-  On foot, walking, 8 steps                                         12           96
   Standing still: breathing, tail swishing, ear flicking            4            16, and 16 for the horse alone
 
 And more for when they're standing still, in 4 directions and only once the horse is still. Those with a * come first. The pictures are

@@ -232,6 +232,15 @@ steps of a walk, 0 to 7, in the same four ways. Step 0 is the walk's own first a
 the place of one round of it, and the middle of them is in the doorway at step 6. The frame's on the sheet to look at but not in the
 rig. The command says how much room there is over their head, and fails if it's too little.
 
+`lord-mounted-walk`, `lord-mounted-gallop` and `lord-walk`, and the lady's, are eight steps, 0 to 7, all twelve ways, the sheet's first
+row being heading 2. Each comes round to its first again. The horse's hooves stay where they are while they're on the ground, which
+the command checks: in a step of the walk it goes 1.0 fine cells forward, in one of the gallop 2.5, and somebody on foot 1.1.
+
+Step 8 in all of these and in the stooping ones is them standing, as `lord` or `lord-on-foot` has them. It isn't on the sheets. A run
+starts from that picture: `poses = { "3 8", "3 0", "3 1", ... "3 7" }`.
+
+On the sheets blue is their own right and red their left.
+
 ## Holding a weapon
 
 Told in words to hold a gun, PixelLab draws every one flat across them. So people are painted with empty fists, from a skeleton

@@ -73,6 +73,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define MOUNT_TOE		1.1
 #define MOUNT_REACH		.99				//How straight an arm or a leg can be.
 
+#define GAIT_STEPS		8				//Of a horse's walk or gallop.
+#define GAIT_SLIP		.12				//The furthest a hoof that's on the ground may slide from one to the next, in fine cells.
+#define GAIT_FINER		2
+#define STANDING_STEP	8				//In the rigs of those who move, as they stand in their own: a run starts from that picture.
+
 #define STOOP_STEPS		FIGURE_STEPS	//A walk's, and in step with one: the first is the walk's own, and after the last comes the walk's first.
 #define STOOP_IN_DOOR	6				//The step that the middle of them is in the doorway at.
 #define STOOP_LEAN		40.0			//Degrees forward, as low as they go,
@@ -154,6 +159,17 @@ enum ERiderJoint
 };
 
 
+enum EHorseLeg
+{
+	HL_RightFore,
+	HL_RightHind,
+	HL_LeftFore,
+	HL_LeftHind,
+
+	HL_Max,
+};
+
+
 //What they do with their hands.
 enum ERiderHold
 {
@@ -184,6 +200,40 @@ struct SMounting
 	const char*			szWho;
 	const SFigureBuild*	psBuild;
 	ERiderHold			eHold;
+};
+
+
+//One stride of a horse.  Times are in parts of it, and lengths in parts of how high the horse is.
+struct SHorseGait
+{
+	float64		afDown[HL_Max];	//When each comes down.
+	float64		fDuty;			//How long it's on the ground.
+	float64		fReach;			//How far before and behind where it stands a hoof goes.
+	float64		fSwing;			//How much of that its elbow or its stifle goes with it.
+	float64		fLift;
+	float64		fFold;			//Degrees back, of a hoof that's in the air.
+	float64		fLower;			//How much lower its back is than when it's standing.
+	float64		fBob;			//How far that goes up and down,
+	int32		iBobs;			//how often,
+	float64		fHighest;		//and when.
+	float64		fPitch;			//Degrees that its front goes up and down.
+	float64		fNeck;			//Degrees forward, and how far it nods.
+	float64		fNod;
+	float64		fTail;			//Degrees up behind it.
+	float64		fTailWave;
+	float64		fTailSway;
+	float64		fSeatRise;		//How far its rider's out of the saddle, in fine cells,
+	float64		fSeatLean;		//and degrees forward.
+};
+
+
+struct SRiding
+{
+	const char*			szName;
+	const char*			szWho;
+	const SFigureBuild*	psBuild;
+	ERiderHold			eHold;
+	const SHorseGait*	psGait;			//NULL for walking on their own feet.
 };
 
 
@@ -223,13 +273,17 @@ struct SRiderRig
 	bool			bHorse;
 	bool			bRightNear;
 	bool			bMounting;
+	SFloat64Vec3	asBarrel[2];	//The middle of it, before and behind.
+	float64			fSeatUp;		//Where the horse has taken whoever's on it.
+	float64			fSeatRise;
+	float64			fSeatLean;
 
 	void			Init(bool bMounted);
 
-	void			AddHorse(void);
+	void			AddHorse(const SHorseGait* psGait = NULL, int32 iStep = 0);
 	void			AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderHold eHold, float64 xSeat);		//On the horse if there's one already.
 	void			AddMounting(const SMounting* psMounting, int32 iStep, bool bFromRight);
-	void			AddStooping(const SStooping* psStooping, int32 iStep);
+	void			AddWalking(const char* szWho, const SFigureBuild* psBuild, int32 iStep, float64 fStoop);		//fStoop is how much of the way down they are.
 	void			Turn(int32 iHeading);		//Puts every joint on a pixel of its own.
 	SFloat64Vec3	GetTurned(const SFloat64Vec3& sAt, int32 iHeading) const;
 
@@ -365,6 +419,12 @@ static const SMountStep	gasMountSteps[MOUNT_STEPS - 1] =
 };
 
 
+//Four beats, each hind hoof before the fore one on its own side, and two or three of them always on the ground.
+static const SHorseGait	gsHorseWalk = {{.75, .5, .25, 0}, .625, .25, .42, .10, 50, .03, .008, 2, .1, 1, 4, 3, 6, 4, .03, 0, 1};
+//Both hind hooves, then both fore ones, and then none.
+static const SHorseGait	gsHorseGallop = {{.52, .14, .38, 0}, .25, .27, .45, .24, 85, .035, .03, 1, .88, 5, 17, 3, 50, 8, .02, .35, 20};
+
+
 //How much of the way down they are at each step.  Their head goes through well before the rest of them.
 static const float64	gafStoops[STOOP_STEPS] = {0, .4, .8, 1, 1, 1, .7, .3};
 
@@ -386,6 +446,9 @@ void SRiderRig::Init(bool bMounted)
 	bHorse = false;
 	bRightNear = false;
 	bMounting = false;
+	fSeatUp = 0;
+	fSeatRise = 0;
+	fSeatLean = 0;
 }
 
 
@@ -416,20 +479,169 @@ int32 SRiderRig::Add(const char* szWho, const SRigJoint* asFrom, const SFloat64V
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As far that way as its bones go.
 //
 //////////////////////////////////////////////////////////////////////////
-void SRiderRig::AddHorse(void)
+static SFloat64Vec3 GetReached(const SFloat64Vec3& sFrom, const SFloat64Vec3& sTo, float64 fBones)
+{
+	SFloat64Vec3	sWay;
+	float64			fLength;
+
+	sWay = Less(sTo, sFrom);
+	fLength = Length(sWay);
+	return (fLength > fBones * MOUNT_REACH) ? Sum(sFrom, Scale(sWay, fBones * MOUNT_REACH / fLength)) : sTo;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SFloat64Vec3 BowDown(const SFloat64Vec3& v, float64 fDegrees)
+{
+	float64	a;
+
+	a = PyRadians(fDegrees);
+	return Vec(v.x * cos(a) + v.z * sin(a), v.y, v.z * cos(a) - v.x * sin(a));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SFloat64Vec3 BowRound(const SFloat64Vec3& v, const SFloat64Vec3& sRound, float64 fDegrees)
+{
+	return Sum(sRound, BowDown(Less(v, sRound), fDegrees));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far through its own stride a leg is, from when it came down.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetLegPhase(const SHorseGait* psGait, EHorseLeg eLeg, int32 iStep)
+{
+	float64	t;
+
+	t = (float64)iStep / GAIT_STEPS - psGait->afDown[eLeg];
+	return t - floor(t);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From its knee or its hock down.  The hoof goes straight back while it's on the ground, and then is lifted, folded and brought forward.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PoseHorseLeg(SFloat64Vec3* asAt, const SHorseGait* psGait, EHorseLeg eLeg, int32 iStep)
+{
+	const SFloat64Vec3*	asStill;
+	SFloat64Vec3		sFetlock;
+	float64				fPhase;
+	float64				fForward;
+	float64				fFold;
+	float64				fUpper;
+	float64				fLower;
+	float64				t;
+	bool				bFore;
+
+	//A joint's own, and the three below it.
+	bFore = (eLeg == HL_RightFore) || (eLeg == HL_LeftFore);
+	asStill = &gasHorseAt[bFore ? HJ_Elbow : HJ_Stifle];
+	fPhase = GetLegPhase(psGait, eLeg, iStep);
+	sFetlock = asStill[2];
+	fFold = 0;
+	if (fPhase < psGait->fDuty)
+	{
+		fForward = psGait->fReach * (1 - 2 * fPhase / psGait->fDuty);
+	}
+	else
+	{
+		t = (fPhase - psGait->fDuty) / (1 - psGait->fDuty);
+		fForward = psGait->fReach * (2 * t * t * (3 - 2 * t) - 1);
+		sFetlock.z += psGait->fLift * sin(FIGURE_PI * pow(t, .8));
+		fFold = psGait->fFold * sin(FIGURE_PI * pow(t, .7));
+	}
+	sFetlock.x += fForward;
+	asAt[0].x += fForward * psGait->fSwing;
+	fUpper = Length(Less(asStill[1], asStill[0]));
+	fLower = Length(Less(asStill[2], asStill[1]));
+	sFetlock.y = asAt[2].y;
+	asAt[2] = GetReached(asAt[0], sFetlock, fUpper + fLower);
+	asAt[1] = BendBones(asAt[0], asAt[2], fUpper, fLower, Vec(bFore ? 1 : -1, 0, 0));
+	asAt[3] = Sum(asAt[2], BowDown(Less(asStill[3], asStill[2]), fFold));
+	asAt[3].y = asAt[2].y;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Standing, or at a step of a gait.  Whoever's on it goes up and down as their seat does.
+//
+//////////////////////////////////////////////////////////////////////////
+void SRiderRig::AddHorse(const SHorseGait* psGait, int32 iStep)
 {
 	SFloat64Vec3	asAt[HJ_Max];
+	SFloat64Vec3	sSeat;
+	float64			fTime;
+	float64			fPitch;
+	float64			fUp;
+	float64			fNod;
 	int32			i;
 
 	for (i = 0; i < HJ_Given; i++)
 	{
-		asAt[i] = Scale(gasHorseAt[i], HORSE_HIGH);
+		asAt[i] = gasHorseAt[i];
 		if (i >= HJ_Elbow)
 		{
 			asAt[i + HJ_Side] = Vec(asAt[i].x, -asAt[i].y, asAt[i].z);
 		}
+	}
+	asBarrel[0] = Sum(asAt[HJ_Withers], Vec(0, 0, -HORSE_BARREL_LOW));
+	asBarrel[1] = Sum(asAt[HJ_Croup], Vec(0, 0, -HORSE_BARREL_LOW));
+	if (psGait != NULL)
+	{
+		fTime = 2 * FIGURE_PI * iStep / GAIT_STEPS;
+		fPitch = -psGait->fPitch * cos(fTime - 2 * FIGURE_PI * .1);
+		fUp = psGait->fBob * cos(psGait->iBobs * fTime - 2 * FIGURE_PI * psGait->fHighest) - psGait->fLower;
+		fNod = psGait->fNeck + psGait->fNod * sin(psGait->iBobs * fTime);
+		asAt[HJ_Neck] = BowRound(asAt[HJ_Neck], gasHorseAt[HJ_Withers], fNod);
+		asAt[HJ_Poll] = BowRound(asAt[HJ_Poll], gasHorseAt[HJ_Withers], fNod);
+		asAt[HJ_Muzzle] = Sum(asAt[HJ_Poll], BowDown(Less(gasHorseAt[HJ_Muzzle], gasHorseAt[HJ_Poll]), fNod - 2 * psGait->fNeck));
+		asAt[HJ_TailMiddle] = BowRound(asAt[HJ_TailMiddle], gasHorseAt[HJ_TailBase], psGait->fTail + psGait->fTailWave * sin(fTime));
+		asAt[HJ_TailTip] = BowRound(asAt[HJ_TailTip], gasHorseAt[HJ_TailBase], psGait->fTail + psGait->fTailWave * sin(fTime - 1));
+		asAt[HJ_TailMiddle].y += psGait->fTailSway * sin(fTime);
+		asAt[HJ_TailTip].y += psGait->fTailSway * 2 * sin(fTime - .8);
+
+		sSeat = Vec(SEAT_ALONE / HORSE_HIGH, 0, 1);
+		fSeatUp = (BowDown(sSeat, fPitch).z + fUp - sSeat.z) * HORSE_HIGH;
+		fSeatRise = psGait->fSeatRise;
+		fSeatLean = psGait->fSeatLean;
+		for (i = 0; i < HJ_Max; i++)
+		{
+			if ((i < HJ_Elbow) || (((i - HJ_Elbow) % HJ_Side) % (HJ_Stifle - HJ_Elbow) == 0))
+			{
+				asAt[i] = Sum(BowRound(asAt[i], Vec(0, 0, 1), fPitch), Vec(0, 0, fUp));
+			}
+		}
+		for (SFloat64Vec3& s : asBarrel)
+		{
+			s = Sum(BowRound(s, Vec(0, 0, 1), fPitch), Vec(0, 0, fUp));
+		}
+		PoseHorseLeg(&asAt[HJ_Elbow], psGait, HL_RightFore, iStep);
+		PoseHorseLeg(&asAt[HJ_Stifle], psGait, HL_RightHind, iStep);
+		PoseHorseLeg(&asAt[HJ_Elbow + HJ_Side], psGait, HL_LeftFore, iStep);
+		PoseHorseLeg(&asAt[HJ_Stifle + HJ_Side], psGait, HL_LeftHind, iStep);
+	}
+	for (SFloat64Vec3& s : asAt)
+	{
+		s = Scale(s, HORSE_HIGH);
+	}
+	for (SFloat64Vec3& s : asBarrel)
+	{
+		s = Scale(s, HORSE_HIGH);
 	}
 	Add("horse", gasHorse, asAt, HJ_Max, RIDER_ROOT);
 	bHorse = true;
@@ -475,7 +687,8 @@ void SRiderRig::AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderH
 	PoseLegs(&sLegs, psBuild, LP_Standing, 0);
 	if (bHorse)
 	{
-		sLegs.sHips = Vec(xSeat, 0, SEAT_HIGH);
+		sLegs.sHips = Vec(xSeat, 0, SEAT_HIGH + fSeatUp + fSeatRise);
+		sLegs.fLean += fSeatLean;
 	}
 	PoseArms(&sArms, psBuild, AP_Down, 0, sLegs.fLean, sLegs.sHips);
 	asAt[RJ_Pelvis] = sArms.sHips;
@@ -489,10 +702,10 @@ void SRiderRig::AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderH
 		asSide[RJ_Ear] = Sum(sArms.sHead, Vec(-psBuild->fHead * .5, psBuild->fHead * 1.7 * y, psBuild->fHead * .55));
 		if (bHorse)
 		{
-			asSide[RJ_Hand] = GetHandOnHorse(eHold, xSeat, y);
+			asSide[RJ_Hand] = Sum(GetHandOnHorse(eHold, xSeat, y), Vec(0, 0, fSeatUp));
 			asSide[RJ_Elbow] = BendBones(asSide[RJ_Shoulder], asSide[RJ_Hand], psBuild->fUpper, psBuild->fFore, Vec(-.5, y * .7, -1));
 			asSide[RJ_Hip] = Sum(sLegs.sHips, Vec(0, y * psBuild->fHips, 0));
-			asSide[RJ_Ankle] = Vec(xSeat + .25, y * 1.7, SEAT_HIGH - (psBuild->fThigh + psBuild->fShin) * .84);
+			asSide[RJ_Ankle] = Vec(xSeat + .25, y * 1.7, SEAT_HIGH + fSeatUp - (psBuild->fThigh + psBuild->fShin) * .84);
 			asSide[RJ_Knee] = BendBones(asSide[RJ_Hip], asSide[RJ_Ankle], psBuild->fThigh, psBuild->fShin, Vec(1, y * .7, 0));
 			asSide[RJ_Toe] = Sum(asSide[RJ_Ankle], Vec(1.1, y * .25, -.1));
 		}
@@ -520,22 +733,6 @@ void SRiderRig::AddPerson(const char* szWho, const SFigureBuild* psBuild, const 
 	asHeads[iHeads].sAt = sHead;
 	asHeads[iHeads].fRadius = psBuild->fHead;
 	iHeads++;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// As far that way as its bones go.
-//
-//////////////////////////////////////////////////////////////////////////
-static SFloat64Vec3 GetReached(const SFloat64Vec3& sFrom, const SFloat64Vec3& sTo, float64 fBones)
-{
-	SFloat64Vec3	sWay;
-	float64			fLength;
-
-	sWay = Less(sTo, sFrom);
-	fLength = Length(sWay);
-	return (fLength > fBones * MOUNT_REACH) ? Sum(sFrom, Scale(sWay, fBones * MOUNT_REACH / fLength)) : sTo;
 }
 
 
@@ -634,38 +831,21 @@ void SRiderRig::AddMounting(const SMounting* psMounting, int32 iStep, bool bFrom
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They bow from the hips and the neck, and their knees hardly bend.
 //
 //////////////////////////////////////////////////////////////////////////
-static SFloat64Vec3 BowDown(const SFloat64Vec3& v, float64 fDegrees)
+void SRiderRig::AddWalking(const char* szWho, const SFigureBuild* psBuild, int32 iStep, float64 fStoop)
 {
-	float64	a;
-
-	a = PyRadians(fDegrees);
-	return Vec(v.x * cos(a) + v.z * sin(a), v.y, v.z * cos(a) - v.x * sin(a));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Walking, as low as gafStoops has them.  They bow from the hips and the neck, and their knees hardly bend.
-//
-//////////////////////////////////////////////////////////////////////////
-void SRiderRig::AddStooping(const SStooping* psStooping, int32 iStep)
-{
-	const SFigureBuild*	psBuild;
 	SFigureLegs			sLegs;
 	SFigureArms			sArms;
 	SFloat64Vec3		asAt[RJ_Max];
 	SFloat64Vec3*		asSide;
 	SFloat64Vec3		sOverNeck;
 	SFloat64Vec3		sHead;
-	float64				fStoop;
 	float64				fBow;
 	int32				iSide;
 	int32				y;
 
-	psBuild = psStooping->psBuild;
-	fStoop = gafStoops[iStep];
 	fBow = STOOP_BOW * fStoop;
 	PoseLegs(&sLegs, psBuild, LP_Walking, iStep);
 	sLegs.sHips.z -= STOOP_DROP * fStoop;
@@ -688,7 +868,7 @@ void SRiderRig::AddStooping(const SStooping* psStooping, int32 iStep)
 		asSide[RJ_Knee] = BendBones(asSide[RJ_Hip], asSide[RJ_Ankle], psBuild->fThigh, psBuild->fShin, Vec(1, y * .12, 0));
 		asSide[RJ_Toe] = sLegs.asSides[iSide].sToe;
 	}
-	AddPerson(psStooping->szWho, psBuild, asAt, sHead);
+	AddPerson(szWho, psBuild, asAt, sHead);
 }
 
 
@@ -729,7 +909,7 @@ static float64 GetRoomOverHead(const SStooping* psStooping)
 	for (iStep = 0; iStep < STOOP_STEPS; iStep++)
 	{
 		sRig.Init(false);
-		sRig.AddStooping(psStooping, iStep);
+		sRig.AddWalking(psStooping->szWho, psStooping->psBuild, iStep, gafStoops[iStep]);
 		psHead = &sRig.asHeads[0];
 		for (i = 0; i < STOOP_BETWEEN; i++)
 		{
@@ -815,6 +995,10 @@ void SRiderRig::Turn(int32 iHeading)
 	for (i = 0; i < iHeads; i++)
 	{
 		asHeads[i].sAt = GetTurned(asHeads[i].sAt, iHeading);
+	}
+	for (SFloat64Vec3& s : asBarrel)
+	{
+		s = GetTurned(s, iHeading);
 	}
 	bRightNear = IsRightNear(iHeading);
 }
@@ -927,7 +1111,6 @@ void CStickPage::DrawRig(int32 x, int32 y, const SRiderRig* psRig, int32 iHeadin
 {
 	SInt32Vec2			sCorner;
 	const SPlacedJoint*	psJoint;
-	SFloat64Vec3		sLow;
 	const SRiderHead*	psHead;
 	int32				i;
 
@@ -935,9 +1118,7 @@ void CStickPage::DrawRig(int32 x, int32 y, const SRiderRig* psRig, int32 iHeadin
 	DrawArrow(sCorner, psRig, iHeading);
 	if (psRig->bHorse)
 	{
-		sLow = Vec(0, 0, -HORSE_BARREL_LOW * HORSE_HIGH);
-		DrawStick(sCorner, psRig->GetTurned(Sum(Scale(gasHorseAt[HJ_Withers], HORSE_HIGH), sLow), iHeading), psRig->GetTurned(Sum(Scale(gasHorseAt[HJ_Croup], HORSE_HIGH), sLow), iHeading),
-			2 * HORSE_GIRTH * HORSE_HIGH * FIGURE_SCALE, HORSE_BARREL);
+		DrawStick(sCorner, psRig->asBarrel[0], psRig->asBarrel[1], 2 * HORSE_GIRTH * HORSE_HIGH * FIGURE_SCALE, HORSE_BARREL);
 	}
 	for (i = 0; i < psRig->iJoints; i++)
 	{
@@ -1118,6 +1299,17 @@ static const SStooping	gasStoopings[] =
 };
 
 
+static const SRiding	gasRidings[] =
+{
+	{"lord-mounted-walk", "lord", &gsElfLord, RH_OneRein, &gsHorseWalk},
+	{"lady-mounted-walk", "lady", &gsElfLady, RH_BothReins, &gsHorseWalk},
+	{"lord-mounted-gallop", "lord", &gsElfLord, RH_OneRein, &gsHorseGallop},
+	{"lady-mounted-gallop", "lady", &gsElfLady, RH_BothReins, &gsHorseGallop},
+	{"lord-walk", "lord", &gsElfLord, RH_Down, NULL},
+	{"lady-walk", "lady", &gsElfLady, RH_Down, NULL},
+};
+
+
 //Side by side, to see how big they are.
 static const SRiders	gasSizes[] =
 {
@@ -1188,6 +1380,26 @@ static void WriteHeading(CChars* pszDest, const SRiderRig* psRig, int32 iHeading
 		snprintf(szLine, sizeof(szLine), "at %i %i %s %i %i %s\n", iHeading, iStep, psJoint->szName, (int32)psJoint->sAt.x, (int32)psJoint->sAt.y, szSide);
 		pszDest->Append(szLine);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody by themselves if they have no hold on a horse.
+//
+//////////////////////////////////////////////////////////////////////////
+static void WriteStanding(CChars* pszDest, const char* szWho, const SFigureBuild* psBuild, ERiderHold eHold, int32 iHeading)
+{
+	SRiderRig	sRig;
+
+	sRig.Init(eHold != RH_Down);
+	if (eHold != RH_Down)
+	{
+		sRig.AddHorse();
+	}
+	sRig.AddRider(szWho, psBuild, eHold, (eHold != RH_Down) ? SEAT_ALONE : 0);
+	sRig.Turn(iHeading);
+	WriteHeading(pszDest, &sRig, iHeading, STANDING_STEP);
 }
 
 
@@ -1283,6 +1495,101 @@ static bool ShowMounting(const SMounting* psMounting)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The furthest that a hoof on the ground is from where it ought to be, a step after it was there.  The horse goes forward as far as they go back.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetHoofSlip(const SHorseGait* psGait)
+{
+	static const int32	aiHooves[HL_Max] = {HJ_ForeHoof, HJ_HindHoof, HJ_ForeHoof + HJ_Side, HJ_HindHoof + HJ_Side};
+	SRiderRig			sRig;
+	SRiderRig			sNext;
+	SFloat64Vec3		sMoved;
+	float64				fStride;
+	float64				fSlip;
+	int32				iStep;
+	int32				i;
+
+	fSlip = 0;
+	fStride = 2 * psGait->fReach / psGait->fDuty / GAIT_STEPS * HORSE_HIGH;
+	for (iStep = 0; iStep < GAIT_STEPS; iStep++)
+	{
+		sRig.Init(true);
+		sRig.AddHorse(psGait, iStep);
+		sNext.Init(true);
+		sNext.AddHorse(psGait, iStep + 1);
+		for (i = 0; i < HL_Max; i++)
+		{
+			if (GetLegPhase(psGait, (EHorseLeg)i, iStep) + 1.0 / GAIT_STEPS < psGait->fDuty)
+			{
+				sMoved = Less(sNext.asJoints[aiHooves[i]].sAt, sRig.asJoints[aiHooves[i]].sAt);
+				fSlip = PyGreater(fSlip, Length(Sum(sMoved, Vec(fStride, 0, 0))));
+			}
+		}
+	}
+	return fSlip;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A row to each of the twelve ways, from the first that faces us, and a column to each step.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowRiding(const SRiding* psRiding)
+{
+	SRiderRig	sRig;
+	CStickPage	cPage;
+	CChars		szText;
+	float64		fSlip;
+	int32		iHeading;
+	int32		iSize;
+	int32		iRow;
+	int32		iStep;
+	bool		bResult;
+
+	iSize = (psRiding->psGait != NULL) ? MOUNTED_SIZE : ON_FOOT_SIZE;
+	cPage.Init(GAIT_STEPS * iSize, VEHICLE_HEADINGS * iSize, GAIT_FINER);
+	szText.Init();
+	for (iRow = 0; iRow < VEHICLE_HEADINGS; iRow++)
+	{
+		iHeading = (iRow + RIDER_FIRST) % VEHICLE_HEADINGS;
+		for (iStep = 0; iStep < GAIT_STEPS; iStep++)
+		{
+			sRig.Init(psRiding->psGait != NULL);
+			if (psRiding->psGait != NULL)
+			{
+				sRig.AddHorse(psRiding->psGait, iStep);
+				sRig.AddRider(psRiding->szWho, psRiding->psBuild, psRiding->eHold, SEAT_ALONE);
+			}
+			else
+			{
+				sRig.AddWalking(psRiding->szWho, psRiding->psBuild, iStep, 0);
+			}
+			sRig.Turn(iHeading);
+			if ((iRow == 0) && (iStep == 0))
+			{
+				WriteRig(&szText, &sRig);
+			}
+			cPage.DrawRig(iStep * iSize, iRow * iSize, &sRig, iHeading);
+			WriteHeading(&szText, &sRig, iHeading, iStep);
+		}
+		WriteStanding(&szText, psRiding->szWho, psRiding->psBuild, psRiding->eHold, iHeading);
+	}
+	bResult = SaveRiders(&cPage, &szText, psRiding->szName);
+	szText.Kill();
+	cPage.Kill();
+	if (psRiding->psGait != NULL)
+	{
+		fSlip = GetHoofSlip(psRiding->psGait);
+		printf("%s: a hoof on the ground slides %.2f of a fine cell at most\n", psRiding->szName, fSlip);
+		bResult = bResult && (fSlip <= GAIT_SLIP);
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The same, going through a doorway.  It's on the sheet but it isn't in the rig, as the game draws its own.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1310,7 +1617,7 @@ static bool ShowStooping(const SStooping* psStooping)
 		for (iStep = 0; iStep < STOOP_STEPS; iStep++)
 		{
 			sRig.Init(false);
-			sRig.AddStooping(psStooping, iStep);
+			sRig.AddWalking(psStooping->szWho, psStooping->psBuild, iStep, gafStoops[iStep]);
 			sRig.Turn(iHeading);
 			if ((iRow == 0) && (iStep == 0))
 			{
@@ -1322,6 +1629,7 @@ static bool ShowStooping(const SStooping* psStooping)
 			cPage.DrawRig(x, y, &sRig, iHeading);
 			WriteHeading(&szText, &sRig, iHeading, iStep);
 		}
+		WriteStanding(&szText, psStooping->szWho, psStooping->psBuild, RH_Down, iHeading);
 		iRow++;
 	}
 	bResult = SaveRiders(&cPage, &szText, psStooping->szName);
@@ -1390,6 +1698,13 @@ bool ShowRiderSticks(int iArguments, char** aszArguments)
 		if (IsAsked(s.szName, iArguments, aszArguments))
 		{
 			bResult = ShowMounting(&s) && bResult;
+		}
+	}
+	for (const SRiding& s : gasRidings)
+	{
+		if (IsAsked(s.szName, iArguments, aszArguments))
+		{
+			bResult = ShowRiding(&s) && bResult;
 		}
 	}
 	for (const SStooping& s : gasStoopings)
