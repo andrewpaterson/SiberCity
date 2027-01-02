@@ -1,5 +1,5 @@
-Status: in progress 2027-01-02 - the room underneath and the canal's bed and walls are built. Two sessions can work now
-Next: C1, what's drawn of the canal from under the ground, and beside it G1, heights of 16 bits, which is being tested
+Status: in progress 2027-01-02 - the canal (C1 to C4), heights of 16 bits (G1) and CCityGround (G2) are built
+Next: G3, the layers, then G4, B1 and B2. My questions are at the end
 
 SiberCity Underground Plan: what's in the ground, the canal's real shape, basements, and looking at them
 ========================================================================================================
@@ -54,9 +54,9 @@ Counted in city 1, made by a MakeCity of 2026-12-29 (file version 56, where it's
 
 Heights
 =======
-In fine cells of 21.875 cm, with a storey of 16. GROUND_LOWEST was 16, is 64 now and 144 from G1:
+In fine cells of 21.875 cm, with a storey of 16. GROUND_LOWEST was 16, then 64, and is 144 from G1:
 
-	                                before  now     G1
+	                                first   then    G1
 	The bottom of the file          0       0       0
 	Floor of an eighth basement     -       -       16      At the city's lowest ground.  Higher ground has more under it.
 	Floor of a third basement       -       16      96
@@ -211,6 +211,18 @@ Built
 2. The canal (413c317b): its bed, its depth and its walls, under the bridges and in the basin too. That's so in three
    planned cities and a whole one. City 1's basin and a bridge look as they did, and at the city's edge there's water
    where a strip of earth was. It adds 66 KB to city 1's file.
+3. G1: heights are uint16 in the city, its file (version 83) and its records, and a column is 6 bytes. GROUND_LOWEST is 144.
+   City 1 is the same but for its heights. 122 suites and counting pass on a city that's put 2,048 higher.
+4. C1: CGroundEdges, and IsNaturalKind in FineKind, which says what ground nobody made.
+5. C2: CCityArea at less than one level, MakeCity's --levels -1 to -8, and a picture of a bed without its water (RP_Dry).
+   Whatever stands or goes about over the ground isn't on it.
+6. C3: Page Down goes on past the ground storey to -8, and so do the wheel and the gauge, which has a line at the ground.
+   At one level with a middle storey chosen, Page Down lowers what's behind first and then goes under the ground. Lines of
+   game cells and what can be chosen are only over it. A saved city is version 6, so older ones aren't loaded.
+7. C4: the concrete in the water is a kind of its own (FK_SunkConcrete), with six slabs for the bed, drawn by PaintCity
+   ("grounds bed"): worn, silted, drifted, rusty and littered. A painted one is on PixelLabList.
+8. G2: CCityGround has the hills, and CGroundMaker what's done to them. The files of cities 1 and 7 are the same as before
+   it, byte for byte.
 
 The steps
 =========
@@ -262,6 +274,16 @@ G: CityFormat, CityGrid, CityLayout, CityRecords, GroundMaker, OpenGround, FineK
 - C doesn't change what's in the city's file, so its version is only G's and B's to put up.
 - Each works in a copy of its own and commits its own files by name. About four suites at a time each, and no build beside
   them, as there are two on one computer.
+
+Questions for me
+----------------
+What was done meanwhile is after each.
+1. Is the canal from under the ground what I want to see, and its bed too? The pictures are underground-basin.png,
+   underground-bend.png and underground-bridge.png in ~/tmp. It's as they show it.
+2. Should Page Down at one level, with a middle storey chosen, go under the ground at once, without lowering what's behind
+   it first? It lowers that first.
+3. Should the view come up by itself when it's moved far under the ground? It stays down, and only comes up for whoever or
+   whatever it's sent to.
 
 Later, each on my word
 ----------------------
