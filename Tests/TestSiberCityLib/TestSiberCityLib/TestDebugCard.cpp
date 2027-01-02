@@ -180,7 +180,7 @@ static void TestPressed(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAr
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's in the area is told of by their number, with how they're drawn and the files of it.
+// Whoever's in the area is told of by their number, with how they're drawn and the files of it, and the way that whoever's walking has to go.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAreaMovers* pcMovers)
@@ -191,12 +191,15 @@ static void TestPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAre
 	CChars			szText;
 	CChars			szStart;
 	int32			iShown;
+	int32			iWalking;
 	int32			iWrong;
 	int32			iMissing;
+	bool			bWay;
 
 	InitAsked(&sAsked, pArea, pcSimulation, pcMovers);
 	cCard.Init();
 	iShown = 0;
+	iWalking = 0;
 	iWrong = 0;
 	iMissing = 0;
 	for (sAsked.uiWho = 0; sAsked.uiWho < pcSimulation->GetBehaviour()->NumWhos(); sAsked.uiWho++)
@@ -214,7 +217,11 @@ static void TestPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAre
 		iMissing += CountMissing(&cCard);
 		iWrong += szText.StartsWith(szStart.Text()) && szText.Contains("\n  Pose: ") && szText.Contains("\n\nWhere and when\n") ? 0 : 1;
 		iWrong += sShown.bBaby || ((FindValue(&cCard, "Frames") != NULL) && (FindValue(&cCard, "Head's file") != NULL)) ? 0 : 1;
-		if (iShown == 1)
+		bWay = FindValue(&cCard, "Way") != NULL;
+		iWalking += bWay ? 1 : 0;
+		iWrong += (bWay == ((FindValue(&cCard, "Left") != NULL) && (FindValue(&cCard, "Stood still") != NULL) && (FindValue(&cCard, "Going to now") != NULL) && (FindValue(&cCard, "Part 1, now") != NULL))) ? 0 : 1;
+		iWrong += (bWay && !pcSimulation->GetBehaviour()->GetWalkers()->IsWalking(sAsked.uiWho)) ? 1 : 0;
+		if ((iShown == 1) || (bWay && (iWalking == 1)))
 		{
 			gcLogger.Info(szText.Text());
 		}
@@ -223,6 +230,7 @@ static void TestPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAre
 	}
 	gcLogger.Info2(IntToString(iShown), " people are shown", NULL);
 	AssertTrue(iShown > 20);
+	AssertTrue(iWalking > 5);
 	AssertInt(0, iWrong);
 	AssertInt(0, iMissing);
 	cCard.Kill();

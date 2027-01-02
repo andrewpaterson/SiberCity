@@ -77,6 +77,7 @@ protected:
 	void	AddWorn(const SPersonWear* psWear);
 	void	AddVehicle(const SDebugAsked* psAsked);
 	void	AddRidden(const SDebugAsked* psAsked, uint16 uiVehicle);
+	void	AddWay(const SDebugAsked* psAsked);
 	void	AddPicture(const SDebugAsked* psAsked, SAreaPicture* psShown);
 	void	AddProp(const SDebugAsked* psAsked, SAreaPicture* psShown);
 	void	AddPattern(const SDebugAsked* psAsked, SAreaPicture* psShown);

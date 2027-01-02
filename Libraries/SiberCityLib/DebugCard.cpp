@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonDescription.h"
 #include "SubjectCard.h"
 #include "TableRows.h"
+#include "WayPoints.h"
 
 
 //In the order of EPersonPose.
@@ -217,6 +218,7 @@ void CDebugCard::Make(const SDebugAsked* psAsked)
 		AddPerson(psAsked);
 	}
 	AddVehicle(psAsked);
+	AddWay(psAsked);
 	uiBefore = psAsked->pcArea->NumShown();
 	bPast = psAsked->bPressed;
 	for (i = 0; bPast && (i < DEBUG_PICTURES); i++)
@@ -302,6 +304,22 @@ static void AppendPlace(CChars* pszDest, SInt32Vec3 sPlace)
 	pszDest->Append(", ")->Append(sPlace.z);
 }
 static void AppendNumbered(CChars* pszDest, const char* szName, int32 iNumber) { pszDest->Append(szName)->Append(" (")->Append(iNumber)->Append(")"); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cell that somebody goes by, and its storey if that isn't the ground's.  A game cell is 1.75 m.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendWayPoint(CChars* pszDest, SWayPoint* psPoint)
+{
+	AppendCell(pszDest, psPoint->sPlace.x / TRAFFIC_CELL, psPoint->sPlace.y / TRAFFIC_CELL);
+	if (psPoint->iStorey != 0)
+	{
+		pszDest->Append(", storey ")->Append((int32)psPoint->iStorey);
+	}
+}
+static int32 GetWayMetres(int32 iLength) { return (int32)((int64)iLength * 7 / (4 * TRAFFIC_CELL)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -642,6 +660,71 @@ void CDebugCard::AddVehicle(const SDebugAsked* psAsked)
 			AddRidden(psAsked, psAsked->uiDriver);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they've still to go, as P shows it: each part of the trip, the first being the one that they're on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDebugCard::AddWay(const SDebugAsked* psAsked)
+{
+	CWayPoints		cPoints;
+	SCityWalker*	psWalker;
+	SWayPart*		psPart;
+	CChars			szWhat;
+	CChars			szValue;
+	size			ui;
+
+	cPoints.Init(psAsked->pcSimulation);
+	if (psAsked->uiWho != BEHAVIOUR_NONE)
+	{
+		cPoints.FindPerson(psAsked->uiWho);
+	}
+	else if (psAsked->uiVehicle != BEHAVIOUR_NONE)
+	{
+		cPoints.FindOwned(psAsked->uiVehicle);
+	}
+	else if (psAsked->uiDriver < psAsked->pcSimulation->GetTraffic()->NumVehicles())
+	{
+		cPoints.FindVehicle(psAsked->uiDriver);
+	}
+	if (cPoints.NumPoints() < 2)
+	{
+		cPoints.Kill();
+		return;
+	}
+
+	AddHeading("Way");
+	szValue.Init();
+	szValue.Append(GetWayMetres(cPoints.GetLength()))->Append(" m, in ")->Append((int32)cPoints.NumParts())->Append((cPoints.NumParts() == 1) ? " part" : " parts");
+	Add("Left", &szValue);
+	if (psAsked->uiWho != BEHAVIOUR_NONE)
+	{
+		psWalker = psAsked->pcSimulation->GetBehaviour()->GetWalkers()->Get(psAsked->uiWho);
+		szValue.Init();
+		szValue.Append((int32)psWalker->uiStood)->Append(" ticks, and waited ")->Append((int32)psWalker->uiWaited)->Append(" for others on this way");
+		Add("Stood still", &szValue);
+	}
+	szValue.Init();
+	AppendWayPoint(&szValue, cPoints.GetPoint(1));
+	Add("Going to now", &szValue);
+	for (ui = 0; ui < cPoints.NumParts(); ui++)
+	{
+		psPart = cPoints.GetPart(ui);
+		szWhat.Init("Part ");
+		szWhat.Append((int32)ui + 1)->Append((ui == 0) ? ", now" : "");
+		szValue.Init(GetWayKindName(psPart->uiKind));
+		szValue.Append(", ")->Append(GetWayMetres(psPart->iLength))->Append(" m, from ");
+		AppendWayPoint(&szValue, cPoints.GetPoint(psPart->uiFrom));
+		szValue.Append(" to ");
+		AppendWayPoint(&szValue, cPoints.GetPoint(psPart->uiTo));
+		szValue.Append(psPart->bStraight ? ", with no way found" : "");
+		Add(szWhat.Text(), &szValue);
+		szWhat.Kill();
+	}
+	cPoints.Kill();
 }
 
 
