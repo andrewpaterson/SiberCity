@@ -50,6 +50,69 @@ These look right as they are, and a painting gives them wear. They were only to 
   slabs and a level of the wall: 7 pictures. Bigger things that were thrown in, such as a safe, a scooter and a trolley on its
   side, would be props: about 4 pictures of each.
 
+The elf lord and lady
+---------------------
+Asked for by the user on 2027-01-02. They're 1.3 times as tall as other people, with a horse each. No fighting. "Somebody on a horse" in
+scripts/peoplepainted/README.md says how a rig is given to PixelLab, and has the code for it.
+
+What they look like is settled, and every picture starts from these in scripts/peoplepainted/riders, which all face heading 3:
+- "lord 3.png": long pale blond hair, a thin gold band round his brow, silver grey armour with gold details, a dark green cloak with
+  a gold hem, on a light grey horse with a silver mane and darker legs. His hands are empty.
+- "lady 3.png": long black hair, the same gold band, a wine red cloak with a gold hem, a silver grey breastplate, on a white horse. Her
+  waist is slim. Her head is to be 1 pixel lower than his; here it's 2 higher, so mend that first.
+- "horse grey 3.png", "horse white 3.png" and the other colours: the same horse with a saddle and nobody on it.
+
+Their stick figures are drawn by "PaintCity people riders", run from SiberCity's folder, in scripts/peoplepainted/made, which isn't in git.
+The .png is to look at and the .txt is the rig. A pose in a rig is "<heading> <step>". Mounted pictures are 160 by 160 with
+their feet at 80, 124, and those on foot 96 by 96 with them at 48, 82.
+
+Four directions are always headings 3, 6, 9 and 0, the city's four sides.
+
+Ready to paint, in this order. <who> is lord or lady.
+
+  What                          Rig                          Poses                                     Pictures for each
+  Mounted, standing             riders <who>.txt             every heading, step 0                     12
+  Horse alone, standing         riders horse.txt             every heading, step 0                     12, once for both
+  On foot, standing             riders <who>-on-foot.txt     every heading, step 0                     12
+  Mounting, and dismounting     riders <who>-mounting.txt    4 directions, step 9 back to 0            36, as step 9 is "standing"
+  Stooping through a doorway    riders <who>-stooping.txt    4 directions, steps 0 to 7                32
+
+- No horse's rig has been given to PixelLab yet. Try one run of the lord first, and look at it before any more.
+- A run can't change which side is nearest, so headings 11 to 4 go in one and 5 to 10 in another. For the second, start from
+  heading 3's picture in a mirror, which is heading 6 but for what their hands do: mend those with `inpaint`.
+- On foot there's nothing to start from yet. Paint heading 3 first, over the stick figure, with the mounted picture for its colours.
+- Mounting runs backwards, from the mounted picture at step 9. They get on from the side that's nearest us. Dismounting is the same
+  pictures, the last first.
+- Stooping is in step with a walk. Paint its step 0 over the stick figure, from the standing picture, and run the rest from that. Keep
+  it: it's the walk's first picture too. The door frame on the sheet is only there to look at, so don't paint it. It's 9 fine cells
+  high, and they have to fit under it.
+- To change one part of a picture use `inpaint` on a piece of it. `edit` repaints everything else a little.
+- "Circle" or "ring on his hair" gets a halo that floats: say "a gold band fitted tightly around the forehead".
+
+Not ready: these have no stick figures yet, and aren't to be painted until PaintCity draws them.
+
+  What                                                              Directions   Pictures for each
+  Mounted, walking, 8 steps                                         12           96
+  Mounted, galloping, 8 steps                                       12           96
+  On foot, walking, 8 steps                                         12           96
+  Standing still: breathing, tail swishing, ear flicking            4            16, and 16 for the horse alone
+
+And more for when they're standing still, in 4 directions and only once the horse is still. Those with a * come first. The pictures are
+for one direction.
+
+  The horse, alone and with each rider      * shifting its weight, a hind hoof on its tip 4;  * tossing its head 6;
+                                            pawing the ground 6;  turning its head to look 4;  snorting, with a puff of breath 4;
+                                            lowering its head to sniff the ground 6
+  Mounted, lord and lady                    * looking slowly left and then right 6;  * leaning forward to pat the horse's neck 6;
+                                            cloak stirring in the wind 4;  gathering up the reins and sitting taller 4;
+                                            turning in the saddle to look behind 6
+  On foot, lord and lady                    * breathing, with the cloak stirring 4;  * looking slowly around, chin up 6
+  On foot, lord                             clasping his hands behind his back 4;  drawing his cloak closed 6
+  On foot, lady                             sweeping her hair back over her shoulder 6;  smoothing her glove 4
+
+Before the horse's own are painted under each rider, try its head, tail and ears as pieces that are laid over the standing
+picture, in one direction: if the joins don't show, one painting does for both riders and the horse alone.
+
 Looked at, and fine as it is
 ----------------------------
 - The outside of the bus. Its windows were cut out of the painted one, and only their frames were drawn in again.

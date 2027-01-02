@@ -211,7 +211,8 @@ that face us (2 to 7) in its first row and 8 to 1 in its second. `made/riders <r
 
 It works as `skeleton` does, from one finished picture that lines up with its heading's joints. A rig has one side nearest for a whole
 run, so headings 11 to 4 go in one run and 5 to 10 in another. Mounted pictures are 160 by 160 with their feet at 80, 124, and those
-on foot are 96 by 96 with them at 48, 82. Nothing's been painted from one yet.
+on foot are 96 by 96 with them at 48, 82. Nothing's been painted from one yet. What they look like is in `riders`, all at heading 3, and
+what's to be painted is in `PixelLabList.txt`, "The elf lord and lady".
 
 ```lua
 local file = io.open("<made>/riders lord.txt")
@@ -221,10 +222,15 @@ PL.run{ tool = "rig", takes = { { prompt = "...", action = "stand", rig = rig,
   poses = { "3 0", "11 0", "0 0", "1 0", "2 0", "3 0", "4 0" } } } }
 ```
 
-A pose is a heading and a step, which is 0 but for `lord-mounting` and `lady-mounting`. Those are ten steps, 0 to 9, in the four ways
+A pose is a heading and a step, which is 0 but for those who are mounting or stooping. `lord-mounting` and `lady-mounting` are ten steps, 0 to 9, in the four ways
 that the city's sides are: 3, 6, 9 and 0, from the top of the picture. They get on from the side that's nearest us, so that the horse
 never hides them, and 6 and 0 are 3 and 9 in a mirror but for their hands. Step 9 is them riding, as `lord` and `lady` have them, so a
 run starts from that picture when it's painted, and goes back to 0. Getting off is the same pictures, the last first.
+
+A doorway is 9 fine cells high and they're taller, so they stoop to go through one. `lord-stooping` and `lady-stooping` are the eight
+steps of a walk, 0 to 7, in the same four ways. Step 0 is the walk's own first and the walk's first comes after step 7, so they take
+the place of one round of it, and the middle of them is in the doorway at step 6. The frame's on the sheet to look at but not in the
+rig. The command says how much room there is over their head, and fails if it's too little.
 
 ## Holding a weapon
 

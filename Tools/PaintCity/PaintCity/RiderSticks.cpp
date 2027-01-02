@@ -73,6 +73,21 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define MOUNT_TOE		1.1
 #define MOUNT_REACH		.99				//How straight an arm or a leg can be.
 
+#define STOOP_STEPS		FIGURE_STEPS	//A walk's, and in step with one: the first is the walk's own, and after the last comes the walk's first.
+#define STOOP_IN_DOOR	6				//The step that the middle of them is in the doorway at.
+#define STOOP_LEAN		40.0			//Degrees forward, as low as they go,
+#define STOOP_BOW		55.0			//and their head.
+#define STOOP_DROP		.3				//How far their hips come down, in fine cells.
+#define STOOP_ROOM		.25				//The least there has to be between their head and the top of the frame.
+#define STOOP_BETWEEN	8				//How many places between two steps that's looked at in.
+#define STOOP_CELL		128				//Of the sheet, with room for the frame.
+#define STOOP_CELL_X	16
+#define STOOP_CELL_Y	22
+#define DOOR_HIGH		9.0				//A building's doors and a lift's, in fine cells: see BuildingPatterns.cpp.
+#define DOOR_WIDE		4.0
+#define DOOR_THICK		1.0
+#define DOOR_FRAME		0xff50a8c8
+
 
 //Their own side.  Which of them is PixelLab's near one depends on the way that they face.
 enum ERigSide
@@ -172,6 +187,14 @@ struct SMounting
 };
 
 
+struct SStooping
+{
+	const char*			szName;
+	const char*			szWho;
+	const SFigureBuild*	psBuild;
+};
+
+
 struct SPlacedJoint
 {
 	char			szName[RIDER_NAME];
@@ -206,6 +229,7 @@ struct SRiderRig
 	void			AddHorse(void);
 	void			AddRider(const char* szWho, const SFigureBuild* psBuild, ERiderHold eHold, float64 xSeat);		//On the horse if there's one already.
 	void			AddMounting(const SMounting* psMounting, int32 iStep, bool bFromRight);
+	void			AddStooping(const SStooping* psStooping, int32 iStep);
 	void			Turn(int32 iHeading);		//Puts every joint on a pixel of its own.
 	SFloat64Vec3	GetTurned(const SFloat64Vec3& sAt, int32 iHeading) const;
 
@@ -235,6 +259,7 @@ public:
 	void	Kill(void);
 
 	void	DrawRig(int32 x, int32 y, const SRiderRig* psRig, int32 iHeading);		//It's turned already.
+	void	DrawDoor(int32 x, int32 y, const SRiderRig* psRig, int32 iHeading, float64 fAhead);
 	bool	Save(const char* szName);
 
 protected:
@@ -338,6 +363,10 @@ static const SMountStep	gasMountSteps[MOUNT_STEPS - 1] =
 	{{.2, .65, 9.9}, 0, 22, {.4, 1.7, 5.2}, {-3.3, -2.6, 9}, {-.7, -.3, -.7}, {1.3, -.1, 9.9}, 0},
 	{{.3, .15, 9.7}, 0, 8, {.55, 1.7, 5.4}, {-.5, -1.9, 6.8}, {.6, -.2, -.7}, {1.3, -.1, 9.9}, .5},
 };
+
+
+//How much of the way down they are at each step.  Their head goes through well before the rest of them.
+static const float64	gafStoops[STOOP_STEPS] = {0, .4, .8, 1, 1, 1, .7, .3};
 
 
 //The four ways that the city's four sides are, the ones that face us first.
@@ -607,6 +636,121 @@ void SRiderRig::AddMounting(const SMounting* psMounting, int32 iStep, bool bFrom
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static SFloat64Vec3 BowDown(const SFloat64Vec3& v, float64 fDegrees)
+{
+	float64	a;
+
+	a = PyRadians(fDegrees);
+	return Vec(v.x * cos(a) + v.z * sin(a), v.y, v.z * cos(a) - v.x * sin(a));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Walking, as low as gafStoops has them.  They bow from the hips and the neck, and their knees hardly bend.
+//
+//////////////////////////////////////////////////////////////////////////
+void SRiderRig::AddStooping(const SStooping* psStooping, int32 iStep)
+{
+	const SFigureBuild*	psBuild;
+	SFigureLegs			sLegs;
+	SFigureArms			sArms;
+	SFloat64Vec3		asAt[RJ_Max];
+	SFloat64Vec3*		asSide;
+	SFloat64Vec3		sOverNeck;
+	SFloat64Vec3		sHead;
+	float64				fStoop;
+	float64				fBow;
+	int32				iSide;
+	int32				y;
+
+	psBuild = psStooping->psBuild;
+	fStoop = gafStoops[iStep];
+	fBow = STOOP_BOW * fStoop;
+	PoseLegs(&sLegs, psBuild, LP_Walking, iStep);
+	sLegs.sHips.z -= STOOP_DROP * fStoop;
+	PoseArms(&sArms, psBuild, AP_Swinging, iStep, sLegs.fLean + STOOP_LEAN * fStoop, sLegs.sHips);
+	sOverNeck = Vec(0, 0, psBuild->fHead * .82);
+	sHead = Sum(Less(sArms.sHead, sOverNeck), BowDown(sOverNeck, fBow));
+	asAt[RJ_Pelvis] = sLegs.sHips;
+	asAt[RJ_Neck] = sArms.GetTrunk(1);
+	asAt[RJ_Nose] = Sum(sHead, BowDown(Vec(psBuild->fHead, 0, -psBuild->fHead * .1), fBow));
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		asSide = (gauiSideBones[iSide] == RIGHT_BONE) ? asAt : &asAt[RJ_Side];
+		y = gaiSides[iSide];
+		asSide[RJ_Shoulder] = sArms.asSides[iSide].sShoulder;
+		asSide[RJ_Elbow] = sArms.asSides[iSide].sElbow;
+		asSide[RJ_Hand] = sArms.asSides[iSide].sHand;
+		asSide[RJ_Ear] = Sum(sHead, BowDown(Vec(-psBuild->fHead * .5, psBuild->fHead * 1.7 * y, psBuild->fHead * .55), fBow));
+		asSide[RJ_Hip] = Sum(sLegs.sHips, Vec(0, y * psBuild->fHips, 0));
+		asSide[RJ_Ankle] = sLegs.asSides[iSide].sAnkle;
+		asSide[RJ_Knee] = BendBones(asSide[RJ_Hip], asSide[RJ_Ankle], psBuild->fThigh, psBuild->fShin, Vec(1, y * .12, 0));
+		asSide[RJ_Toe] = sLegs.asSides[iSide].sToe;
+	}
+	AddPerson(psStooping->szWho, psBuild, asAt, sHead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far they go in a step, which is as far as the foot that's on the ground goes back.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetStooperStride(const SFigureBuild* psBuild)
+{
+	SFigureLegs	sBefore;
+	SFigureLegs	sAfter;
+
+	PoseLegs(&sBefore, psBuild, LP_Walking, 1);
+	PoseLegs(&sAfter, psBuild, LP_Walking, 2);
+	return sBefore.asSides[0].sAnkle.x - sAfter.asSides[0].sAnkle.x;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The least there is over their head while any of it is in the doorway, as they go from each step to the next.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetRoomOverHead(const SStooping* psStooping)
+{
+	SRiderRig			sRig;
+	const SRiderHead*	psHead;
+	float64				fLeast;
+	float64				fStride;
+	float64				fAway;
+	float64				fHighest;
+	int32				iStep;
+	int32				i;
+
+	fLeast = DOOR_HIGH;
+	fStride = GetStooperStride(psStooping->psBuild);
+	for (iStep = 0; iStep < STOOP_STEPS; iStep++)
+	{
+		sRig.Init(false);
+		sRig.AddStooping(psStooping, iStep);
+		psHead = &sRig.asHeads[0];
+		for (i = 0; i < STOOP_BETWEEN; i++)
+		{
+			//From the middle of their head to the nearest of the frame.
+			fAway = fabs(psHead->sAt.x + fStride * (iStep - STOOP_IN_DOOR + (float64)i / STOOP_BETWEEN)) - DOOR_THICK / 2;
+			fAway = PyGreater(fAway, 0);
+			if (fAway < psHead->fRadius)
+			{
+				fHighest = psHead->sAt.z + sqrt(psHead->fRadius * psHead->fRadius - fAway * fAway);
+				fLeast = PyLesser(fLeast, DOOR_HIGH - fHighest);
+			}
+		}
+	}
+	return fLeast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 static bool IsRightNear(int32 iHeading)
 {
 	return Dot(TurnRound(Vec(0, 1, 0), (iHeading - RIDER_AS_IS) * RIDER_TURN), FIGURE_VIEW) > 0;
@@ -818,6 +962,33 @@ void CStickPage::DrawRig(int32 x, int32 y, const SRiderRig* psRig, int32 iHeadin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The frame that they're going through, whose middle is so far ahead of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStickPage::DrawDoor(int32 x, int32 y, const SRiderRig* psRig, int32 iHeading, float64 fAhead)
+{
+	SInt32Vec2		sCorner;
+	SFloat64Vec3	asTops[2];
+	float64			fSide;
+	int32			iFace;
+	int32			i;
+
+	sCorner.Init(x * miFiner, y * miFiner);
+	for (iFace = -1; iFace <= 1; iFace += 2)
+	{
+		for (i = 0; i < 2; i++)
+		{
+			fSide = (i == 0) ? -DOOR_WIDE / 2 : DOOR_WIDE / 2;
+			asTops[i] = psRig->GetTurned(Vec(fAhead + iFace * DOOR_THICK / 2, fSide, DOOR_HIGH), iHeading);
+			DrawStick(sCorner, psRig->GetTurned(Vec(fAhead + iFace * DOOR_THICK / 2, fSide, 0), iHeading), asTops[i], 1, DOOR_FRAME);
+		}
+		DrawStick(sCorner, asTops[0], asTops[1], 1, DOOR_FRAME);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStickPage::Save(const char* szName)
@@ -937,6 +1108,13 @@ static const SMounting	gasMountings[] =
 {
 	{"lord-mounting", "lord", &gsElfLord, RH_OneRein},
 	{"lady-mounting", "lady", &gsElfLady, RH_BothReins},
+};
+
+
+static const SStooping	gasStoopings[] =
+{
+	{"lord-stooping", "lord", &gsElfLord},
+	{"lady-stooping", "lady", &gsElfLady},
 };
 
 
@@ -1105,6 +1283,61 @@ static bool ShowMounting(const SMounting* psMounting)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, going through a doorway.  It's on the sheet but it isn't in the rig, as the game draws its own.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowStooping(const SStooping* psStooping)
+{
+	SRiderRig	sRig;
+	CStickPage	cPage;
+	CChars		szText;
+	float64		fRoom;
+	float64		fStride;
+	int32		iRow;
+	int32		iStep;
+	int32		x;
+	int32		y;
+	bool		bResult;
+
+	fRoom = GetRoomOverHead(psStooping);
+	fStride = GetStooperStride(psStooping->psBuild);
+	printf("%s: %.2f of a fine cell over their head in the doorway\n", psStooping->szName, fRoom);
+	cPage.Init(STOOP_STEPS * STOOP_CELL, sizeof(gaiMountHeadings) / sizeof(int32) * STOOP_CELL, RIDER_FINER);
+	szText.Init();
+	iRow = 0;
+	for (int32 iHeading : gaiMountHeadings)
+	{
+		for (iStep = 0; iStep < STOOP_STEPS; iStep++)
+		{
+			sRig.Init(false);
+			sRig.AddStooping(psStooping, iStep);
+			sRig.Turn(iHeading);
+			if ((iRow == 0) && (iStep == 0))
+			{
+				WriteRig(&szText, &sRig);
+			}
+			x = iStep * STOOP_CELL + STOOP_CELL_X;
+			y = iRow * STOOP_CELL + STOOP_CELL_Y;
+			cPage.DrawDoor(x, y, &sRig, iHeading, fStride * (STOOP_IN_DOOR - iStep));
+			cPage.DrawRig(x, y, &sRig, iHeading);
+			WriteHeading(&szText, &sRig, iHeading, iStep);
+		}
+		iRow++;
+	}
+	bResult = SaveRiders(&cPage, &szText, psStooping->szName);
+	szText.Kill();
+	cPage.Kill();
+	if (fRoom < STOOP_ROOM)
+	{
+		printf("%s: that's too little\n", psStooping->szName);
+		return false;
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The elves beside the people whom they're 1.3 times as tall as, all with their feet on one line.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1157,6 +1390,13 @@ bool ShowRiderSticks(int iArguments, char** aszArguments)
 		if (IsAsked(s.szName, iArguments, aszArguments))
 		{
 			bResult = ShowMounting(&s) && bResult;
+		}
+	}
+	for (const SStooping& s : gasStoopings)
+	{
+		if (IsAsked(s.szName, iArguments, aszArguments))
+		{
+			bResult = ShowStooping(&s) && bResult;
 		}
 	}
 	return bResult;
