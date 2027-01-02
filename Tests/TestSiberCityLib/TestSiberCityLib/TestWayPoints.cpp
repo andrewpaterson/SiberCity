@@ -122,18 +122,22 @@ static bool IsInParts(CWayPoints* pcPoints)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Of somebody who's on their way.  Where they are is where what they're in is, and they want to be at their goal.
+// Of somebody who's on their way.  Where they are is where what they're in is, as it is for whoever's with them, and they want to be at their goal, or at
+// its door if it can't be gone into yet.
 //
 //////////////////////////////////////////////////////////////////////////
 static void CheckPerson(CWayPoints* pcPoints, CCitySimulation* pcSimulation, uint16 uiWho, STestWays* psWays)
 {
 	SCityWalker*	psWalker;
+	SCityWalker*	psWith;			//Who they go beside, or themselves.
 	SWayPoint*		psFirst;
 	SWayPoint*		psLast;
 	SInt32Vec2		sGoal;
 	size			ui;
+	int32			iStorey;
 
 	psWalker = pcSimulation->GetBehaviour()->GetWalkers()->Get(uiWho);
+	psWith = (psWalker->uiLeg == WK_Beside) ? pcSimulation->GetBehaviour()->GetWalkers()->Get(psWalker->uiBeside) : psWalker;
 	pcPoints->FindPerson(uiWho);
 	if (pcPoints->NumPoints() == 0)
 	{
@@ -143,7 +147,7 @@ static void CheckPerson(CWayPoints* pcPoints, CCitySimulation* pcSimulation, uin
 	psWays->iRiders += (psWalker->uiLeg == WK_Riding) ? 1 : 0;
 	psWays->iDrivers += (psWalker->uiLeg == WK_Driving) ? 1 : 0;
 	psFirst = pcPoints->GetPoint(0);
-	if ((psWalker->uiLeg != WK_Riding) && (psWalker->uiLeg != WK_Driving))
+	if ((psWith->uiLeg != WK_Riding) && (psWith->uiLeg != WK_Driving))
 	{
 		psWays->iOffStart += ((psFirst->sPlace.x != psWalker->sPlace.x) || (psFirst->sPlace.y != psWalker->sPlace.y) || (psFirst->sPlace.z != psWalker->sPlace.z)) ? 1 : 0;
 	}
@@ -158,7 +162,8 @@ static void CheckPerson(CWayPoints* pcPoints, CCitySimulation* pcSimulation, uin
 	{
 		psLast = pcPoints->GetPoint(pcPoints->NumPoints() - 1);
 		sGoal = GetPlaceFine(psWalker->sGoal);
-		psWays->iOffGoal += ((abs(psLast->sPlace.x - sGoal.x * WALK_UNITS) > TEST_WAY_NEAR) || (abs(psLast->sPlace.y - sGoal.y * WALK_UNITS) > TEST_WAY_NEAR) || (psLast->iStorey != GetPlaceStorey(psWalker->sGoal))) ? 1 : 0;
+		iStorey = (GetPlaceStorey(psWalker->sGoal) == CITY_PLACE_INSIDE) ? 0 : GetPlaceStorey(psWalker->sGoal);
+		psWays->iOffGoal += ((abs(psLast->sPlace.x - sGoal.x * WALK_UNITS) > TEST_WAY_NEAR) || (abs(psLast->sPlace.y - sGoal.y * WALK_UNITS) > TEST_WAY_NEAR) || (psLast->iStorey != iStorey)) ? 1 : 0;
 	}
 }
 

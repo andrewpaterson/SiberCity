@@ -37,6 +37,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's goal is somewhere that can't be gone into yet stops at its door, on the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetWayStorey(SPlace sPlace) { return (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE) ? 0 : GetPlaceStorey(sPlace); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -265,7 +273,7 @@ SInt32Vec3 CWayPoints::GetPlaceSpot(SPlace sPlace)
 	SInt32Vec2	sFine;
 
 	sFine = GetPlaceFine(sPlace);
-	return GetFineMiddle(sFine, mpcWalkers->GetWays()->GetFloorHeight(sFine, GetPlaceStorey(sPlace)));
+	return GetFineMiddle(sFine, mpcWalkers->GetWays()->GetFloorHeight(sFine, GetWayStorey(sPlace)));
 }
 
 
@@ -492,7 +500,7 @@ void CWayPoints::AddLater(SCityWalker* psWalker, uint16 uiWho, SRouteLeg* psLeg)
 			return;
 		}
 		BeginPart(WY_Climb);
-		AddClimb(&psWalker->asClimb, 0, GetPlaceStorey(psLeg->sFrom));
+		AddClimb(&psWalker->asClimb, 0, GetWayStorey(psLeg->sFrom));
 		EndPart();
 		return;
 	}
@@ -513,7 +521,7 @@ void CWayPoints::AddLater(SCityWalker* psWalker, uint16 uiWho, SRouteLeg* psLeg)
 		break;
 	case RL_Indoors:
 		msLater.uiLeg = WK_Indoors;
-		Add(GetPlaceSpot(psLeg->sFrom), GetPlaceStorey(psLeg->sFrom), WY_Indoors);
+		Add(GetPlaceSpot(psLeg->sFrom), GetWayStorey(psLeg->sFrom), WY_Indoors);
 		bFound = mpcWalkers->GetWays()->FindWay(&msLater.asIndoors, psLeg->sFrom, psLeg->sTo, msLater.bGoods);
 		if (bFound)
 		{
@@ -525,8 +533,8 @@ void CWayPoints::AddLater(SCityWalker* psWalker, uint16 uiWho, SRouteLeg* psLeg)
 		AddSteps(&msLater, 0);
 		break;
 	case RL_Escape:
-		mpcWalkers->GetRoutes()->GetEscapes()->GetWayDown(&msLater.asClimb, psLeg->uiCrossing, GetPlaceStorey(psLeg->sFrom));
-		AddClimb(&msLater.asClimb, 0, GetPlaceStorey(psLeg->sFrom));
+		mpcWalkers->GetRoutes()->GetEscapes()->GetWayDown(&msLater.asClimb, psLeg->uiCrossing, GetWayStorey(psLeg->sFrom));
+		AddClimb(&msLater.asClimb, 0, GetWayStorey(psLeg->sFrom));
 		break;
 	case RL_Ride:
 		AddUpToRide(&msLater, uiWho, 0);
@@ -541,7 +549,7 @@ void CWayPoints::AddLater(SCityWalker* psWalker, uint16 uiWho, SRouteLeg* psLeg)
 	}
 	if (!bFound)
 	{
-		Add(GetPlaceSpot(psLeg->sTo), GetPlaceStorey(psLeg->sTo), WY_Unknown);
+		Add(GetPlaceSpot(psLeg->sTo), GetWayStorey(psLeg->sTo), WY_Unknown);
 		masParts.Tail()->bStraight = true;
 	}
 	EndPart();
@@ -557,7 +565,7 @@ void CWayPoints::AddStraight(EWayKind eKind, SPlace sTo)
 {
 	BeginPart(eKind);
 	masParts.Tail()->bStraight = true;
-	Add(GetPlaceSpot(sTo), GetPlaceStorey(sTo), eKind);
+	Add(GetPlaceSpot(sTo), GetWayStorey(sTo), eKind);
 	EndPart();
 }
 
@@ -574,7 +582,7 @@ void CWayPoints::AddSteps(SCityWalker* psWalker, size uiFrom)
 	size		ui;
 
 	eKind = (psWalker->uiLeg == WK_Street) ? WY_Street : WY_Indoors;
-	iStorey = (psWalker->uiLeg == WK_Over) ? GetPlaceStorey(psWalker->GetLeg()->sFrom) : 0;
+	iStorey = (psWalker->uiLeg == WK_Over) ? GetWayStorey(psWalker->GetLeg()->sFrom) : 0;
 	for (ui = uiFrom; ui < mpcWalkers->GetWayRooms()->NumSteps(psWalker); ui++)
 	{
 		iStorey = (psWalker->uiLeg == WK_Indoors) ? psWalker->asIndoors.Get(ui)->iStorey : iStorey;
@@ -808,7 +816,7 @@ void CWayPoints::AddDrive(SCityWalker* psWalker)
 		psEnd = pcWays->GetEnd(psLeg->uiCall);
 		if (!pcWays->IsReached(psLeg->uiCall) || !pcWays->IsReached(psLeg->uiCallTo) || (pcWays->GetRoutes()->Find(psEnd->uiFromLane, psEnd->iFromAlong, psLeg->uiCallTo, auiLanes) == INT32_MAX))
 		{
-			Add(GetPlaceSpot(psLeg->sTo), GetPlaceStorey(psLeg->sTo), WY_Unknown);
+			Add(GetPlaceSpot(psLeg->sTo), GetWayStorey(psLeg->sTo), WY_Unknown);
 			masParts.Tail()->bStraight = true;
 			return;
 		}
