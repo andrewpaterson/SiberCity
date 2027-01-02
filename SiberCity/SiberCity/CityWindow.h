@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityTour.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
+#include "SiberCityLib/SavedCity.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
@@ -54,6 +55,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_LEAST_HEIGHT	480
 #define CITY_WINDOW_BOARD_WIDTH		320		//The boards' screens.
 #define CITY_WINDOW_BOARD_HEIGHT	240
+#define CITY_WINDOW_SAVE_MILLISECONDS	(5 * 60 * 1000)	//From one time that a city's saved to the next, unless its time has been stopped since.
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
 
 
@@ -109,7 +111,11 @@ enum ECityStart
 //A new city takes a while: it's made, people move into it and a day of it goes by, so that everybody's where they'd be.  The window has only a bar of how
 //far that is until then (CStartingPane), and Escape has the city begin without the rest of its day.
 //
-//It doesn't open without understanding its arguments (SCityWindowOptions).  The finished pictures are read from Pictures in the
+//There's one saved city (CSavedCity), and nothing's pressed to save or load it: the window goes on with it, from where it was and as it was being looked at, unless it's told a
+//seed.  It's saved every CITY_WINDOW_SAVE_MILLISECONDS and as the window closes, but not while its first day goes by, so the one that was saved
+//before is there until then.  Where it can't be, the area's pane says so.
+//
+//It's given its arguments (SCityWindowOptions) by the program, which keeps them and the saved city.  The finished pictures are read from Pictures in the
 //repository.
 class CCityWindow : public CObject
 {
@@ -136,7 +142,13 @@ protected:
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
-	SCityWindowOptions			msOptions;		//As it was told, but its seed is that of the city there is.
+	SCityWindowOptions*			mpsOptions;		//As the program was told, but its seed is that of the city there is.
+	CSavedCity*					mpcSaved;		//The program's.  Not open if nothing's to be saved.
+	SSavedView					msSaved;		//How the city that was loaded was looked at.
+	int64						miSaved;		//When the city was last saved, or first seen.
+	bool						mbLoad;			//The city that's started is the saved one.
+	bool						mbGoneOn;		//Since it was saved.
+	bool						mbUnsaved;		//It couldn't be saved, or there's nowhere to.
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
 	CCityView					mcPressedView;	//and what the area was of then.
 	bool						mbWind;			//The air's shown as arrows.
@@ -154,7 +166,7 @@ protected:
 
 public:
 	void	Init(void);
-	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[]);
+	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, SCityWindowOptions* psOptions, CSavedCity* pcSaved, ESavedOpen eOpened);
 	void	Class(void) override;
 	void	Free(void) override;
 
@@ -206,6 +218,11 @@ protected:
 	void	StartCity(void);
 	void	GoOnStarting(void);
 	void	ClearCity(void);
+	void	LoadCity(void);
+	void	MovePeopleIn(void);
+	void	LookAsSaved(void);
+	void	SaveCity(bool bWait);
+	void	ShowOpened(ESavedOpen eOpened);
 	void	PassFirstDay(void);
 	void	GetPictures(void);
 	void	SetScreenSaver(bool bOn);

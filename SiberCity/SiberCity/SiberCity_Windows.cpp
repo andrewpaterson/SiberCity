@@ -40,8 +40,8 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 	bool	bResult;
 
 	BreakOnAllocation(0);
-	InitProgramGlobals();
-
+	bResult = InitProgramGlobals(__argc, __argv);
+	if (bResult)
 	{
 		Ptr<CWinGDIWindowFactory>	pNativeFactory;
 		CWinInput					cWinInput;
@@ -54,7 +54,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		cWinInput.Init(NULL, false);
 		pNativeFactory->SetRawInput(WinRawInputCallback, cWinInput.GetRaw());
 
-		bResult = RunCityWindow(&pNativeFactory, &cWinInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", __argc, __argv);
+		bResult = RunCityWindow(&pNativeFactory, &cWinInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
 
 		pNativeFactory->SetRawInput(NULL, NULL);
 		cWinInput.Kill();

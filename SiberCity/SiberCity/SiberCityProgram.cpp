@@ -23,23 +23,48 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
+#include "SiberCityLib/SavedCity.h"
 #include "StandardLib/Objects.h"
 #include "CityWindow.h"
 #include "SiberCityProgram.h"
 
 
+static SCityWindowOptions	gsOptions;
+static CSavedCity			gcSaved;
+static ESavedOpen			geOpened;
+
+
 //////////////////////////////////////////////////////////////////////////
 //
+// What's told on the command line says which store the program's objects are made in, so it's read before there are any: a snapshot has no city to go on
+// with and leaves none.
 //
 //////////////////////////////////////////////////////////////////////////
-void InitProgramGlobals(void)
+bool InitProgramGlobals(int argc, char* argv[])
 {
+	CChars	szFolder;
+	bool	bResult;
+
 	gcLogger.Init();
 	TypesInit();
 	TypeConverterInit();
 	MemoryInit();
 	DataIOInit();
-	ObjectsInit();
+
+	gsOptions.Init();
+	gcSaved.Init();
+	geOpened = SO_Opened;
+	bResult = ReadCityWindowOptions(argc, argv, &gsOptions);
+	if (bResult && gsOptions.szSnapshot.Empty())
+	{
+		geOpened = FindSavedCityFolder(&szFolder) ? gcSaved.OpenOrPutAside(szFolder.Text(), DS_Yes) : SO_Refused;
+		szFolder.Kill();
+	}
+	if (!gcSaved.IsOpen())
+	{
+		ObjectsInit();
+	}
+	return bResult;
 }
 
 
@@ -50,8 +75,17 @@ void InitProgramGlobals(void)
 //noinspection DuplicatedCode: each program ends what it started, the other way round.
 void KillProgramGlobals(void)
 {
-	ObjectsFlush();
-	ObjectsKill();
+	if (gcSaved.IsOpen())
+	{
+		gcSaved.Close();  //The window has saved it.
+	}
+	else
+	{
+		ObjectsFlush();
+		ObjectsKill();
+	}
+	gcSaved.Kill();
+	gsOptions.Kill();
 	DataIOKill();
 	MemoryKill();
 	TypeConverterKill();
@@ -67,7 +101,7 @@ void KillProgramGlobals(void)
 //
 //////////////////////////////////////////////////////////////////////////
 //noinspection DuplicatedCode: Melee's window's: each app is rooted while it runs, and they share no base.
-bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
+bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
 {
 	Ptr<CCityWindow>	pWindow;
 	bool				bResult;
@@ -77,7 +111,7 @@ bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNative
 
 	pWindow = OTMalloc<CCityWindow>();
 	ORoot()->Add(pWindow);
-	bResult = pWindow->Setup(pcNativeFactory, pcNativeInput, szInputDirectory, argc, argv);
+	bResult = pWindow->Setup(pcNativeFactory, pcNativeInput, szInputDirectory, &gsOptions, &gcSaved, geOpened);
 	bResult = bResult && pWindow->Run();
 	ORoot()->Remove(pWindow);
 	pWindow = NULL;

@@ -117,6 +117,10 @@ ESavedOpen CSavedCity::OpenOrPutAside(const char* szDirectory, EDurableSync eSyn
 			cFileUtil.RemoveDir(szDirectory);
 			cFileUtil.Rename(szAside.Text(), szDirectory);
 		}
+		else
+		{
+			gcLogger.Warning2(__METHOD__, " The saved city couldn't be used.  It's in [", szAside.Text(), "].", NULL);
+		}
 	}
 	szAside.Kill();
 	return SO_Refused;

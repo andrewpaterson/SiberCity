@@ -81,6 +81,9 @@ void SCityWindowOptions::Init(void)
 	bScreenSaver = false;
 	szSnapshot.Init();
 	bExit = false;
+	bSeed = false;
+	bPlace = false;
+	bMapColours = false;
 }
 
 
@@ -158,9 +161,11 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 	switch (iOption)
 	{
 	case CWO_Seed:
+		psOptions->bSeed = true;
 		return ReadOptionSeed(szValue, &psOptions->uiSeed);
 
 	case CWO_Place:
+		psOptions->bPlace = true;
 		return ReadPlace(szValue, psOptions);
 
 	case CWO_Time:
@@ -184,6 +189,7 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 			return false;
 		}
 		psOptions->eMapColours = (ECityMapColours)iMapColours;
+		psOptions->bMapColours = true;
 		return true;
 
 	case CWO_ScreenSaver:

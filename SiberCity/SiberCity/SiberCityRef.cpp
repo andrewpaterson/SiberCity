@@ -45,8 +45,8 @@ int __cdecl main(int argc, char* argv[])
 {
 	bool	bResult;
 
-	InitProgramGlobals();
-
+	bResult = InitProgramGlobals(argc, argv);
+	if (bResult)
 	{
 		Ptr<CWinRefWindowFactory>	pNativeFactory;
 		CWinRefInput				cRefInput;
@@ -59,7 +59,7 @@ int __cdecl main(int argc, char* argv[])
 		pNativeFactory->SetScreenArea(&cScreen);
 
 		cRefInput.Init();
-		bResult = RunCityWindow(&pNativeFactory, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv);
+		bResult = RunCityWindow(&pNativeFactory, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
 		cRefInput.Kill();
 
 		ORoot()->Remove(pNativeFactory);

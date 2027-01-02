@@ -25,9 +25,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What each of the program's mains does between making its own screen and input and getting rid of them.
-void	InitProgramGlobals(void);
+bool	InitProgramGlobals(int argc, char* argv[]);		//False if it doesn't understand its arguments.  It's killed then too.
 void	KillProgramGlobals(void);
-bool	RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[]);
+bool	RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
 
 
 #endif // __SIBER_CITY_PROGRAM_H__

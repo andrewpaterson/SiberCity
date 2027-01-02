@@ -52,6 +52,9 @@ void CStartingPane::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFo
 	mpBar->SetDesiredSize(STARTING_PANE_WIDTH, STARTING_PANE_BAR_HEIGHT);
 	mpKeys = OTMalloc<CLabel>(pWindow, pFontColours->GetFont(pTheme->GetColour(TC_Icon)), "");
 
+	mpNote = OTMalloc<CLabel>(pWindow, pFontColours->GetFont(pTheme->GetColour(TC_Text)), "");
+	mpNote->SetMultiLine(true);
+
 	PostInit();
 
 	pMiddle = OTMalloc<CGridContainer>(pWindow);
@@ -63,6 +66,8 @@ void CStartingPane::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFo
 	pMiddle->AddComponent(mpBar, 0, 4);
 	pMiddle->AddGap(0, 5, 0, STARTING_PANE_GAP);
 	pMiddle->AddComponent(mpKeys, 0, 6);
+	pMiddle->AddGap(0, 7, 0, STARTING_PANE_GAP);
+	pMiddle->AddComponent(mpNote, 0, 8);
 	AddComponent(pMiddle);
 	SetCanGetFocus(true);
 }
@@ -80,6 +85,7 @@ void CStartingPane::Class(void)
 	M_Pointer(mpDoing);
 	M_Pointer(mpBar);
 	M_Pointer(mpKeys);
+	M_Pointer(mpNote);
 }
 
 
@@ -103,6 +109,7 @@ void CStartingPane::SetCity(uint32 uiSeed)
 // What's being done and which keys there are, over and under a bar that's filled iDone parts of iTotal.
 //
 //////////////////////////////////////////////////////////////////////////
+void CStartingPane::SetNote(const char* szNote) { SetTextOf(mpNote, szNote); }
 void CStartingPane::Show(const char* szDoing, const char* szKeys, int64 iDone, int64 iTotal)
 {
 	SetTextOf(mpDoing, szDoing);

@@ -68,9 +68,15 @@ void CCityWindow::Init(void)
 	meStart = CTS_None;
 	miPassed = 0;
 	miToPass = 0;
-	msOptions.Init();
+	mpsOptions = NULL;
+	mpcSaved = NULL;
+	memset(&msSaved, 0, sizeof(SSavedView));
+	miSaved = 0;
+	mbLoad = false;
+	mbGoneOn = false;
+	mbUnsaved = false;
 	mcChoice.Init(mcScene.GetMovers());
-	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
+	mcView.Init(SInt32Vec2(0, 0), 1);
 	mcClock.Init();
 	mcSights.Init();
 	mcTour.Init((uint32)GetDebugTickCount());  //It goes elsewhere each time.
@@ -95,19 +101,17 @@ void CCityWindow::Init(void)
 // Run fails if anything here did.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
+bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, SCityWindowOptions* psOptions, CSavedCity* pcSaved, ESavedOpen eOpened)
 {
 	Ptr<CFont>				pWhite;
 	Ptr<CClearCanvasDraw>	pBackground;
 	Ptr<CFontFamily>		pFontFamily;	//The same font in other sizes, and bold.
 	Ptr<CFontColours>		pFontColours;
 
-	if (!ReadCityWindowOptions(argc, argv, &msOptions))
-	{
-		return false;
-	}
-	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
-	miSnapshotTicks = msOptions.szSnapshot.Empty() ? -1 : CITY_WINDOW_SNAPSHOT_TICKS;
+	mpsOptions = psOptions;
+	mpcSaved = pcSaved;
+	mcView.Init(mpsOptions->sMiddle, mpsOptions->iLevels);
+	miSnapshotTicks = mpsOptions->szSnapshot.Empty() ? -1 : CITY_WINDOW_SNAPSHOT_TICKS;
 	mcClock.SetSteady(miSnapshotTicks >= 0);
 	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
 	mpWindow = OTMalloc<CWindow>("SiberCity", pcNativeFactory, OTMalloc<CCityWindowTick>(this), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
@@ -126,6 +130,8 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 
 		mpWindow->SetToolTips(OTMalloc<CToolTips>(mpWindow, mpTheme));
 		AddComponents(pFontColours, pFontFamily);
+		ShowOpened(eOpened);
+		mbLoad = mpcSaved->IsOpen() && !mpsOptions->bSeed && mpcSaved->IsAny();
 		StartCity();
 
 		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
@@ -153,7 +159,7 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::AddComponents(Ptr<CFontColours> pFontColours, Ptr<CFontFamily> pFontFamily)
 {
-	mpMap = OTMalloc<CMapPane>(mpWindow, mpTheme, &mcView, &mcChoice, msOptions.eMapColours);
+	mpMap = OTMalloc<CMapPane>(mpWindow, mpTheme, &mcView, &mcChoice, mpsOptions->eMapColours);
 	AddArea();
 	mpPanes = OTMalloc<CCityPanes>(mpWindow, mpTheme, pFontColours, pFontFamily, mpAreaCanvas, mpMap);
 	mpPanes->GetPerson()->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
@@ -255,7 +261,13 @@ void CCityWindow::Class(void)
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
-	U_Data(SCityWindowOptions, msOptions);
+	U_Pointer(mpsOptions);
+	U_Pointer(mpcSaved);
+	U_Data(SSavedView, msSaved);
+	U_Int64(miSaved);
+	U_Bool(mbLoad);
+	U_Bool(mbGoneOn);
+	U_Bool(mbUnsaved);
 	U_Data(SInt32Vec2, msPressed);
 	U_Data(CCityView, mcPressedView);
 	U_Bool(mbWind);
@@ -287,7 +299,6 @@ void CCityWindow::Free(void)
 	}
 	KillCity();
 	mcCity.Kill();
-	msOptions.Kill();
 	mcChoice.Kill();
 	mcTour.Kill();
 	mcSights.Kill();
@@ -325,6 +336,7 @@ bool CCityWindow::Run(void)
 	if (mbValid)
 	{
 		mpWindow->Show();
+		SaveCity(true);
 	}
 	if (mbInputs)
 	{
@@ -370,6 +382,10 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 		Simulate(iMilliseconds);
 		pWindow->RequestTick((uint32)mcClock.GetWait(!mpWindow->IsHidden()));
 	}
+	if (mbGoneOn && (GetDebugTickCount() - miSaved >= CITY_WINDOW_SAVE_MILLISECONDS))
+	{
+		SaveCity(false);
+	}
 	if (miSnapshotTicks >= 0)
 	{
 		Snapshot(pWindow);
@@ -398,6 +414,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 	iMinute = mpSimulation->GetMinute();
 	sMiddle = mcView.GetMiddle();
 	bFind = mcClock.Pass(&mpSimulation, iMilliseconds);
+	mbGoneOn = mbGoneOn || bFind;
 	if (bFind)
 	{
 		if (mcChoice.IsFollowing())
@@ -539,13 +556,19 @@ void CCityWindow::GoOnStarting(void)
 		break;
 
 	case CTS_City:
-		MakeCity(&mcCity, msOptions.uiSeed, CITY_CELLS_ACROSS, CITY_CELLS_ACROSS, CITY_RELIEF, msOptions.iThreads);
+		if (mbLoad)
+		{
+			RemakeCity(&mcCity, mpSimulation->GetRecipe(), mpsOptions->iThreads);
+		}
+		else
+		{
+			MakeCity(&mcCity, mpsOptions->uiSeed, CITY_CELLS_ACROSS, CITY_CELLS_ACROSS, CITY_RELIEF, mpsOptions->iThreads);
+		}
 		meStart = CTS_People;
 		break;
 
 	case CTS_People:
-		mpSimulation = OPMalloc<CCitySimulation>(&mcCity, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
-		meStart = CTS_Pass;
+		MovePeopleIn();
 		break;
 
 	case CTS_Pass:
@@ -574,13 +597,65 @@ void CCityWindow::ClearCity(void)
 	mpArea = NULL;
 	mpAreaDraw->SetThreads(NULL);
 	mpMap->Forget();
+	if (mpcSaved->IsOpen() && mpSimulation.IsNotNull())
+	{
+		mpcSaved->Forget(mpSimulation);
+	}
 	mpSimulation = NULL;
 	KillCity();
 	miPassed = 0;
-	miToPass = msOptions.GetPassMinutes() * TICKS_IN_MINUTE;
-	mpStarting->SetCity(msOptions.uiSeed);
+	LoadCity();
+	miToPass = mbLoad ? 0 : mpsOptions->GetPassMinutes() * TICKS_IN_MINUTE;
+	mpStarting->SetCity(mpsOptions->uiSeed);
 	SetContainer(mpStarting);
 	mpWindow->GetFocus()->SetFocus(mpStarting);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one that was saved, if it's to be gone on with.  It needs its city before anything's done with it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::LoadCity(void)
+{
+	if (!mbLoad)
+	{
+		return;
+	}
+	mpSimulation = mpcSaved->Load(&msSaved);
+	mbLoad = mpSimulation.IsNotNull();
+	if (mbLoad)
+	{
+		mpsOptions->uiSeed = mpSimulation->GetRecipe()->uiSeed;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Into a new city, or they go on from where they were in the saved one.  If the program makes that one otherwise than it did then they can't: it's put aside
+// and the seed's city begins again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MovePeopleIn(void)
+{
+	if (!mbLoad)
+	{
+		mpSimulation = OPMalloc<CCitySimulation>(&mcCity, mpsOptions->iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, mpsOptions->iThreads);
+		meStart = CTS_Pass;
+	}
+	else if (mpSimulation->GoOn(&mcCity, mpsOptions->iThreads))
+	{
+		meStart = CTS_Pictures;
+	}
+	else
+	{
+		mpcSaved->CopyAside();
+		ShowOpened(SO_Refused);
+		mbLoad = false;
+		meStart = CTS_Clear;
+	}
 }
 
 
@@ -621,22 +696,103 @@ void CCityWindow::GetPictures(void)
 	mbMade = true;
 	mcSights.Forget();
 	uiWho = BEHAVIOUR_NONE;
-	if (msOptions.iWho >= 0)
+	if (mpsOptions->iWho >= 0)
 	{
-		uiWho = (uint16)Lesser(msOptions.iWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1);
-		msOptions.iWho = -1;		//They're the first city's.
+		uiWho = (uint16)Lesser(mpsOptions->iWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1);
+		mpsOptions->iWho = -1;		//They're the first city's.
 	}
 	mcChoice.Choose(uiWho);
 	mcChoice.Follow(uiWho);
 	mcView.ShowStorey(-1);
 	mcView.ComeBack();
 	mcView.SetMoved();
+	if (mbLoad)
+	{
+		LookAsSaved();
+		mbLoad = false;			//Nor is the next one.
+	}
+	mpStarting->SetNote("");
+	miSaved = GetDebugTickCount();
+	mbGoneOn = false;
 	SetContainer(mpPanes->GetCorners());
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
-	if (msOptions.bScreenSaver)
+	if (mpsOptions->bScreenSaver)
 	{
 		SetScreenSaver(true);
-		msOptions.bScreenSaver = false;  //Only the first city's too: whoever's stopped it wants it left so.
+		mpsOptions->bScreenSaver = false;  //Only the first city's too: whoever's stopped it wants it left so.
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The view's as it was when the city was saved, but for what the program was told.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::LookAsSaved(void)
+{
+	if (!mpsOptions->bPlace)
+	{
+		mcView.SetSaved(&msSaved);
+	}
+	if (!mpsOptions->bMapColours)
+	{
+		mpMap->SetColours((ECityMapColours)Greater(0, Lesser(msSaved.iMapColours, CMC_Max - 1)));
+		mpPanes->ShowMapColours(mpMap->GetColours());
+	}
+	if (!mcChoice.IsFollowing() && !mpsOptions->bPlace && (msSaved.iFollowed >= 0) && (msSaved.iFollowed < (int32)mpSimulation->GetBehaviour()->NumWhos()))
+	{
+		mcChoice.Follow((uint16)msSaved.iFollowed);
+	}
+	mcClock.ChooseSpeed(msSaved.iSpeed);
+	mbBoard = (msSaved.iBoard != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one saved city is this one from now on, as it is between two ticks.  With bWait it's on the disk once it's done, and otherwise a little later.  None is saved
+// that hasn't been seen yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::SaveCity(bool bWait)
+{
+	SSavedView	sView;
+
+	if (!mpcSaved->IsOpen() || (meStart != CTS_None) || mpSimulation.IsNull())
+	{
+		return;
+	}
+	mcView.GetSaved(&sView);
+	sView.iSpeed = mcClock.GetChosenSpeed();
+	sView.iFollowed = mcChoice.IsFollowing() ? mcChoice.GetFollowed() : -1;
+	sView.iMapColours = mpMap->GetColours();
+	sView.iBoard = mbBoard ? 1 : 0;
+	mbUnsaved = !mpcSaved->Save(mpSimulation, &sView, bWait);
+	miSaved = GetDebugTickCount();
+	mbGoneOn = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Why there's a new city and not the saved one, or why it won't be saved, until the city's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowOpened(ESavedOpen eOpened)
+{
+	mbUnsaved = (eOpened != SO_Opened) && !mpcSaved->IsOpen();
+	if (eOpened == SO_InUse)
+	{
+		mpStarting->SetNote("SiberCity is running already, so this city won't be saved.");
+	}
+	else if (mbUnsaved)
+	{
+		mpStarting->SetNote("There's nowhere that this city can be saved.");
+	}
+	else if (eOpened == SO_Refused)
+	{
+		mpStarting->SetNote("The saved city was damaged, or another version saved it.\nIt has been put aside, and this is a new one.");
 	}
 }
 
@@ -659,7 +815,7 @@ void CCityWindow::ShowStarting(void)
 		break;
 
 	case CTS_People:
-		szDoing.Append("People are moving in");
+		szDoing.Append(mbLoad ? "People go on from where they were" : "People are moving in");
 		iDone = CITY_WINDOW_CITY_TICKS;
 		break;
 
@@ -806,7 +962,7 @@ void CCityWindow::ShowStatus(void)
 	SInt32Vec2		sMiddle;
 
 	szTitle.Init("City ");
-	szTitle.Append(msOptions.uiSeed);
+	szTitle.Append(mpsOptions->uiSeed);
 	ShowTime();
 
 	pcPeople = mpSimulation->GetBehaviour();
@@ -843,7 +999,11 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("Here: ")->Append(mcChoice.GetSight())->Append("\n");
 	}
-	else  //There isn't room for both.
+	else if (mbUnsaved)
+	{
+		szStatus.Append("The city can't be saved\n");
+	}
+	else  //There isn't room for more than one of these.
 	{
 		szStatus.Append((uint64)mcStore.GetPainting()->NumFinished())->Append(" of ")->Append((uint64)mcStore.GetPainting()->NumToPaint())->Append(" pictures finished\n");
 	}
@@ -1318,7 +1478,7 @@ void CCityWindow::MapColoursKey(SComponentInputEvent* psEvent)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::NewCityKey(SComponentInputEvent* psEvent)
 {
-	msOptions.uiSeed++;
+	mpsOptions->uiSeed++;
 	StartCity();
 }
 void CCityWindow::BeginNowKey(SComponentInputEvent* psEvent) { miToPass = (meStart == CTS_Pass) ? Lesser(miToPass, miPassed) : miToPass; }
@@ -1400,15 +1560,15 @@ void CCityWindow::Snapshot(Ptr<CWindow> pWindow)
 {
 	CFileUtil		cFileUtil;
 
-	if ((miSnapshotTicks == CITY_WINDOW_SNAPSHOT_TICKS / 2) && (msOptions.sPress.x >= 0))
+	if ((miSnapshotTicks == CITY_WINDOW_SNAPSHOT_TICKS / 2) && (mpsOptions->sPress.x >= 0))
 	{
-		AreaPressed(msOptions.sPress.x, msOptions.sPress.y);
+		AreaPressed(mpsOptions->sPress.x, mpsOptions->sPress.y);
 	}
 	if (miSnapshotTicks == 0)
 	{
-		cFileUtil.TouchDir(msOptions.szSnapshot.Text(), true);
-		mbValid = SavePNG(pWindow->GetCanvas()->ReadPixels(), msOptions.szSnapshot.Text());  //Or the program says that it failed.
-		mbExit = mbExit || msOptions.bExit;
+		cFileUtil.TouchDir(mpsOptions->szSnapshot.Text(), true);
+		mbValid = SavePNG(pWindow->GetCanvas()->ReadPixels(), mpsOptions->szSnapshot.Text());  //Or the program says that it failed.
+		mbExit = mbExit || mpsOptions->bExit;
 	}
 	miSnapshotTicks--;
 	mcClock.SetSteady(miSnapshotTicks >= 0);

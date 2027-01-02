@@ -39,12 +39,14 @@ protected:
 	Ptr<CLabel>			mpDoing;
 	Ptr<CProgressBar>	mpBar;
 	Ptr<CLabel>			mpKeys;
+	Ptr<CLabel>			mpNote;
 
 public:
 	void	Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontColours> pFontColours, Ptr<CFontFamily> pFontFamily);
 	void	Class(void) override;
 
 	void	SetCity(uint32 uiSeed);
+	void	SetNote(const char* szNote);		//What's to be known of it, until another's set.
 	void	Show(const char* szDoing, const char* szKeys, int64 iDone, int64 iTotal);
 
 protected:
