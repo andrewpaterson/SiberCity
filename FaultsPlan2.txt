@@ -1,6 +1,6 @@
-Status: built, all but the PixelLab paintings — on local main since 2027-01-02, not pushed; every suite passes, and the tests build for Windows
-Next: the PixelLab batch of stage 9, once question 10 is answered
-Waiting on the user: question 10, how PixelLab is to be reached from this computer
+Status: built, all but the PixelLab paintings — on main since 2027-01-02; every suite passes, and the tests build for Windows
+Next: the PixelLab batch of stage 9, on the user's Windows computer, as PixelLabList.txt says under "How to paint them"
+Waiting on the user: no questions; the batch has to be started on that computer
 
 # SiberCity: 40 faults and missing features
 
@@ -18,9 +18,11 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 - **G. Bakkie:** an empty load bed at first.
 
 ## Questions for you
-One is open:
+None is open.
 
-10. **PixelLab:** the paintings of stage 9 need Aseprite, PixelLab's plugin and the relay, and none of them is on this computer. Will you set them up here, as scripts/README.md says, or should the paintings wait until somebody works where they are? The plugin has to be downloaded from your own PixelLab account. Until then the models stand in, and nothing else waits for them.
+Answered on 2 January 2027:
+
+10. **PixelLab:** it's done on another computer, a Windows one where it's set up already. All of PixelLabList.txt is painted there in one batch, with what was only to be painted if you wanted it. Until then the models stand in.
 
 Answered on 1 January 2027:
 1. **26 Meters:** people run for a shorter time below three eighths of the bar, as built.
@@ -146,7 +148,7 @@ Answered on 1 January 2027:
 - **4 Railway signals [new]:** they work and glow: red behind a train, green when the track ahead is clear (question 8).
   - Built 2027-01-01: each faces the trains that come along its side, and goes red as a train passes until that's as far on as the next one has to keep from it, so none ever passes one at red. Its light falls on the track. Its repainting is in the PixelLab batch.
 - **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures; they also work and glow, question 8), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men.
-  - Waits for question 10. All of it is on PixelLabList.txt: 4 pictures of the signals, 4 of the boat, 44 of the beds, 12 of the balconies, 4 of the bakkie, and the two men. The indoor walls use their outside paintings now and need none. The card room's and the bank's new things look right from their models, so they're under what's painted only if you want it. Accidents need no new pictures.
+  - Waits to be painted on your Windows computer (question 10), with the rest of PixelLabList.txt. This plan's part of it is: 4 pictures of the signals, 4 of the boat, 44 of the beds, 12 of the balconies, 4 of the bakkie, and the two men. The indoor walls use their outside paintings now and need none. The card room's and the bank's new things look right from their models, and you want them painted too, after what must be. Accidents need no new pictures.
 
 ## How I'd work
 - Paintings go on `PixelLabList.txt`. Each stage ends working and committed item by item; I push nothing.

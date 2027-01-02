@@ -4,6 +4,9 @@ SiberCity: what's to be redrawn in PixelLab
 What has turned out to need painting again, kept as other work comes across it. RepaintingPlan.txt is finished and only a
 record, so new ones go here. Take one out when it's painted, in the commit that does it.
 
+All of it is to be painted, in one batch, on the user's Windows computer that has Aseprite and PixelLab (the user's decisions,
+2027-01-02): first what must be redrawn, then the rest. "How to paint them" is at the end.
+
 The setting, for every picture (the user, 2026-12-31): computers can do only what the late 1970s could, and everything else
 is a cyberpunk future. So tills have keys and a drum or a segment display, never a scanner or a flat screen; screens are
 small tubes in one colour; toys are tin, wood or simply electronic; telephones have wires.
@@ -61,8 +64,11 @@ Must be redrawn
   lighter skin, as both were painted the same brown, and his hands can't be told from his sleeves. Both in every pose, walk, run
   and fall: about 160 generations, by scripts/peoplepainted/README.md's figures.
 
-Only if the user wants it
--------------------------
+After those
+-----------
+These look right as they are, and a painting gives them wear. They were only to be painted if the user wanted it, and the user does
+(2027-01-02).
+
 - The bank's loan desk, rate board and vault door, and the card room's roulette table, one-armed bandit, neon heart and spade and
   racehorse. All are drawn from their models and look right; a painting would give them wear. About 2 pictures for each.
 - People walking with their hands in their pockets, from the eight ways between the four sides. As they turn or go at a
@@ -95,3 +101,31 @@ Looked at, and fine as it is
 - The outsides of the cars and the rest. Their windows are cut out as the game loads them, and their glass had streaks and
   frames painted on that stay. All but the wedge saloon, which is above.
 - The outside of the trains, with their doors shut and open: it's drawn from a model, and always was.
+
+How to paint them
+-----------------
+Pull SiberCity and CommonLibraries, side by side, and build PaintCity there: Tools/PaintCity/PaintCity.sln, Release, MSVC-x64. People
+have to be made with that build. It's run from SiberCity's own folder. scripts/README.md is about driving PixelLab, and
+scripts/propmodels/README.md and scripts/peoplepainted/README.md about the pictures.
+
+Guides for the things of FaultsPlan2.txt, whose shapes are final. The names and the commands were tried on 2027-01-02, with
+the Linux build. ":12" after a name asks for its backs:
+
+  PaintCity props guides "beds" Pictures/Concept/Strip.png "mattress" "single bed" "single bed 2" "single bed 3" "single bed 4"
+    "double bed" "big bed" "bunk bed" "hospital bed" "cell bunk" "prison bunk"
+  PaintCity props guides "beds backs" Pictures/Concept/Strip.png and the same names, each with ":12"
+  PaintCity props guides "balconies" Pictures/Concept/Strip.png "balcony" "balcony plants" "balcony washing" "balcony cooler"
+    "scrap balcony" "scrap balcony washing"
+  PaintCity props guides "boat and signal" Pictures/Concept/Strip.png "rowing boat" "rail signal"
+  PaintCity props guides "boat and signal backs" Pictures/Concept/Strip.png "rowing boat:12" "rail signal:12"
+  PaintCity vehicles bakkie <guide.png>
+  PaintCity people guide pairs gangman, and gangman2: then the steps of "Somebody new" in scripts/peoplepainted/README.md
+
+Each command of props guides writes scripts/propmodels/painted/<tag> a guide.png, then b and on. Save what PixelLab makes of one
+beside it as <tag> a painted.png, and run "props finish" with the things' names.
+
+- This works on a fresh clone: Pictures/PropGuides isn't in git, and isn't needed while a prop's shape is as it was. If a shape is
+  changed, see "To add a prop or change one" in scripts/propmodels/README.md. Commit the painting and its "where.json" with the sheets.
+- The bakkie is drawn from its model alone. Laying a painting on it is still to be written, as the enforcers' van has it.
+- The older things on this list haven't been tried. Some have no model yet, and need one before there's a guide of them.
+- Look at each painting in the game before it's committed, and take the thing off this list in the same commit.
