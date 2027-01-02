@@ -256,6 +256,10 @@ static void TestThingGone(CCityBehaviour* pcPeople)
 	psThing = NULL;
 	uiHousehold = FindWithTelevision(pcPeople, &psThing);
 	AssertTrue(uiHousehold != BEHAVIOUR_NONE);
+	if (uiHousehold == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	uiThing = VA_Television;
 	cCard.Init();
 	cCard.Make(pcPeople, pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
@@ -265,9 +269,14 @@ static void TestThingGone(CCityBehaviour* pcPeople)
 	pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1);
 	AssertFalse(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1));
 	uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(uiHousehold)->uiThings);
-	while (pcPeople->GetItems()->GetState(uiItem) != VA_Television)
+	while ((uiItem != ITEM_NONE) && (pcPeople->GetItems()->GetState(uiItem) != VA_Television))
 	{
 		uiItem = pcPeople->GetItems()->GetNext(uiItem);
+	}
+	AssertTrue(uiItem != ITEM_NONE);
+	if (uiItem == ITEM_NONE)
+	{
+		return;
 	}
 	pcPeople->GetItems()->Remove(uiItem);
 	pcPeople->GetBelongings()->Changed(uiHousehold);

@@ -493,10 +493,15 @@ static void TestSparksWhileWelding(void)
 	pcPeople = pSimulation->GetBehaviour();
 	cChanges.Init(cCity.GetGrid(), &cStore, cCity.GetRooms());
 	uiWelder = STANDING_NOBODY;
+	psSource = NULL;
 	for (i = 0; i < 2; i++)
 	{
 		psSource = FindBench(cCity.GetGrid(), pcPeople, i == 1);
 		AssertNotNull(psSource);
+		if (psSource == NULL)
+		{
+			break;
+		}
 		pArea->Choose(SInt32Vec2(psSource->uiX, psSource->uiY), (psSource->uiLevel / LEVELS_IN_STOREY + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 		cChanges.Find(pArea);
 		iLit = 0;
@@ -517,10 +522,13 @@ static void TestSparksWhileWelding(void)
 	}
 
 	//Whoever's gone from it has left it out at once.
-	uiWelder = pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel);
-	AssertTrue(uiWelder != STANDING_NOBODY);
-	pcPeople->GetStanding()->Leave(uiWelder);
-	AssertInt(STANDING_NOBODY, pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel));
+	if (psSource != NULL)
+	{
+		uiWelder = pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel);
+		AssertTrue(uiWelder != STANDING_NOBODY);
+		pcPeople->GetStanding()->Leave(uiWelder);
+		AssertInt(STANDING_NOBODY, pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel));
+	}
 	cChanges.Kill();
 	pArea = NULL;
 	pSimulation = NULL;

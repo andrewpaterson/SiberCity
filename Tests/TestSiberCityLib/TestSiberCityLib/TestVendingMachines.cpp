@@ -114,13 +114,23 @@ static void TestSellsOut(CCity* pcCity, CCityBehaviour* pcPeople, uint8 uiMenu)
 
 	pcMachines = pcPeople->GetMachines();
 	uiNone = ITEM_NONE;
-	for (ui = 0; pcMachines->Get(ui)->uiMenu != uiMenu; ui++)
+	for (ui = 0; (ui < pcMachines->NumMachines()) && (pcMachines->Get(ui)->uiMenu != uiMenu); ui++)
 	{
+	}
+	AssertTrue(ui < pcMachines->NumMachines());
+	if (ui == pcMachines->NumMachines())
+	{
+		return;
 	}
 	psMachine = pcMachines->Get(ui);
 	uiOffer = pcPeople->GetSpot(psMachine->uiSpot)->uiOffer;
-	for (uiWho = 0; pcPeople->IsGoing(uiWho) || (pcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown); uiWho++)
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (pcPeople->IsGoing(uiWho) || (pcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown)); uiWho++)
 	{
+	}
+	AssertTrue(uiWho < pcPeople->NumWhos());
+	if (uiWho == pcPeople->NumWhos())
+	{
+		return;
 	}
 
 	iMeals = pcMachines->CountMeals(psMachine);

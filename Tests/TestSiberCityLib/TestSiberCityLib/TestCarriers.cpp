@@ -1007,12 +1007,19 @@ static void TestOutsiderDrives(CCity* pcCity, CPictureStore* pcStore, CAreaMover
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 1);
 	AssertSize(0, pSimulation->GetBehaviour()->GetCrews()->NumDuties());
 	TickMinutes(&pSimulation, 1);
-	uiBus = 0;
-	psBus = pSimulation->GetTraffic()->GetVehicle(uiBus);
-	while ((psBus->uiLine == CITY_NONE) || (psBus->uiLane == CITY_NONE) || !pcCity->GetLayout()->IsInside(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL))
+	psBus = NULL;
+	for (uiBus = 0; uiBus < pSimulation->GetTraffic()->NumVehicles(); uiBus++)
 	{
-		uiBus++;
 		psBus = pSimulation->GetTraffic()->GetVehicle(uiBus);
+		if ((psBus->uiLine != CITY_NONE) && (psBus->uiLane != CITY_NONE) && pcCity->GetLayout()->IsInside(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL))
+		{
+			break;
+		}
+	}
+	AssertTrue(uiBus < pSimulation->GetTraffic()->NumVehicles());
+	if (uiBus == pSimulation->GetTraffic()->NumVehicles())
+	{
+		return;
 	}
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);

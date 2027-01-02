@@ -751,7 +751,7 @@ void TestAreaDoors(bool bLift)
 	iShutOn = 0;
 	iMostChanged = 0;
 	bOpen = false;
-	for (iTick = 0; (iTick < 1200) || !bOpen || ((iTick < 36000) && ((iInDoorways <= 50) || (bLift && (iInLifts <= 10)))); iTick++)		//Until one's open at the end of it, and enough people have been through them.
+	for (iTick = 0; (iTick < 1200) || ((iTick < 36000) && (!bOpen || (iInDoorways <= 50) || (bLift && (iInLifts <= 10)))); iTick++)		//Until one's open at the end of it, and enough people have been through them.
 	{
 		pSimulation->Tick();
 		iOpened += cDoors.Choose(pArea, &pSimulation, iTick);

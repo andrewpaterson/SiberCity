@@ -50,13 +50,23 @@ static void TestLentThing(CCityBehaviour* pcPeople)
 	uint8			uiScales;
 
 	uiItem = ITEM_NONE;
-	for (uiOwner = 0; uiItem == ITEM_NONE; uiOwner++)
+	for (uiOwner = 0; (uiOwner < pcPeople->NumWhos()) && (uiItem == ITEM_NONE); uiOwner++)
 	{
 		uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholdOf(uiOwner)->uiThings);
 	}
-	uiOwner--;
-	for (uiWho = 0; pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold; uiWho++)
+	AssertTrue(uiItem != ITEM_NONE);
+	if (uiItem == ITEM_NONE)
 	{
+		return;
+	}
+	uiOwner--;
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold); uiWho++)
+	{
+	}
+	AssertTrue(uiWho < pcPeople->NumWhos());
+	if (uiWho == pcPeople->NumWhos())
+	{
+		return;
 	}
 	AssertInt(THD_Owned, pcPeople->GetBelongings()->GetHeldHow(uiItem));
 	AssertTrue(pcPeople->GetItems()->PutIn(uiItem, pcPeople->GetHouseholdOf(uiWho)->uiThings));
@@ -104,7 +114,7 @@ static void TestKeptThing(CCitySimulation* pcSimulation)
 	pcPeople = pcSimulation->GetBehaviour();
 	uiItem = ITEM_NONE;
 	uiWho = BEHAVIOUR_NONE;
-	for (uiOwner = 0; uiItem == ITEM_NONE; uiOwner++)
+	for (uiOwner = 0; (uiOwner < pcPeople->NumWhos()) && (uiItem == ITEM_NONE); uiOwner++)
 	{
 		psTie = pcPeople->GetTies()->Get(uiOwner, 0);
 		uiWho = psTie->uiWho;
@@ -112,6 +122,11 @@ static void TestKeptThing(CCitySimulation* pcSimulation)
 		{
 			uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholdOf(uiOwner)->uiThings);
 		}
+	}
+	AssertTrue(uiItem != ITEM_NONE);
+	if (uiItem == ITEM_NONE)
+	{
+		return;
 	}
 	uiOwner--;
 	iFeeling = pcPeople->GetTies()->GetFeeling(uiOwner, uiWho);
@@ -140,12 +155,22 @@ static void TestLentCar(CCityBehaviour* pcPeople)
 	uint16			uiOther;
 
 	pcVehicles = pcPeople->GetVehicles();
-	for (uiVehicle = 0; (pcVehicles->Get(uiVehicle)->uiOwnerKind != VO_Household) || (pcVehicles->GetOf(pcVehicles->Get(uiVehicle)->uiOwner) != uiVehicle); uiVehicle++)
+	for (uiVehicle = 0; (uiVehicle < pcVehicles->NumVehicles()) && ((pcVehicles->Get(uiVehicle)->uiOwnerKind != VO_Household) || (pcVehicles->GetOf(pcVehicles->Get(uiVehicle)->uiOwner) != uiVehicle)); uiVehicle++)
 	{
 	}
-	uiOwner = pcVehicles->Get(uiVehicle)->uiOwner;
-	for (uiOther = 0; (pcVehicles->GetOf(uiOther) != BEHAVIOUR_NONE) || (pcPeople->GetHouseholds()->Get(uiOther)->uiPeople == 0); uiOther++)
+	AssertTrue(uiVehicle < pcVehicles->NumVehicles());
+	if (uiVehicle == pcVehicles->NumVehicles())
 	{
+		return;
+	}
+	uiOwner = pcVehicles->Get(uiVehicle)->uiOwner;
+	for (uiOther = 0; (uiOther < pcPeople->GetHouseholds()->NumHouseholds()) && ((pcVehicles->GetOf(uiOther) != BEHAVIOUR_NONE) || (pcPeople->GetHouseholds()->Get(uiOther)->uiPeople == 0)); uiOther++)
+	{
+	}
+	AssertTrue(uiOther < pcPeople->GetHouseholds()->NumHouseholds());
+	if (uiOther == pcPeople->GetHouseholds()->NumHouseholds())
+	{
+		return;
 	}
 	AssertFalse(pcVehicles->IsLent(pcVehicles->Get(uiVehicle)));
 	pcVehicles->Lend(uiVehicle, uiOther, 7);

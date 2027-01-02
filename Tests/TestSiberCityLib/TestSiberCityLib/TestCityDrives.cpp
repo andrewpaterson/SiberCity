@@ -192,9 +192,14 @@ static void TestTaken(CCity* pcCity, CCityBehaviour* pcPeople)
 	AssertFalse(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	AssertFalse(pcDrives->Choose(uiTeen, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	uiWithout = 0;
-	while ((pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE) || (pcPeople->GetRounds()->GetVehicle(uiWithout) != BEHAVIOUR_NONE))
+	while ((uiWithout < pcPeople->NumWhos()) && ((pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE) || (pcPeople->GetRounds()->GetVehicle(uiWithout) != BEHAVIOUR_NONE)))
 	{
 		uiWithout++;
+	}
+	AssertTrue(uiWithout < pcPeople->NumWhos());
+	if (uiWithout == pcPeople->NumWhos())
+	{
+		return;
 	}
 	AssertFalse(pcDrives->Choose(uiWithout, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	AssertSize(0, pcDrives->NumTaken());

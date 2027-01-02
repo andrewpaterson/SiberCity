@@ -86,11 +86,21 @@ static void TestRegularsKnow(CCityBehaviour* pcPeople)
 	uint16			uiDay;
 	uint16			uiBefore;
 
-	for (uiWho = 0; (pcPeople->GetTies()->Find(uiWho, BEHAVIOUR_NONE) == NULL) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown); uiWho++)
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && ((pcPeople->GetTies()->Find(uiWho, BEHAVIOUR_NONE) == NULL) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown)); uiWho++)
 	{
 	}
-	for (uiOther = (uint16)(uiWho + 500); (pcPeople->GetTies()->Find(uiOther, BEHAVIOUR_NONE) == NULL) || (pcPeople->GetCreature(uiOther)->uiAge != CAG_Grown) || (pcPeople->GetTies()->Find(uiOther, uiWho) != NULL) || (pcPeople->GetTies()->Find(uiWho, uiOther) != NULL) || !pcPeople->WouldTakeTo(uiWho, uiOther); uiOther++)
+	AssertTrue(uiWho < pcPeople->NumWhos());
+	if (uiWho == pcPeople->NumWhos())
 	{
+		return;
+	}
+	for (uiOther = (uint16)(uiWho + 500); (uiOther < pcPeople->NumWhos()) && ((pcPeople->GetTies()->Find(uiOther, BEHAVIOUR_NONE) == NULL) || (pcPeople->GetCreature(uiOther)->uiAge != CAG_Grown) || (pcPeople->GetTies()->Find(uiOther, uiWho) != NULL) || (pcPeople->GetTies()->Find(uiWho, uiOther) != NULL) || !pcPeople->WouldTakeTo(uiWho, uiOther)); uiOther++)
+	{
+	}
+	AssertTrue(uiOther < pcPeople->NumWhos());
+	if (uiOther >= pcPeople->NumWhos())
+	{
+		return;
 	}
 	uiDay = pcPeople->GetDay();
 	for (uiBefore = REGULAR_DAYS - 1; uiBefore > 0; uiBefore--)

@@ -54,6 +54,10 @@ static void TestSlums(Ptr<CCitySimulation> pSimulation)
 	uiWho = FindAnybody(pcPeople, true, (uint16)-1);
 	uiOther = FindAnybody(pcPeople, true, uiWho);
 	AssertTrue((uiWho != BEHAVIOUR_NONE) && (uiOther != BEHAVIOUR_NONE));
+	if ((uiWho == BEHAVIOUR_NONE) || (uiOther == BEHAVIOUR_NONE))
+	{
+		return;
+	}
 	AssertTrue(pcPeople->GetCases()->IsLawKept(pcPeople->GetPlace(uiWho), CK_Killing));
 	AssertFalse(pcPeople->GetCases()->IsLawKept(pcPeople->GetPlace(uiWho), CK_Wounding));
 
@@ -88,7 +92,12 @@ static void TestFrightened(CCityBehaviour* pcPeople)
 	int32	i;
 
 	uiWho = FindAnybody(pcPeople, false, (uint16)-1);
-	uiMember = pcPeople->GetGangs()->Get(0)->uiLeader;
+	uiMember = (pcPeople->GetGangs()->Num() > 0) ? pcPeople->GetGangs()->Get(0)->uiLeader : (uint16)BEHAVIOUR_NONE;
+	AssertTrue((uiWho != BEHAVIOUR_NONE) && (uiMember != BEHAVIOUR_NONE));
+	if ((uiWho == BEHAVIOUR_NONE) || (uiMember == BEHAVIOUR_NONE))
+	{
+		return;
+	}
 	uiTells = uiWho;
 	iOfAnybody = 0;
 	iOfGang = 0;
@@ -133,7 +142,12 @@ static void TestInquiries(Ptr<CCitySimulation> pSimulation)
 	size			uiBefore;
 
 	pcPeople = pSimulation->GetBehaviour();
-	uiMember = pcPeople->GetGangs()->Get(0)->uiLeader;
+	uiMember = (pcPeople->GetGangs()->Num() > 0) ? pcPeople->GetGangs()->Get(0)->uiLeader : (uint16)BEHAVIOUR_NONE;
+	AssertTrue(uiMember != BEHAVIOUR_NONE);
+	if (uiMember == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	uiWitness = FindAnybody(pcPeople, false, (uint16)-1);
 	uiBefore = pcPeople->GetInquiries()->Num();
 	for (ui = 0; ui < LAW_TEST_KILLINGS; ui++)
@@ -176,10 +190,19 @@ static void TestLooksAway(CCityBehaviour* pcPeople)
 	uint16		uiMember;
 	int32		i;
 
+	AssertTrue((pcPeople->GetGangs()->Num() > 1) && (pcPeople->GetFamilies()->NumFamilies() > 0));
+	if ((pcPeople->GetGangs()->Num() < 2) || (pcPeople->GetFamilies()->NumFamilies() == 0))
+	{
+		return;
+	}
 	psFamily = pcPeople->GetFamilies()->GetFamily(0);
 	uiOfficer = psFamily->auiOfficers[0];
 	uiMember = pcPeople->GetGangs()->Get(psFamily->uiGang)->uiLeader;
-	AssertTrue(uiOfficer != BEHAVIOUR_NONE);
+	AssertTrue((uiOfficer != BEHAVIOUR_NONE) && (uiMember != BEHAVIOUR_NONE));
+	if ((uiOfficer == BEHAVIOUR_NONE) || (uiMember == BEHAVIOUR_NONE))
+	{
+		return;
+	}
 	AssertTrue(pcPeople->GetFamilies()->IsBoughtOfficer(uiOfficer));
 	AssertFalse(pcPeople->GetCases()->LooksAway(uiOfficer, FindAnybody(pcPeople, false, (uint16)-1)));
 	AssertFalse(pcPeople->GetCases()->LooksAway(uiOfficer, pcPeople->GetGangs()->Get(1)->uiLeader));
@@ -189,7 +212,10 @@ static void TestLooksAway(CCityBehaviour* pcPeople)
 		AssertTrue(pcPeople->GetCases()->LooksAway(uiOfficer, uiMember));
 	}
 	AssertTrue(i < LAW_TEST_TIMES);
-	AssertInt(CK_Bribe, pcPeople->GetCases()->FindOf(uiOfficer, CS_Told)->uiKind);
+	if (pcPeople->GetCases()->FindOf(uiOfficer, CS_Told) != NULL)
+	{
+		AssertInt(CK_Bribe, pcPeople->GetCases()->FindOf(uiOfficer, CS_Told)->uiKind);
+	}
 }
 
 

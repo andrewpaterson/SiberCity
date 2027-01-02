@@ -817,13 +817,18 @@ void TestSlipRoadsCut(CCity* pcCity)
 	size				ui;
 	size				uiShown;
 
+	for (uiLot = 0; (uiLot < pcCity->GetLayout()->GetLots()->NumElements()) && (pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse != LU_Slip); uiLot++)
+	{
+	}
+	AssertTrue(uiLot < pcCity->GetLayout()->GetLots()->NumElements());
+	if (uiLot == pcCity->GetLayout()->GetLots()->NumElements())
+	{
+		return;
+	}
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	cChanges.Init(pcCity->GetGrid(), &cStore, pcCity->GetRooms());
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 2600, 2000);
-	for (uiLot = 0; pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse != LU_Slip; uiLot++)
-	{
-	}
 	psLot = pcCity->GetLayout()->GetLots()->Get(uiLot);
 	for (ui = 0; ui < NUM_ROWS(aiLevels); ui++)
 	{
@@ -924,11 +929,16 @@ void TestMergeEnds(CCity* pcCity)
 	int32				z;
 	uint16				uiKind;
 
-	pcGrid = pcCity->GetGrid();
-	cStore.Init(pcGrid, pcCity->GetPictures(), ".." _FS_ ".." _FS_ ".." _FS_ "Pictures");
-	for (ui = 0; pcCity->GetLayout()->GetLines()->Get(ui)->eKind != LK_Motorway; ui++)
+	for (ui = 0; (ui < pcCity->GetLayout()->GetLines()->NumElements()) && (pcCity->GetLayout()->GetLines()->Get(ui)->eKind != LK_Motorway); ui++)
 	{
 	}
+	AssertTrue(ui < pcCity->GetLayout()->GetLines()->NumElements());
+	if (ui == pcCity->GetLayout()->GetLines()->NumElements())
+	{
+		return;
+	}
+	pcGrid = pcCity->GetGrid();
+	cStore.Init(pcGrid, pcCity->GetPictures(), ".." _FS_ ".." _FS_ ".." _FS_ "Pictures");
 	psLine = pcCity->GetLayout()->GetLines()->Get(ui);
 	iEnds = 0;
 	iBroken = 0;

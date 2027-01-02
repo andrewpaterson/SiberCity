@@ -676,9 +676,20 @@ static void TestDeathsCard(CCity* pcCity)
 	for (i = 0; i < CARDS_DYING; i++)
 	{
 		uiWho += CARDS_DYING_NEXT;
-		while (!pcPeople->GetHurt()->GoDown(uiWho, (uint8)((i == 0) ? HB_Illness : HB_Shot)))
+		while ((uiWho < pcPeople->NumWhos()) && !pcPeople->GetHurt()->GoDown(uiWho, (uint8)((i == 0) ? HB_Illness : HB_Shot)))
 		{
 			uiWho++;
+		}
+		AssertTrue(uiWho < pcPeople->NumWhos());
+		if (uiWho >= pcPeople->NumWhos())
+		{
+			while (i > 0)
+			{
+				i--;
+				aszNames[i].Kill();
+			}
+			cCard.Kill();
+			return;
 		}
 		aszNames[i].Init();
 		AppendPersonName(&aszNames[i], pcPeople, uiWho);

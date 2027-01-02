@@ -251,10 +251,15 @@ static void TestHiredByShop(CCityBehaviour* pcPeople)
 	SPlaceBook*				psBook;
 	uint16					uiShop;
 
-	aiCorporations.Init();
-	for (uiShop = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); (pcPeople->GetParts()->pcHomes->GetArea(uiShop)->uiArea != HA_Shop) || (pcPeople->GetOwning()->GetOfArea(uiShop).uiKind != OW_Person) || pcPeople->GetParts()->pcHomes->IsStall(uiShop); uiShop++)
+	for (uiShop = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); (uiShop < pcPeople->GetParts()->pcHomes->NumAreas()) && ((pcPeople->GetParts()->pcHomes->GetArea(uiShop)->uiArea != HA_Shop) || (pcPeople->GetOwning()->GetOfArea(uiShop).uiKind != OW_Person) || pcPeople->GetParts()->pcHomes->IsStall(uiShop)); uiShop++)
 	{
 	}
+	AssertTrue(uiShop < pcPeople->GetParts()->pcHomes->NumAreas());
+	if (uiShop == pcPeople->GetParts()->pcHomes->NumAreas())
+	{
+		return;
+	}
+	aiCorporations.Init();
 	psBook = pcPeople->GetMoney()->GetPlace(uiShop);
 	psBook->iTill = 5000;
 	psBook->iLast = 4000;

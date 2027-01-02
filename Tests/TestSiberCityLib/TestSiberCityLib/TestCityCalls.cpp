@@ -57,6 +57,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_BESIDE_TICKS	8000		//At most, until both are there.
 #define TEST_CALLS_BY_IT		8			//Quarters of a game cell from the one that stands, that something's going round it already,
 #define TEST_CALLS_ROUND		515			//and so far beside it, from the middle of one to the middle of the other.
+#define TEST_CALLS_TRIES		20			//Times as many places as there are that are looked at, until there isn't one that would do.
 #define TEST_CALLS_CHANGES		24			//Times that something's changing into the lane of one that stands in the road, close behind it.
 #define TEST_CALLS_CHANGE_SPEED	60
 #define TEST_CALLS_BETWEEN		24			//Times that something goes round one that stands in the road, with another before it and an ambulance behind it.
@@ -271,20 +272,25 @@ static void TestLightsOn(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somewhere to park, in another lane than two others and not one that's taken, that it can be driven to from both.
+// Somewhere to park, in another lane than two others and not one that's taken, that it can be driven to from both.  BEHAVIOUR_NONE if none's
+// found.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 PickFarPlace(CCity* pcCity, CDriveWays* pcWays, uint16 uiFrom, uint16 uiOther, uint16 uiTaken, uint32* puiRandom)
 {
 	uint16	uiTo;
+	size	ui;
 
-	do
+	for (ui = 0; ui < pcCity->GetGrid()->GetParking()->NumElements() * TEST_CALLS_TRIES; ui++)
 	{
 		*puiRandom = *puiRandom * 1103515245 + 12345;
 		uiTo = (uint16)((*puiRandom >> 8) % pcCity->GetGrid()->GetParking()->NumElements());
+		if ((uiTo != uiTaken) && pcWays->IsReached(uiTo) && !IsPlaceInRoad(pcCity, uiTo) && (pcWays->GetEnd(uiTo)->uiLane != pcWays->GetEnd(uiFrom)->uiLane) && (pcWays->GetRoutes()->GetTicks(uiFrom, uiTo) != INT32_MAX) && (pcWays->GetRoutes()->GetTicks(uiOther, uiTo) != INT32_MAX))
+		{
+			return uiTo;
+		}
 	}
-	while ((uiTo == uiTaken) || !pcWays->IsReached(uiTo) || IsPlaceInRoad(pcCity, uiTo) || (pcWays->GetEnd(uiTo)->uiLane == pcWays->GetEnd(uiFrom)->uiLane) || (pcWays->GetRoutes()->GetTicks(uiFrom, uiTo) == INT32_MAX) || (pcWays->GetRoutes()->GetTicks(uiOther, uiTo) == INT32_MAX));
-	return uiTo;
+	return BEHAVIOUR_NONE;
 }
 
 
@@ -360,6 +366,10 @@ static void TestBesideScooters(CCity* pcCity)
 		}
 		uiTo = PickFarPlace(pcCity, pcWays, uiFrom, uiOther, BEHAVIOUR_NONE, &uiRandom);
 		uiAlso = PickFarPlace(pcCity, pcWays, uiFrom, uiOther, uiTo, &uiRandom);
+		if ((uiTo == BEHAVIOUR_NONE) || (uiAlso == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
 		uiScooter = cTraffic.GetTrips()->SetOff(VK_Scooter, 0, uiFrom, uiTo);
 		uiAmbulance = cTraffic.GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiOther, uiAlso);
 		AssertTrue((uiScooter != CITY_NONE) && (uiAmbulance != CITY_NONE));
@@ -388,30 +398,33 @@ static void TestBesideScooters(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Another place that it can go to from where it is, with nothing in it: in the road, or not.
+// Another place that it can go to from where it is, with nothing in it: in the road, or not.  BEHAVIOUR_NONE if none's found.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 PickPlace(CCity* pcCity, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom)
 {
 	CDriveWays*	pcWays;
 	uint16		uiPlace;
-	bool		bFree;
+	size		ui;
 
 	pcWays = pcSimulation->GetTraffic()->GetTrips()->GetDriveWays();
-	do
+	for (ui = 0; ui < pcCity->GetGrid()->GetParking()->NumElements() * TEST_CALLS_TRIES; ui++)
 	{
 		*puiRandom = *puiRandom * 1103515245 + 12345;
 		uiPlace = (uint16)((*puiRandom >> 8) % pcCity->GetGrid()->GetParking()->NumElements());
-		bFree = (IsPlaceInRoad(pcCity, uiPlace) == bInRoad) && pcWays->IsReached(uiPlace) && (pcSimulation->GetBehaviour()->GetVehicles()->GetParked(uiPlace) == BEHAVIOUR_NONE);
+		if ((IsPlaceInRoad(pcCity, uiPlace) == bInRoad) && pcWays->IsReached(uiPlace) && (pcSimulation->GetBehaviour()->GetVehicles()->GetParked(uiPlace) == BEHAVIOUR_NONE) &&
+			((uiFrom == BEHAVIOUR_NONE) || ((uiFrom != uiPlace) && (pcWays->GetRoutes()->GetTicks(uiFrom, uiPlace) != INT32_MAX))))
+		{
+			return uiPlace;
+		}
 	}
-	while (!bFree || ((uiFrom != BEHAVIOUR_NONE) && ((uiFrom == uiPlace) || (pcWays->GetRoutes()->GetTicks(uiFrom, uiPlace) == INT32_MAX))));
-	return uiPlace;
+	return BEHAVIOUR_NONE;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's sent on, with its lights on.  Returns where to.
+// It's sent on, with its lights on.  Returns where to, or BEHAVIOUR_NONE if there's nowhere.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 SetOffTo(CCity* pcCity, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom, uint16* puiTrip)
@@ -420,6 +433,11 @@ static uint16 SetOffTo(CCity* pcCity, CCitySimulation* pcSimulation, uint32* pui
 	uint16	uiTrip;
 
 	uiTo = PickPlace(pcCity, pcSimulation, puiRandom, bInRoad, uiFrom);
+	AssertTrue(uiTo != BEHAVIOUR_NONE);
+	if (uiTo == BEHAVIOUR_NONE)
+	{
+		return BEHAVIOUR_NONE;
+	}
 	uiTrip = pcSimulation->GetTraffic()->GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiTo);
 	AssertTrue(uiTrip != CITY_NONE);
 	AssertTrue((*puiTrip == CITY_NONE) || (*puiTrip == uiTrip));		//It's the same one that goes on.
@@ -497,30 +515,35 @@ static void TestStandingInRoad(CCity* pcCity)
 	int32					iTouching;
 	int32					iWrong;
 	int32					i;
+	bool					bFound;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
 	StopDriving(&pSimulation);
 	pcTraffic = pSimulation->GetTraffic();
 	uiRandom = 77;
+	bFound = true;
 	for (i = 0; i < TEST_STANDING; i++)
 	{
 		auiPlace[i] = PickPlace(pcCity, &pSimulation, &uiRandom, false, BEHAVIOUR_NONE);
+		bFound = bFound && (auiPlace[i] != BEHAVIOUR_NONE);
 		auiTrip[i] = CITY_NONE;
 		aiStood[i] = 0;
 	}
+	AssertTrue(bFound);
 	iStood = 0;
 	iParked = 0;
 	iRound = 0;
 	iHeld = 0;
 	iTouching = 0;
 	iWrong = 0;
-	for (iTick = 0; iTick < TEST_STANDING_TICKS; iTick++)
+	for (iTick = 0; (iTick < TEST_STANDING_TICKS) && bFound; iTick++)
 	{
-		for (i = 0; i < TEST_STANDING; i++)
+		for (i = 0; (i < TEST_STANDING) && bFound; i++)
 		{
 			if ((auiTrip[i] == CITY_NONE) && (iTick < TEST_STANDING_TICKS / 2))
 			{
 				auiPlace[i] = SetOffTo(pcCity, &pSimulation, &uiRandom, true, auiPlace[i], &auiTrip[i]);
+				bFound = auiPlace[i] != BEHAVIOUR_NONE;
 			}
 			if ((auiTrip[i] == CITY_NONE) || !pcTraffic->GetTrips()->IsThere(auiTrip[i]))
 			{
@@ -543,6 +566,7 @@ static void TestStandingInRoad(CCity* pcCity)
 			{
 				aiStood[i] = 0;
 				auiPlace[i] = SetOffTo(pcCity, &pSimulation, &uiRandom, false, auiPlace[i], &auiTrip[i]);
+				bFound = auiPlace[i] != BEHAVIOUR_NONE;
 			}
 		}
 		pSimulation->Tick();
@@ -612,6 +636,7 @@ static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBe
 	int32			iThere;
 	int32			iTouching;
 	int32			iTick;
+	int32			iTries;
 	int32			i;
 
 	InitTestPaths(&cPaths, pcCity);
@@ -637,11 +662,17 @@ static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBe
 		{
 			continue;
 		}
+		iTries = 0;
 		do
 		{
 			uiFrom = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], BEHAVIOUR_NONE, &uiRandom);
+			iTries++;
 		}
-		while (pcWays->GetRoutes()->GetTicks(uiFrom, uiRoad) == INT32_MAX);
+		while ((uiFrom != BEHAVIOUR_NONE) && (pcWays->GetRoutes()->GetTicks(uiFrom, uiRoad) == INT32_MAX) && (iTries < uiPlaces));
+		if ((uiFrom == BEHAVIOUR_NONE) || (pcWays->GetRoutes()->GetTicks(uiFrom, uiRoad) == INT32_MAX))
+		{
+			continue;
+		}
 		uiStands = cTraffic.GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiRoad);
 		AssertTrue(uiStands != CITY_NONE);
 		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && !cTraffic.GetTrips()->IsThere(uiStands); iTick++)
@@ -662,6 +693,14 @@ static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBe
 		for (i = 0; i < 3; i++)
 		{
 			auiTo[i] = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
+		}
+		if ((auiTo[0] == BEHAVIOUR_NONE) || (auiTo[1] == BEHAVIOUR_NONE) || (auiTo[2] == BEHAVIOUR_NONE))
+		{
+			cTraffic.GetTrips()->TakeAway(uiRoad);
+			continue;
+		}
+		for (i = 0; i < 3; i++)
+		{
 			auiTrip[i] = cTraffic.GetTrips()->SetOff(pauiKind[i], HasBeacons(pauiKind[i]) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
 			AssertTrue(auiTrip[i] != CITY_NONE);
 			cTraffic.PutInLane(auiTrip[i], psStands->iAlong + paiBefore[i] * TRAFFIC_CELL / 4, 0);
@@ -752,6 +791,11 @@ static void TestChangeBehind(CCity* pcCity)
 			continue;
 		}
 		uiTo = PickFarPlace(pcCity, pcWays, uiFrom, uiFrom, BEHAVIOUR_NONE, &uiRandom);
+		if (uiTo == BEHAVIOUR_NONE)
+		{
+			cTraffic.GetTrips()->TakeAway(uiRoad);
+			continue;
+		}
 		uiChanges = cTraffic.GetTrips()->SetOff(auiKind[iTimes % 3], (uint8)BEACON_OUT, uiFrom, uiTo);
 		AssertTrue(uiChanges != CITY_NONE);
 		cTraffic.PutInLane(uiChanges, pcWays->GetEnd(uiRoad)->iAlong - aiBefore[iTimes / 3 % 3] * TRAFFIC_CELL / 4, TEST_CALLS_CHANGE_SPEED);
@@ -807,9 +851,18 @@ static void TestLeftInRoad(CCity* pcCity)
 	{
 	}
 	AssertTrue(uiVehicle < pcVehicles->NumVehicles());
+	if (uiVehicle == pcVehicles->NumVehicles())
+	{
+		return;
+	}
 	uiOwn = pcVehicles->Get(uiVehicle)->uiOwnPlace;
 	uiRandom = 7;
 	uiRoad = PickPlace(pcCity, &pSimulation, &uiRandom, true, uiOwn);
+	AssertTrue(uiRoad != BEHAVIOUR_NONE);
+	if (uiRoad == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	pcVehicles->MoveTo(uiVehicle, uiRoad);
 	psPlace = pcVehicles->GetPlace(uiRoad);
 	pcPeople->SetShown(SInt32Vec2(psPlace->uiX, psPlace->uiY), 20);
@@ -842,8 +895,13 @@ static void TestKeptKerbs(CCityBehaviour* pcPeople)
 	int32			iWrong;
 
 	pcVehicles = pcPeople->GetVehicles();
-	for (uiOther = 0; HasBeacons(pcVehicles->Get(uiOther)->uiKind); uiOther++)
+	for (uiOther = 0; (uiOther < pcVehicles->NumVehicles()) && HasBeacons(pcVehicles->Get(uiOther)->uiKind); uiOther++)
 	{
+	}
+	AssertTrue(uiOther < pcVehicles->NumVehicles());
+	if (uiOther == pcVehicles->NumVehicles())
+	{
+		return;
 	}
 	iKept = 0;
 	iWrong = 0;

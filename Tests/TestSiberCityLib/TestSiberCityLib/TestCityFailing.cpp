@@ -120,6 +120,10 @@ static uint16 TestShopFails(CCityBehaviour* pcPeople)
 
 	uiArea = FindSmallShop(pcPeople);
 	AssertTrue(uiArea != BEHAVIOUR_NONE);
+	if (uiArea == BEHAVIOUR_NONE)
+	{
+		return BEHAVIOUR_NONE;
+	}
 	psBook = pcPeople->GetMoney()->GetPlace(uiArea);
 	uiOwner = pcPeople->GetOwning()->GetOfArea(uiArea).uiWhich;
 	psBook->iTill = -TEST_FAILING_OWED;
@@ -169,6 +173,7 @@ static void TestShopTaken(CCityBehaviour* pcPeople, uint16 uiArea)
 	uint16					ui;
 	int64					iAll;
 	int32					iLoan;
+	bool					bTaken;
 
 	pcHouseholds = pcPeople->GetHouseholds();
 	psBook = pcPeople->GetMoney()->GetPlace(uiArea);
@@ -186,7 +191,13 @@ static void TestShopTaken(CCityBehaviour* pcPeople, uint16 uiArea)
 		pcHouseholds->Get(ui)->iMoney = pcPeople->GetBusinesses()->GetPrice(uiArea) / 2 + ((pcHouseholds->Get(ui)->uiDwelling != BEHAVIOUR_NONE) ? 4 * pcHouseholds->GetWeeksCost(ui) : 0);
 	}
 	iAll = CountMoney(pcPeople);
-	AssertTrue(pcPeople->GetBusinesses()->FindTaker(uiArea));
+	bTaken = pcPeople->GetBusinesses()->FindTaker(uiArea);
+	AssertTrue(bTaken);
+	if (!bTaken)
+	{
+		aiMoney.Kill();
+		return;
+	}
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	AssertFalse(pcPeople->GetBusinesses()->IsShut(uiArea));
 	sOwner = pcPeople->GetOwning()->GetOfArea(uiArea);
@@ -236,9 +247,14 @@ static void TestCorporationFails(CCityBehaviour* pcPeople)
 	uiFailed = 0;
 	uiWho = pcOwners->GetCorporation(uiFailed)->uiOwner;
 	uiArea = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings();
-	while (!IsSameOwner(pcPeople->GetOwning()->GetOfArea(uiArea), MakeOwner(OW_Corporation, uiFailed)) || (CountStaff(pcPeople, uiArea) == 0))
+	while ((uiArea < pcPeople->GetParts()->pcHomes->NumAreas()) && (!IsSameOwner(pcPeople->GetOwning()->GetOfArea(uiArea), MakeOwner(OW_Corporation, uiFailed)) || (CountStaff(pcPeople, uiArea) == 0)))
 	{
 		uiArea++;
+	}
+	AssertTrue(uiArea < pcPeople->GetParts()->pcHomes->NumAreas());
+	if (uiArea == pcPeople->GetParts()->pcHomes->NumAreas())
+	{
+		return;
 	}
 	uiStaff = CountStaff(pcPeople, uiArea);
 	pcMoney->GetCorporation(uiFailed)->iMoney = -TEST_FAILING_OWED;
@@ -298,7 +314,10 @@ void TestCityFailing(void)
 
 	TestAdvertising(pSimulation->GetBehaviour());
 	uiArea = TestShopFails(pSimulation->GetBehaviour());
-	TestShopTaken(pSimulation->GetBehaviour(), uiArea);
+	if (uiArea != BEHAVIOUR_NONE)
+	{
+		TestShopTaken(pSimulation->GetBehaviour(), uiArea);
+	}
 	TestCorporationFails(pSimulation->GetBehaviour());
 	pSimulation = NULL;
 

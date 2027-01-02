@@ -173,7 +173,7 @@ static int32 CountUnreached(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityR
 	{
 		sDoor.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + pcPlan->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
 		sDoor.y = (sStep.y == 0) ? psLot->cRect.GetTop() + pcPlan->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
-		while ((pcPlan->GetBuilding(uiLot)->eKind != BK_Shanty) && !pcPlan->IsBuilt(sDoor.x, sDoor.y, 0))
+		while ((pcPlan->GetBuilding(uiLot)->eKind != BK_Shanty) && (sDoor.x >= psLot->cRect.GetLeft()) && (sDoor.x < psLot->cRect.GetRight()) && (sDoor.y >= psLot->cRect.GetTop()) && (sDoor.y < psLot->cRect.GetBottom()) && !pcPlan->IsBuilt(sDoor.x, sDoor.y, 0))
 		{
 			sDoor.Init(sDoor.x + sStep.x, sDoor.y + sStep.y);
 		}

@@ -169,9 +169,14 @@ static void TestWindowMoves(CCity* pcCity)
 	uint16		uiRoom;
 
 	uiWindow = 0;
-	while (pcCity->GetWindows()->Get(uiWindow)->uiOpens != WN_Swings)
+	while ((uiWindow < pcCity->GetWindows()->NumWindows()) && (pcCity->GetWindows()->Get(uiWindow)->uiOpens != WN_Swings))
 	{
 		uiWindow++;
+	}
+	AssertTrue(uiWindow < pcCity->GetWindows()->NumWindows());
+	if (uiWindow == pcCity->GetWindows()->NumWindows())
+	{
+		return;
 	}
 	uiRoom = pcCity->GetWindows()->Get(uiWindow)->uiRoom;
 	cNow.Init();

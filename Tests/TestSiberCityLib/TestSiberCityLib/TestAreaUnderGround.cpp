@@ -237,8 +237,14 @@ static void TestCaveArea(void)
 
 	cCity.Init();
 	MakeCity(&cCity, 1, 256, 256);
-	for (i = 24 * 256 + 24; !IsUndug(cCity.GetGrid(), i % 256, i / 256, 16); i++)
+	for (i = 24 * 256 + 24; (i < 256 * 256) && !IsUndug(cCity.GetGrid(), i % 256, i / 256, 16); i++)
 	{
+	}
+	AssertTrue(i < 256 * 256);
+	if (i == 256 * 256)
+	{
+		cCity.Kill();
+		return;
 	}
 	sMiddle.Init(i % 256 + 8, i / 256 + 8);
 	iGround = cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y);

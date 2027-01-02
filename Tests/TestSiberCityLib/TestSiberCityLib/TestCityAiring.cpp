@@ -266,6 +266,10 @@ static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
 		}
 	}
 	AssertTrue(uiFan != CITY_NONE);
+	if (uiFan == CITY_NONE)
+	{
+		return;
+	}
 	psFan = pcCity->GetFans()->Get(uiFan);
 
 	cSources.Init(pcCity->GetGrid());

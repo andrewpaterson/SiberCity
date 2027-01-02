@@ -206,9 +206,14 @@ static void TestGlassSeen(CCity* pcCity)
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	uiCore = 0;
-	while (!pSimulation->GetWays()->GetCore(uiCore)->bGlass || (GetCoreUse(pcCity, pSimulation->GetWays()->GetCore(uiCore)) != LU_Apartments))
+	while ((uiCore < pSimulation->GetWays()->GetDoors()->NumCores()) && (!pSimulation->GetWays()->GetCore(uiCore)->bGlass || (GetCoreUse(pcCity, pSimulation->GetWays()->GetCore(uiCore)) != LU_Apartments)))
 	{
 		uiCore++;		//So early an office's is hardly used.
+	}
+	AssertTrue(uiCore < pSimulation->GetWays()->GetDoors()->NumCores());
+	if (uiCore == pSimulation->GetWays()->GetDoors()->NumCores())
+	{
+		return;
 	}
 	psCore = pSimulation->GetWays()->GetCore(uiCore);
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);

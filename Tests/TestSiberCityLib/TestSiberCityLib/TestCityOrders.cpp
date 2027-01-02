@@ -113,14 +113,33 @@ static void TestStolenToOrder(Ptr<CCitySimulation> pSimulation)
 
 	pcPeople = pSimulation->GetBehaviour();
 	pcVehicles = pcPeople->GetVehicles();
-	psCar = StealOne(pcPeople, FindMember(pcPeople, GK_Free), false);
+	uiWho = FindMember(pcPeople, GK_Free);
+	AssertTrue(uiWho != BEHAVIOUR_NONE);
+	if (uiWho == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	psCar = StealOne(pcPeople, uiWho, false);
 	AssertNotNull(psCar);
+	if (psCar == NULL)
+	{
+		return;
+	}
 	AssertInt(GANG_NONE, psCar->uiGang);
 
 	uiWho = FindMember(pcPeople, GK_Owned);
+	AssertTrue(uiWho != BEHAVIOUR_NONE);
+	if (uiWho == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	uiGang = pcPeople->GetGangs()->GetOf(uiWho);
 	psCar = StealOne(pcPeople, uiWho, false);
 	AssertNotNull(psCar);
+	if (psCar == NULL)
+	{
+		return;
+	}
 	AssertInt(uiGang, psCar->uiGang);
 	uiVehicle = psCar->uiVehicle;
 	uiHousehold = pcVehicles->Get(uiVehicle)->uiOwner;
@@ -133,6 +152,10 @@ static void TestStolenToOrder(Ptr<CCitySimulation> pSimulation)
 
 	psCar = StealOne(pcPeople, uiWho, true);
 	AssertNotNull(psCar);
+	if (psCar == NULL)
+	{
+		return;
+	}
 	AssertInt(uiGang, psCar->uiGang);
 	uiVehicle = psCar->uiVehicle;
 	iPaid = PassStolen(pSimulation, uiVehicle, uiGang);
@@ -158,6 +181,11 @@ static void TestOrnaments(CCityBehaviour* pcPeople)
 
 	pcItems = pcPeople->GetItems();
 	uiWho = FindMember(pcPeople, GK_Owned);
+	AssertTrue((uiWho != BEHAVIOUR_NONE) && (pcPeople->GetFamilies()->NumFamilies() > 0));
+	if ((uiWho == BEHAVIOUR_NONE) || (pcPeople->GetFamilies()->NumFamilies() == 0))
+	{
+		return;
+	}
 	uiBoss = pcPeople->GetGangs()->Get(pcPeople->GetFamilies()->GetFamily(0)->uiGang)->uiLeader;
 	uiThings = pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->uiThings;
 	for (uiItem = 0; uiItem < pcItems->GetItemsEnd(); uiItem++)

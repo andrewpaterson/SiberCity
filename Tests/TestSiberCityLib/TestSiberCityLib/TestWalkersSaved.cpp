@@ -37,6 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_SAVED_AFTER	1600
 #define TEST_SET_OFF		12		//Who set off each tick, if they aren't on their way.
 #define TEST_WATCHED_FAR	70		//Game cells.
+#define TEST_ROOM_TRIES		1000	//Rooms that are looked at, until there isn't one that somebody can stand in.
 
 
 //Everything that people walk through, in a city with nobody else in it.
@@ -97,17 +98,21 @@ static SPlace PickPlace(STestWalked* psWalked, CCity* pcCity, CRandom* pcRandom)
 {
 	SCityRoom*	psRoom;
 	SPlace		sPlace;
+	int32		iTries;
 
 	if (pcRandom->Next(0, 2) == 0)
 	{
 		return GetStreetPlace(psWalked->cRides.GetStops()->Get((size)pcRandom->Next(0, (int32)psWalked->cRides.GetStops()->NumStops() - 1))->asFeet[0]);
 	}
+	iTries = 0;
 	do
 	{
 		psRoom = pcCity->GetRooms()->GetRoom((size)pcRandom->Next(0, (int32)pcCity->GetRooms()->NumRooms() - 1));
 		sPlace = MakeCityPlace(SInt32Vec2((psRoom->uiX * 2 + psRoom->uiWidth) * PATTERN_SIZE / 2, (psRoom->uiY * 2 + psRoom->uiDepth) * PATTERN_SIZE / 2), psRoom->uiStorey);
+		iTries++;
 	}
-	while (!psWalked->cWays.GetFloors()->CanStand(sPlace));
+	while (!psWalked->cWays.GetFloors()->CanStand(sPlace) && (iTries < TEST_ROOM_TRIES));
+	AssertTrue(iTries < TEST_ROOM_TRIES);
 	return sPlace;
 }
 

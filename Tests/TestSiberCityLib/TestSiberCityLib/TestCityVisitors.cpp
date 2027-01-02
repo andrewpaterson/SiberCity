@@ -379,9 +379,18 @@ static void TestVisitorsFew(CCity* pcCity)
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, (size)400);
 	pcPeople = pSimulation->GetBehaviour();
 	AssertTrue(pcPeople->GetVisitors()->NumVisitors() > 0);
-	uiWho = pcPeople->GetVisitors()->GetVisitor(0)->uiWho;
-	for (uiDwelling = 0; pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold != BEHAVIOUR_NONE; uiDwelling++)
+	if (pcPeople->GetVisitors()->NumVisitors() == 0)
 	{
+		return;
+	}
+	uiWho = pcPeople->GetVisitors()->GetVisitor(0)->uiWho;
+	for (uiDwelling = 0; (uiDwelling < pcPeople->GetHouseholds()->NumDwellings()) && (pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold != BEHAVIOUR_NONE); uiDwelling++)
+	{
+	}
+	AssertTrue(uiDwelling < pcPeople->GetHouseholds()->NumDwellings());
+	if (uiDwelling == pcPeople->GetHouseholds()->NumDwellings())
+	{
+		return;
 	}
 	pcPeople->GetHouseholds()->Move(pcPeople->GetPerson(uiWho)->uiHousehold, uiDwelling);
 	AssertPointer(NULL, pcPeople->GetVisitors()->Find(uiWho));

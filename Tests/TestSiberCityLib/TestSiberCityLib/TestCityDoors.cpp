@@ -235,10 +235,20 @@ static void TestDoorsKnown(CCity* pcCity)
 	AssertInt(0, iShutOut);
 	AssertTrue(iKnown * 10 < iStrangers);
 
+	AssertTrue(uiFriend != BEHAVIOUR_NONE);
+	if (uiFriend == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	uiWho = uiFriend;
 	uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiHome;
-	for (uiFriend = 0; pcPeople->GetDoors()->KnowsCode(uiFriend, uiUnit); uiFriend++)
+	for (uiFriend = 0; (uiFriend < pcPeople->NumWhos()) && pcPeople->GetDoors()->KnowsCode(uiFriend, uiUnit); uiFriend++)
 	{
+	}
+	AssertTrue(uiFriend < pcPeople->NumWhos());
+	if (uiFriend == pcPeople->NumWhos())
+	{
+		return;
 	}
 	uiCode = pcCodes->GetCode(uiUnit);
 	pcCodes->Tell(uiFriend, uiUnit);

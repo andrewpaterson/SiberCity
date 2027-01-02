@@ -325,8 +325,13 @@ static void TestBothShown(CCityBehaviour* pcPeople, uint16 uiFamily, uint16 uiCa
 	AssertTrue(cText.szText.Contains("cooter"));
 	cText.Kill();
 
-	for (uiOther = 0; (uiOther == uiFamily) || (pcVehicles->NumOf(uiOther) != 0) || (pcPeople->GetHouseholds()->Get(uiOther)->uiPeople == 0); uiOther++)
+	for (uiOther = 0; (uiOther < pcPeople->GetHouseholds()->NumHouseholds()) && ((uiOther == uiFamily) || (pcVehicles->NumOf(uiOther) != 0) || (pcPeople->GetHouseholds()->Get(uiOther)->uiPeople == 0)); uiOther++)
 	{
+	}
+	AssertTrue(uiOther < pcPeople->GetHouseholds()->NumHouseholds());
+	if (uiOther == pcPeople->GetHouseholds()->NumHouseholds())
+	{
+		return;
 	}
 	pcVehicles->Lend(uiCar, uiOther, 3);
 	AssertInt(uiScooter, pcVehicles->GetOf(uiFamily));

@@ -107,10 +107,11 @@ static void TestCradleRounds(COutsiderWork* pcWork)
 		iCradles++;
 		iMovable += (pcWork->Get(ui)->uiDown > 0) ? 1 : 0;
 		iDay = 1;
-		while (!pcWork->IsAtWork(ui, iDay, 12 * 60))
+		while ((iDay < TEST_WORK_DAYS) && !pcWork->IsAtWork(ui, iDay, 12 * 60))
 		{
 			iDay++;
 		}
+		AssertTrue(iDay < TEST_WORK_DAYS);
 		iWas = 0;
 		iMost = 0;
 		for (iTick = 6 * 60 * TICKS_IN_MINUTE; iTick < 18 * 60 * TICKS_IN_MINUTE; iTick++)

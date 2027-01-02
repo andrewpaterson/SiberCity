@@ -165,7 +165,7 @@ static void TestPathsJoined(void)
 	AssertTrue(iAfter > iBefore * 8 / 10);
 	AssertSize(0, cPaths.DropCutOff());
 	AssertSize(0, cPaths.Reach(SInt32Vec2(-1, 0)));
-	for (i = 0; !cPaths.IsWalkable(i % TEST_CITY_WIDTH, i / TEST_CITY_WIDTH); i++)
+	for (i = 0; (i < TEST_CITY_WIDTH * TEST_CITY_DEPTH) && !cPaths.IsWalkable(i % TEST_CITY_WIDTH, i / TEST_CITY_WIDTH); i++)
 	{
 	}
 	AssertSize((size)iAfter, cPaths.Reach(SInt32Vec2(i % TEST_CITY_WIDTH, i / TEST_CITY_WIDTH)));	//They're all one part now.
@@ -354,6 +354,7 @@ void TestFootPathsWays(void)
 	int32						iRound;
 	int32						iCuts;
 	int32						iCell;
+	int32						i;
 
 	cCity.Init();
 	MakeCity(&cCity, 11, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
@@ -372,9 +373,11 @@ void TestFootPathsWays(void)
 	{
 		//The first that can be walked on from there.
 		iCell = aaiFrom[uiFrom][1] * TEST_CITY_WIDTH + aaiFrom[uiFrom][0];
-		for (; !cPaths.IsWalkable(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH); iCell = (iCell + 1) % (TEST_CITY_WIDTH * TEST_CITY_DEPTH))
+		for (i = 0; (i < TEST_CITY_WIDTH * TEST_CITY_DEPTH) && !cPaths.IsWalkable(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH); i++)
 		{
+			iCell = (iCell + 1) % (TEST_CITY_WIDTH * TEST_CITY_DEPTH);
 		}
+		AssertTrue(i < TEST_CITY_WIDTH * TEST_CITY_DEPTH);
 		sFrom.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
 		CountStepsFrom(&cPaths, sFrom, &aiSteps);
 		FindFarFrom(&cPaths, sFrom, &aiFar);

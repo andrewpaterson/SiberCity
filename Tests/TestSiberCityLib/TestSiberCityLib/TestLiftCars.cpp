@@ -146,7 +146,7 @@ static void TestOneRide(void)
 	AssertTrue(iTick > 4 * LIFT_STOREY_TICKS + LIFT_OPEN_TICKS + LIFT_SHUT_TICKS);
 	AssertTrue(iTick < 100);
 	AssertSize(1, cLifts.NumCars());
-	for (; cLifts.GetCar(0)->uiCore != CITY_NONE; iTick++)
+	for (; (cLifts.GetCar(0)->uiCore != CITY_NONE) && (iTick < 2 * LIFT_IDLE_MOST); iTick++)
 	{
 		cLifts.Tick(iTick);
 	}
@@ -186,13 +186,14 @@ static void TestGoesHome(void)
 	iLeft = iTick;
 	iHome = 0;
 	iWrong = 0;
-	for (psCar = cLifts.GetCar(0); psCar->uiCore != CITY_NONE; iTick++)
+	for (psCar = cLifts.GetCar(0); (psCar->uiCore != CITY_NONE) && (iTick < iLeft + 2 * LIFT_IDLE_MOST); iTick++)
 	{
 		iWrong += ((psCar->iStorey != 3) && (psCar->uiState != LC_Shut)) ? 1 : 0;
 		iWrong += ((iTick < iLeft + LIFT_HOME_AFTER - 1) && (psCar->iStorey != 3)) ? 1 : 0;
 		iHome = ((iHome == 0) && (psCar->iStorey == 0)) ? iTick : iHome;
 		cLifts.Tick(iTick);
 	}
+	AssertInt(CITY_NONE, psCar->uiCore);
 	AssertInt(0, iWrong);
 	AssertInt(0, psCar->iStorey);
 	AssertTrue((iHome > iLeft + LIFT_HOME_AFTER) && (iHome < iLeft + LIFT_HOME_AFTER + 5 * LIFT_STOREY_TICKS));

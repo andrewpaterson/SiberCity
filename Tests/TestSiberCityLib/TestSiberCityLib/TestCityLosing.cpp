@@ -96,10 +96,20 @@ static void TestWhoHandsIn(CCityBehaviour* pcPeople)
 	uint16		uiWho;
 	uint8		uiScales;
 
+	AssertTrue(pcPeople->GetLosing()->Num() > 0);
+	if (pcPeople->GetLosing()->Num() == 0)
+	{
+		return;
+	}
 	uiItem = pcPeople->GetLosing()->Get(0)->uiItem;
 	uiOwner = pcPeople->GetItems()->GetOwner(uiItem);
-	for (uiWho = 0; pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold; uiWho++)
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold); uiWho++)
 	{
+	}
+	AssertTrue(uiWho < pcPeople->NumWhos());
+	if (uiWho == pcPeople->NumWhos())
+	{
+		return;
 	}
 	psPerson = pcPeople->GetPerson(uiWho);
 	uiScales = psPerson->uiScales;
@@ -229,13 +239,23 @@ static void TestShutOut(CCityBehaviour* pcPeople)
 	uint16		uiCode;
 
 	uiWho = 0;
-	while (!pcPeople->HasHome(uiWho) || !pcPeople->GetCodes()->HasLock(pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiHome) || IsSleepersKind(pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiKind))
+	while ((uiWho < pcPeople->NumWhos()) && (!pcPeople->HasHome(uiWho) || !pcPeople->GetCodes()->HasLock(pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiHome) || IsSleepersKind(pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiKind)))
 	{
 		uiWho++;
 	}
-	psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
-	for (uiOther = 0; (pcPeople->GetPerson(uiOther)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || (pcPeople->GetTies()->Find(uiWho, uiOther) != NULL); uiOther++)
+	AssertTrue(uiWho < pcPeople->NumWhos());
+	if (uiWho == pcPeople->NumWhos())
 	{
+		return;
+	}
+	psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
+	for (uiOther = 0; (uiOther < pcPeople->NumWhos()) && ((pcPeople->GetPerson(uiOther)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || (pcPeople->GetTies()->Find(uiWho, uiOther) != NULL)); uiOther++)
+	{
+	}
+	AssertTrue(uiOther < pcPeople->NumWhos());
+	if (uiOther == pcPeople->NumWhos())
+	{
+		return;
 	}
 	uiUnit = psArea->uiHome;
 	uiCode = pcPeople->GetCodes()->GetCode(uiUnit);

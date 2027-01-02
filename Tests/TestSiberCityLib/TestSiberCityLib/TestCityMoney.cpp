@@ -219,6 +219,10 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 		}
 	}
 	AssertTrue(uiArea != BEHAVIOUR_NONE);
+	if (uiArea == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	uiOwner = pcPeople->GetOwning()->GetOfArea(uiArea).uiWhich;
 	psHousehold = pcPeople->GetHouseholdOf(uiOwner);
 	psHousehold->iMoney = TEST_MONEY_OWNERS;
@@ -259,8 +263,13 @@ static void TestMoneyTaxed(CCityBehaviour* pcPeople)
 	int32		iTax;
 
 	pcMoney = pcPeople->GetMoney();
-	for (uiArea = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); (pcPeople->GetOwning()->GetOfArea(uiArea).uiKind != OW_Person) || (CountPlacesOf(pcPeople, pcPeople->GetOwning()->GetOfArea(uiArea).uiWhich) != 1); uiArea++)
+	for (uiArea = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); (uiArea < pcPeople->GetParts()->pcHomes->NumAreas()) && ((pcPeople->GetOwning()->GetOfArea(uiArea).uiKind != OW_Person) || (CountPlacesOf(pcPeople, pcPeople->GetOwning()->GetOfArea(uiArea).uiWhich) != 1)); uiArea++)
 	{
+	}
+	AssertTrue(uiArea < pcPeople->GetParts()->pcHomes->NumAreas());
+	if (uiArea == pcPeople->GetParts()->pcHomes->NumAreas())
+	{
+		return;
 	}
 	psHousehold = pcPeople->GetHouseholdOf(pcPeople->GetOwning()->GetOfArea(uiArea).uiWhich);
 	psBook = pcMoney->GetPlace(uiArea);
@@ -369,8 +378,13 @@ static void TestMoneyPlenty(CCityBehaviour* pcPeople)
 	int64		iAll;
 	int32		iPool;
 
-	for (uiHousehold = 0; pcPeople->GetCars()->IsFarToWork(uiHousehold) || (pcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE); uiHousehold++)
+	for (uiHousehold = 0; (uiHousehold < pcPeople->GetHouseholds()->NumHouseholds()) && (pcPeople->GetCars()->IsFarToWork(uiHousehold) || (pcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE)); uiHousehold++)
 	{
+	}
+	AssertTrue(uiHousehold < pcPeople->GetHouseholds()->NumHouseholds());
+	if (uiHousehold == pcPeople->GetHouseholds()->NumHouseholds())
+	{
+		return;
 	}
 	psHousehold = pcPeople->GetHouseholds()->Get(uiHousehold);		//Who don't want a car.
 	psPerson = pcPeople->GetPerson(psHousehold->uiFirst);
@@ -438,11 +452,21 @@ static void TestMoneyHomes(CCityBehaviour* pcPeople)
 	gcLogger.Info2("Of ", IntToString(pcHouseholds->NumHouseholds()), " households ", IntToString(iOwned), " own their home, and ", IntToString(iOnLoan), " of them still pay for it", NULL);
 	AssertTrue((iOnLoan > 0) && (iOnLoan < iOwned));
 
-	for (uiHome = 0; (pcHouseholds->GetDwelling(uiHome)->iPrice == 0) || (pcHouseholds->GetDwelling(uiHome)->uiHousehold != BEHAVIOUR_NONE); uiHome++)
+	for (uiHome = 0; (uiHome < pcHouseholds->NumDwellings()) && ((pcHouseholds->GetDwelling(uiHome)->iPrice == 0) || (pcHouseholds->GetDwelling(uiHome)->uiHousehold != BEHAVIOUR_NONE)); uiHome++)
 	{
 	}
-	for (uiHousehold = 0; (pcHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE) || (pcHouseholds->GetDwelling(pcHouseholds->Get(uiHousehold)->uiDwelling)->iPrice != 0); uiHousehold++)
+	AssertTrue(uiHome < pcHouseholds->NumDwellings());
+	if (uiHome == pcHouseholds->NumDwellings())
 	{
+		return;
+	}
+	for (uiHousehold = 0; (uiHousehold < pcHouseholds->NumHouseholds()) && ((pcHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE) || (pcHouseholds->GetDwelling(pcHouseholds->Get(uiHousehold)->uiDwelling)->iPrice != 0)); uiHousehold++)
+	{
+	}
+	AssertTrue(uiHousehold < pcHouseholds->NumHouseholds());
+	if (uiHousehold == pcHouseholds->NumHouseholds())
+	{
+		return;
 	}
 	psHousehold = pcHouseholds->Get(uiHousehold);
 	iPrice = pcHouseholds->GetDwelling(uiHome)->iPrice;

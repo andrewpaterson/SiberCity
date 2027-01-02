@@ -295,6 +295,10 @@ static void TestSmallCity(CCity* pcCity)
 	pcPeople = pSimulation->GetBehaviour();
 	AssertInt(3, (int)pcPeople->GetGangs()->Num());
 	AssertInt(1, (int)pcPeople->GetFamilies()->NumFamilies());
+	if ((pcPeople->GetGangs()->Num() != 3) || (pcPeople->GetFamilies()->NumFamilies() != 1))
+	{
+		return;
+	}
 	AssertInt(GK_Family, pcPeople->GetGangs()->Get(2)->uiKind);
 	CheckFamily(pcPeople, pcPeople->GetFamilies()->GetFamily(0));
 	AssertInt(GK_Owned, pcPeople->GetGangs()->Get(0)->uiKind);

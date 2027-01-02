@@ -112,9 +112,13 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 
 	sCrime.Init(CRM_Protection);
 	uiShop = FindOwnedShop(pcPeople, &sCrime);
-	AssertTrue(uiShop != BEHAVIOUR_NONE);
+	sCrime.uiWho = (pcPeople->GetGangs()->Num() > 0) ? pcPeople->GetGangs()->Get(0)->uiLeader : (uint16)BEHAVIOUR_NONE;
+	AssertTrue((uiShop != BEHAVIOUR_NONE) && (sCrime.uiWho != BEHAVIOUR_NONE));
+	if ((uiShop == BEHAVIOUR_NONE) || (sCrime.uiWho == BEHAVIOUR_NONE))
+	{
+		return;
+	}
 	sCrime.uiWhat = uiShop;
-	sCrime.uiWho = pcPeople->GetGangs()->Get(0)->uiLeader;
 	uiOwner = pcPeople->GetOwning()->GetOfArea(uiShop).uiWhich;
 	psOwner = pcPeople->GetCreature(uiOwner);
 	psPerson = pcPeople->GetPerson(uiOwner);
