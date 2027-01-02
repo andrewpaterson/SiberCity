@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
 #include "FineKind.h"
+#include "CityPlaces.h"
 #include "RoomFloor.h"
 
 
@@ -129,7 +130,7 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFloorPatterns* pc
 	mcOwnPatterns.Init((pcGrid != NULL) ? pcGrid->GetPatterns() : NULL);
 	mpcPatterns = (pcPatterns != NULL) ? pcPatterns : &mcOwnPatterns;
 	mauiFilled.Init();
-	for (i = 0; i <= SQUEEZE_COST; i++)
+	for (i = 0; i < FLOOR_COSTS; i++)
 	{
 		amauiFound[i].Init();
 	}
@@ -154,7 +155,7 @@ void CRoomFloor::Kill(void)
 {
 	int32	i;
 
-	for (i = 0; i <= SQUEEZE_COST; i++)
+	for (i = 0; i < FLOOR_COSTS; i++)
 	{
 		amauiFound[i].Kill();
 	}
@@ -1002,7 +1003,50 @@ bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		}
 		pasDest->Add(masQueue.Get(uiFar));
 	}
+	Tighten(pasDest, sFrom);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What was searched for may go along a wall and then off at a corner that could have been
+// cut.  Each corner, the last first, is taken back along the line to it for as far as the
+// one after it can still be seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::Tighten(CArrayTemplate<SInt32Vec2>* pasWay, SInt32Vec2 sFrom)
+{
+	SInt32Vec2	sBefore;
+	SInt32Vec2	sCorner;
+	SInt32Vec2	sAfter;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sBest;
+	size		ui;
+	int32		iSteps;
+	int32		i;
+
+	for (ui = pasWay->NumElements(); ui > 1; ui--)
+	{
+		sAfter = *pasWay->Get(ui - 1);
+		sCorner = *pasWay->Get(ui - 2);
+		sBefore = (ui > 2) ? *pasWay->Get(ui - 3) : sFrom;
+		sBest = sCorner;
+		iSteps = Greater(abs(sBefore.x - sCorner.x), abs(sBefore.y - sCorner.y));
+		for (i = 1; i < iSteps; i++)
+		{
+			sPlace.Init(GetPartWay(sCorner.x, sBefore.x, i, iSteps), GetPartWay(sCorner.y, sBefore.y, i, iSteps));
+			if (!CanStand(sPlace) || IsAvoided(sPlace) || !IsStraight(sPlace, sAfter))
+			{
+				break;
+			}
+			sBest = sPlace;
+		}
+		if (IsStraight(sBefore, sBest))
+		{
+			*pasWay->Get(ui - 2) = sBest;
+		}
+	}
 }
 
 
@@ -1017,8 +1061,11 @@ bool CRoomFloor::IsAvoided(SInt32Vec2 sPlace) const { return ((abs(sPlace.x - ms
 //////////////////////////////////////////////////////////////////////////
 //
 // Marks each that the nearest way is known from with the side to go to next.  Those
-// found are kept by how much further they are than what's being looked at, so the
-// nearest are always looked at first.
+// found are kept by how much longer a way by them is at the least than one by what's
+// being looked at, so that it goes towards sFrom first: a step away from it makes that
+// two more, and one past something SQUEEZE_COST + 1 at the most.  Of ways that are as
+// short as each other it looks along the side that it's farther by first, so that it
+// keeps by the straight line.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFloor::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo)
@@ -1031,20 +1078,23 @@ bool CRoomFloor::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	int32		iEmpty;
 	int32		iCost;
 	int32		iSide;
+	int32		iFirst;
+	int32		i;
+	bool		bAlongX;
 
 	mauiReached.Zero();
-	for (iNow = 0; iNow <= SQUEEZE_COST; iNow++)
+	for (iNow = 0; iNow < FLOOR_COSTS; iNow++)
 	{
 		amauiFound[iNow].ReInit();
 	}
 	uiFound = (uint32)GetIndex(sTo) * CS_Max;
 	amauiFound[0].Push(&uiFound);
 	iNow = 0;
-	for (iEmpty = 0; iEmpty <= SQUEEZE_COST; )
+	for (iEmpty = 0; iEmpty < FLOOR_COSTS; )
 	{
 		if (amauiFound[iNow].IsEmpty())
 		{
-			iNow = (iNow + 1) % (SQUEEZE_COST + 1);
+			iNow = (iNow + 1) % FLOOR_COSTS;
 			iEmpty++;
 			continue;
 		}
@@ -1060,15 +1110,18 @@ bool CRoomFloor::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 		{
 			return true;
 		}
-		for (iSide = 0; iSide < CS_Max; iSide++)
+		bAlongX = abs(sFrom.x - sPlace.x) >= abs(sFrom.y - sPlace.y);
+		iFirst = GetSideOn(bAlongX, bAlongX ? (sFrom.x < sPlace.x) : (sFrom.y < sPlace.y));
+		for (i = 1; i <= CS_Max; i++)
 		{
+			iSide = (iFirst + i) % CS_Max;		//What's found last is looked at first.
 			sStep = GetSideStep((ECitySide)iSide);
 			sNext.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
 			if (IsInside(sNext) && !IsReached(sNext) && !IsAvoided(sNext) && (IsFree(sNext) || ((sNext.x == sFrom.x) && (sNext.y == sFrom.y))))
 			{
-				iCost = CanStand(sNext) ? 1 : SQUEEZE_COST;
+				iCost = (CanStand(sNext) ? 1 : SQUEEZE_COST) + GetCellsApart(sNext, sFrom) - GetCellsApart(sPlace, sFrom);
 				uiFound = (uint32)GetIndex(sNext) * CS_Max + GetOppositeSide(iSide);
-				amauiFound[(iNow + iCost) % (SQUEEZE_COST + 1)].Push(&uiFound);
+				amauiFound[(iNow + iCost) % FLOOR_COSTS].Push(&uiFound);
 			}
 		}
 	}

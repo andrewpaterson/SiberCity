@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define SQUEEZE_COST	4	//How many times as far going where there isn't room all round someone counts as.
+#define FLOOR_COSTS		(SQUEEZE_COST + 2)	//How much longer a step can make a way is less than this.
 
 
 enum EFloorCell
@@ -74,7 +75,7 @@ protected:
 	CArrayTemplate<uint8>		mauiKept;		//What was reached when that was last kept.
 	CArrayTemplate<SInt32Vec2>	masDoors;
 	CArrayTemplate<SInt32Vec2>	masQueue;
-	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
+	CArrayTemplate<uint32>		amauiFound[FLOOR_COSTS];
 	SInt32Vec2					msAvoided;		//What the way that's being looked for isn't to go within miAvoided of, if that isn't 0.
 	int32						miAvoided;
 	CArrayTemplate<uint16>		mauiUnits;		//A storey's, by game cell: whose home, firm or shop it is, CITY_NONE where anybody may go.
@@ -125,6 +126,7 @@ protected:
 	bool			IsClear(const uint8* puiFilled) const;
 	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	void			Tighten(CArrayTemplate<SInt32Vec2>* pasWay, SInt32Vec2 sFrom);
 	bool			IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	bool			IsAvoided(SInt32Vec2 sPlace) const;
 	void			AddDoor(int32 x, int32 y, ECitySide eSide);
