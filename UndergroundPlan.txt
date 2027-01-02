@@ -1,5 +1,5 @@
-Status: in progress 2027-01-02 - steps 1 and 2, the room underneath and the canal, are built and in test, not committed
-Next: step 3, heights of 16 bits. Then step 4, CCityGround, or step 7, the view, which can be tried on the canal
+Status: in progress 2027-01-02 - step 1, the room underneath, is built
+Next: step 2, the canal, which is built and being put in
 
 SiberCity Underground Plan: what's in the ground, the canal's real shape, basements, and looking at them
 ========================================================================================================

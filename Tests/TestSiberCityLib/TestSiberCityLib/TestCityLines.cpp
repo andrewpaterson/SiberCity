@@ -305,7 +305,7 @@ static void TestQuayCorners(CCity* pcCity)
 			{
 				continue;
 			}
-			z = pcGrid->GetGroundLevel(x - (i & 1), y - i / 2) * PATTERN_SIZE + PAVEMENT_SURFACE_Z + 4;
+			z = pcGrid->GetGroundHeight(x - (i & 1), y - i / 2) + PAVEMENT_SURFACE_Z + 4;
 			for (i = 0; i < 4; i++)
 			{
 				abRailing[i] = pcGrid->GetPatternKind(x * PATTERN_SIZE - (i & 1), y * PATTERN_SIZE - i / 2, z) == FK_Railing;

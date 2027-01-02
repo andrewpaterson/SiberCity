@@ -1732,6 +1732,7 @@ static void TestBandsEnd(CCity* pcCity)
 	int32		iLevel;
 	int32		x;
 	int32		y;
+	int32		z;
 	int32		i;
 
 	pcGrid = pcCity->GetGrid();
@@ -1743,10 +1744,11 @@ static void TestBandsEnd(CCity* pcCity)
 		{
 			for (iLevel = 0; iLevel < pcGrid->GetLevels(x, y); iLevel++)
 			{
+				z = pcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE;
 				for (i = 0; i < PATTERN_SIZE; i++)
 				{
-					iBare += IsBareGlass(pcGrid, x * PATTERN_SIZE + i, (y + 1) * PATTERN_SIZE - 1, iLevel * PATTERN_SIZE, 0, 1, &iGlass) ? 1 : 0;
-					iBare += IsBareGlass(pcGrid, (x + 1) * PATTERN_SIZE - 1, y * PATTERN_SIZE + i, iLevel * PATTERN_SIZE, 1, 0, &iGlass) ? 1 : 0;
+					iBare += IsBareGlass(pcGrid, x * PATTERN_SIZE + i, (y + 1) * PATTERN_SIZE - 1, z, 0, 1, &iGlass) ? 1 : 0;
+					iBare += IsBareGlass(pcGrid, (x + 1) * PATTERN_SIZE - 1, y * PATTERN_SIZE + i, z, 1, 0, &iGlass) ? 1 : 0;
 				}
 			}
 		}
