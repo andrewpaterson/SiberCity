@@ -244,6 +244,9 @@ starts from that picture: `poses = { "3 8", "3 0", "3 1", ... "3 7" }`.
 is. The sheets have a row to each, heading 3 on the left and 9 on the right. They look and turn towards us first, and the horse uses the
 legs that are nearest. Cloaks, ears and breath have no joints, so the prompt has to say what those do.
 
+Their right hand is for what they carry, so it's never the left one in a mirror. On a horse it's on their thigh, with the reins in the
+other, and it stays where it is in all that they do standing still, but for hands behind his back and smoothing her glove.
+
 On the sheets blue is their own right and red their left.
 
 ## Holding a weapon

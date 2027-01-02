@@ -84,7 +84,11 @@ Ready to paint, in this order. <who> is lord or lady.
 - Step 8 in the rigs of those who walk, gallop or stoop is them standing, so a run starts from that heading's standing picture:
   "3 8", "3 0", "3 1" and on to "3 7". Steps 0 to 7 come round to 0 again.
 - A run can't change which side is nearest, so headings 11 to 4 go in one and 5 to 10 in another. For the second, start from
-  heading 3's picture in a mirror, which is heading 6 but for what their hands do: mend those with `inpaint`.
+  heading 3's picture in a mirror, and mend its hands with `inpaint` before anything's run from it.
+- Their right hands are for what they're to carry, sceptres and staffs (the user, 2027-01-02). So no picture with either of them in it is
+  used in a mirror. On a horse the reins are in their left hand and the right one's on their thigh: at headings 5 and 6, where their left
+  side is nearest, it's the near hand that goes forward to the reins. The horse alone can be mirrored.
+- Paint the right hand empty but closed, as if round a handle. What's in it is drawn by itself and laid in, as the people's weapons are.
 - On foot there's nothing to start from yet. Paint heading 3 first, over the stick figure, with the mounted picture for its colours.
 - Mounting runs backwards, from the mounted picture at step 9. They get on from the side that's nearest us. Dismounting is the same
   pictures, the last first.
@@ -123,6 +127,8 @@ comes back to it. Those with a * come first.
 - A run takes up to 15 new pictures, so two or three of these go in one: "3 0", "3 10" to "3 13", "3 20" to "3 23".
 - Cloaks, ears and breath have no joints: the prompt says what they do.
 - Hands behind his back end there: run them backwards to let go again.
+- Their right hand stays where it is in all of these, but for hands behind his back and smoothing her glove, which are only for when it's
+  empty.
 
 Before the horse's own are painted under each rider, try its head, tail and ears as pieces that are laid over the standing
 picture, in one direction: if the joins don't show, one painting does for both riders and the horse alone.

@@ -177,8 +177,7 @@ enum EHorseLeg
 enum ERiderHold
 {
 	RH_Down,						//On foot.
-	RH_OneRein,						//The reins in their left, and their right on their thigh.
-	RH_BothReins,
+	RH_Reins,						//In their left, and their right on their thigh, as that's for what they carry.
 	RH_Waist,						//Of whoever's in front.
 };
 
@@ -804,10 +803,6 @@ static SFloat64Vec3 GetHandOnHorse(ERiderHold eHold, float64 xSeat, int32 y)
 	{
 		return Vec(SEAT_FRONT + .2, y * .85, SEAT_HIGH + 1.2);
 	}
-	if (eHold == RH_BothReins)
-	{
-		return Vec(xSeat + 1.9, y * .3, SEAT_HIGH + 1);
-	}
 	if (y > 0)
 	{
 		return Vec(xSeat + 1.25, 1.15, SEAT_HIGH + .05);
@@ -1371,7 +1366,7 @@ static void MakeLord(SRiderRig* psDest)
 {
 	psDest->Init(true);
 	psDest->AddHorse();
-	psDest->AddRider("lord", &gsElfLord, RH_OneRein, SEAT_ALONE);
+	psDest->AddRider("lord", &gsElfLord, RH_Reins, SEAT_ALONE);
 }
 
 
@@ -1383,7 +1378,7 @@ static void MakeLady(SRiderRig* psDest)
 {
 	psDest->Init(true);
 	psDest->AddHorse();
-	psDest->AddRider("lady", &gsElfLady, RH_BothReins, SEAT_ALONE);
+	psDest->AddRider("lady", &gsElfLady, RH_Reins, SEAT_ALONE);
 }
 
 
@@ -1396,7 +1391,7 @@ static void MakeBoth(SRiderRig* psDest)
 {
 	psDest->Init(true);
 	psDest->AddHorse();
-	psDest->AddRider("lord", &gsElfLord, RH_OneRein, SEAT_FRONT);
+	psDest->AddRider("lord", &gsElfLord, RH_Reins, SEAT_FRONT);
 	psDest->AddRider("lady", &gsElfLady, RH_Waist, SEAT_BEHIND);
 }
 
@@ -1469,8 +1464,8 @@ static const SRiders	gasRiders[] =
 
 static const SMounting	gasMountings[] =
 {
-	{"lord-mounting", "lord", &gsElfLord, RH_OneRein},
-	{"lady-mounting", "lady", &gsElfLady, RH_BothReins},
+	{"lord-mounting", "lord", &gsElfLord, RH_Reins},
+	{"lady-mounting", "lady", &gsElfLady, RH_Reins},
 };
 
 
@@ -1483,16 +1478,17 @@ static const SStooping	gasStoopings[] =
 
 static const SRiding	gasRidings[] =
 {
-	{"lord-mounted-walk", "lord", &gsElfLord, RH_OneRein, &gsHorseWalk},
-	{"lady-mounted-walk", "lady", &gsElfLady, RH_BothReins, &gsHorseWalk},
-	{"lord-mounted-gallop", "lord", &gsElfLord, RH_OneRein, &gsHorseGallop},
-	{"lady-mounted-gallop", "lady", &gsElfLady, RH_BothReins, &gsHorseGallop},
+	{"lord-mounted-walk", "lord", &gsElfLord, RH_Reins, &gsHorseWalk},
+	{"lady-mounted-walk", "lady", &gsElfLady, RH_Reins, &gsHorseWalk},
+	{"lord-mounted-gallop", "lord", &gsElfLord, RH_Reins, &gsHorseGallop},
+	{"lady-mounted-gallop", "lady", &gsElfLady, RH_Reins, &gsHorseGallop},
 	{"lord-walk", "lord", &gsElfLord, RH_Down, NULL},
 	{"lady-walk", "lady", &gsElfLady, RH_Down, NULL},
 };
 
 
-//What they do standing still, in only the four ways that the city's sides are.  A cloak, ears and breath have no joints, so the prompt says what
+//What they do standing still, in only the four ways that the city's sides are.  Their right hand stays where it is, with whatever's in it, but for
+//two that are only for when it's empty.  A cloak, ears and breath have no joints, so the prompt says what
 //those do.
 static const SStill	gasStills[] =
 {
@@ -1552,12 +1548,12 @@ static const SStill	gasStills[] =
 		"patting the horse's neck", SF_Mounted, 6,
 		{},
 		{
-			{10, 0, 0, 0, {2.4, 0.6, 11}, 0.6, {0, 0, 0}, 0},
-			{32, 0, 0, 10, {3.4, 0.35, 11.3}, 1, {0, 0, 0}, 0},
-			{34, 0, 0, 12, {3.6, 0.35, 10.8}, 1, {0, 0, 0}, 0},
-			{32, 0, 0, 10, {3.4, 0.35, 11.3}, 1, {0, 0, 0}, 0},
-			{34, 0, 0, 12, {3.6, 0.35, 10.8}, 1, {0, 0, 0}, 0},
-			{12, 0, 0, 0, {2.4, 0.6, 11}, 0.6, {0, 0, 0}, 0},
+			{10, 0, 0, 0, {0, 0, 0}, 0, {2.6, -0.5, 11}, 0.6},
+			{32, 0, 0, 10, {0, 0, 0}, 0, {3.4, -0.35, 11.3}, 1},
+			{34, 0, 0, 12, {0, 0, 0}, 0, {3.6, -0.35, 10.8}, 1},
+			{32, 0, 0, 10, {0, 0, 0}, 0, {3.4, -0.35, 11.3}, 1},
+			{34, 0, 0, 12, {0, 0, 0}, 0, {3.6, -0.35, 10.8}, 1},
+			{12, 0, 0, 0, {0, 0, 0}, 0, {2.6, -0.5, 11}, 0.6},
 		},
 	},
 	{
@@ -1574,10 +1570,10 @@ static const SStill	gasStills[] =
 		"gathering up the reins", SF_Mounted, 4,
 		{},
 		{
-			{3, 0, 0, 0, {1.7, 0.35, 10.9}, 1, {1.9, -0.25, 10.8}, 1},
-			{-2, 0, 0, -3, {1.45, 0.35, 11.3}, 1, {1.8, -0.25, 11}, 1},
-			{-4, 0, 0, -5, {1.3, 0.4, 11.1}, 1, {1.6, -0.25, 11.1}, 1},
-			{-3, 0, 0, -4, {1.5, 0.8, 10.1}, 1, {1.9, -0.15, 10.8}, 1},
+			{3, 0, 0, 0, {0, 0, 0}, 0, {1.9, -0.25, 10.8}, 1},
+			{-2, 0, 0, -3, {0, 0, 0}, 0, {1.6, -0.25, 11.3}, 1},
+			{-4, 0, 0, -5, {0, 0, 0}, 0, {1.3, -0.3, 11.2}, 1},
+			{-3, 0, 0, -4, {0, 0, 0}, 0, {1.7, -0.2, 10.8}, 1},
 		},
 	},
 	{
@@ -1628,24 +1624,24 @@ static const SStill	gasStills[] =
 		"drawing his cloak closed", SF_LordOnFoot, 6,
 		{},
 		{
-			{0, 0, 0, 0, {0.5, 1.7, 5.9}, 1, {0.5, -1.7, 5.9}, 1},
-			{0, 0, 0, 0, {0.9, 1.8, 6.7}, 1, {0.9, -1.8, 6.7}, 1},
-			{0, 0, 0, 0, {1.3, 1, 7}, 1, {1.3, -1, 7}, 1},
-			{0, 0, 0, 4, {1.2, 0.15, 7.1}, 1, {1.3, -0.1, 6.7}, 1},
-			{0, 0, 0, 6, {1.1, -0.2, 7.2}, 1, {1.2, 0.2, 6.7}, 1},
-			{0, 0, 0, 0, {1, 0.4, 6.4}, 1, {1, -0.4, 6}, 1},
+			{0, 0, 0, 0, {0, 0, 0}, 0, {0.5, -1.7, 5.9}, 1},
+			{0, 0, 0, 0, {0, 0, 0}, 0, {0.9, -1.8, 6.7}, 1},
+			{0, 0, 0, 0, {0, 0, 0}, 0, {1.3, -1, 7}, 1},
+			{0, 0, 0, 4, {0, 0, 0}, 0, {1.25, 0.1, 7.1}, 1},
+			{0, 0, 0, 6, {0, 0, 0}, 0, {1.1, 0.5, 7.2}, 1},
+			{0, 0, 0, 0, {0, 0, 0}, 0, {1, -0.4, 6.4}, 1},
 		},
 	},
 	{
 		"sweeping her hair back", SF_LadyOnFoot, 6,
 		{},
 		{
-			{0, 0, 0, 0, {0.9, 0.9, 7.2}, 1, {0, 0, 0}, 0},
-			{0, 0, -8, 6, {0.5, 0.95, 8.5}, 1, {0, 0, 0}, 0},
-			{0, 0, -14, 8, {-0.1, 1, 8.7}, 1, {0, 0, 0}, 0},
-			{0, 0, -16, 2, {-0.7, 1.1, 8.1}, 1, {0, 0, 0}, 0},
-			{0, 0, -10, -4, {-0.8, 1.5, 7}, 1, {0, 0, 0}, 0},
-			{0, 0, 0, 0, {-0.2, 1.5, 5.8}, 1, {0, 0, 0}, 0},
+			{0, 0, 0, 0, {0, 0, 0}, 0, {0.9, -0.9, 7.2}, 1},
+			{0, 0, -8, 6, {0, 0, 0}, 0, {0.5, -0.95, 8.5}, 1},
+			{0, 0, -14, 8, {0, 0, 0}, 0, {-0.1, -1, 8.7}, 1},
+			{0, 0, -16, 2, {0, 0, 0}, 0, {-0.7, -1.1, 8.1}, 1},
+			{0, 0, -10, -4, {0, 0, 0}, 0, {-0.8, -1.5, 7}, 1},
+			{0, 0, 0, 0, {0, 0, 0}, 0, {-0.2, -1.5, 5.8}, 1},
 		},
 	},
 	{
@@ -1664,8 +1660,8 @@ static const SStill	gasStills[] =
 static const SStanding	gasStandings[] =
 {
 	{"horse-still", NULL, NULL, RH_Down, SF_Horse},
-	{"lord-mounted-still", "lord", &gsElfLord, RH_OneRein, SF_Mounted},
-	{"lady-mounted-still", "lady", &gsElfLady, RH_BothReins, SF_Mounted},
+	{"lord-mounted-still", "lord", &gsElfLord, RH_Reins, SF_Mounted},
+	{"lady-mounted-still", "lady", &gsElfLady, RH_Reins, SF_Mounted},
 	{"lord-still", "lord", &gsElfLord, RH_Down, SF_LordOnFoot},
 	{"lady-still", "lady", &gsElfLady, RH_Down, SF_LadyOnFoot},
 };
