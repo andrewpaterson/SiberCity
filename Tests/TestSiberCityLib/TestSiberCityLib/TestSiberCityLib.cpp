@@ -199,6 +199,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityDoors) \
 	SUITE(TestCityPeopleFile) \
 	SUITE(TestSavedCity) \
+	SUITE(TestSavedCitySafe) \
 	SUITE(TestTrafficSaved) \
 	SUITE(TestWalkersSaved) \
 	SUITE(TestGroundMaker) \

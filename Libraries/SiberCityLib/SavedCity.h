@@ -21,12 +21,20 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __SAVED_CITY_H__
 #define __SAVED_CITY_H__
 #include "BaseLib/DurableSync.h"
-#include "CitySimulation.h"
+#include "SavedCityRecord.h"
 
 
-#define CITY_SAVED_NAME		"City"			//The simulation's, which OPNMalloc is given.
+#define CITY_SAVED_NAME		"City"			//The record's.
 #define CITY_SAVED_SCHEMA	"SiberCity"
-#define CITY_SAVED_VERSION	2				//One more whenever what a Save writes changes: what another version saved isn't loaded.
+#define CITY_SAVED_VERSION	3				//One more whenever what a Save writes changes: what another version saved isn't loaded.
+
+
+enum ESavedOpen
+{
+	SO_Opened,		//Whether there's a city in it or none yet.
+	SO_InUse,		//Another program has it.
+	SO_Refused,		//It's damaged, or another version of the program saved it.
+};
 
 
 class CCodabase;
@@ -34,7 +42,7 @@ class CSequence;
 
 
 //The one city that's kept from one time that the program runs to the next, in a Codabase: its simulation and people, as objects
-//of the root.  Open and Close are in place of ObjectsInit and ObjectsKill, as it's the store that every object is made in.
+//of a record that the root has (CSavedCityRecord).  Open and Close are in place of ObjectsInit and ObjectsKill, as it's the store that every object is made in.
 //Whatever isn't to be saved has to be transient, or not be held by the root.
 //
 //A save is one commit, so a crash in the middle of it leaves the city as it was saved before.
@@ -48,7 +56,7 @@ public:
 	void					Init(void);
 	void					Kill(void);
 
-	bool					Open(const char* szDirectory, EDurableSync eSync);
+	ESavedOpen				Open(const char* szDirectory, EDurableSync eSync);
 	bool					Close(void);
 
 	bool					Save(Ptr<CCitySimulation> pSimulation);
@@ -57,6 +65,8 @@ public:
 
 protected:
 	void					AddConstructors(void);
+	bool					IsInUse(const char* szDirectory);
+	bool					IsWhole(void);
 };
 
 

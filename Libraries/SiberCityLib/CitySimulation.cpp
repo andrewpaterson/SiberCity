@@ -19,7 +19,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileBasic.h"
-#include "BaseLib/FNVHash.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/MemoryFile.h"
 #include "StandardLib/ClassDefines.h"
@@ -88,7 +87,6 @@ void CCitySimulation::InitParts(int32 iThreads)
 	mcTraffic.Init();
 	mcRailway.Init();
 	mauiNow.Init();
-	muiNowHash = 0;
 }
 
 
@@ -129,7 +127,7 @@ void CCitySimulation::MakeRides(CCity* pcCity, SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 //
 // Once it's been read, from where it was when it was saved.  The city has to have been made again as it was (GetRecipe).  False if
-// it isn't the same one, as another is made from that now and nothing would be where its people know it to be, or if what was saved is damaged.
+// it isn't the same one, as another is made from that now and nothing would be where its people know it to be, or if what was saved doesn't fit it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::GoOn(CCity* pcCity, int32 iThreads)
@@ -173,7 +171,6 @@ void CCitySimulation::Class(void)
 	U_UInt32(muiCityHash);
 	U_UInt32(muiVehiclesMost);
 	U_Unknown(CArrayTemplate<uint8>, mauiNow);
-	U_Unknown(uint32, muiNowHash);
 }
 
 
@@ -207,10 +204,6 @@ bool CCitySimulation::ReadNow(const SCityParts* psParts)
 	CFileBasic	cFile;
 	bool		bResult;
 
-	if (FNVHash32(mauiNow.GetData(), mauiNow.NumElements()) != muiNowHash)
-	{
-		return gcLogger.Error2(__METHOD__, " What was going on in the city is damaged.", NULL);
-	}
 	cMemoryFile.Init(mauiNow.GetData(), mauiNow.NumElements());
 	cFile.Init(&cMemoryFile);
 	bResult = cFile.Open(EFM_Read);
@@ -261,7 +254,6 @@ bool CCitySimulation::Save(CObjectWriter* pcFile)
 	bResult = cFile.Open(EFM_Write_Create) && WriteNow(&cFile);
 	uiLength = (uint32)cMemoryFile.GetBufferSize();
 	bResult = bResult && pcFile->WriteInt32(uiLength);
-	bResult = bResult && pcFile->WriteInt32(FNVHash32(cMemoryFile.GetBufferPointer(), uiLength));
 	bResult = bResult && pcFile->WriteData(cMemoryFile.GetBufferPointer(), uiLength);
 	cFile.Close();
 	cFile.Kill();
@@ -281,7 +273,6 @@ bool CCitySimulation::Load(CObjectReader* pcFile)
 
 	InitParts(1);
 	ReturnOnFalse(pcFile->ReadInt32(&uiLength));
-	ReturnOnFalse(pcFile->ReadInt32(&muiNowHash));
 	if ((uiLength == 0) || (uiLength > SIMULATION_NOW_MOST))
 	{
 		return gcLogger.Error2(__METHOD__, " What was going on in the city is damaged.", NULL);

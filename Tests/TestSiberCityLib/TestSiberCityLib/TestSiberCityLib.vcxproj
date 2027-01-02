@@ -134,6 +134,7 @@
     <ClCompile Include="TestCityMap.cpp" />
     <ClCompile Include="TestCityPeopleFile.cpp" />
     <ClCompile Include="TestSavedCity.cpp" />
+    <ClCompile Include="TestSavedCitySafe.cpp" />
     <ClCompile Include="TestTrafficSaved.cpp" />
     <ClCompile Include="TestWalkersSaved.cpp" />
     <ClCompile Include="TestCityPlanner.cpp" />

@@ -337,7 +337,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	int32					iMinuteSaved;
 	int32					i;
 
-	AssertTrue(pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
 	AssertFalse(pcSaved->IsAny());
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, (size)TEST_SAVED_PEOPLE);
 	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
@@ -350,7 +350,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	}
 	pSimulation = NULL;
 
-	pSimulation = OPNMalloc<CCitySimulation>(CITY_SAVED_NAME, pcCity, iMinute, (size)TEST_SAVED_PEOPLE, (size)TRAFFIC_VEHICLES_MOST, 3);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, (size)TEST_SAVED_PEOPLE, (size)TRAFFIC_VEHICLES_MOST, 3);
 	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
 	TickTimes(&pSimulation, iTicks / 3);
 	AssertTrue(pcSaved->Save(pSimulation));
@@ -371,7 +371,7 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());		//What happened after it was saved is lost.
 
-	AssertTrue(pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
+	AssertInt(SO_Opened, pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
 	AssertTrue(pcSaved->IsAny());
 	pSimulation = pcSaved->Load();
 	AssertTrue(pSimulation.IsNotNull());
@@ -391,32 +391,6 @@ static void TestCityGoesOn(CSavedCity* pcSaved, CCity* pcCity, int32 iMinute, in
 	AssertInt(iDay + (iMinuteSaved + 60 * TEST_SAVED_HOURS) / MINUTES_IN_DAY, pSimulation->GetDay());
 	pSimulation = NULL;
 	AssertTrue(pcSaved->Close());
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// It doesn't go on in a city that isn't its own.
-//
-//////////////////////////////////////////////////////////////////////////
-static void TestCityRefused(CSavedCity* pcSaved)
-{
-	CCity					cCity;
-	Ptr<CCitySimulation>	pSimulation;
-
-	cCity.Init();
-	AssertTrue(pcSaved->Open(TEST_SAVED_FOLDER, DS_No));
-	pSimulation = pcSaved->Load();
-	AssertTrue(pSimulation.IsNotNull());
-	AssertInt(TEST_SAVED_SEED, (int32)pSimulation->GetRecipe()->uiSeed);
-	AssertInt(TEST_SAVED_SIZE, pSimulation->GetRecipe()->iWidth);
-	MakeCity(&cCity, TEST_SAVED_SEED + 1, TEST_SAVED_SIZE, TEST_SAVED_SIZE);
-	gcLogger.SetBreakOnError(false);
-	AssertFalse(pSimulation->GoOn(&cCity));
-	gcLogger.SetBreakOnError(true);
-	pSimulation = NULL;
-	AssertTrue(pcSaved->Close());
-	cCity.Kill();
 }
 
 
@@ -456,7 +430,6 @@ void TestSavedCity(void)
 	TestCityGoesOn(&cSaved, &cCity, 7 * 60 + 30, 47 * TICKS_IN_MINUTE + 11, 11);					//In the middle of a minute.
 	EmptyFolder();
 	TestCityGoesOn(&cSaved, &cCity, 23 * 60 + 15, 45 * TICKS_IN_MINUTE, TICKS_IN_MINUTE);	//At midnight.
-	TestCityRefused(&cSaved);
 
 	cSaved.Kill();
 	cCity.Kill();

@@ -20,13 +20,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/Codabase.h"
 #include "BaseLib/CodabaseFactory.h"
-#include "BaseLib/Logger.h"
+#include "BaseLib/DiskFile.h"
+#include "BaseLib/FileUtil.h"
 #include "BaseLib/SequenceFactory.h"
 #include "StandardLib/Objects.h"
 #include "SavedCity.h"
-
-
-#define SAVED_OBJECTS_MOST	64		//More than a simulation has.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -55,23 +53,67 @@ void CSavedCity::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// No object may have been made before it.  False if the store is damaged or another program has it, and then there are no objects
-// either.
+// No object may have been made before it, and there are none if it isn't SO_Opened.  The database comes before the sequence, as it's what
+// another program that has it is refused by.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CSavedCity::Open(const char* szDirectory, EDurableSync eSync)
+ESavedOpen CSavedCity::Open(const char* szDirectory, EDurableSync eSync)
 {
-	mpcSequence = CSequenceFactory::Create(szDirectory, eSync);
 	mpcDatabase = CCodabaseFactory::Create(szDirectory, eSync);
-	if ((mpcSequence == NULL) || (mpcDatabase == NULL) || !mpcDatabase->Open())
+	mpcSequence = (mpcDatabase != NULL) ? CSequenceFactory::Create(szDirectory, eSync) : NULL;
+	if ((mpcSequence == NULL) || !mpcDatabase->Open())
 	{
 		Kill();
-		return gcLogger.Error2(__METHOD__, " The saved city in [", szDirectory, "] can't be opened.", NULL);
+		return IsInUse(szDirectory) ? SO_InUse : SO_Refused;
 	}
 	ObjectsInit(mpcDatabase, mpcSequence);
 	gcObjects.SetSchemaIdentity(CITY_SAVED_SCHEMA, CITY_SAVED_VERSION, 0);
 	AddConstructors();
-	return true;
+	if ((mpcDatabase->NumIndices() != 0) && !IsWhole())
+	{
+		Close();
+		return SO_Refused;
+	}
+	return SO_Opened;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether another program has it, or this one has it open already.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CSavedCity::IsInUse(const char* szDirectory)
+{
+	CFileUtil	cFileUtil;
+	CDiskFile	cLock;
+	CChars		szLock;
+	bool		bInUse;
+
+	cFileUtil.InitPathIn(&szLock, szDirectory, CODABASE_LOCK_FILE);
+	cLock.Init(szLock);
+	bInUse = cLock.Open(EFM_ReadWrite) && !cLock.Lock();
+	cLock.Kill();
+	szLock.Kill();
+	return bInUse;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a city, that this version of the program saved, and nothing of it is damaged.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CSavedCity::IsWhole(void)
+{
+	Ptr<CSavedCityRecord>	pRecord;
+
+	if (!IsAny())
+	{
+		return false;
+	}
+	pRecord = gcObjects.Get<CSavedCityRecord>(CITY_SAVED_NAME);
+	return pRecord.IsNotNull() && pRecord->IsWhole(mpcDatabase);
 }
 
 
@@ -99,6 +141,7 @@ bool CSavedCity::Close(void)
 //////////////////////////////////////////////////////////////////////////
 void CSavedCity::AddConstructors(void)
 {
+	gcObjects.AddConstructor<CSavedCityRecord>();
 	gcObjects.AddConstructor<CCitySimulation>();
 	gcObjects.AddConstructor<CCityBehaviour>();
 	gcObjects.AddConstructor<CHouseholds>();
@@ -111,26 +154,44 @@ void CSavedCity::AddConstructors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Between two ticks.  It has to have the name CITY_SAVED_NAME, and nothing in it changes.  Its objects aren't told as what's in
-// them changes, so every one of them is written.
+// Between two ticks, and nothing in it changes.  Its objects aren't told as what's in them changes, so every one of them is written.  A city
+// that was saved before is no more, and nothing else may have it still.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CSavedCity::Save(Ptr<CCitySimulation> pSimulation)
 {
-	CArrayOIndex	aoiObjects;
-	lsize			ui;
-	bool			bSaved;
+	Ptr<CSavedCityRecord>	pRecord;
+	CArrayOIndex			aoiObjects;
+	CArrayOIndex			aoiSaved;		//Those of them that aren't transient.
+	CPointer				pObject;
+	lsize					ui;
+	bool					bSaved;
 
-	if (!ORoot()->GetAll()->Contains(pSimulation))
+	if (IsAny())
 	{
-		ORoot()->Add(pSimulation);
+		pRecord = gcObjects.Get<CSavedCityRecord>(CITY_SAVED_NAME);
 	}
+	else
+	{
+		pRecord = OPNMalloc<CSavedCityRecord>(CITY_SAVED_NAME);
+		ORoot()->Add(pRecord);
+	}
+	pRecord->SetSimulation(pSimulation);
 	aoiObjects.Init();
+	aoiSaved.Init();
 	bSaved = gcObjects.LoadForward(&pSimulation, &aoiObjects, SAVED_OBJECTS_MOST);
 	for (ui = 0; bSaved && (ui < aoiObjects.NumElements()); ui++)
 	{
-		gcObjects.Get(aoiObjects.GetValue(ui))->SetDirty(true);
+		pObject = gcObjects.Get(aoiObjects.GetValue(ui));
+		if (!pObject.BaseObject()->IsTransient())
+		{
+			pObject.BaseObject()->SetDirty(true);
+			aoiSaved.Add(aoiObjects.GetValue(ui));
+		}
 	}
+	pObject = NULL;
+	bSaved = bSaved && gcObjects.Flush() && pRecord->SetSums(mpcDatabase, &aoiSaved);
+	aoiSaved.Kill();
 	aoiObjects.Kill();
 	return bSaved && gcObjects.CommitSoFar();
 }
@@ -146,11 +207,18 @@ bool CSavedCity::IsAny(void) { return gcObjects.Contains(CITY_SAVED_NAME); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Null if there isn't one, or it can't be read.  It wants its city before anything else (CCitySimulation::GoOn).
+// Null if there isn't one.  It wants its city before anything else (CCitySimulation::GoOn).
 //
 //////////////////////////////////////////////////////////////////////////
 Ptr<CCitySimulation> CSavedCity::Load(void)
 {
-	return gcObjects.Get<CCitySimulation>(CITY_SAVED_NAME);
+	Ptr<CSavedCityRecord>	pRecord;
+
+	if (!IsAny())
+	{
+		return NULL;
+	}
+	pRecord = gcObjects.Get<CSavedCityRecord>(CITY_SAVED_NAME);
+	return pRecord->GetSimulation();
 }
 

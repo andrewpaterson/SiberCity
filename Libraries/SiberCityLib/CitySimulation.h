@@ -65,8 +65,7 @@ protected:
 	SCityRecipe						msRecipe;		//Its city's,
 	uint32							muiCityHash;	//and what that came to (CCity::GetHash).
 	uint32							muiVehiclesMost;
-	CArrayTemplate<uint8>			mauiNow;		//What was going on as it was saved (WriteNow), only between Load and GoOn,
-	uint32							muiNowHash;		//and the hash of that.
+	CArrayTemplate<uint8>			mauiNow;		//What was going on as it was saved (WriteNow), only between Load and GoOn.
 
 public:
 	void			Init(CCity* pcCity, int32 iMinute, size uiPeopleMost = SIMULATION_PEOPLE_MOST, size uiVehiclesMost = TRAFFIC_VEHICLES_MOST, int32 iThreads = 1, bool bFillStreets = false);
