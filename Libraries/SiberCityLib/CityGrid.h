@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_GRID_H__
 #include "BaseLib/Int32Vec3.h"
 #include "CityFormat.h"
+#include "GroundLayers.h"
 #include "PropOrder.h"
 #include "Props.h"
 
@@ -60,6 +61,7 @@ protected:
 	CPatternTable*				mpcPatterns;
 	CPropTable					mcProps;
 	CPropOrder					mcOrder;
+	CGroundLayers				mcLayers;		//What's under every column.
 	CArrayTemplate<SParkingPlace>	masParking;		//Where vehicles can stand, a row of the city at a time.
 	int32						miHidden;	//Under this height nothing's seen from over the ground, in fine cells.
 
@@ -71,6 +73,7 @@ public:
 	int32				GetDepth(void) const;
 	CPatternTable*		GetPatterns(void) const;
 	CPropTable*			GetPropTable(void);
+	CGroundLayers*		GetLayers(void);
 	bool				IsInside(int32 x, int32 y) const;
 
 	size				NumRegions(void) const;
@@ -119,6 +122,7 @@ public:
 	size				NumProps(void);
 
 protected:
+	bool				IsEarth(STurnedPattern sPattern, int32 iFineX, int32 iFineY);
 	uint16				GetRegionAndColumn(int32 x, int32 y, SCityRegion** ppsRegion);
 };
 

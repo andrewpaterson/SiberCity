@@ -361,6 +361,14 @@ enum EFineKind
 
 	FK_SunkConcrete,		//The canal's bed, and its walls as far up as the water.
 
+	FK_Fill,				//What the city was built up on.
+	FK_Topsoil,				//The ground's layers (CGroundLayers), as are the rest and FK_Gravel.
+	FK_Clay,
+	FK_Silt,
+	FK_Sand,
+	FK_BrokenRock,
+	FK_Bedrock,
+
 	FK_Max,
 };
 

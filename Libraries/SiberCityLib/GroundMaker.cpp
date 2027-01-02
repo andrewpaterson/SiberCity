@@ -47,6 +47,10 @@ void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityG
 	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
 	{
 		mcGround.AddLowest(&pcLayout->GetLines()->Get(ui)->cRect);
+		if (pcLayout->GetLines()->Get(ui)->eKind == LK_Canal)
+		{
+			mcGround.AddWater(&pcLayout->GetLines()->Get(ui)->cRect, gasLineKinds[LK_Canal].iHeight + CANAL_SURFACE);
+		}
 	}
 	for (ui = 0; ui < pcLayout->GetBlocks()->NumElements(); ui++)
 	{
@@ -614,6 +618,7 @@ void CGroundMaker::Make(void)
 		}
 	}
 	mpcGrid->SetHidden(GetLineHeight(LK_Canal));
+	mcGround.MakeLayers(mpcGrid->GetLayers(), mpcGrid->GetWidth(), mpcGrid->GetDepth(), GROUND_LOWEST);
 }
 
 

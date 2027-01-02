@@ -513,6 +513,9 @@
     <ClCompile Include="TestGroundEdges.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="TestGroundLayers.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityTrees.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>

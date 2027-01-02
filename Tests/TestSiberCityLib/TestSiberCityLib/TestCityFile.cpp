@@ -132,6 +132,9 @@ void TestCityFileReadBack(CCity* pcCity, CCityFile* pcFile)
 	AssertSection(pcFile, CITY_SECTION_STATIONS, pcCity->GetRecords()->GetStations()->GetData(), pcCity->GetRecords()->GetStations()->NumElements());
 	AssertSection(pcFile, CITY_SECTION_ROOMS, pcCity->GetRooms()->GetRoom(0), pcCity->GetRooms()->NumRooms());
 	AssertSection(pcFile, CITY_SECTION_HOMES, pcCity->GetRooms()->GetHome(0), pcCity->GetRooms()->NumHomes());
+	AssertSection(pcFile, CITY_SECTION_GROUND_LAYERS, pcCity->GetGrid()->GetLayers()->GetTable()->GetData(), pcCity->GetGrid()->GetLayers()->GetTable()->NumElements());
+	AssertSection(pcFile, CITY_SECTION_GROUND, pcCity->GetGrid()->GetLayers()->GetSamples()->GetData(), pcCity->GetGrid()->GetLayers()->GetSamples()->NumElements());
+	AssertTrue(pcFile->FindSection(CITY_SECTION_GROUND)->uiItems > 0);
 	AssertInt(0, pcFile->FindSection(CITY_SECTION_PEOPLE)->uiItems);
 	AssertInt(0, pcFile->FindSection(CITY_SECTION_TIME)->uiItems);
 	for (i = CITY_SECTION_LOTS; i <= CITY_SECTION_LAYERS; i++)
@@ -234,6 +237,7 @@ void TestCityFileBroken(void)
 	size					uiBytes;
 	size					uiTables;
 	size					uiRegions;
+	size					uiLayers;
 	size					uiAt;
 	size					ui;
 	size					uiRefused;
@@ -241,6 +245,7 @@ void TestCityFileBroken(void)
 	size					auiPropTables[3][2];	//Where each section is, and its bytes.
 	SCityProp*				psProp;
 	SCityColumn*				pasColumns;
+	SCityGroundLayer*		psLayer;
 	uint16					uiProps;
 	uint16					uiProp;
 	uint8					uiOld;
@@ -254,6 +259,7 @@ void TestCityFileBroken(void)
 	uiBytes = cGood.GetHeader()->uiFileBytes;
 	uiTables = cGood.FindSection(CITY_SECTION_CLASS_BLOCKS)->uiOffset;
 	uiRegions = cGood.FindSection(CITY_SECTION_REGIONS)->uiOffset;
+	uiLayers = cGood.FindSection(CITY_SECTION_GROUND_LAYERS)->uiOffset;
 	auiBytes.Init();
 	auiBytes.AddNum(uiBytes);
 	memcpy(auiBytes.GetData(), cGood.GetHeader(), uiBytes);
@@ -308,6 +314,21 @@ void TestCityFileBroken(void)
 	psProp->uiColumn = 255;
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 	psProp->uiColumn = (uint8)uiProp;
+	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+
+	//A layer that isn't of any ground, and one place too few that it's known at.
+	psLayer = (SCityGroundLayer*)auiBytes.Get(uiLayers);
+	uiProp = psLayer->uiKind;
+	psLayer->uiKind = FK_Asphalt;
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	psLayer->uiKind = uiProp;
+	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	for (ui = 0; ((SCitySection*)auiBytes.Get(sizeof(SCityHeader)))[ui].uiSection != CITY_SECTION_GROUND; ui++)
+	{
+	}
+	((SCitySection*)auiBytes.Get(sizeof(SCityHeader)))[ui].uiItems--;
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	((SCitySection*)auiBytes.Get(sizeof(SCityHeader)))[ui].uiItems++;
 	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 
 	//A column's runs that go on past the end of its region's, a column with more levels than any has, and items that don't begin

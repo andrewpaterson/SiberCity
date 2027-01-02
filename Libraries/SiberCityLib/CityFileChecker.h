@@ -43,6 +43,7 @@ protected:
 	bool	ArePropsGood(void);
 	bool	AreRecordsGood(void);
 	bool	AreBusesGood(void);
+	bool	IsGroundGood(void);
 	bool	IsNumberOf(uint32 uiNumber, uint16 uiSection);
 	bool	IsNumberOrNone(uint16 uiNumber, uint16 uiSection);
 	bool	IsHolderOrNone(uint32 uiHolder);

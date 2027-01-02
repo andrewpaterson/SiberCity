@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingLooks.h"
 #include "CityFileSections.h"
 #include "FineKind.h"
+#include "GroundLayers.h"
 #include "CityFileChecker.h"
 #include "Loads.h"
 #include "CityTraffic.h"
@@ -52,7 +53,7 @@ bool CCityFileChecker::IsGood(void)
 	{
 		return false;
 	}
-	return AreSectionsGood() && ArePatternsGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood() && AreBusesGood() && AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
+	return AreSectionsGood() && ArePatternsGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood() && IsGroundGood() && AreBusesGood() && AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
 }
 
 
@@ -355,6 +356,35 @@ bool CCityFileChecker::AreRecordsGood(void)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every layer's of something there is, and there are as many samples as the city's as large as, or none of either.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFileChecker::IsGroundGood(void)
+{
+	const SCityGroundLayer*	psLayer;
+	uint32					uiItems;
+	uint32					uiSamples;
+	uint32					ui;
+
+	psLayer = mpcFile->GetItems<SCityGroundLayer>(CITY_SECTION_GROUND_LAYERS, &uiItems);
+	uiSamples = mpcFile->FindSection(CITY_SECTION_GROUND)->uiItems;
+	if (uiItems == 0)
+	{
+		return uiSamples == 0;
+	}
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if (!IsNaturalKind(psLayer[ui].uiKind) || (psLayer[ui].uiFlags > GROUND_LAYER_SKIN))
+		{
+			return false;
+		}
+	}
+	return (uiItems <= GROUND_LAYERS_MOST) && (uiSamples == (uint32)CountGroundSamples(mpcFile->GetHeader()->uiWidth) * CountGroundSamples(mpcFile->GetHeader()->uiDepth));
 }
 
 

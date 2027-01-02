@@ -41,6 +41,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	mpcPatterns = pcPatterns;
 	mcProps.Init();
 	mcOrder.Init(&mcProps);
+	mcLayers.Init();
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
 	masParking.Init();
@@ -78,6 +79,7 @@ void CCityGrid::Kill(void)
 	}
 	masRegions.Kill();
 	masParking.Kill();
+	mcLayers.Kill();
 	mcOrder.Kill();
 	mcProps.Kill();
 	mpcPatterns = NULL;
@@ -92,6 +94,7 @@ int32 CCityGrid::GetWidth(void) const { return msSize.x; }
 int32 CCityGrid::GetDepth(void) const { return msSize.y; }
 CPatternTable* CCityGrid::GetPatterns(void) const { return mpcPatterns; }
 CPropTable* CCityGrid::GetPropTable(void) { return &mcProps; }
+CGroundLayers* CCityGrid::GetLayers(void) { return &mcLayers; }
 size CCityGrid::NumRegions(void) const { return masRegions.NumElements(); }
 CArrayTemplate<SParkingPlace>* CCityGrid::GetParking(void) { return &masParking; }
 SInt32Vec2 CCityGrid::GetRegionCounts(void) const { return msRegions; }
@@ -678,8 +681,19 @@ bool CCityGrid::HasSolid(int32 iFineX, int32 iFineY, int32 iFineZ, int32 iHigh)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kind of the fine cell at a fine place: earth under the city's
-// ground, air outside it.  On a slope what's in the column is as much
+// Whether the bottom of a pattern is earth there, as it is under grass and isn't under whatever's been laid.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGrid::IsEarth(STurnedPattern sPattern, int32 iFineX, int32 iFineY)
+{
+	return GetTurnedKind(mpcPatterns->Get(sPattern.uiPattern), sPattern.uiTurn, iFineX, iFineY, 0) == FK_Earth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kind of the fine cell at a fine place: what the ground's layers say
+// under the city's ground, or earth if it has none, and air outside it.  On a slope what's in the column is as much
 // higher as the ground is at the middle of that cell, to the nearest one.
 // So is a pattern that leans, by itself.
 //
@@ -693,7 +707,9 @@ uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 	int32			iMask;
 	int32			iLevel;
 	int32			iUp;		//In the level.
+	int32			iBottom;
 	uint8			uiLean;
+	bool			bOpen;
 
 	x = iFineX >> PATTERN_SHIFT;
 	y = iFineY >> PATTERN_SHIFT;
@@ -704,15 +720,17 @@ uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 
 	iMask = PATTERN_SIZE - 1;
 	psColumn = GetColumn(x, y);
-	iFineZ -= psColumn->uiBase;
+	iBottom = psColumn->uiBase;
 	if (psColumn->uiSlope != SLOPE_FLAT)
 	{
-		iFineZ -= GetRiseUnder(psColumn->uiSlope, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1));
+		iBottom += GetRiseUnder(psColumn->uiSlope, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1));
 	}
-	if (iFineZ < 0)
+	if (iFineZ < iBottom)
 	{
-		return FK_Earth;
+		bOpen = (psColumn->uiUnder == 0) && IsEarth(GetPattern(x, y, 0), iFineX & iMask, iFineY & iMask);
+		return mcLayers.GetKind(iFineX, iFineY, iFineZ, bOpen ? iBottom : GROUND_PAVED);
 	}
+	iFineZ -= iBottom;
 
 	iLevel = iFineZ >> PATTERN_SHIFT;
 	iUp = iFineZ & iMask;

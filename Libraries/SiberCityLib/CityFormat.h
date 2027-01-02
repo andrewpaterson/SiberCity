@@ -321,6 +321,34 @@ struct SCityRegionColumns
 DATA_OF_FIXED_WIDTH(SCityRegionColumns, 1542);
 
 
+//What's in the ground under every column, as it was before the city: how thick each of its layers is at every GROUND_SAMPLE_SIZE game
+//cells each way, from the land down, in the same order as the city's table of them.  Between those it's worked out (CGroundLayers).
+#define GROUND_SAMPLE_SHIFT	3
+#define GROUND_SAMPLE_SIZE	8		//Game cells.
+#define GROUND_LAYERS_MOST	8		//In the table.
+
+struct SCityGround
+{
+	uint16		uiLand;			//How high the land was, in fine cells as a column's base is, and
+	uint16		uiWater;		//how high the water stands in it.
+	uint8		auiThick[GROUND_LAYERS_MOST];	//Fine cells.
+};
+DATA_OF_FIXED_WIDTH(SCityGround, 12);
+
+
+//The last is as deep as there's any ground, whatever its thickness says.
+struct SCityGroundLayer
+{
+	uint16		uiKind;			//EFineKind.
+	uint8		uiRough;		//How many fine cells its thickness is more by, here and there.
+	uint8		uiFlags;		//GROUND_LAYER_...
+};
+DATA_OF_FIXED_WIDTH(SCityGroundLayer, 4);
+
+
+#define GROUND_LAYER_SKIN	0x01	//Only right under ground that's open, however much was dug away or filled in there.
+
+
 //Something that stands on a column and is no part of its patterns.  A region's are in the order of their columns, those
 //of one column from its lowest level up, and those of one level as they're to be drawn, from the back to the front.
 struct SCityProp
@@ -384,7 +412,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			83
+#define CITY_FILE_VERSION			84
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
@@ -434,6 +462,9 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 #define CITY_SECTION_PLACE_BOOKS	41	//SPlaceBook, by area from the first that isn't a dwelling, as an SPost's workplace is.
 #define CITY_SECTION_BOOKS			42	//SCorporationBook, one to each SCorporation.
 #define CITY_SECTION_PURSE			43	//SCityPurse, of which there's one.
+
+#define CITY_SECTION_GROUND_LAYERS	44	//SCityGroundLayer, the top one first.  None if the city has no ground but earth.
+#define CITY_SECTION_GROUND			45	//SCityGround, x first: one more each way than GROUND_SAMPLE_SIZE goes into the city.
 
 
 struct SCitySection

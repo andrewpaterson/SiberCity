@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_GROUND_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "SupportLib/Int32Rect.h"
+#include "GroundLayers.h"
 
 
 #define CITY_RELIEF		64		//From the lowest ground to the highest, in fine cells: 14 m.
@@ -33,6 +34,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //What the city does to it, its cuttings, its fill and what it digs out, is CGroundMaker's, so the same land could have another city on it.
 //Nothing else knows where the answers are from: they're random hills, and what has to be lowest is asked for as the city's laid out first.
+//
+//What's under the land is made up too: clay over gravel over rock, less of it where the land's high, and silt and sand where water has left
+//them.  The water in the ground is as high as a canal's is beside it, and rises from there half as fast as the land does.
 class CCityGround
 {
 protected:
@@ -40,17 +44,29 @@ protected:
 	int32					miHillsAcross;
 	CArrayTemplate<int32>	maiHills;		//In LAND_PARTS.
 	CArrayInt32Rect			macLowest;		//What's kept at the lowest height.
+	CArrayInt32Rect			macWater;		//What's water, or its walls,
+	int32					miWater;		//and how high that stands, over the lowest ground.
+	uint32					muiSeed;
+	SInt32Vec2				msSize;
 
 public:
 	void	Init(int32 iWidth, int32 iDepth, uint32 uiSeed, int32 iRelief);
 	void	Kill(void);
 
 	void	AddLowest(CInt32Rect* pcRect);
+	void	AddWater(CInt32Rect* pcRect, int32 iSurface);
 	void	Flatten(void);					//By a quarter, where a city can't be built on it as it is.
 
 	int32	GetLand(int32 x, int32 y);		//In LAND_PARTS, 0 to the relief.
 	int32	GetRelief(void) const;			//What was asked for, or less once it's been made flatter.
 	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
+	int32	GetWater(int32 x, int32 y);		//How high it stands in the ground, over the lowest ground as the land is, or under it if it's less than 0.
+	void	MakeLayers(CGroundLayers* pcDest, int32 iWidth, int32 iDepth, int32 iLowest);	//iLowest: how high the lowest ground is in the city.
+
+protected:
+	int32	GetSpread(int32 x, int32 y, uint32 uiOf);
+	int32	GetWet(int32 x, int32 y);
+	void	SetSample(SCityGround* psDest, int32 x, int32 y, int32 iLowest);
 };
 
 

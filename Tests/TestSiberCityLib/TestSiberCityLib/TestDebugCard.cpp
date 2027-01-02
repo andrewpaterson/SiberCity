@@ -57,6 +57,17 @@ static const char* FindValue(CDebugCard* pcCard, const char* szWhat, size uiFrom
 
 //////////////////////////////////////////////////////////////////////////
 //
+// False for no text at all.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool EndsWith(const char* szText, const char* szEnd)
+{
+	return (szText != NULL) && (strlen(szText) >= strlen(szEnd)) && (strcmp(szText + strlen(szText) - strlen(szEnd), szEnd) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of the files on a card aren't there.  One that has none says so.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -154,6 +165,7 @@ static void TestPressed(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CAr
 				iWrong += cCard.aszWhat.Get(0)->StartsWith("Prop ") && (FindValue(&cCard, "File") != NULL) ? 0 : 1;
 				continue;
 			}
+			iWrong += EndsWith(FindValue(&cCard, "Under it"), "then bedrock") && EndsWith(FindValue(&cCard, "Water"), " m down") ? 0 : 1;
 			if (!pcStore->FindSeenCell(&sSeen, psShown->uiPicture, SInt32Vec2(sAsked.sPoint.x - psShown->sPlace.x, sAsked.sPoint.y - psShown->sPlace.y)) || (sSeen.sCell.z < 0) || (pcGrid->GetSlope(psShown->uiX, psShown->uiY) != SLOPE_FLAT))
 			{
 				continue;

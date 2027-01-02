@@ -359,6 +359,8 @@ static void AddRecords(SCityFileParts* psParts, CCity* pcCity, CCityPeopleRecord
 	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcCity->GetBuses()->GetWays(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOMES, &pcPeople->masHomes, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_PARKING, pcCity->GetGrid()->GetParking(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_GROUND_LAYERS, pcCity->GetGrid()->GetLayers()->GetTable(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_GROUND, pcCity->GetGrid()->GetLayers()->GetSamples(), CITY_SECTOR_BYTES);
 }
 
 

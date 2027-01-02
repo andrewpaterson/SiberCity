@@ -22,11 +22,47 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityGrid.h"
 #include "CityGround.h"
 #include "CityNumbers.h"
+#include "FineKind.h"
+#include "TableRows.h"
 
 
 #define HILL_SIZE			144			//Game cells between the places the land's height is chosen at.
 #define VALLEY_FLOOR		8			//Game cells beside a line that are as low as it is,
 #define VALLEY_CELLS		3			//and how many more the land takes to rise a fine cell.
+
+
+#define SPREAD_SIZE			40			//Game cells between the places that how thick a layer is is chosen at.
+#define SPREAD_FULL			256			//All of what a layer's thickness can be more by.
+#define WET_CELLS			56			//How far from a canal there's any silt or sand.
+#define WET_FULL			256
+#define WATER_DRY			-20			//How high the water stands under the lowest ground where there's no canal.
+
+
+enum EMadeLayer
+{
+	ML_Topsoil,
+	ML_Silt,
+	ML_Clay,
+	ML_Sand,
+	ML_Gravel,
+	ML_BrokenRock,
+	ML_Bedrock,
+
+	ML_Max,
+};
+
+
+static const SCityGroundLayer	gasMadeLayers[] =
+{
+	{FK_Topsoil,	0,	GROUND_LAYER_SKIN},
+	{FK_Silt,		1,	0},
+	{FK_Clay,		2,	0},
+	{FK_Sand,		2,	0},
+	{FK_Gravel,		2,	0},
+	{FK_BrokenRock,	4,	0},
+	{FK_Bedrock,	0,	0},
+};
+static_assert((NUM_ROWS(gasMadeLayers) == ML_Max) && (ML_Max <= GROUND_LAYERS_MOST), "A row for each layer, and no more than a sample has.");
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -43,6 +79,10 @@ void CCityGround::Init(int32 iWidth, int32 iDepth, uint32 uiSeed, int32 iRelief)
 	maiHills.Init();
 	maiHills.AddNum((size)miHillsAcross * (iDepth / HILL_SIZE + 2));
 	macLowest.Init();
+	macWater.Init();
+	miWater = WATER_DRY;
+	muiSeed = uiSeed;
+	msSize.Init(iWidth, iDepth);
 	cRandom.Init(uiSeed ^ 0x47524f55);
 	for (ui = 0; ui < maiHills.NumElements(); ui++)
 	{
@@ -58,6 +98,7 @@ void CCityGround::Init(int32 iWidth, int32 iDepth, uint32 uiSeed, int32 iRelief)
 //////////////////////////////////////////////////////////////////////////
 void CCityGround::Kill(void)
 {
+	macWater.Kill();
 	macLowest.Kill();
 	maiHills.Kill();
 }
@@ -100,6 +141,18 @@ static int32 GetApart(CInt32Rect* pcRect, int32 x, int32 y)
 	iX = Greater(Greater(pcRect->GetLeft() - x, x - pcRect->GetRight()), 0);
 	iY = Greater(Greater(pcRect->GetTop() - y, y - pcRect->GetBottom()), 0);
 	return Greater(iX, iY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every canal's water is as high as the next one's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGround::AddWater(CInt32Rect* pcRect, int32 iSurface)
+{
+	macWater.Add(pcRect);
+	miWater = iSurface;
 }
 
 
@@ -162,5 +215,102 @@ int32 CCityGround::GetLand(int32 x, int32 y)
 		iLand = Lesser(iLand, Greater(iAway, 0) * LAND_PARTS / VALLEY_CELLS);
 	}
 	return iLand;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A layer's own hills and hollows, 0 to SPREAD_FULL.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityGround::GetSpread(int32 x, int32 y, uint32 uiOf)
+{
+	int32	aiCorners[4];
+	int32	iPartX;
+	int32	iPartY;
+	int32	i;
+
+	for (i = 0; i < 4; i++)
+	{
+		aiCorners[i] = (int32)(MixNumber(MixNumber(MixNumber(muiSeed * 16 + uiOf) + (uint32)(x / SPREAD_SIZE + (i & 1))) + (uint32)(y / SPREAD_SIZE + (i >> 1))) % (SPREAD_FULL + 1));
+	}
+	iPartX = x % SPREAD_SIZE;
+	iPartY = y % SPREAD_SIZE;
+	return GetPartWay(GetPartWay(aiCorners[0], aiCorners[1], iPartX, SPREAD_SIZE), GetPartWay(aiCorners[2], aiCorners[3], iPartX, SPREAD_SIZE), iPartY, SPREAD_SIZE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much of what water leaves there is, 0 to WET_FULL: all of it at a canal, and less further off and higher up.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityGround::GetWet(int32 x, int32 y)
+{
+	size	ui;
+	int32	iNearest;
+
+	iNearest = WET_CELLS;
+	for (ui = 0; ui < macWater.NumElements(); ui++)
+	{
+		iNearest = Lesser(iNearest, GetApart(macWater.Get(ui), x, y));
+	}
+	return Greater(WET_FULL - iNearest * WET_FULL / WET_CELLS - GetLand(x, y) / LAND_PARTS * 8, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityGround::GetWater(int32 x, int32 y) { return miWater + GetLand(x, y) / LAND_PARTS / 2; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGround::SetSample(SCityGround* psDest, int32 x, int32 y, int32 iLowest)
+{
+	int32	iLand;
+	int32	iWet;
+	int32	iLow;		//Of SPREAD_FULL: half as much is left of the clay on the highest land as on the lowest.
+
+	iLand = GetLand(x, y);
+	iWet = GetWet(x, y);
+	iLow = SPREAD_FULL - iLand * SPREAD_FULL / 2 / Greater(miRelief * LAND_PARTS, 1);
+	psDest->uiLand = (uint16)(iLowest + iLand / LAND_PARTS);
+	psDest->uiWater = (uint16)Greater(iLowest + GetWater(x, y), 0);
+	psDest->auiThick[ML_Topsoil] = (uint8)(1 + GetSpread(x, y, ML_Topsoil) * 2 / SPREAD_FULL);
+	psDest->auiThick[ML_Silt] = (uint8)((6 + GetSpread(x, y, ML_Silt) * 10 / SPREAD_FULL) * iWet / WET_FULL);
+	psDest->auiThick[ML_Clay] = (uint8)((8 + GetSpread(x, y, ML_Clay) * 30 / SPREAD_FULL) * iLow / SPREAD_FULL * (WET_FULL * 4 - iWet * 3) / (WET_FULL * 4));
+	psDest->auiThick[ML_Sand] = (uint8)((8 + GetSpread(x, y, ML_Sand) * 14 / SPREAD_FULL) * iWet / WET_FULL);
+	psDest->auiThick[ML_Gravel] = (uint8)(GetSpread(x, y, ML_Gravel) * 14 / SPREAD_FULL);
+	psDest->auiThick[ML_BrokenRock] = (uint8)(3 + GetSpread(x, y, ML_BrokenRock) * 12 / SPREAD_FULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// After the city's been laid out, for the land's final heights and its canal.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGround::MakeLayers(CGroundLayers* pcDest, int32 iWidth, int32 iDepth, int32 iLowest)
+{
+	SInt32Vec2	sSamples;
+	int32		x;
+	int32		y;
+
+	pcDest->Begin(iWidth, iDepth, gasMadeLayers, NUM_ROWS(gasMadeLayers));
+	sSamples = pcDest->GetSampleCounts();
+	for (y = 0; y < sSamples.y; y++)
+	{
+		for (x = 0; x < sSamples.x; x++)
+		{
+			SetSample(pcDest->GetSample(x, y), Lesser(x * GROUND_SAMPLE_SIZE, msSize.x), Lesser(y * GROUND_SAMPLE_SIZE, msSize.y), iLowest);
+		}
+	}
 }
 

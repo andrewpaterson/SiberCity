@@ -82,6 +82,7 @@ protected:
 	void	AddProp(const SDebugAsked* psAsked, SAreaPicture* psShown);
 	void	AddPattern(const SDebugAsked* psAsked, SAreaPicture* psShown);
 	void	AddPaintedFrom(CPictureStore* pcStore, size uiPicture, const SSeenCell* psSeen);
+	void	AddGround(CCityGrid* pcGrid, SInt32Vec2 sCell);
 	void	AddBuilding(const SDebugAsked* psAsked, SInt32Vec2 sCell, int32 iStorey);
 };
 

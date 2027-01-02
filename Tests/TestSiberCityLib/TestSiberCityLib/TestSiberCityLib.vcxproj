@@ -225,6 +225,7 @@
     <ClCompile Include="TestGroundMaker.cpp" />
     <ClCompile Include="TestCityGround.cpp" />
     <ClCompile Include="TestGroundEdges.cpp" />
+    <ClCompile Include="TestGroundLayers.cpp" />
     <ClCompile Include="TestCityTrees.cpp" />
     <ClCompile Include="TestPeopleNames.cpp" />
     <ClCompile Include="TestPeoplePictures.cpp" />

@@ -1,5 +1,5 @@
-Status: in progress 2027-01-02 - the canal (C1 to C4), heights of 16 bits (G1) and CCityGround (G2) are built
-Next: G3, the layers, then G4, B1 and B2. My questions are at the end
+Status: in progress 2027-01-02 - the canal (C1 to C4), heights of 16 bits (G1), CCityGround (G2) and the layers (G3) are built
+Next: G4, caves in the view, then B1 and B2. My questions are at the end
 
 SiberCity Underground Plan: what's in the ground, the canal's real shape, basements, and looking at them
 ========================================================================================================
@@ -223,6 +223,12 @@ Built
    ("grounds bed"): worn, silted, drifted, rusty and littered. A painted one is on PixelLabList.
 8. G2: CCityGround has the hills, and CGroundMaker what's done to them. The files of cities 1 and 7 are the same as before
    it, byte for byte.
+9. G3: CGroundLayers keeps the layers for every 8 by 8 game cells, in the grid, and CCityGround fills it after the roads and
+   lots have their heights. Which layers there are, in order, is a table in the file too, so the simulator can have others.
+   It's two sections more (version 84), 72 KB for city 1. Nothing that's drawn is any different, and making a city takes no
+   longer. What's made up is 8 to 38 fine cells of clay, half as much on the highest land, with silt and sand within 56 game
+   cells of the canal. The water's at the canal's surface beside it, and rises half as fast as the land.
+   D's pane has "Under it" and "Water".
 
 The steps
 =========

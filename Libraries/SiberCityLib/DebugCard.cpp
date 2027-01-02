@@ -970,6 +970,69 @@ void CDebugCard::AddPattern(const SDebugAsked* psAsked, SAreaPicture* psShown)
 	szValue.Init(gaszParts[pcStore->IsPart(psShown->uiPicture) ? pcStore->GetMade(psShown->uiPicture)->uiPart : (uint8)RP_Max]);
 	Add("Part drawn", &szValue);
 	AddPaintedFrom(pcStore, psShown->uiPicture, bSeen ? &sSeen : NULL);
+	AddGround(pcGrid, SInt32Vec2(psShown->uiX, psShown->uiY));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To the nearest tenth of a metre.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendDeep(CChars* pszDest, int32 iFine)
+{
+	int32	iTenths;
+
+	iTenths = (iFine * 175 + 40) / 80;
+	pszDest->Append(iTenths / 10)->Append(".")->Append(iTenths % 10)->Append(" m");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's under the middle of a game cell, from the bottom of its column down to the last of the layers, and how far under its ground the
+// water stands.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDebugCard::AddGround(CCityGrid* pcGrid, SInt32Vec2 sCell)
+{
+	CChars	szValue;
+	int32	x;
+	int32	y;
+	int32	z;
+	int32	iFrom;
+	uint16	uiKind;
+	uint16	uiLast;
+
+	if (!pcGrid->GetLayers()->IsMade())
+	{
+		return;
+	}
+	x = sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2;
+	y = sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2;
+	uiLast = pcGrid->GetLayers()->GetTable()->Tail()->uiKind;
+	iFrom = pcGrid->GetBase(sCell.x, sCell.y) - 1;
+	szValue.Init();
+	for (;;)
+	{
+		uiKind = pcGrid->GetPatternKind(x, y, iFrom);
+		if ((uiKind == uiLast) || (iFrom < 0))
+		{
+			break;
+		}
+		for (z = iFrom; (z >= 0) && (pcGrid->GetPatternKind(x, y, z) == uiKind); z--)
+		{
+		}
+		AppendDeep(&szValue, iFrom - z);
+		szValue.Append(" of ")->Append(GetFineKind(uiKind)->szWords)->Append(", ");
+		iFrom = z;
+	}
+	szValue.Append("then ")->Append(GetFineKind(uiLast)->szWords);
+	Add("Under it", &szValue);
+	szValue.Init();
+	AppendDeep(&szValue, Greater(pcGrid->GetGroundHeight(sCell.x, sCell.y) - pcGrid->GetLayers()->GetWater(x, y), 0));
+	szValue.Append(" down");
+	Add("Water", &szValue);
 }
 
 

@@ -69,6 +69,8 @@ static const uint16	gaauiSections[][2] =
 	{CITY_SECTION_PLACE_BOOKS, sizeof(SPlaceBook)},
 	{CITY_SECTION_BOOKS, sizeof(SCorporationBook)},
 	{CITY_SECTION_PURSE, sizeof(SCityPurse)},
+	{CITY_SECTION_GROUND_LAYERS, sizeof(SCityGroundLayer)},
+	{CITY_SECTION_GROUND, sizeof(SCityGround)},
 };
 
 

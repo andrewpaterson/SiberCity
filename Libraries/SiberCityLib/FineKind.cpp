@@ -336,6 +336,13 @@ const SFineKind	gasFineKinds[] =
 	{FK_AlleyGutter,					"alley gutter",						19,		27,		32,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_VaultDoor,						"vault door",						112,	122,	128,		FC_Door,		KIND_USED | KIND_INSIDE, 0},
 	{FK_SunkConcrete,					"concrete under the water",			50,		66,		63,		FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Fill,							"fill",								31,		37,		38,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Topsoil,						"topsoil",							27,		29,		26,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Clay,							"clay",								50,		42,		38,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Silt,							"silt",								40,		46,		42,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Sand,							"sand",								62,		58,		46,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_BrokenRock,						"broken rock",						36,		46,		50,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Bedrock,						"bedrock",							26,		36,		42,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 
@@ -385,10 +392,10 @@ bool IsHardGround(uint16 uiKind) { return (GetFineKind(uiKind)->eClass == FC_Roa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Ground that was there before the city, as it's found under it.
+// Ground that was there before the city, or that it was built up on, as it's found under it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsNaturalKind(uint16 uiKind) { return (uiKind == FK_Earth) || (uiKind == FK_RockFace); }
+bool IsNaturalKind(uint16 uiKind) { return (uiKind == FK_Earth) || (uiKind == FK_RockFace) || (uiKind == FK_Gravel) || ((uiKind >= FK_Fill) && (uiKind <= FK_Bedrock)); }
 
 
 //////////////////////////////////////////////////////////////////////////

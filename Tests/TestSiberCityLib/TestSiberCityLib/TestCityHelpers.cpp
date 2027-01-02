@@ -708,7 +708,7 @@ int32 CountCanalFaults(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 iSkipped,
 				{
 					iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, z) == ((z > iTop - CANAL_DEEP) ? FK_Water : FK_SunkConcrete)) ? 0 : 1;
 				}
-				iFaults += (pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, iBottom - 1) == FK_Earth) ? 0 : 1;
+				iFaults += IsNaturalKind(pcGrid->GetPatternKind(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE, iBottom - 1)) ? 0 : 1;
 				(*piColumns)++;
 			}
 			for (iSide = 0; iSide < CS_Max; iSide++)
@@ -726,7 +726,7 @@ int32 CountCanalFaults(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 iSkipped,
 						sBeside.y * PATTERN_SIZE + ((sStep.y == 0) ? i : ((sStep.y > 0) ? 0 : PATTERN_SIZE - 1)));
 					for (z = iBottom; z < pcGrid->GetGroundHeight(sBeside.x, sBeside.y); z++)
 					{
-						iFaults += (IsFineKindSolid(pcGrid->GetPatternKind(sWall.x, sWall.y, z)) && (pcGrid->GetPatternKind(sWall.x, sWall.y, z) != FK_Earth)) ? 0 : 1;
+						iFaults += (IsFineKindSolid(pcGrid->GetPatternKind(sWall.x, sWall.y, z)) && !IsNaturalKind(pcGrid->GetPatternKind(sWall.x, sWall.y, z))) ? 0 : 1;
 					}
 				}
 				(*piWalls)++;
