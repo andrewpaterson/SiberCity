@@ -215,6 +215,10 @@ static void TestSlumLife(void)
 		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
+			if (pcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE)
+			{
+				continue;		//They've died or left, and nobody has their number yet.
+			}
 			psArea = (pcPeople->GetHouseholdOf(uiWho)->uiDwelling != BEHAVIOUR_NONE) ? pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling) : NULL;
 			if ((psArea == NULL) || (cCity.GetLayout()->GetLots()->Get(psArea->uiLot)->eUse != LU_Stack))
 			{
