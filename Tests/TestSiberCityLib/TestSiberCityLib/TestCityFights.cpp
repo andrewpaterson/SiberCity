@@ -35,6 +35,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FIGHTS_MOST			12					//for as many as FIGHTS_PEOPLE.  It's about 7 over eight cities, and of the 50 or so in four of them chance alone makes 7 more or fewer.
 #define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
 #define FIGHTS_STARTED		2					//and between those that are begun in its streets.
+#define FIGHTS_WATCHED_MOST	(2 * FIGHTS_WATCHED)	//It's watched on for up to so many until enough have got into the road: from 1 to 13 did in 90 in each of eight towns.
+#define FIGHTS_IN_ROAD		2					//That many.
 #define FIGHT_TICKS_LEAST	(8 * SIMULATION_TICKS_IN_SECOND)			//As long as a fight's watched for, which begins once they've both stopped for it, up to four seconds late but for the odd one,
 #define FIGHT_TICKS_MOST	(15 * SIMULATION_TICKS_IN_SECOND)
 #define FIGHT_ROAD_LONGEST	(5 * SIMULATION_TICKS_IN_SECOND)			//and as anybody's in the road for in one.
@@ -252,7 +254,7 @@ static void TestFightsWatched(void)
 	iArmed = 0;
 	iLate = 0;
 	iLongInRoad = 0;
-	for (iTick = 0; iTick < FIGHTS_WATCHED * TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; (iTick < FIGHTS_WATCHED * TICKS_IN_MINUTE) || ((iRoad < FIGHTS_IN_ROAD) && (iTick < FIGHTS_WATCHED_MOST * TICKS_IN_MINUTE)); iTick++)
 	{
 		if (iTick % (FIGHTS_STARTED * TICKS_IN_MINUTE) == 0)
 		{
@@ -327,7 +329,7 @@ static void TestFightsWatched(void)
 	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road.  ", IntToString(iArmed), " were with a weapon, and of the others ", IntToString(iRan), " ran early", NULL);
 	AssertTrue(iDone > 20);
 	AssertTrue(iStreet > 15);
-	AssertTrue(iRoad > 1);	//Only those that begin near a kerb may.
+	AssertTrue(iRoad >= FIGHTS_IN_ROAD);	//Only those that begin near a kerb may.
 	AssertTrue(iWatched * 10 >= iStreet * 3);		//Over half in eight towns together, and from 35 in 100 in one.
 	AssertInt(0, iWrongFar);
 	AssertInt(0, iJumps);
