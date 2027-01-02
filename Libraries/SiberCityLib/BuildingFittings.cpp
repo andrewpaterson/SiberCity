@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CRADLE_CLEAR		2		//Storeys that it goes down at the least, if the wall's that high.
 #define SCREEN_STOREYS		4	//The least a building with a screen has.
 #define LAW_STAR_UP			3	//The law's star, in the storey over a police station's door.
+#define SHOP_SIGN_UP		3	//One shop's own neon, in the storey over its window.
 #define DEALER_SIGN_UP		4	//A car in neon, in the storey over the windows.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
 
@@ -120,6 +121,8 @@ void CBuildingFittings::HangAll(void)
 		}
 		HangLawStar();
 		HangDealerSigns();
+		HangShopSigns(CS_South);
+		HangShopSigns(CS_East);
 		HangScreen();
 		HangTallSign();
 		HangFireEscape(CS_South);
@@ -654,6 +657,92 @@ bool CBuildingFittings::HangDealerSign(ECitySide eSide, uint16 uiProp)
 		}
 	}
 	return (iBest != INT32_MAX) && mcHanger.Hang(sBest.x, sBest.y, eSide, 1, DEALER_SIGN_UP, uiFirst) && mcHanger.Hang(sBest.x + sStep.x, sBest.y + sStep.y, eSide, 1, DEALER_SIGN_UP, uiSecond);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A supermarket's trolley or a toy shop's robot.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CBuildingFittings::GetShopSign(int32 x, int32 y, int32 iStorey)
+{
+	uint16	uiRoom;
+
+	uiRoom = mpcRooms->GetRoomAt(x, y, iStorey);
+	if (uiRoom == CITY_NONE)
+	{
+		return PR_Max;
+	}
+	switch (mpcRooms->GetRoom(uiRoom)->uiKind)
+	{
+	case RK_Supermarket:	return PR_NeonTrolley;
+	case RK_ToyShop:		return PR_NeonRobot;
+	default:				return PR_Max;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many game cells of a wall on the street are one shop's from there on, or 0 if none of them has a shop's window or it starts before there.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::GetShopFront(int32 x, int32 y, ECitySide eSide, SInt32Vec2 sStep)
+{
+	SBuildingFeatures	sFeatures;
+	uint16				uiRoom;
+	int32				iLong;
+	bool				bWindow;
+
+	uiRoom = mpcRooms->GetRoomAt(x, y, 0);
+	if (mcHanger.IsWall(x - sStep.x, y - sStep.y, eSide, 0) && (mpcRooms->GetRoomAt(x - sStep.x, y - sStep.y, 0) == uiRoom))
+	{
+		return 0;
+	}
+	bWindow = false;
+	for (iLong = 0; mcHanger.IsWall(x, y, eSide, 0) && (mpcRooms->GetRoomAt(x, y, 0) == uiRoom); iLong++)
+	{
+		bWindow = bWindow || (mpcBuildings->GetFeatures(x, y, 0, &sFeatures) && (sFeatures.uiOpening == WO_Shop) && (sFeatures.uiSide == eSide));
+		x += sStep.x;
+		y += sStep.y;
+	}
+	return bWindow ? iLong : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over the front of each shop that has a sign of its own, as near the middle as there's room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangShopSigns(ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+	uint16		uiProp;
+	int32		iLong;
+	int32		iAt;
+	int32		i;
+	int32		x;
+	int32		y;
+
+	sStep.Init(IsAlongX(eSide) ? 0 : 1, IsAlongX(eSide) ? 1 : 0);
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+		{
+			uiProp = GetShopSign(x, y, 0);
+			iLong = (uiProp != PR_Max) ? GetShopFront(x, y, eSide, sStep) : 0;
+			for (i = 0; i <= iLong; i++)
+			{
+				iAt = iLong / 2 + (((i & 1) != 0) ? -(i + 1) / 2 : i / 2);
+				if ((iAt >= 0) && (iAt < iLong) && mcHanger.Hang(x + sStep.x * iAt, y + sStep.y * iAt, eSide, 1, SHOP_SIGN_UP, uiProp))
+				{
+					break;
+				}
+			}
+		}
+	}
 }
 
 

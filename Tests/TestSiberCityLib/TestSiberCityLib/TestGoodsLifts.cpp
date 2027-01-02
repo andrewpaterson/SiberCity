@@ -22,9 +22,12 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/BuildingPatterns.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/LiftPictures.h"
 #include "SiberCityLib/PeopleShown.h"
+#include "SiberCityLib/PictureStore.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -292,6 +295,64 @@ static void TestGoodsMoved(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The cars of ordinary lifts and of goods lifts are painted over just the pixels that they have, and a glass one isn't at all.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPaintedCars(CCity* pcCity)
+{
+	CPictureStore	cStore;
+	CLiftPictures	cPlain;
+	CLiftPictures	cPainted;
+	CColourPicture*	pcPlain;
+	CColourPicture*	pcPainted;
+	int32			iLook;
+	int32			i;
+	int32			x;
+	int32			y;
+	int32			iPixels;
+	int32			iPainted;
+	int32			iOff;
+
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	cPlain.Init(&cStore, false);
+	cPainted.Init(&cStore);
+	for (iLook = 0; iLook < LL_Max; iLook++)
+	{
+		iPixels = 0;
+		iPainted = 0;
+		iOff = 0;
+		for (i = 0; i < CS_Max * LP_Max; i++)
+		{
+			pcPlain = &cPlain.Get((ELiftLook)iLook, (ECitySide)(i / LP_Max), (ELiftPicture)(i % LP_Max))->cColours;
+			pcPainted = &cPainted.Get((ELiftLook)iLook, (ECitySide)(i / LP_Max), (ELiftPicture)(i % LP_Max))->cColours;
+			for (y = 0; y < pcPlain->GetHeight(); y++)
+			{
+				for (x = 0; x < pcPlain->GetWidth(); x++)
+				{
+					iPixels += (pcPlain->Get(x, y) != COLOUR_CLEAR) ? 1 : 0;
+					iPainted += (pcPlain->Get(x, y) != pcPainted->Get(x, y)) ? 1 : 0;
+					iOff += ((pcPlain->Get(x, y) == COLOUR_CLEAR) != (pcPainted->Get(x, y) == COLOUR_CLEAR)) ? 1 : 0;
+				}
+			}
+		}
+		AssertInt(0, iOff);
+		if (GetLiftSheet((ELiftLook)iLook) == NULL)
+		{
+			AssertInt(0, iPainted);
+		}
+		else
+		{
+			AssertTrue(iPainted > iPixels / 4);
+		}
+	}
+	cPainted.Kill();
+	cPlain.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -301,12 +362,15 @@ void TestGoodsLifts(void)
 
 	BeginTests();
 	ObjectsInit();
+	ImageChannelDescriptorInit();
 
 	cCity.Init();
 	MakeCity(&cCity, 1);
+	TestPaintedCars(&cCity);
 	TestGoodsMoved(&cCity);
 	cCity.Kill();
 
+	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 	TestStatistics();
 }

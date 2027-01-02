@@ -51,6 +51,7 @@ enum ELiftPicture
 
 
 #define LIFT_PICTURE_HEIGHT	(PICTURE_HEIGHT + PATTERN_SIZE * FINE_HEIGHT)
+#define LIFT_CELLS			5		//Cars on a painted sheet (GetLiftCell).
 #define LIFT_CORNER_X		(PICTURE_WIDTH / 2)						//Where the northern corner of its game cell is in one, at the storey's foot.
 #define LIFT_CORNER_Y		(2 * PATTERN_SIZE * FINE_HEIGHT)
 
@@ -70,17 +71,20 @@ protected:
 	SLiftPicture	maaasPictures[LL_Max][CS_Max][LP_Max];	//By the side that its doors are on.  Empty where a glass one has none.
 
 public:
-	void			Init(CPictureStore* pcStore);
+	void			Init(CPictureStore* pcStore, bool bPainted = true);
 	void			Kill(void);
 
 	SLiftPicture*	Get(ELiftLook eLook, ECitySide eDoors, ELiftPicture ePicture);
 
 protected:
 	void			Make(CPictureStore* pcStore, ELiftLook eLook, ECitySide eDoors, ELiftPicture ePicture);
+	void			Paint(const char* szDirectory, ELiftLook eLook);
 };
 
 
 ELiftLook	GetLiftLook(SRoomCore* psCore);
+const char*	GetLiftSheet(ELiftLook eLook);		//In Pictures/Insides, or NULL for one that isn't painted.
+int32		GetLiftCell(ECitySide eDoors, bool bOpen);	//One whose doors would be before whoever's in it looks the same either way.
 
 
 #endif // __LIFT_PICTURES_H__

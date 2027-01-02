@@ -61,6 +61,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BOOTH_BOWL_TOP			18		//the bowl come, and
 #define BOOTH_BOWL_WIDTH		4		//how far the bowl goes to either side.
 #define BOOTH_LAMP_GREEN		40		//Its lamp is greener than it's red or blue by this.
+#define LAMP_OUT_PERCENT		42		//How light a lamp's glass is once it's out, and
+#define LAMP_OUT_BLUE			14		//how much bluer than grey.
 #define MACHINE_LIT				105		//What's as light as this of a vending machine, or
 #define MACHINE_BRIGHT			170		//as bright in one of its colours, and
 #define MACHINE_COLOURFUL		40		//not grey is its light, and so is what's
@@ -475,6 +477,11 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 			psPicture->eChange = PC_Ember;
 			psPicture->iFrames = EMBER_OUT + 1;
 		}
+		else if (GetLampReach(psProp->uiProp) > 0)
+		{
+			psPicture->eChange = PC_Lamp;
+			psPicture->iFrames = 2;
+		}
 		else if (IsNeon(psProp->uiProp))
 		{
 			psPicture->eChange = PC_Neon;
@@ -507,6 +514,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Pinball:		MakePinball(acFrames, psProp);	break;
 	case PC_Drum:			MakeDrums(acFrames, psProp);	break;
 	case PC_Booth:			MakeBooth(acFrames, psProp);	break;
+	case PC_Lamp:			MakeLamp(acFrames);				break;
 	case PC_Vending:		DimMachine(&acFrames[1], &psProp->cColours);	break;
 	default:				MakeBeacon(acFrames);			break;
 	}
@@ -1242,6 +1250,33 @@ void CChangingPictures::MakeBeacon(CColourPicture* pacFrames)
 			if (IsLitColour(pacFrames[1].Get(x, y), GLOW_BRIGHT, GLOW_LEAST))
 			{
 				pacFrames[1].Set(x, y, ScaleColour(pacFrames[1].Get(x, y), 30, 100));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its glass is dull and a little blue by day.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeLamp(CColourPicture* pacFrames)
+{
+	ARGB32	sColour;
+	int32	iGrey;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pacFrames[1].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[1].GetWidth(); x++)
+		{
+			sColour = pacFrames[1].Get(x, y);
+			if (IsLampLight(sColour))
+			{
+				iGrey = GetLightness(sColour) / 3 * LAMP_OUT_PERCENT / 100;
+				pacFrames[1].Set(x, y, Set32BitColour((uint8)iGrey, (uint8)(iGrey + LAMP_OUT_BLUE / 2), (uint8)(iGrey + LAMP_OUT_BLUE)));
 			}
 		}
 	}

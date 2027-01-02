@@ -210,8 +210,9 @@ static void TestDrawnFans(CPictureStore* pcStore)
 // It's round in the wall's plane, it isn't drawn where there's nothing, and its two halves are one fan.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFanInside(void)
+static void TestFanInside(const char* szDirectory)
 {
+	CColourPicture	cPainted;
 	CColourPicture	acHalves[2];
 	CColourPicture	cTurned;
 	int32			aiDrawn[2];
@@ -221,6 +222,8 @@ static void TestFanInside(void)
 	int32			x;
 	int32			y;
 
+	LoadFanInside(&cPainted, szDirectory);
+	AssertBool(szDirectory != NULL, cPainted.GetWidth() != 0);
 	iClear = 0;
 	iTurned = 0;
 	for (i = 0; i < 2; i++)
@@ -233,8 +236,8 @@ static void TestFanInside(void)
 		}
 		cTurned.Init();
 		cTurned.Copy(&acHalves[i]);
-		DrawFanInside(&acHalves[i], CS_North, i == 1, 3.5f, 0);
-		DrawFanInside(&cTurned, CS_North, i == 1, 3.5f, 1);
+		DrawFanInside(&acHalves[i], &cPainted, CS_North, i == 1, 3.5f, 0);
+		DrawFanInside(&cTurned, &cPainted, CS_North, i == 1, 3.5f, 1);
 		aiDrawn[i] = 0;
 		for (y = 0; y < PICTURE_HEIGHT; y++)
 		{
@@ -253,6 +256,7 @@ static void TestFanInside(void)
 	AssertTrue(abs(aiDrawn[0] - aiDrawn[1]) < 30);
 	acHalves[0].Kill();
 	acHalves[1].Kill();
+	cPainted.Kill();
 }
 
 
@@ -542,7 +546,8 @@ void TestFansDrawn(void)
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 	gcObjects.DisableValidation();
-	TestFanInside();
+	TestFanInside(NULL);
+	TestFanInside(TEST_PICTURES);
 	cCity.Init();
 	MakeCity(&cCity, 1, FANS_TOWN, FANS_TOWN);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);

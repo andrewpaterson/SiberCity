@@ -185,6 +185,102 @@ void TestChangingProps(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its glass is all that changes, whichever side it's seen from, and none of it gives light once it's out.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLampsGoOut(CCity* pcCity)
+{
+	const uint16		auiProps[] = {PR_LampPost, PR_LampPost2, PR_LampPost3, PR_ParkLamp, PR_WallLamp};
+	CPictureStore		cStore;
+	CChangingPictures	cPictures;
+	SChangingPicture*	psPicture;
+	size				uiPixels;
+	size				ui;
+	int32				iTurn;
+	int32				iWrong;
+	int32				i;
+
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
+	for (i = 0; i < (int32)(sizeof(auiProps) / sizeof(auiProps[0])); i++)
+	{
+		for (iTurn = 0; iTurn < PATTERN_TURNS; iTurn++)
+		{
+			psPicture = cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(auiProps[i], (uint8)iTurn));
+			if (psPicture == NULL)
+			{
+				AssertInt(PR_WallLamp, auiProps[i]);		//Its back has no glass.
+				continue;
+			}
+			AssertInt(PC_Lamp, psPicture->eChange);
+			AssertInt(2, psPicture->iFrames);
+			uiPixels = psPicture->asPixels.NumElements();
+			iWrong = 0;
+			for (ui = 0; ui < uiPixels; ui++)
+			{
+				iWrong += IsLampLight(*psPicture->asColours.Get(ui)) ? 0 : 1;
+				iWrong += (GetBrightest(*psPicture->asColours.Get(uiPixels + ui)) > 130) ? 1 : 0;
+			}
+			AssertInt(0, iWrong);
+		}
+	}
+	cPictures.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The street's are lit in the dark hours, and every one is out by day.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLampsByTheHour(CCity* pcCity)
+{
+	const int32				aiHours[] = {3, 12, 22};
+	CPictureStore			cStore;
+	CAreaChanges			cChanges;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	SAreaChange*			psChange;
+	size					ui;
+	int32					iLamps;
+	int32					iWrong;
+	int32					i;
+
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 856, 480);
+	cChanges.Init(pcCity->GetGrid(), &cStore, pcCity->GetRooms());
+	pArea->Show(SInt32Vec2(pcCity->GetGrid()->GetWidth() / 2, pcCity->GetGrid()->GetDepth() / 2), 1);
+	cChanges.Find(pArea);
+	for (i = 0; i < (int32)(sizeof(aiHours) / sizeof(aiHours[0])); i++)
+	{
+		pSimulation = OPMalloc<CCitySimulation>(pcCity, aiHours[i] * 60, 0);
+		cChanges.Choose(pArea, &pSimulation, 100);
+		iLamps = 0;
+		iWrong = 0;
+		for (ui = 0; ui < cChanges.NumChanges(); ui++)
+		{
+			psChange = cChanges.GetChange(ui);
+			if (cChanges.GetPicture(psChange)->eChange == PC_Lamp)
+			{
+				iLamps++;
+				iWrong += (psChange->iFrame == ((aiHours[i] == 12) ? 1 : 0)) ? 0 : 1;
+			}
+		}
+		AssertTrue(iLamps > 0);
+		AssertInt(0, iWrong);
+		pSimulation = NULL;
+	}
+	cChanges.Kill();
+	pArea = NULL;
+	cStore.Kill();
+	gcObjects.EnableValidation();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // As it's painted, whichever side it's seen from: only one of its lamps is ever lit, the green one and then the red one.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1579,6 +1675,8 @@ void TestAreaChanges(void)
 	MakeCity(&cCity, 4);
 	TestChangingProps(&cCity);
 	TestRailSignal(&cCity);
+	TestLampsGoOut(&cCity);
+	TestLampsByTheHour(&cCity);
 	TestMossCreeps(&cCity);
 	TestPartsDontChange(&cCity);
 	TestAreaChangesDraw(&cCity);

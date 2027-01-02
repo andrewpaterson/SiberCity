@@ -413,7 +413,7 @@ void CWallFittings::FitShopFront(const SWallCell* psWall)
 			mpcHanger->HangAbove(psWall, 1, (uint16)(PR_BladeSign + mpcFittings->GetLotChance(CH_BladeSignKind + iUnit) % PROP_BLADE_SIGNS));
 		}
 	}
-	else if ((GetChance(psWall->x >> 2, psWall->y >> 2, CH_ShopNeon) < mpcFittings->GetNeonChance(75)) && (((psWall->eSide == CS_South) ? psWall->x & 3 : psWall->y & 3) == 1))
+	else if ((mpcFittings->GetShopSign(psWall->x, psWall->y, psWall->iStorey) == PR_Max) && (GetChance(psWall->x >> 2, psWall->y >> 2, CH_ShopNeon) < mpcFittings->GetNeonChance(75)) && (((psWall->eSide == CS_South) ? psWall->x & 3 : psWall->y & 3) == 1))
 	{
 		mpcHanger->HangAbove(psWall, NEON_UP, mpcFittings->GetNeon(psWall, (ENeon)(NE_Bowl + GetChance(psWall->x >> 2, psWall->y >> 2, CH_ShopNeonKind) % NEON_FLAT), CH_ShopNeonColour + iUnit + (((psWall->x + psWall->y) >> 2) & 3)));
 	}

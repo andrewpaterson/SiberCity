@@ -103,6 +103,7 @@ void AddStampingPress(CSolids* pcParts, float64 zRam);			//With its ram that hig
 
 //Bins, as they are when they're empty.
 void MakeBin2(CModels* pcModels, const char* szName);
+void MakeRubbishBin(CModels* pcModels, const char* szName);
 void MakeBin3(CModels* pcModels, const char* szName);
 void MakeParkBin(CModels* pcModels, const char* szName);
 void MakeStreetBins(CModels* pcModels, const char* szName);

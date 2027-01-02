@@ -357,6 +357,53 @@ void AddCarSigns(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A supermarket's: a trolley from its side, and its wheels.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTrolleyTubes(STubes* psFirst, STubes* psSecond)
+{
+	psFirst->AddLine(.7, 6.1, 1.7, 6.1, 2.6, 2.5, 5.7, 2.5, 6.3, 5.1, 2, 5.1);
+	psFirst->AddLine(3.5, 5.1, 3.7, 2.5);
+	psFirst->AddLine(4.9, 5.1, 4.8, 2.5);
+	psSecond->AddArc(3, 1.1, .5, .5, 0, 360);
+	psSecond->AddArc(5.3, 1.1, .5, .5, 0, 360);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A toy shop's: a tin robot, and its eyes and arms.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeRobotTubes(STubes* psFirst, STubes* psSecond)
+{
+	psFirst->AddLine(2.2, 4.9, 4.8, 4.9, 4.8, 6.5, 2.2, 6.5, 2.2, 4.9);
+	psFirst->AddLine(2, 1.9, 5, 1.9, 5, 4.1, 2, 4.1, 2, 1.9);
+	psFirst->AddLine(2.7, 1.9, 2.7, .5);
+	psFirst->AddLine(4.3, 1.9, 4.3, .5);
+	psSecond->AddArc(3, 5.7, .15, .15, 0, 360);
+	psSecond->AddArc(4, 5.7, .15, .15, 0, 360);
+	psSecond->AddLine(1.2, 4, .9, 2.3);
+	psSecond->AddLine(5.8, 4, 6.1, 2.3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AddShopNeon(CModels* pcModels)
+{
+	const SNeonDesign	sTrolley = {"trolley", false, 7, 7, MakeTrolleyTubes};
+	const SNeonDesign	sRobot = {"robot", false, 7, 7, MakeRobotTubes};
+
+	AddSign(pcModels->Add("neon trolley", 1, 1, 2), &sTrolley, GetNeonPaint(gasNeonColours[1].uiColour), GetNeonPaint(gasNeonColours[1].uiOther), true);
+	AddSign(pcModels->Add("neon robot", 1, 1, 2), &sRobot, GetNeonPaint(gasNeonColours[5].uiColour), GetNeonPaint(gasNeonColours[5].uiOther), true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The star of law enforcement on a dark steel disc, in a ring of blue light.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -224,7 +224,7 @@ void COutdoorSpots::FindStalls(CArrayTemplate<SRoomSpot>* pasDest)
 // one from its left and its back when its back's to the north.
 //
 //////////////////////////////////////////////////////////////////////////
-static SInt32Vec3 GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh)
+SInt32Vec3 GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh)
 {
 	SInt32Vec2	sAt;
 

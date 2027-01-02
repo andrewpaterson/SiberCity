@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define FIRST_WEIGHT		.62		//How much of a painting shows over its model, and of one that's been painted again.
+#define TOP_ENDING			" top"
 #define AGAIN_WEIGHT		.92
 #define MOST_BRIGHTER		42		//How far from its model's a pixel's brightness goes, if the painting doesn't show wholly.
 #define RUST				26		//As much redder than its model as this is rust that isn't the model's.
@@ -158,6 +159,24 @@ static const char* GetPaintedAs(const char* szName)
 		return szName + 5;
 	}
 	return ((strcmp(szName, "wire pole first") == 0) || (strcmp(szName, "wire pole last") == 0)) ? "wire pole" : szName;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on top of something that's painted without it, as the cloth over a market's table and the heap in a full bin are, has a painting of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPropPainting* GetTopPainting(CPropPaintings* pcPaintings, const char* szName, int32 iTurn)
+{
+	SPropPainting*	psPainting;
+	CChars			szTop;
+
+	szTop.Init(szName);
+	szTop.Append(TOP_ENDING);
+	psPainting = pcPaintings->Get(szTop.Text(), iTurn);
+	szTop.Kill();
+	return psPainting;
 }
 
 
@@ -431,6 +450,7 @@ void PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintin
 {
 	SPropPainting*			psPainting;
 	SPropPainting*			psOwn;
+	SPropPainting*			psTop;
 	SViewPixel*				psPixel;
 	CArrayTemplate<SPaint>	asPaints;		//As they're to be: each is worked out from how others were.
 	SPaint					sPaint;
@@ -439,6 +459,7 @@ void PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintin
 	int32					x;
 	int32					y;
 
+	psTop = GetTopPainting(pcPaintings, szName, iTurn);
 	psOwn = pcPaintings->Get(szName, iTurn);
 	if ((psOwn != NULL) && IsCut(szName))
 	{
@@ -468,7 +489,11 @@ void PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintin
 			if (IsPaintable(psPixel))
 			{
 				sPaint = IsOutlined(pcView, x, y) ? GetOutline(sPaint) : sPaint;
-				if ((psPainting != NULL) && !psPixel->bUnpainted && IsPainted(psPainting, x, y))
+				if (psPixel->bUnpainted)
+				{
+					sPaint = ((psTop != NULL) && IsPainted(psTop, x, y)) ? PaintAgain(pcView, psTop, x, y, sPaint, AGAIN_WEIGHT) : sPaint;
+				}
+				else if ((psPainting != NULL) && IsPainted(psPainting, x, y))
 				{
 					sPaint = psPainting->bAgain ? PaintAgain(pcView, psPainting, x, y, sPaint, fWeight) : PaintFirst(GetPainted(psPainting, x, y), psPixel->sColour, fWeight, IsOutlined(pcView, x, y));
 				}

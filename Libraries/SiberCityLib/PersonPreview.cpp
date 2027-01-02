@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageAccessorCreator.h"
 #include "CityArea.h"
 #include "PropBoxes.h"
+#include "SwingSeats.h"
 #include "RoomSpots.h"
 #include "PersonPreview.h"
 #include "CityUnits.h"
@@ -44,16 +45,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPersonPreview::Init(CCityGrid* pcGrid, CPictureStore* pcStore)
+void CPersonPreview::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CSwingSeats* pcSeats)
 {
 	int32	i;
 
 	mpcGrid = pcGrid;
 	mpcStore = pcStore;
+	mpcSeats = pcSeats;
 	for (i = 0; i < PREVIEW_ON_MOST; i++)
 	{
 		masOn[i].uiPicture = ON_NONE;
 		masOn[i].cDepths.Init();
+		masOn[i].pcSeat = NULL;
 		masOn[i].sFrom.Init(0, 0);
 		masOn[i].sTo.Init(0, 0);
 		masOn[i].sAt.Init(0, 0);
@@ -251,8 +254,69 @@ void CPersonPreview::AddOn(SInt32Vec2 sCell, SCityProp* psProp)
 	psOn = &masOn[miOn];
 	mpcStore->FindProp(sCell.x, sCell.y, psProp, &uiPicture, &psOn->sAt);
 	KeepOn(psOn, uiPicture);
+	psOn->pcSeat = NULL;
 	sCorner = mpcGrid->GetPropPlace(sCell.x, sCell.y, psProp);
 	psOn->iNear = (sCorner.x + sCorner.y) * DEPTH_UNITS;
+	miOn++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seat that they're on, if that's a swing's: it isn't in the swings' own picture.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::AddSeat(SPersonShown* psPerson, SInt32Vec2 sCell, SCityProp* psProp)
+{
+	SPreviewOn*	psOn;
+	SSwingSeat	sSeat;
+	SSwingSeat	sBest;
+	SInt32Vec3	sHome;
+	uint8		uiTurn;
+	uint8		ui;
+	int32		iBest;
+	int32		iFar;
+	int32		x;
+	int32		y;
+
+	uiTurn = GetPropTurn(psProp);
+	if (!IsSwings(psProp->uiProp) || (mpcSeats->Get(uiTurn, 0) == NULL))
+	{
+		return;
+	}
+	sHome = GetSwingsHome(sCell, mpcGrid->GetPropPlace(sCell.x, sCell.y, psProp).z, psProp->uiProp, uiTurn);
+	sBest = GetSwingSeat(sHome, uiTurn, 0, &psPerson->sPlace, 1);
+	iBest = INT32_MAX;
+	for (ui = 0; ui < PLAYTHING_PLACES; ui++)
+	{
+		sSeat = GetSwingSeat(sHome, uiTurn, ui, &psPerson->sPlace, 1);
+		iFar = abs(sSeat.sPlace.x - psPerson->sPlace.x) + abs(sSeat.sPlace.y - psPerson->sPlace.y);
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			sBest = sSeat;
+		}
+	}
+
+	psOn = &masOn[miOn];
+	psOn->uiPicture = ON_NONE;
+	psOn->pcSeat = mpcSeats->Get(uiTurn, sBest.iOut);
+	psOn->sAt = GetWalkScreenPlace(sBest.sRest);
+	psOn->sAt.Init(psOn->sAt.x - TURNING_MIDDLE_X, psOn->sAt.y - TURNING_MIDDLE_Y);
+	psOn->iNear = sBest.iDepth;
+	psOn->sFrom.Init(TURNING_BOX, TURNING_BOX);
+	psOn->sTo.Init(0, 0);
+	for (y = 0; y < TURNING_BOX; y++)
+	{
+		for (x = 0; x < TURNING_BOX; x++)
+		{
+			if (psOn->pcSeat->Get(x, y) != COLOUR_CLEAR)
+			{
+				psOn->sFrom.Init(Lesser(psOn->sFrom.x, x), Lesser(psOn->sFrom.y, y));
+				psOn->sTo.Init(Greater(psOn->sTo.x, x + 1), Greater(psOn->sTo.y, y + 1));
+			}
+		}
+	}
 	miOn++;
 }
 
@@ -284,6 +348,7 @@ void CPersonPreview::SetOn(SPersonShown* psPerson)
 		return;
 	}
 	AddOn(sCell, psProp);
+	AddSeat(psPerson, sCell, psProp);
 	uiTurn = GetPropTurn(psProp);
 	sCorner = mpcGrid->GetPropPlace(sCell.x, sCell.y, psProp);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
@@ -343,28 +408,39 @@ bool CPersonPreview::IsHidden(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How near one of them is at a pixel of its own picture.  -1 where there's none of it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPersonPreview::GetDepthOn(SPreviewOn* psOn, SInt32Vec2 sAt)
+{
+	if (psOn->pcSeat != NULL)
+	{
+		return ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < TURNING_BOX) && (sAt.y < TURNING_BOX) && (psOn->pcSeat->Get(sAt.x, sAt.y) != COLOUR_CLEAR)) ? psOn->iNear : -1;
+	}
+	if ((sAt.x < 0) || (sAt.y < 0) || (sAt.x >= psOn->cDepths.GetWidth()) || (sAt.y >= psOn->cDepths.GetHeight()) || (psOn->cDepths.Get(sAt.x, sAt.y) == 0))
+	{
+		return -1;
+	}
+	return psOn->iNear + psOn->cDepths.Get(sAt.x, sAt.y) - 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How near what they're on is at a point of the screen, as the area's depths are, and which prop of it that is.  -1 where there's none of it.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CPersonPreview::GetOnDepth(SInt32Vec2 sPoint, int32* piOn)
 {
-	SPreviewOn*	psOn;
-	SInt32Vec2	sAt;
-	int32		iDepth;
-	int32		iNearest;
-	int32		i;
+	int32	iDepth;
+	int32	iNearest;
+	int32	i;
 
 	iNearest = -1;
 	*piOn = 0;
 	for (i = 0; i < miOn; i++)
 	{
-		psOn = &masOn[i];
-		sAt.Init(sPoint.x - psOn->sAt.x, sPoint.y - psOn->sAt.y);
-		if ((sAt.x < 0) || (sAt.y < 0) || (sAt.x >= psOn->cDepths.GetWidth()) || (sAt.y >= psOn->cDepths.GetHeight()) || (psOn->cDepths.Get(sAt.x, sAt.y) == 0))
-		{
-			continue;
-		}
-		iDepth = psOn->iNear + psOn->cDepths.Get(sAt.x, sAt.y) - 1;
+		iDepth = GetDepthOn(&masOn[i], SInt32Vec2(sPoint.x - masOn[i].sAt.x, sPoint.y - masOn[i].sAt.y));
 		if (iDepth > iNearest)
 		{
 			iNearest = iDepth;
@@ -449,7 +525,7 @@ ARGB32 CPersonPreview::GetPixel(Ptr<CCityArea> pArea, SInt32Vec2 sPoint, bool bL
 	iOn = GetOnDepth(sPoint, &iWhich);
 	if (iOn >= 0)
 	{
-		sOn = mpcStore->GetColours(masOn[iWhich].uiPicture)->Get(sPoint.x - masOn[iWhich].sAt.x, sPoint.y - masOn[iWhich].sAt.y);
+		sOn = ((masOn[iWhich].pcSeat != NULL) ? masOn[iWhich].pcSeat : mpcStore->GetColours(masOn[iWhich].uiPicture))->Get(sPoint.x - masOn[iWhich].sAt.x, sPoint.y - masOn[iWhich].sAt.y);
 	}
 	sPerson = COLOUR_CLEAR;
 	iPerson = -1;

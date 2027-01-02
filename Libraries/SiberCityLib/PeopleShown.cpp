@@ -1000,6 +1000,29 @@ void CPeopleShown::ShowPlay(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where everybody who's on a swing is just now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::FindSwinging(CArrayTemplate<SInt32Vec3>* pasDest)
+{
+	SRoomSpot*	psSpot;
+	SInt32Vec3	sPlace;
+	uint16		uiWho;
+
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		psSpot = FindPlayedOn(uiWho);
+		if ((psSpot != NULL) && (psSpot->uiProp == PR_Swings))
+		{
+			sPlace = GetPlayPlace(psSpot->sBody, psSpot->uiBodyFacing, GetPlayMoment(psSpot->uiProp, psSpot->uiPlace, mpcPeople->GetTicks()).sFrom);
+			pasDest->Add(&sPlace);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The ball that they play with, wherever it is just now.  False if they've none.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -116,6 +116,7 @@ public:
 	SPropShown*	GetFallen(size ui);
 	bool		FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown* psDest);
 	bool		FindBall(uint16 uiWho, SItemShown* psDest);
+	void		FindSwinging(CArrayTemplate<SInt32Vec3>* pasDest);
 	bool		IsInTank(uint16 uiWho, SRoomSpot** ppsSpot);
 
 	void		FindCarried(void);

@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityNumbers.h"
 #include "Commands.h"
+#include "InsideFittings.h"
 #include "Insides.h"
 #include "PythonMath.h"
 #include "Sheet.h"
@@ -906,6 +907,7 @@ static const SCommand	gasInsideCommands[] =
 {
 	{"guide",	2,	DrawGuide,	"<1 to 3> <strip.png>",	"\"insides <n> guide.png\", the walls and floors that are painted on one sheet"},
 	{"finish",	0,	Finish,		"",						"a game cell of each kind of wall in Pictures/Insides, and of floor in Pictures/Grounds, from what's painted"},
+	{"fittings",	1,	MakeInsideFittings,	"<guides or finish>",	"the cars of an ordinary and a goods lift and a fan in a wall, as the game draws them, and then in Pictures/Insides as they've been painted"},
 };
 
 

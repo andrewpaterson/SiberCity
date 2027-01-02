@@ -45,6 +45,7 @@ Log.txt
 !/Pictures/README.md
 scripts/propmodels/props.pickle
 scripts/propmodels/painted/* guide.png
+scripts/plainblocks/painted/* guide.png
 scripts/peoplemodels/painted/* guide.png
 __pycache__/
 scripts/peoplepainted/made/

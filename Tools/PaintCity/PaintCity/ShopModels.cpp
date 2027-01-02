@@ -28,6 +28,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 const SPaint	gsPlum = {74, 46, 72, false};
 const SPaint	gsBaize = {38, 98, 76, false};
+const SPaint	gsVeneer = {124, 84, 54, false};
 const SPaint	gsShopsPink = {244, 96, 156, false};
 const SPaints	gsGoods(Rgb(196, 84, 60), Rgb(206, 172, 84), Rgb(84, 146, 156), Rgb(150, 168, 112), Rgb(188, 180, 156), Rgb(150, 92, 132));
 
@@ -1476,6 +1477,25 @@ static void MakeBarberMirror(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Veneer on a cabinet's two sides, its grain running up them, with a darker edge along its front.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPaint VeneerPaint(const SPaint& sColour)
+{
+	return CPaint([=](const SPoint& p, const SPoint& n)
+	{
+		if (fabs(n.x) > .5)
+		{
+			return Times(gsVeneer, (PyMod(p.y + .25 * sin(p.z * 1.1), .9) < .3) ? .76 : 1);
+		}
+		return sColour;
+	});
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of the late 1970s: a small tube, deep in a case of wood.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeGameCabinet(CModels* pcModels)
@@ -1488,12 +1508,13 @@ static void MakeGameCabinet(CModels* pcModels)
 	SPaint	sColour;
 
 	pcModel = pcModels->Add("game cabinet");
-	pcModel->Box(0, 0, 0, 3, 2.8, 3, SidePaint(gsSlate, gsShopsPink), FK_ArcadeCabinet);
-	pcModel->Box(0, 0, 3, 3, 1.6, 7, SidePaint(gsSlate, gsShopsPink), FK_ArcadeCabinet);
-	pcModel->Box(0, 0, 7, 3, 2.4, 8.2, SidePaint(gsSlate, gsShopsPink), FK_ArcadeCabinet);
+	pcModel->Box(0, 0, 0, 3, 2.8, 3, VeneerPaint(gsSlate), FK_ArcadeCabinet);
+	pcModel->Box(0, 0, 3, 3, 1.6, 7, VeneerPaint(gsSlate), FK_ArcadeCabinet);
+	pcModel->Box(0, 0, 7, 3, 2.4, 8.2, VeneerPaint(gsSlate), FK_ArcadeCabinet);
 	pcModel->Box(0, 1.6, 3, 3, 3.2, 3.5, gsShopsGun, FK_ArcadeCabinet);
 	pcModel->Box(.2, 2.4, 7.2, 2.8, 2.46, 8, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x * 2 + p.z * 1.4, 1.5) > .5) ? Rgb(255, 214, 120) : Rgb(214, 60, 110); })->Keep();
-	pcModel->Box(.35, 1.6, 4, 2.65, 1.7, 6.7, Rgb(24, 28, 60), FK_ArcadeCabinet)->Keep();	//Plain, and bluer than anything else on it: the games are drawn on it (GameScreens.h).
+	pcModel->Box(.2, 1.6, 3.7, 2.8, 1.66, 6.9, Rgb(30, 31, 32));
+	pcModel->Box(.55, 1.66, 4.2, 2.45, 1.7, 6.4, Rgb(24, 28, 60), FK_ArcadeCabinet)->Keep();	//Plain, and bluer than anything else on it: the games are drawn on it (GameScreens.h).
 	pcModel->Wire(SPoint(.8, 2.4, 3.5), SPoint(.8, 2.4, 4.1), gsRed, FK_Air, 3);
 	for (i = 0; i < 3; i++)
 	{

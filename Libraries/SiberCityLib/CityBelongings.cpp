@@ -175,6 +175,27 @@ void CCityBelongings::Show(void)
 		}
 	}
 	mpcPeople->GetProtection()->ShowSmashed();
+	ShowBins();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A home's bin stands full once there's enough in it for somebody to want to take it out, till they do.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBelongings::ShowBins(void)
+{
+	uint32	uiBin;
+	uint16	uiHousehold;
+	uint16	ui;
+
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumDwellings(); ui++)
+	{
+		uiHousehold = mpcPeople->GetHouseholds()->GetDwelling(ui)->uiHousehold;
+		uiBin = (uiHousehold != BEHAVIOUR_NONE) ? mpcPeople->GetHouseholds()->Get(uiHousehold)->uiBin : ITEM_NONE;
+		mpcPeople->GetHomeThings()->ShowBins(ui, (uiBin != ITEM_NONE) && (mpcPeople->CountHeld(uiBin, PIT_Rubbish) >= BIN_FULL));
+	}
 }
 bool CCityBelongings::IsBroken(uint32 uiItem) { return mpcPeople->GetBrokenThings()->IsBroken(uiItem); }
 bool CCityBelongings::Mend(uint16 uiWho) { return mpcPeople->GetBrokenThings()->Mend(uiWho); }

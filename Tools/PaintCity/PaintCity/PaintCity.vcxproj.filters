@@ -135,6 +135,9 @@
     <ClCompile Include="IndoorModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="InsideFittings.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="Insides.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -535,6 +538,9 @@
     </ClInclude>
     <ClInclude Include="HeadMender.h">
       <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="InsideFittings.h">
+      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="Insides.h">
       <Filter>Source\Pictures</Filter>

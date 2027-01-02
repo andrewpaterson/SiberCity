@@ -1008,6 +1008,7 @@ void CCityBehaviour::NextMinute(void)
 		mcRoomsNow.Count(muiTicks);
 		mcRoomAir.NextMinute();
 		mcGaits.PassHaste();
+		GetBelongings()->ShowBins();
 		if (muiMinute % 60 == 0)
 		{
 			mcLayers.PassHour();

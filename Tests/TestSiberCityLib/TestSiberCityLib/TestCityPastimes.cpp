@@ -25,12 +25,15 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityOutdoors.h"
+#include "SiberCityLib/CitySides.h"
+#include "SiberCityLib/CityUnits.h"
 #include "SiberCityLib/OutdoorSpots.h"
 #include "SiberCityLib/WorkMovements.h"
 #include "SiberCityLib/WorkTables.h"
 #include "SiberCityLib/PersonCard.h"
 #include "SiberCityLib/Playthings.h"
 #include "SiberCityLib/Props.h"
+#include "SiberCityLib/SwingSeats.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -190,6 +193,121 @@ static void TestPlayMoments(void)
 		AssertInt(0, iFar);
 		AssertBool((auiProps[ui] == PR_Slide) || (auiProps[ui] == PR_ScrapClimber), iHighest > 5 * WALK_UNITS);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A swing's seat is under whoever's on it all the way there and back, whichever way the swings are turned, and the others hang still.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSwingSeats(void)
+{
+	const SPlaything*	psSwings;
+	SPlayMoment			sMoment;
+	SSwingSeat			sSeat;
+	SInt32Vec3			sHome;
+	SInt32Vec3			sBody;
+	SInt32Vec3			sPlace;
+	SInt32Vec2			sNext;
+	uint32				uiTick;
+	uint8				uiTurn;
+	uint8				uiPlace;
+	uint8				ui;
+	uint8				uiFacing;
+	int32				iOff;
+	int32				iOver;
+	int32				iMoving;
+	int32				iFarthest;
+	int32				iNearest;
+
+	psSwings = FindPlaything(PR_Swings);
+	iOff = 0;
+	iOver = 0;
+	iMoving = 0;
+	iFarthest = 0;
+	iNearest = 0;
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		sHome = GetSwingsHome(SInt32Vec2(5, 7), 3, PR_Swings, uiTurn);
+		AssertInt(5 * PATTERN_SIZE, sHome.x);
+		AssertInt(7 * PATTERN_SIZE, sHome.y);
+		sNext = GetSideStep((ECitySide)((uiTurn + CS_East) & (CS_Max - 1)));
+		sPlace = GetSwingsHome(SInt32Vec2(5 + sNext.x, 7 + sNext.y), 3, PR_Swings + 1, uiTurn);
+		AssertTrue((sPlace.x == sHome.x) && (sPlace.y == sHome.y) && (sPlace.z == sHome.z));
+
+		for (uiPlace = 0; uiPlace < PLAYTHING_PLACES; uiPlace++)
+		{
+			AssertInt(1, (IsSeatOnPart(uiPlace, PR_Swings) ? 1 : 0) + (IsSeatOnPart(uiPlace, PR_Swings + 1) ? 1 : 0));
+			sBody = GetAtStall(sHome, uiTurn, psSwings->asPlaces[uiPlace].iAlong, psSwings->asPlaces[uiPlace].iOut, psSwings->asPlaces[uiPlace].iHigh);
+			uiFacing = (uint8)((uiTurn + psSwings->asPlaces[uiPlace].uiFaces) & (CS_Max - 1));
+			for (uiTick = 0; uiTick < GetPlayRound(PR_Swings); uiTick++)
+			{
+				sMoment = GetPlayMoment(PR_Swings, uiPlace, uiTick);
+				sPlace = GetPlayPlace(sBody, uiFacing, sMoment.sFrom);
+				sSeat = GetSwingSeat(sHome, uiTurn, uiPlace, &sPlace, 1);
+				iOff += (abs(sSeat.sPlace.x - sPlace.x) + abs(sSeat.sPlace.y - sPlace.y) > WALK_UNITS / 8) ? 1 : 0;
+				iOver += (sSeat.iDepth >= sPlace.x + sPlace.y) ? 1 : 0;
+				iFarthest = Greater(iFarthest, sSeat.iOut);
+				iNearest = Lesser(iNearest, sSeat.iOut);
+				for (ui = 0; ui < PLAYTHING_PLACES; ui++)
+				{
+					iMoving += ((ui != uiPlace) && (GetSwingSeat(sHome, uiTurn, ui, &sPlace, 1).iOut != 0)) ? 1 : 0;
+				}
+			}
+			AssertInt(0, GetSwingSeat(sHome, uiTurn, uiPlace, NULL, 0).iOut);
+		}
+	}
+	AssertInt(0, iOff);
+	AssertInt(0, iOver);
+	AssertInt(0, iMoving);
+	AssertInt(SWING_FAR, iFarthest);
+	AssertInt(-SWING_FAR, iNearest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each way that they're turned has a seat at each place, whose chains hang from where they always do.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSeatPictures(void)
+{
+	CSwingSeats		cSeats;
+	CColourPicture*	pcSeat;
+	uint8			uiTurn;
+	int32			iOut;
+	int32			iTop;
+	int32			iStill;
+	int32			x;
+	int32			y;
+
+	cSeats.Init(NULL);
+	AssertTrue(cSeats.Get(0, 0) == NULL);
+	cSeats.Kill();
+
+	cSeats.Init(TEST_PICTURES);
+	AssertTrue(cSeats.Get(0, 0) != NULL);
+	for (uiTurn = 0; (uiTurn < PATTERN_TURNS) && (cSeats.Get(0, 0) != NULL); uiTurn++)
+	{
+		iStill = -1;
+		for (iOut = -SWING_FAR; iOut <= SWING_FAR; iOut++)
+		{
+			pcSeat = cSeats.Get(uiTurn, iOut);
+			iTop = -1;
+			for (y = 0; (y < TURNING_BOX) && (iTop < 0); y++)
+			{
+				for (x = 0; x < TURNING_BOX; x++)
+				{
+					iTop = (pcSeat->Get(x, y) != COLOUR_CLEAR) ? y : iTop;
+				}
+			}
+			AssertTrue(iTop > 0);
+			iStill = (iStill < 0) ? iTop : iStill;
+			AssertTrue(abs(iTop - iStill) <= 1);
+		}
+	}
+	cSeats.Kill();
 }
 
 
@@ -614,6 +732,8 @@ void TestCityPastimes(void)
 	cCity.Init();
 	MakeCity(&cCity, 9, 160);
 	TestPlayMoments();
+	TestSwingSeats();
+	TestSeatPictures();
 	TestPlaying(&cCity);
 	TestRoofGardens(&cCity);
 	TestGardening(&cCity);

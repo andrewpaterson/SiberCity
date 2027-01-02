@@ -33,11 +33,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FAN_BAR_BRIGHT		150		//What's brighter than this on a street one's face is the bars over it.
 #define STREET_FAN_RADIUS	2.3f	//Fine cells.
 #define FAN_ACROSS			((float32)(CELL_HALF_WIDTH) / PATTERN_SIZE)		//Pixels that a fine cell is across, along a wall.
-#define INSIDE_BLADES		5		//Of one in a wall, seen from its room.
-#define INSIDE_RADIUS		2.1f	//Fine cells,
-#define INSIDE_RING			1.75f	//that its ring starts at,
-#define INSIDE_HUB			0.45f	//and its hub ends at.
-#define INSIDE_LEAN			0.55f	//How far round a blade's tip is from its root, in radians for each fine cell.
+#define INSIDE_HUB			0.45f	//Where the hub of one in a wall ends, in fine cells.
+#define INSIDE_SAMPLES		3		//Each way, of its painting for a pixel.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -244,10 +241,89 @@ void DrawFan(SPropPicture* psProp, CDepthPicture* pcFromDepths, SFanDisc* psDisc
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its frame and its blades side by side, straight on.
+//
+//////////////////////////////////////////////////////////////////////////
+void LoadFanInside(CColourPicture* pcDest, const char* szDirectory)
+{
+	CChars	szFileName;
+
+	pcDest->Init();
+	if (szDirectory != NULL)
+	{
+		GetPaintedFileName(&szFileName, szDirectory, "Insides", FAN_INSIDE_SHEET);
+		if (!pcDest->LoadSized(szFileName.Text(), FAN_INSIDE_SIZE * FIP_Max, FAN_INSIDE_SIZE, NULL))
+		{
+			pcDest->Kill();
+			pcDest->Init();
+		}
+		szFileName.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static ARGB32 GetInsidePart(CColourPicture* pcPainted, EFanInsidePart ePart, float32 fAlong, float32 fUp)
+{
+	int32	x;
+	int32	y;
+
+	x = (int32)floorf(fAlong * FAN_INSIDE_FINE + FAN_INSIDE_SIZE * 0.5f);
+	y = (int32)floorf(FAN_INSIDE_SIZE * 0.5f - fUp * FAN_INSIDE_FINE);
+	return ((x >= 0) && (x < FAN_INSIDE_SIZE) && (y >= 0) && (y < FAN_INSIDE_SIZE)) ? pcPainted->Get(ePart * FAN_INSIDE_SIZE + x, y) : COLOUR_CLEAR;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Blades that have turned so far behind a frame that hasn't, as all that a pixel has of them.
+//
+//////////////////////////////////////////////////////////////////////////
+static ARGB32 GetPaintedInside(CColourPicture* pcPainted, float32 fAlong, float32 fUp, float32 fTurned)
+{
+	ARGB32	sColour;
+	float32	fOverAlong;
+	float32	fOverUp;
+	int32	iRed;
+	int32	iGreen;
+	int32	iBlue;
+	int32	iNum;
+	int32	i;
+
+	iRed = 0;
+	iGreen = 0;
+	iBlue = 0;
+	iNum = 0;
+	for (i = 0; i < INSIDE_SAMPLES * INSIDE_SAMPLES; i++)
+	{
+		fOverAlong = fAlong + ((i % INSIDE_SAMPLES + 0.5f) / INSIDE_SAMPLES - 0.5f) / FAN_ACROSS;
+		fOverUp = fUp + ((i / INSIDE_SAMPLES + 0.5f) / INSIDE_SAMPLES - 0.5f) / FINE_HEIGHT;
+		sColour = GetInsidePart(pcPainted, FIP_Frame, fOverAlong, fOverUp);
+		if (sColour == COLOUR_CLEAR)
+		{
+			sColour = GetInsidePart(pcPainted, FIP_Blades, fOverAlong * cosf(fTurned) - fOverUp * sinf(fTurned), fOverAlong * sinf(fTurned) + fOverUp * cosf(fTurned));
+		}
+		if (sColour != COLOUR_CLEAR)
+		{
+			iRed += Get8BitRedColour(sColour);
+			iGreen += Get8BitGreenColour(sColour);
+			iBlue += Get8BitBlueColour(sColour);
+			iNum++;
+		}
+	}
+	return (iNum != 0) ? Set32BitColour((uint8)(iRed / iNum), (uint8)(iGreen / iNum), (uint8)(iBlue / iNum)) : GetColour(0x0b1114);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The wall's hole is there, and dark.  A level's picture has half of it: its middle is where the two halves of the storey meet.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawFanInside(CColourPicture* pcDest, ECitySide eSide, bool bUpper, float32 fMiddle, int32 iSpin)
+void DrawFanInside(CColourPicture* pcDest, CColourPicture* pcPainted, ECitySide eSide, bool bUpper, float32 fMiddle, int32 iSpin)
 {
 	ARGB32	sColour;
 	float32	fAlong;		//Fine cells from its middle, along the wall
@@ -272,16 +348,21 @@ void DrawFanInside(CColourPicture* pcDest, ECitySide eSide, bool bUpper, float32
 			fUp = ((float32)(PATTERN_SIZE * FINE_HEIGHT) + (fAlong + 1.0f) * (float32)CELL_HALF_HEIGHT / PATTERN_SIZE - (float32)y - 0.5f) / FINE_HEIGHT - (bUpper ? 0.0f : (float32)PATTERN_SIZE);
 			fAlong -= fMiddle;
 			fFar = sqrtf(fAlong * fAlong + fUp * fUp);
-			if ((fFar >= INSIDE_RADIUS) || (bUpper != (fUp >= 0.0f)))
+			if ((fFar >= FAN_INSIDE_RADIUS) || (bUpper != (fUp >= 0.0f)))
 			{
 				continue;
 			}
-			fRound = (atan2f(fUp, fAlong) + fFar * INSIDE_LEAN) / ONCE_ROUND + (float32)iSpin / FAN_SPINS + 1.0f;
-			fRound = fRound * INSIDE_BLADES - floorf(fRound * INSIDE_BLADES);
+			if (pcPainted->GetWidth() != 0)
+			{
+				pcDest->Set(x, y, GetPaintedInside(pcPainted, fAlong, fUp, (float32)iSpin * ONCE_ROUND / FAN_SPINS));
+				continue;
+			}
+			fRound = (atan2f(fUp, fAlong) + fFar * FAN_INSIDE_LEAN) / ONCE_ROUND + (float32)iSpin / FAN_SPINS + 1.0f;
+			fRound = fRound * FAN_INSIDE_BLADES - floorf(fRound * FAN_INSIDE_BLADES);
 			sColour = GetColour(0x0b1114);
-			sColour = ((fFar < INSIDE_RING) && (fRound < 0.55f)) ? GetColour((fRound < 0.2f) ? 0x54706c : 0x36504f) : sColour;
+			sColour = ((fFar < FAN_INSIDE_RING) && (fRound < 0.55f)) ? GetColour((fRound < 0.2f) ? 0x54706c : 0x36504f) : sColour;
 			sColour = (fFar < INSIDE_HUB) ? GetColour(0x7f948c) : sColour;
-			sColour = (fFar >= INSIDE_RING) ? GetColour((fUp > 0.0f) ? 0x66807a : 0x455c58) : sColour;
+			sColour = (fFar >= FAN_INSIDE_RING) ? GetColour((fUp > 0.0f) ? 0x66807a : 0x455c58) : sColour;
 			pcDest->Set(x, y, sColour);
 		}
 	}

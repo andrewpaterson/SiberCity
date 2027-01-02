@@ -39,8 +39,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GLOW_MOST_TEXT		60		//what a terminal does, and
 #define GLOW_MOST_STEADY	70		//what else has a screen.
 #define GLOW_MOST_LAMP		135		//What a lamp lights the ground right by it by.
-#define LAMP_RED			205		//Its bulb or its tube is as bright as this, and
-#define LAMP_GREEN			165		//no more orange than this.
 #define LAMP_LEAST_LIT		4		//Pixels.
 #define LAMP_OVER			1		//Fine cells over the middle of a lamp's light that it still lights.
 #define LAMPS_IN_ROW		64		//At most, that light any of the one row.
@@ -333,14 +331,6 @@ void CAreaGlow::SumColour(SSignLight* psSign, CColourPicture* pcColours, CDepthP
 		psSign->aiColour[i] = (int32)((int64)aiSum[i] * 255 / iMost);
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A lamp's bulb, or its tube, that may be as good as white.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsLampLight(ARGB32 sColour) { return (sColour != COLOUR_CLEAR) && (Get8BitRedColour(sColour) >= LAMP_RED) && (Get8BitGreenColour(sColour) >= LAMP_GREEN); }
 
 
 //////////////////////////////////////////////////////////////////////////

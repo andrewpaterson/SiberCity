@@ -36,6 +36,8 @@ void CHomeThings::Init(void)
 	mauiFirst.Init();
 	mauiHas.Init();
 	mauiBroken.Init();
+	masBins.Init();
+	mauiFirstBin.Init();
 	masMachines.Init();
 	masCounters.Init();
 	mauiCounterAreas.Init();
@@ -57,6 +59,10 @@ void CHomeThings::Kill(void)
 	{
 		masThings.Get(ui)->psProp->uiState &= (uint8)~(PROP_GONE | PROP_BROKEN);
 	}
+	for (ui = 0; ui < masBins.NumElements(); ui++)
+	{
+		masBins.Get(ui)->psProp->uiState &= (uint8)~PROP_BROKEN;
+	}
 	for (ui = 0; ui < masMachines.NumElements(); ui++)
 	{
 		masMachines.Get(ui)->psProp->uiState &= (uint8)~PROP_BROKEN;
@@ -70,6 +76,8 @@ void CHomeThings::Kill(void)
 	mauiCounterAreas.Kill();
 	masCounters.Kill();
 	masMachines.Kill();
+	mauiFirstBin.Kill();
+	masBins.Kill();
 	mauiBroken.Kill();
 	mauiHas.Kill();
 	mauiFirst.Kill();
@@ -97,6 +105,7 @@ void CHomeThings::Make(CCity* pcCity, CCityHomes* pcHomes)
 	{
 		uiFirst = (uint32)masThings.NumElements();
 		mauiFirst.Add(&uiFirst);
+		*mauiFirstBin.Add() = (uint32)masBins.NumElements();
 		mauiHas.Add(&uiHas);
 		mauiBroken.Add(&uiHas);
 		psArea = pcHomes->GetArea(uiDwelling);
@@ -107,6 +116,7 @@ void CHomeThings::Make(CCity* pcCity, CCityHomes* pcHomes)
 	}
 	uiFirst = (uint32)masThings.NumElements();
 	mauiFirst.Add(&uiFirst);
+	*mauiFirstBin.Add() = (uint32)masBins.NumElements();
 	for (ui = pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
 	{
 		psArea = pcHomes->GetArea(ui);
@@ -180,6 +190,10 @@ void CHomeThings::AddRoom(CCity* pcCity, uint16 uiRoom, EHomeThings eWhich)
 				{
 					masThings.Add(&sThing);
 				}
+				else if ((eWhich == HT_Kept) && (psProp->uiLevel == iLevel) && (GetPlainProp(psProp->uiProp) == PR_RubbishBin))
+				{
+					masBins.Add(&sThing);
+				}
 				else if ((eWhich == HT_Machines) && (psProp->uiLevel == iLevel) && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
 				{
 					masMachines.Add(&sThing);
@@ -222,6 +236,21 @@ void CHomeThings::Show(uint16 uiDwelling, uint64 uiHas, uint64 uiBroken)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+void CHomeThings::ShowBins(uint16 uiDwelling, bool bFull)
+{
+	uint32	ui;
+
+	for (ui = *mauiFirstBin.Get(uiDwelling); ui < *mauiFirstBin.Get((size)uiDwelling + 1); ui++)
+	{
+		SetState(masBins.Get((size)ui), (uint8)(bFull ? PROP_BROKEN : 0));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // It's to be drawn again if it isn't as it was.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -256,6 +285,8 @@ void CHomeThings::SetChanged(SInt32Vec2 sCell)
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CHomeThings::GetWorking(uint16 uiDwelling) { return *mauiHas.Get(uiDwelling) & ~*mauiBroken.Get(uiDwelling); }
+size CHomeThings::NumBins(uint16 uiDwelling) { return (size)(*mauiFirstBin.Get((size)uiDwelling + 1) - *mauiFirstBin.Get(uiDwelling)); }
+SHomeThing* CHomeThings::GetBin(uint16 uiDwelling, size uiBin) { return masBins.Get((size)*mauiFirstBin.Get(uiDwelling) + uiBin); }
 size CHomeThings::NumMachines(void) const { return masMachines.NumElements(); }
 SHomeThing* CHomeThings::GetMachine(size uiMachine) { return masMachines.Get(uiMachine); }
 size CHomeThings::NumCounters(void) const { return masCounters.NumElements(); }

@@ -1358,6 +1358,9 @@ static const SBoxedThing	gasThings[] =
 	{PR_NeonSuits,	1,	1,	"neon suits"},
 	{PR_RacePicture,	1,	1,	"race picture",	true},
 	{PR_DartBoard,	1,	1,	"dart board",	true},
+	{PR_NeonTrolley,	1,	1,	"neon trolley"},
+	{PR_NeonRobot,	1,	1,	"neon robot"},
+	{PR_FullRubbishBin,	1,	1,	"full rubbish bin",	true,	PR_RubbishBin},
 };
 
 
@@ -19682,6 +19685,8 @@ static const SPropBox	gasBoxes[] =
 	{PR_NeonSuits,	{0, 0, 6},	{7, 1, 8},	FK_NeonTube},
 	{PR_RacePicture,	{0, 0, 5},	{4, 1, 8},	FK_Poster},
 	{PR_DartBoard,	{0, 0, 5},	{4, 1, 8},	FK_Poster},
+	{PR_NeonTrolley,	{0, 0, 0},	{8, 1, 7},	FK_NeonSign},
+	{PR_NeonRobot,	{0, 0, 0},	{8, 1, 7},	FK_NeonSign},
 };
 
 

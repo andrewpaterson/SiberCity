@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 void	AddNeonSign(CSolids* pcParts, const char* szDesign, const SPaint& sColour, const SPaint& sOther, bool bLit);
 void	AddCarSigns(CModels* pcModels);		//A car dealer's, and that of one who sells old ones.
+void	AddShopNeon(CModels* pcModels);		//A supermarket's trolley and a toy shop's robot.
 void	AddLawSign(CModels* pcModels);		//The star over a police station's door.
 void	AddStandingNeon(CModels* pcModels);	//Signs that aren't on a building's wall.
 

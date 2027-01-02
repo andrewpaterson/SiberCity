@@ -92,8 +92,9 @@ protected:
 };
 
 
-bool	IsUsedOutdoors(uint16 uiProp);
-bool	IsTended(uint16 uiProp);
+bool		IsUsedOutdoors(uint16 uiProp);
+bool		IsTended(uint16 uiProp);
+SInt32Vec3	GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh);	//In WALK_UNITS, from quarters of a fine cell on a thing at sHome.
 
 
 #endif // __OUTDOOR_SPOTS_H__

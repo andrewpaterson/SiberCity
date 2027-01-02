@@ -52,8 +52,8 @@ enum EHomeThings
 
 
 //What of a city's homes is there only while it's somebody's: a television that's pawned isn't in the room any more.  The city's own props say
-//which are gone (PROP_GONE), and which of them, of the machines in its works and of its shops' counters are broken (PROP_BROKEN), and are as they were made again
-//once this is killed.
+//which are gone (PROP_GONE), and which of them, of the machines in its works and of its shops' counters are broken (PROP_BROKEN), or of its bins full, and are as
+//they were made again once this is killed.
 class CHomeThings
 {
 protected:
@@ -61,6 +61,8 @@ protected:
 	CArrayTemplate<uint32>		mauiFirst;		//Where each dwelling's begin, and one more: where they end.
 	CArrayTemplate<uint64>		mauiHas;		//By dwelling, a bit for each EValuable that whoever lives there has at home.
 	CArrayTemplate<uint64>		mauiBroken;		//The same, of those that don't work.
+	CArrayTemplate<SHomeThing>	masBins;		//The same of their bins.  They aren't an EValuable either.
+	CArrayTemplate<uint32>		mauiFirstBin;
 	CArrayTemplate<SHomeThing>	masMachines;	//Those that can break, in every works.  They aren't an EValuable.
 	CArrayTemplate<SHomeThing>	masCounters;	//Those that can be smashed, in every shop,
 	CArrayTemplate<uint16>		mauiCounterAreas;	//and whose each is.
@@ -76,6 +78,9 @@ public:
 	uint64		GetWorking(uint16 uiDwelling);
 	size		NumThings(uint16 uiDwelling);
 	SHomeThing*	GetThing(uint16 uiDwelling, size uiThing);
+	size		NumBins(uint16 uiDwelling);
+	SHomeThing*	GetBin(uint16 uiDwelling, size uiBin);
+	void		ShowBins(uint16 uiDwelling, bool bFull);
 	size		NumMachines(void) const;
 	SHomeThing*	GetMachine(size uiMachine);
 	void		ShowMachine(size uiMachine, bool bBroken);

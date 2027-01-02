@@ -47,7 +47,7 @@ void CPeopleMovers::Init(CAreaMovers* pcMovers, const char* szDirectory)
 {
 	mpcMovers = pcMovers;
 	mcPeoplePictures.Init(szDirectory);
-	mcPreview.Init(pcMovers->GetGrid(), pcMovers->GetStore());
+	mcPreview.Init(pcMovers->GetGrid(), pcMovers->GetStore(), pcMovers->GetProps()->GetSeats());
 }
 
 

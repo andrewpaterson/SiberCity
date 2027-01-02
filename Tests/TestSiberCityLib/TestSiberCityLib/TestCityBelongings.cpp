@@ -189,6 +189,58 @@ static uint16 FindWithTelevision(CCityBehaviour* pcPeople, SHomeThing** ppsThing
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A home's bin stands full from when it holds enough to be taken out, and is empty again afterwards, and the window hears of both.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBinFills(CCityBehaviour* pcPeople)
+{
+	SHousehold*	psHousehold;
+	SHomeThing*	psBin;
+	uint16		uiHousehold;
+	uint32		uiItem;
+	int32		i;
+
+	psBin = NULL;
+	psHousehold = NULL;
+	for (uiHousehold = 0; (psBin == NULL) && (uiHousehold < pcPeople->GetHouseholds()->NumHouseholds()); uiHousehold++)
+	{
+		psHousehold = pcPeople->GetHouseholds()->Get(uiHousehold);
+		if ((psHousehold->uiDwelling != BEHAVIOUR_NONE) && (psHousehold->uiBin != ITEM_NONE) && (pcPeople->GetHomeThings()->NumBins(psHousehold->uiDwelling) > 0))
+		{
+			psBin = pcPeople->GetHomeThings()->GetBin(psHousehold->uiDwelling, 0);
+		}
+	}
+	AssertTrue(psBin != NULL);
+	if (psBin == NULL)
+	{
+		return;
+	}
+	AssertInt(PR_RubbishBin, GetPlainProp(psBin->psProp->uiProp));
+	AssertInt(PR_FullRubbishBin, GetFullProp(PR_RubbishBin));
+
+	for (uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiBin); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiBin))
+	{
+		pcPeople->GetItems()->Remove(uiItem);
+	}
+	for (i = 0; i <= BIN_FULL; i++)
+	{
+		pcPeople->GetBelongings()->ShowBins();
+		AssertInt((i < BIN_FULL) ? 0 : PROP_BROKEN, psBin->psProp->uiState & PROP_BROKEN);
+		pcPeople->GetHomeThings()->TakeChanges(psBin->sCell, 1);
+		pcPeople->GetItems()->AddHeld(PIT_Rubbish, 0, psHousehold->uiBin);
+	}
+	for (uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiBin); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiBin))
+	{
+		pcPeople->GetItems()->Remove(uiItem);
+	}
+	pcPeople->GetBelongings()->ShowBins();
+	AssertInt(0, psBin->psProp->uiState & PROP_BROKEN);
+	AssertTrue(pcPeople->GetHomeThings()->TakeChanges(psBin->sCell, 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A television that's taken goes from the room, the window hears of it if it's looking there, and it's said of whoever had it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -542,6 +594,7 @@ void TestCityBelongings(void)
 	AssertTrue(CountGone(&cCity) > 0);
 	CheckShown(pSimulation->GetBehaviour());
 	TestThingGone(pSimulation->GetBehaviour());
+	TestBinFills(pSimulation->GetBehaviour());
 	TestVehiclesOwned(pSimulation->GetBehaviour(), pSimulation->GetHomes());
 	TestChoresKept(&pSimulation);
 	TestBoughtAndPawned(&pSimulation);

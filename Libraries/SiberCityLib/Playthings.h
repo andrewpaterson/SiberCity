@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PLAYTHING_PLACES	3		//The most that are at one at once.
+#define SWING_FAR			6		//Quarters of a fine cell that a swing goes each way.
 
 
 //Somewhere on what children play on, in quarters of a fine cell: along it from its left as it faces, out from its back, and up.

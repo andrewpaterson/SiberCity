@@ -120,6 +120,7 @@
     <ClCompile Include="HeadMenderOnly.cpp" />
     <ClCompile Include="HomeModels.cpp" />
     <ClCompile Include="IndoorModels.cpp" />
+    <ClCompile Include="InsideFittings.cpp" />
     <ClCompile Include="Insides.cpp" />
     <ClCompile Include="LimbFigure.cpp" />
     <ClCompile Include="LimbPaints.cpp" />
@@ -251,6 +252,7 @@
     <ClInclude Include="GridOf.h" />
     <ClInclude Include="Grounds.h" />
     <ClInclude Include="HeadMender.h" />
+    <ClInclude Include="InsideFittings.h" />
     <ClInclude Include="Insides.h" />
     <ClInclude Include="LawStar.h" />
     <ClInclude Include="LimbFigure.h" />

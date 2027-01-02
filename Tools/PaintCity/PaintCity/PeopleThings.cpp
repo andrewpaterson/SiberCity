@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include "SiberCityLib/CityNumbers.h"
+#include "SiberCityLib/PersonThings.h"
 #include "PaintingFiles.h"
 #include "PeopleSheets.h"
 #include "PaintedFigure.h"
@@ -32,7 +33,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define THING_UP		18
 #define THING_WIDE		28
 #define THING_HIGH		28
-#define THING_SHEETS	4
+#define THING_SHEETS	5
 #define THINGS_ON_SHEET	4
 #define THING_CELL		32			//On what's painted, and 64 high, with those from behind under those from in front.
 #define THING_CELL_HIGH	64
@@ -879,7 +880,7 @@ struct SSmallerThing
 };
 
 
-static const int32			gaaiThingSheets[THING_SHEETS][THINGS_ON_SHEET] = {{0, 1, 3, 2}, {4, 5, 6, 8}, {7, -1, -1, -1}, {9, -1, -1, -1}};
+static const int32			gaaiThingSheets[THING_SHEETS][THINGS_ON_SHEET] = {{0, 1, 3, 2}, {4, 5, 6, 8}, {7, -1, -1, -1}, {9, -1, -1, -1}, {TH_FoodBox, TH_ToyBall, TH_Doll, TH_ClockworkRobot}};
 static const int32			gaiModelled[] = {0, 1, 5};			//What came back as no more than the model, or as something else.
 static const SSmallerThing	gasSmaller[] = {{2, 7, 9}, {3, 11, 6}};
 

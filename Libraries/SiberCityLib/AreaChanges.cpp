@@ -795,6 +795,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	case PC_Vending:
 		return ((psChange->uiSpot != HOME_SPOTS_NONE) && pcSimulation->GetBehaviour()->GetMachines()->IsSoldOut(psChange->uiSpot)) ? 1 : 0;
 
+	case PC_Lamp:
+		return pcSimulation->GetBehaviour()->IsDark() ? 0 : 1;
+
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;
 

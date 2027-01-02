@@ -16,10 +16,10 @@ do, and so does each of its first words.
 | `props takes <out.png> <names or sheets...>` | A page of what was painted again, each one's guide and then its takes, with which is used and how much of the thing each take has lost: one that has moved or been changed has lost some. `"radio:2"` is one turn, and `"again backs"` every sheet that starts so |
 | `props choose <name> <take>...` | Which take is used, written in `painted/better.json`: `"radio" 2 "mattress:1" 0` |
 | `props backs <out.png> [names...]` | A page of the props whose backs are still plain, or were never painted and look unlike their fronts, the plainest first, or of those named, in all four turns. It says how much of each is flat, how unlike its front it is in colour and in grain, and how big. Some it finds are as they should be: trees, slopes and neon have no back to paint |
-| `props turning` | What turns, `Pictures/Turning`: dishes and scanners on roofs twelve ways round, and the brass rings 24 ways for each turn |
+| `props turning` | What moves, `Pictures/Turning`: dishes and scanners on roofs twelve ways round, the brass rings 24 ways for each turn, and the seat of a playground's swings at 13 places for each turn |
 | `props moves <out.png>` | The brass rings going round and the living moss creeping, each frame as the city draws it |
 | `props look <out.png> [names...]` | A page of models to look at: those whose names start so |
-| `props plain look <out.png>`, `guides <strip.png>` or `finish` | The first street light, swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
+| `props plain look <out.png>`, `guides <tag> <strip.png> <names...>` or `finish` | The first street light, swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
 | `props save <file> [names...]` | Their cells and pixels as text, to compare with another's |
 | `grounds grass`, `grounds water` | The slabs of grass and of the canal's water. A slab of grass is its ground alone, and its blades are in a sheet beside it, for the game to lean in the wind |
 | `grounds bed` | The slabs of the canal's bed and the foot of its walls, with silt, rust and what's been thrown in, drawn |
@@ -27,6 +27,7 @@ do, and so does each of its first words.
 | `grounds gutters` | The tiles of a road's gutter, pale, of its iron drains, and of an alley's gutter, dark, drawn |
 | `grounds guides <strip.png>`, `grounds finish` | Slabs of ground, cliffs and the canal's walls painted over again. A guide is of one as it is now, so making it again after `finish` paints it twice over |
 | `insides guide <1 to 3> <strip.png>`, `insides finish` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of them |
+| `insides fittings guides`, `insides fittings finish` | The cars of an ordinary lift and a goods lift, and the inside of a fan in a wall with its blades apart from its frame: `scripts/plainblocks/painted/<name> guide.png`, and then `Pictures/Insides/<name>.png` from `<name> painted.png` |
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
 | `vehicles carriers` | What people are seen riding in, all twelve ways round: its inside, `Pictures/Vehicles/<name> inside.png`, from a model, how near each pixel of that is, `<name> inside near.png`, and its outside, `<name>.png`, which is `painted/<name>.png` with its windows cut out, and again with its doors open, `<name> doors.png`. Of cars, vans, trucks and the like, only what's seen through their glass, `<name> inside.png`, and its `<name> inside near.png` |
 | `vehicles van [guide.png]` | The enforcers' van, all twelve ways round, `Pictures/Vehicles/armoured van.png`: a model of flat faces with `painted/armoured van painted.png` laid on it, which has the four ways along the roads, and then made darker. Its star and its lamps are drawn. With a file's name, only the guide that was painted over. Run `vehicles doors` and `vehicles carriers` after it |
@@ -77,6 +78,9 @@ A thing is painted twice over by calling its sheets `again <something>`: PixelLa
 for each thing that isn't in its first. 0 is neither, but what was there before that. A key that ends in a turn, as `"radio:2"`
 does, is for that turn only.
 
+What's on top of a thing and comes off it has a painting of its own, as the cloth over a market's table and the heap in a full bin do: `"its name top"` in
+`where.json`. The thing under it is painted without it, and a full bin is painted as the empty one is.
+
 What grows isn't painted over its model: over leaves PixelLab only tints them. It's painted from words instead (`pixen`, from
 "low top-down", with no ground), then sickened (`edit`) and turned (`rotate`), and `plants/<prop>.png` has its four turns side by
 side. `props finish` lays that in place of the model's own picture (`PlantPictures`), with its foot where the model's is. It can
@@ -118,6 +122,8 @@ For a sheet of props, `edit` with the guide as its start and `no_background = fa
 - Say what the things are in a word or two, `beds` or `metal balconies`. What's described is painted again as it's described: a narrow bunk got rails, and
   oars that were named were drawn twice.
 - Don't speak of what isn't wanted: `no orange outlines` gave everything one, and `wear` gave rust.
+- Goods that are named are put in what's empty: `trolleys of goods` filled the empty ones. Say `a row of wire trolleys`.
+- Cloth comes back flat unless its seams and folds are asked for, and `streaks` gives rust as `wear` does.
 - Two takes with different seeds are usually enough. A sheet can be put together from both, as everything is in the same place on each.
 - Things that it adds where the sheet's empty don't matter, as only what's in `where.json` is read.
 

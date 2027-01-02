@@ -29,6 +29,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 const SPaint	gsCloth = {96, 74, 78, false};
 const SPaint	gsBlue = {62, 82, 100, false};
 const SPaint	gsTarp = {66, 84, 86, false};
+const SPaint	gsTorchBrass = {186, 150, 84, false};
+const SPaint	gsTorchGrip = {150, 62, 44, false};
 const SPaint	gsYardsWood = {83, 95, 93, false};
 const SPaint	gsYardsPaper = {156, 150, 128, false};
 const SPaints	gsGrass(Rgb(74, 96, 66), Rgb(92, 108, 70), Rgb(60, 84, 66), Rgb(112, 114, 74));
@@ -1234,7 +1236,10 @@ static void MakeWeldingBench(CModels* pcModels)
 	pcModel->Cylinder(2, 6.2, 5.8, .75, 0, 5.4, Rgb(72, 104, 106), FK_HalonCylinder);
 	pcModel->Cylinder(2, 4.6, 6, .75, 0, 5, Rgb(150, 100, 60), FK_HalonCylinder);
 	pcModel->Box(4.2, 2.4, 3.8, 5.6, 3.2, 4.4, gsSteel, FK_ValveWheel);
-	pcModel->Ball(SPoint(5.9, 3, 4.2), .45, Rgb(190, 236, 255), FK_PilotLight)->Keep();
+	pcModel->Ball(SPoint(5.9, 3, 4.2), .45, Rgb(190, 236, 255), FK_PilotLight)->Keep();	//Its arc, which the game puts out.
+	pcModel->Wire(SPoint(6.1, 3.1, 4.5), SPoint(6.5, 3.5, 5.1), gsTorchBrass, FK_Air, 2);
+	pcModel->Wire(SPoint(6.5, 3.5, 5.1), SPoint(6.9, 4, 5.3), gsTorchGrip, FK_Air, 3);
+	pcModel->Wire(SPoint(6.9, 4, 5.3), SPoint(6.5, 5.2, 4.9), gsBlack, FK_Air);
 	pcModel->Wire(SPoint(3, 3, 4.4), SPoint(4.8, 3, 4.5), gsBlack);
 	pcModel->Box(1, .9, .4, 7, 1.2, 6.6, Rgb(62, 74, 74), FK_CorrugatedSteel);
 }

@@ -29,6 +29,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ColourPicture.h"
 
 
+#define LAMP_RED		205		//A lamp's bulb or its tube is as bright as this, and
+#define LAMP_GREEN		165		//no more orange than this.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Of red, green, blue and opacity, whose pixels are ARGB32s.
@@ -327,6 +331,14 @@ bool IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured)
 {
 	return (sColour != COLOUR_CLEAR) && (GetBrightest(sColour) >= iBright) && (GetSpread(sColour) >= iColoured);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A lamp's bulb, or its tube, that may be as good as white.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLampLight(ARGB32 sColour) { return (sColour != COLOUR_CLEAR) && (Get8BitRedColour(sColour) >= LAMP_RED) && (Get8BitGreenColour(sColour) >= LAMP_GREEN); }
 
 
 //////////////////////////////////////////////////////////////////////////

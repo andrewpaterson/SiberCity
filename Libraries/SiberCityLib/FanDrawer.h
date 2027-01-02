@@ -29,6 +29,25 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FAN_SPINS		16		//and how far round its blades are.
 #define FAN_BESIDE		8		//Pixels more than its own picture has on each side of it.
 
+//One in a wall, seen from its room.
+#define FAN_INSIDE_BLADES	5
+#define FAN_INSIDE_RADIUS	2.1f	//Fine cells,
+#define FAN_INSIDE_RING		1.75f	//that its ring starts at.
+#define FAN_INSIDE_LEAN		0.55f	//How far round a blade's tip is from its root, in radians for each fine cell.
+#define FAN_INSIDE_FINE		8		//Pixels for each fine cell on its painted sheet, and
+#define FAN_INSIDE_SIZE		34		//that each of its parts is there.
+#define FAN_INSIDE_SHEET	"wall fan"
+
+
+//What that sheet has, from the left.
+enum EFanInsidePart
+{
+	FIP_Frame,		//Open between its struts.
+	FIP_Blades,		//And the hole behind them.
+
+	FIP_Max,
+};
+
 
 //Where a fan is on its prop's picture.
 struct SFanDisc
@@ -43,7 +62,8 @@ struct SFanDisc
 //Whether a prop is a fan that's drawn like this.
 bool	IsDrawnFan(uint16 uiProp);
 
-void	DrawFanInside(CColourPicture* pcDest, ECitySide eSide, bool bUpper, float32 fMiddle, int32 iSpin);		//Over a room's picture.
+void	DrawFanInside(CColourPicture* pcDest, CColourPicture* pcPainted, ECitySide eSide, bool bUpper, float32 fMiddle, int32 iSpin);		//Over a room's picture.  Without the painting if it's empty.
+void	LoadFanInside(CColourPicture* pcDest, const char* szDirectory);		//Empty if there's none.
 bool	FindFanDisc(SPropPicture* psProp, SFanDisc* psDest);
 void	DrawFan(SPropPicture* psProp, CDepthPicture* pcFromDepths, SFanDisc* psDisc, int32 iSwing, int32 iSpin, CColourPicture* pcColours, CDepthPicture* pcDepths);
 

@@ -76,6 +76,7 @@ public:
 	void					Kill(void);
 
 	void					HangAll(void);
+	uint16					GetShopSign(int32 x, int32 y, int32 iStorey);		//The neon that the shop there has of its own, or PR_Max.
 	void					FindWindows(CCityRooms* pcRooms, CCityWindows* pcDest);		//Once they all have what's on them.
 
 	bool					IsHome(void);
@@ -113,6 +114,8 @@ protected:
 	void	HangLawStar(void);
 	void	HangDealerSigns(void);
 	bool	HangDealerSign(ECitySide eSide, uint16 uiProp);
+	void	HangShopSigns(ECitySide eSide);
+	int32	GetShopFront(int32 x, int32 y, ECitySide eSide, SInt32Vec2 sStep);
 	void	HangScreen(void);
 	void	PutWorks(void);
 

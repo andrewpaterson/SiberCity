@@ -1747,14 +1747,11 @@ static void MakeSwings(CModels* pcModels)
 {
 	const int32 aiX[] = {1, 15};
 	const float64 afY[] = {1.4, 6.6};
-	const struct {float64 x; float64 z; float64 y;}	asRows[] = {{3.4, 2, 4}, {7, 2.3, 4.8}, {10.6, 2, 4}};
 	CModel*	pcModel;
 	int32	i;
 	int32	x;
 	int32	j;
 	float64	y;
-	float64	x2;
-	float64	z;
 
 	pcModel = pcModels->Add("swings", 2, 1, 2);
 	for (i = 0; i < 2; i++)
@@ -1767,14 +1764,39 @@ static void MakeSwings(CModels* pcModels)
 		}
 	}
 	pcModel->Wire(SPoint(1, 4, 10), SPoint(15, 4, 10), Rgb(96, 142, 144), FK_Railing, 3);
-	for (i = 0; i < 3; i++)
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A seat of the swings and its chains by themselves, as far back as it goes, then each place on from there to as far forward: they're drawn from
+// Pictures/Turning.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddSwingModels(CModels* pcModels, int32 iWays)
+{
+	const float64	afX[] = {3.1, 4.9};
+	CModel*			pcModel;
+	CChars			szName;
+	float64			fOut;
+	float64			fHigh;
+	int32			iWay;
+	int32			iFar;
+
+	iFar = iWays / 2;
+	for (iWay = 0; iWay < iWays; iWay++)
 	{
-		x2 = asRows[i].x;
-		z = asRows[i].z;
-		y = asRows[i].y;
-		pcModel->ThinWire(SPoint(x2, 4, 10), SPoint(x2, y, z), gsOutdoorsChrome);
-		pcModel->ThinWire(SPoint(x2 + 1.8, 4, 10), SPoint(x2 + 1.8, y, z), gsOutdoorsChrome);
-		pcModel->Box(x2 - .1, y - .6, z - .4, x2 + 1.9, y + .6, z, Rgb(150, 74, 56), FK_Wheel);
+		szName.Init("swings ");
+		szName.Append(iWay);
+		pcModel = pcModels->Add(szName.Text());
+		szName.Kill();
+		fOut = (iWay - iFar) / 4.0;
+		fHigh = 2 + .5 * (iWay - iFar) * (iWay - iFar) / (iFar * iFar);		//As Playthings.cpp has whoever's on it.
+		for (float64 x : afX)
+		{
+			pcModel->ThinWire(SPoint(x, 4, 10), SPoint(x, 4 + fOut, fHigh), gsOutdoorsChrome)->Turn(0, 4, 4);
+		}
+		pcModel->Box(3, 3.4 + fOut, fHigh - .4, 5, 4.6 + fOut, fHigh, Rgb(150, 74, 56), FK_Wheel)->Turn(0, 4, 4);
 	}
 }
 

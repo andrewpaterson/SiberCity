@@ -56,6 +56,7 @@ class CAreaFans
 {
 protected:
 	CPictureStore*					mpcStore;		//Not held.
+	CColourPicture					mcInside;		//Of one in a wall, as it's painted.
 	CArrayTemplatePtr<SFanPictures>	mapsPictures;
 	CArrayTemplate<SAreaFan>		masFans;
 

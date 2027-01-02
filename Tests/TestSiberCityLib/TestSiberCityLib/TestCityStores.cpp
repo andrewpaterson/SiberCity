@@ -98,6 +98,132 @@ static void TestStoresAreFitted(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a shop's window is on a side that's seen, with a storey over it for a sign to be on.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasFrontSeen(CCity* pcCity, uint16 uiRoom)
+{
+	SCityWindow*	psWindow;
+	uint32			uiFirst;
+	uint32			ui;
+	int32			x;
+	int32			y;
+
+	uiFirst = pcCity->GetWindows()->GetFirst(uiRoom);
+	for (ui = uiFirst; ui < uiFirst + pcCity->GetWindows()->NumIn(uiRoom); ui++)
+	{
+		psWindow = pcCity->GetWindows()->Get(ui);
+		x = psWindow->uiX * PATTERN_SIZE + ((psWindow->uiSide == CS_East) ? PATTERN_SIZE - 1 : PATTERN_SIZE / 2);
+		y = psWindow->uiY * PATTERN_SIZE + ((psWindow->uiSide == CS_South) ? PATTERN_SIZE - 1 : PATTERN_SIZE / 2);
+		if ((psWindow->uiStorey == 0) && (psWindow->uiGlazing == GZ_Shop) && IsSeenSide(psWindow->uiSide) &&
+			(pcCity->GetGrid()->GetKind(x, y, pcCity->GetGrid()->GetStoreyHeight(psWindow->uiX, psWindow->uiY, 1) + PATTERN_SIZE) != FK_Air))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasShopNeon(CCity* pcCity, uint16 uiRoom)
+{
+	SCityProp*	psProps;
+	size		uiProps;
+	int32		x;
+	int32		y;
+
+	for (y = 1; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 1; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			if ((pcCity->GetRooms()->GetRoomAt(x, y - 1, 0) != uiRoom) && (pcCity->GetRooms()->GetRoomAt(x - 1, y, 0) != uiRoom))
+			{
+				continue;
+			}
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps); uiProps > 0; uiProps--, psProps++)
+			{
+				if (IsShopNeon(psProps->uiProp))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each hangs outside its own kind of shop, and every one of them has it that has somewhere for it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestShopSigns(CCity* pcCity)
+{
+	SCityProp*	psProps;
+	size		uiProps;
+	size		ui;
+	uint16		uiNorth;
+	uint16		uiWest;
+	uint8		uiKind;
+	int32		iTrolleys;
+	int32		iRobots;
+	int32		iFronts;
+	int32		iWithout;
+	int32		iWrong;
+	int32		x;
+	int32		y;
+
+	iTrolleys = 0;
+	iRobots = 0;
+	iWrong = 0;
+	iFronts = 0;
+	iWithout = 0;
+	for (y = 1; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 1; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				if (!IsShopNeon(psProps[ui].uiProp))
+				{
+					continue;
+				}
+				uiKind = (uint8)((psProps[ui].uiProp == PR_NeonTrolley) ? RK_Supermarket : RK_ToyShop);
+				uiNorth = pcCity->GetRooms()->GetRoomAt(x, y - 1, 0);
+				uiWest = pcCity->GetRooms()->GetRoomAt(x - 1, y, 0);
+				iWrong += (((uiNorth != CITY_NONE) && (pcCity->GetRooms()->GetRoom(uiNorth)->uiKind == uiKind)) || ((uiWest != CITY_NONE) && (pcCity->GetRooms()->GetRoom(uiWest)->uiKind == uiKind))) ? 0 : 1;
+				iTrolleys += (uiKind == RK_Supermarket) ? 1 : 0;
+				iRobots += (uiKind == RK_ToyShop) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui++)
+	{
+		uiKind = pcCity->GetRooms()->GetRoom((uint16)ui)->uiKind;
+		if (((uiKind == RK_Supermarket) || (uiKind == RK_ToyShop)) && HasFrontSeen(pcCity, (uint16)ui))
+		{
+			iFronts++;
+			iWithout += HasShopNeon(pcCity, (uint16)ui) ? 0 : 1;
+		}
+	}
+	gcLogger.Info2(IntToString(iTrolleys), " trolleys and ", IntToString(iRobots), " robots for ", IntToString(iFronts), " shops", NULL);
+	AssertInt(0, iWithout);
+	AssertTrue(iFronts >= 2);
+	AssertTrue(iTrolleys >= 1);
+	AssertTrue(iRobots >= 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Only a home with a child in it wants toys, and a parent only sets out for them to where they're sold.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -261,6 +387,7 @@ void TestCityStores(void)
 	MakeCity(&cCity, STORES_SEED, 128);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, STORES_FROM);
 
+	TestShopSigns(&cCity);
 	TestStoresAreFitted(pSimulation->GetBehaviour());
 	TestToysAreForChildren(pSimulation->GetBehaviour());
 	TestTrolleysAndToysAreUsed(&pSimulation);

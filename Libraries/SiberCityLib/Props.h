@@ -1430,6 +1430,9 @@ enum EProp
 	PR_NeonSuits,
 	PR_RacePicture,
 	PR_DartBoard,
+	PR_NeonTrolley,
+	PR_NeonRobot,
+	PR_FullRubbishBin,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -1502,6 +1505,7 @@ bool	IsSignal(uint16 uiProp);		//A railway's, whose lamp that's lit lights what'
 int32	GetLampReach(uint16 uiProp);	//How far a light out of doors shines, in fine cells, or 0 for anything else.
 bool	IsFloodlight(uint16 uiProp);	//One of those that shines one way, forwards and down.
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
+bool	IsShopNeon(uint16 uiProp);		//A supermarket's or a toy shop's.
 bool	IsBank(uint16 uiProp);
 bool	IsGrassBank(uint16 uiProp);		//Some of it is grass, green or dry.
 bool	IsStepBank(uint16 uiProp);		//It has steps up it, or a path that feet have made.

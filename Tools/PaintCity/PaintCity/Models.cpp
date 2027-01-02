@@ -166,6 +166,8 @@ void AddEveryModel(CModels* pcModels)
 	AddFullBinModels(pcModels);
 	AddStandingNeon(pcModels);
 	AddCardRoomModels(pcModels);
+	AddShopNeon(pcModels);
+	AddFullRoomBin(pcModels);
 	AddBacks(pcModels);
 }
 

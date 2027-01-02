@@ -676,7 +676,8 @@ bool IsStepBank(uint16 uiProp) { return (uiProp >= PR_BankSteps2) && (uiProp <= 
 int32 GetStepBankRise(uint16 uiProp) { return (uiProp - PR_BankSteps2) / (PR_BankSteps3 - PR_BankSteps2) + 2; }
 bool IsLargeTree(uint16 uiProp) { return (uiProp >= PR_PlaneLush) && (uiProp < PR_TreeStump); }
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
-bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Gallery) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }
+bool IsShopNeon(uint16 uiProp) { return (uiProp == PR_NeonTrolley) || (uiProp == PR_NeonRobot); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Gallery) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp) || IsShopNeon(uiProp); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -730,7 +731,7 @@ bool IsStandingNeon(uint16 uiProp) { return (uiProp >= PR_ParkNeonTreePink) && (
 bool IsNeon(uint16 uiProp)
 {
 	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || IsStandingNeon(uiProp) ||
-		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard)) || IsCarSign(uiProp);
+		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard)) || IsCarSign(uiProp) || IsShopNeon(uiProp);
 }
 
 
@@ -1018,6 +1019,7 @@ uint16 GetFullProp(uint16 uiProp)
 	case PR_Bin3:			return PR_FullBin3;
 	case PR_ParkBin:		return PR_FullParkBin;
 	case PR_StreetBins:		return PR_FullStreetBins;
+	case PR_RubbishBin:		return PR_FullRubbishBin;
 	default:				return uiProp;
 	}
 }

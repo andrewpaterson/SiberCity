@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityArea;
+class CSwingSeats;
 class CImage;
 
 
@@ -38,8 +39,9 @@ class CImage;
 //One prop of what somebody's on.
 struct SPreviewOn
 {
-	size			uiPicture;		//The store's of it,
-	CDepthPicture	cDepths;		//and how near each of its pixels is.
+	size			uiPicture;		//The store's of it, ON_NONE for the seat of a swing,
+	CDepthPicture	cDepths;		//and how near each of its pixels is,
+	CColourPicture*	pcSeat;			//or the seat, which is all as near as iNear.  NULL for anything else.
 	SInt32Vec2		sFrom;			//Where the first of it that's drawn is on that,
 	SInt32Vec2		sTo;			//and just past the last.
 	SInt32Vec2		sAt;			//The picture's upper left, with where the city's northern corner is on the screen as 0,
@@ -54,6 +56,7 @@ class CPersonPreview
 protected:
 	CCityGrid*		mpcGrid;
 	CPictureStore*	mpcStore;
+	CSwingSeats*	mpcSeats;
 	SPreviewOn		masOn[PREVIEW_ON_MOST];		//What somebody was last on,
 	int32			miOn;			//and how many of those it is: 0 when they're on nothing.
 
@@ -65,7 +68,7 @@ protected:
 	SInt32Vec2		msFoot;			//and the middle of the light on the ground.
 
 public:
-	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore);
+	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore, CSwingSeats* pcSeats);
 	void	Kill(void);
 
 	void	Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, SPersonShown* psPerson, SPersonPicture* psPicture, int32 iNearer, bool bLit, ARGB32 sBackground);
@@ -74,7 +77,9 @@ protected:
 	SCityProp*	FindOn(SPersonShown* psPerson, SInt32Vec2* psCell);
 	void	SetOn(SPersonShown* psPerson);
 	void	AddOn(SInt32Vec2 sCell, SCityProp* psProp);
+	void	AddSeat(SPersonShown* psPerson, SInt32Vec2 sCell, SCityProp* psProp);
 	void	KeepOn(SPreviewOn* psOn, size uiPicture);
+	int32	GetDepthOn(SPreviewOn* psOn, SInt32Vec2 sAt);
 	bool	IsHidden(void);
 	int32	GetOnDepth(SInt32Vec2 sPoint, int32* piOn);
 	int32	GetPersonDepth(int32 x, int32 y);

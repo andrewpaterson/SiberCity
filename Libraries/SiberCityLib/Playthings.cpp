@@ -35,8 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define QUARTER			(WALK_UNITS / 4)
 #define SWING_TICKS		44		//There and back.
-#define SWING_FAR		6		//Quarters of a fine cell, each way.
-#define TYRE_FAR		3
+#define TYRE_FAR		3		//As SWING_FAR, for a tyre on a rope.
 #define SWING_APART		17		//Ticks that each is behind the one beside it.
 #define SHOT_BOUNCES	12		//Ticks between one bounce of a ball and the next,
 #define SHOT_DRIBBLES	60		//until they take aim,

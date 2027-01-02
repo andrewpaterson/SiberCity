@@ -50,6 +50,7 @@ public:
 	uint8	GetSoldAt(uint16 uiShop);
 	bool	MayHaveFor(uint16 uiWho, uint16 uiShop);
 	void	Show(void);
+	void	ShowBins(void);
 	void	FindShelves(void);
 	void	AddShelves(void);
 	void	FillShelves(bool bShortOnly = false);

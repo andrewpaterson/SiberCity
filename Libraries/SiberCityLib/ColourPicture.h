@@ -62,6 +62,7 @@ int32		GetSpread(ARGB32 sColour);
 int32		GetLightness(ARGB32 sColour);
 int32		GetUnlikeness(ARGB32 sColour, ARGB32 sOther);
 bool		IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured);
+bool		IsLampLight(ARGB32 sColour);
 ARGB32		SetAlpha(ARGB32 sColour, int32 iAlpha);
 ARGB32		ScaleColour(ARGB32 sColour, int32 iBrightness, int32 iOf);
 ARGB32		MixColour(ARGB32 sOver, ARGB32 sUnder);

@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 void CAreaFans::Init(CPictureStore* pcStore)
 {
 	mpcStore = pcStore;
+	LoadFanInside(&mcInside, pcStore->GetDirectory());
 	mapsPictures.Init();
 	masFans.Init();
 }
@@ -59,6 +60,7 @@ void CAreaFans::Kill(void)
 	}
 	masFans.Kill();
 	mapsPictures.Kill();
+	mcInside.Kill();
 	mpcStore = NULL;
 }
 size CAreaFans::NumFans(void) const { return masFans.NumElements(); }
@@ -214,7 +216,7 @@ CRunPicture* CAreaFans::GetRuns(CCityArea* pcArea, SFanPictures* psPictures, int
 			cColours.Copy(mpcStore->GetColours(psPictures->uiPicture));
 			cDepths.Init();
 			cDepths.Copy(pcArea->GetDepths()->GetPicture(psPictures->uiPicture));
-			DrawFanInside(&cColours, psPictures->eSide, psPictures->bUpper, psPictures->fMiddle, iSpin);
+			DrawFanInside(&cColours, &mcInside, psPictures->eSide, psPictures->bUpper, psPictures->fMiddle, iSpin);
 		}
 		else
 		{

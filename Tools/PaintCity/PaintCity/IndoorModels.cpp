@@ -1063,11 +1063,11 @@ static void MakeVacuumCleaner(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeRubbishBin(CModels* pcModels)
+void MakeRubbishBin(CModels* pcModels, const char* szName)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("rubbish bin", 1, 1, 1);
+	pcModel = pcModels->Add(szName, 1, 1, 1);
 	pcModel->Cone(2, 1, 1, .8, .95, 0, 3, [](const SPoint& p, const SPoint& n) { return (p.z > 2.6) ? Times(Rgb(86, 100, 104), .7) : Rgb(86, 100, 104); }, FK_Bin);
 	pcModel->Cylinder(2, 1, 1, .95, 3, 3.3, Rgb(116, 130, 130));
 	pcModel->Box(.7, 1.8, .1, 1.3, 2.2, .4, gsInk);
@@ -1177,7 +1177,7 @@ static void MakeHousehold(CModels* pcModels)
 	MakeLaundryBasket(pcModels);
 	MakeIroningBoard(pcModels);
 	MakeVacuumCleaner(pcModels);
-	MakeRubbishBin(pcModels);
+	MakeRubbishBin(pcModels, "rubbish bin");
 	MakeFoldingScreen(pcModels);
 	MakeBathroomCabinet(pcModels);
 	MakeWeightsBench(pcModels);

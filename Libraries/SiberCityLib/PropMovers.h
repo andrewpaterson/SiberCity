@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaMover.h"
 #include "CandleFlames.h"
 #include "LiveFlames.h"
+#include "SwingSeats.h"
 #include "TurningPictures.h"
 #include "WindLitter.h"
 
@@ -37,7 +38,7 @@ struct SPropFire;
 struct SPropPicture;
 
 
-//What moves on an area's own props, found for CAreaMovers: their flames and candles, the dishes that turn, those that are drawn as another when they're
+//What moves on an area's own props, found for CAreaMovers: their flames and candles, the dishes that turn, the seats of swings, those that are drawn as another when they're
 //in use, and the litter that blows about between them.
 class CPropMovers
 {
@@ -46,6 +47,7 @@ protected:
 	CLiveFlames			mcFlames;
 	CCandleFlames		mcCandles;
 	CTurningPictures	mcTurning;
+	CSwingSeats			mcSeats;
 	CWindLitter			mcLitter;
 	bool				mbFlames;
 
@@ -56,9 +58,11 @@ public:
 	void			SetFlames(bool bFlames);
 	CLiveFlames*	GetFlames(void);
 	CWindLitter*	GetLitter(void);
+	CSwingSeats*	GetSeats(void);
 
 	void			FindFlames(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick, CCityAir* pcAir, int64 iMilliseconds);
 	void			FindTurning(Ptr<CCityArea> pArea, int32 iTick);
+	void			FindSeats(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
 	void			FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
 
 protected:

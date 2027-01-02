@@ -1095,6 +1095,9 @@
     <ClCompile Include="SeenMovers.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
+    <ClCompile Include="SwingSeats.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
     <ClCompile Include="TurningPictures.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
@@ -2139,6 +2142,9 @@
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="SeenMovers.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
+    <ClInclude Include="SwingSeats.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="TurningPictures.h">

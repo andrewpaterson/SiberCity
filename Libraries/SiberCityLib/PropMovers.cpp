@@ -44,6 +44,7 @@ void CPropMovers::Init(CAreaMovers* pcMovers, const char* szDirectory)
 	mcFlames.Init();
 	mcCandles.Init(pcMovers->GetStore());
 	mcTurning.Init(szDirectory);
+	mcSeats.Init(szDirectory);
 	mcLitter.Init(mpcMovers);
 	mbFlames = true;
 }
@@ -57,6 +58,7 @@ void CPropMovers::Init(CAreaMovers* pcMovers, const char* szDirectory)
 void CPropMovers::Kill(void)
 {
 	mcLitter.Kill();
+	mcSeats.Kill();
 	mcTurning.Kill();
 	mcCandles.Kill();
 	mcFlames.Kill();
@@ -70,6 +72,7 @@ void CPropMovers::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 CLiveFlames* CPropMovers::GetFlames(void) { return &mcFlames; }
 CWindLitter* CPropMovers::GetLitter(void) { return &mcLitter; }
+CSwingSeats* CPropMovers::GetSeats(void) { return &mcSeats; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -303,6 +306,73 @@ void CPropMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 		sMover.iDepth = psShown->iDepth + (psShape->asSizes[psProp->uiTurn].x + psShape->asSizes[psProp->uiTurn].y) * DEPTH_UNITS;
 		AddOnProp(pArea, &sMover, SInt32Vec2(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seats of swings, each just behind whoever's on it and going with them.  Who's on any is only asked if there are swings to be seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropMovers::FindSeats(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople)
+{
+	CArrayTemplate<SInt32Vec3>	asPlayers;
+	SAreaPicture*				psShown;
+	SPropPicture*				psPicture;
+	SCityProp*					psProp;
+	SAreaMover					sMover;
+	SSwingSeat					sSeat;
+	SInt32Vec3					sHome;
+	SInt32Vec2					sAt;
+	size						uiProps;
+	size						ui;
+	uint8						uiPlace;
+	bool						bAsked;
+
+	if (mcSeats.Get(0, 0) == NULL)
+	{
+		return;
+	}
+	asPlayers.Init();
+	sMover.Init();
+	bAsked = false;
+	for (ui = 0; ui < pArea->NumShown(); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		psPicture = mpcMovers->GetStore()->GetProp(psShown->uiPicture);
+		if ((psPicture == NULL) || !IsSwings(psPicture->uiProp))
+		{
+			continue;
+		}
+		if (!bAsked)
+		{
+			pcPeople->GetPeopleShown()->FindSwinging(&asPlayers);
+			bAsked = true;
+		}
+		for (uiProps = mpcMovers->GetGrid()->GetProps(psShown->uiX, psShown->uiY, &psProp); uiProps > 0; uiProps--, psProp++)
+		{
+			if (psProp->uiProp != psPicture->uiProp)
+			{
+				continue;
+			}
+			sHome = GetSwingsHome(SInt32Vec2(psShown->uiX, psShown->uiY), mpcMovers->GetGrid()->GetPropPlace(psShown->uiX, psShown->uiY, psProp).z, psProp->uiProp, GetPropTurn(psProp));
+			for (uiPlace = 0; uiPlace < PLAYTHING_PLACES; uiPlace++)
+			{
+				if (IsSeatOnPart(uiPlace, psProp->uiProp))
+				{
+					sSeat = GetSwingSeat(sHome, GetPropTurn(psProp), uiPlace, asPlayers.GetData(), asPlayers.NumElements());
+					sAt = GetMoverPlace(pArea, sSeat.sRest);
+					sMover.pcPicture = mcSeats.Get(GetPropTurn(psProp), sSeat.iOut);
+					sMover.sCorner.Init(sAt.x - TURNING_MIDDLE_X, sAt.y - TURNING_MIDDLE_Y);
+					sMover.iDepth = sSeat.iDepth;
+					sMover.sPlace = sSeat.sPlace;
+					sMover.sBox.Init(sSeat.sPlace, MOVER_HALF, MOVER_HIGH);
+					mpcMovers->AddMover(pArea, &sMover);
+				}
+			}
+		}
+	}
+	asPlayers.Kill();
 }
 
 

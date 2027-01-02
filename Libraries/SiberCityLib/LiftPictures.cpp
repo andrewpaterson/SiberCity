@@ -42,7 +42,7 @@ static_assert(NUM_ROWS(gauiWalls) == LL_Max, "Walls for each look of car.");
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CLiftPictures::Init(CPictureStore* pcStore)
+void CLiftPictures::Init(CPictureStore* pcStore, bool bPainted)
 {
 	SLiftPicture*	psPicture;
 	int32			iLook;
@@ -63,6 +63,10 @@ void CLiftPictures::Init(CPictureStore* pcStore)
 					Make(pcStore, (ELiftLook)iLook, (ECitySide)iSide, (ELiftPicture)i);
 				}
 			}
+		}
+		if (bPainted && (GetLiftSheet((ELiftLook)iLook) != NULL) && (pcStore->GetDirectory() != NULL))
+		{
+			Paint(pcStore->GetDirectory(), (ELiftLook)iLook);
 		}
 	}
 }
@@ -102,6 +106,67 @@ void CLiftPictures::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 SLiftPicture* CLiftPictures::Get(ELiftLook eLook, ECitySide eDoors, ELiftPicture ePicture) { return &maaasPictures[eLook][eDoors][ePicture]; }
 ELiftLook GetLiftLook(SRoomCore* psCore) { return psCore->bGlass ? LL_Glass : (psCore->bGoods ? LL_Goods : LL_Car); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const char* GetLiftSheet(ELiftLook eLook)
+{
+	switch (eLook)
+	{
+	case LL_Car:	return "lift car";
+	case LL_Goods:	return "goods lift";
+	default:		return NULL;
+	}
+}
+int32 GetLiftCell(ECitySide eDoors, bool bOpen) { return IsSeenSide(eDoors) ? LIFT_CELLS - 1 : (((eDoors == CS_North) ? 0 : 2) + (bOpen ? 1 : 0)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The inside of each in the colours that it's been painted in, where there's a sheet of them.  The frame stays as it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLiftPictures::Paint(const char* szDirectory, ELiftLook eLook)
+{
+	CColourPicture	cSheet;
+	CColourPicture*	pcColours;
+	CChars			szFileName;
+	ARGB32			sColour;
+	int32			iCell;
+	int32			iSide;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	cSheet.Init();
+	GetPaintedFileName(&szFileName, szDirectory, "Insides", GetLiftSheet(eLook));
+	if (cSheet.LoadSized(szFileName.Text(), PICTURE_WIDTH * LIFT_CELLS, LIFT_PICTURE_HEIGHT, NULL))
+	{
+		for (i = 0; i < CS_Max * LP_Frame; i++)
+		{
+			iSide = i / LP_Frame;
+			pcColours = &Get(eLook, (ECitySide)iSide, (ELiftPicture)(i % LP_Frame))->cColours;
+			iCell = GetLiftCell((ECitySide)iSide, i % LP_Frame == LP_Open);
+			for (y = 0; y < pcColours->GetHeight(); y++)
+			{
+				for (x = 0; x < pcColours->GetWidth(); x++)
+				{
+					sColour = cSheet.Get(iCell * PICTURE_WIDTH + x, y);
+					if ((sColour != COLOUR_CLEAR) && (pcColours->Get(x, y) != COLOUR_CLEAR))
+					{
+						pcColours->Set(x, y, sColour);
+					}
+				}
+			}
+		}
+	}
+	szFileName.Kill();
+	cSheet.Kill();
+}
 
 
 //////////////////////////////////////////////////////////////////////////

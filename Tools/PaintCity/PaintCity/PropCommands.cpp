@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityNumbers.h"
+#include "SiberCityLib/SwingSeats.h"
 #include "CarWrecks.h"
 #include "Commands.h"
 #include "PropBacks.h"
@@ -48,6 +49,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PLAIN_SHEETS		"again plain "
 #define PLAIN_WIDE			240
 #define PLAIN_LARGER		3
+#define PLAIN_PROPS			5
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -296,10 +298,12 @@ static bool DrawTurning(int iArguments, char** aszArguments)
 	cModels.Init();
 	AddTurningModels(&cModels, TURNING_WAYS);
 	AddRingModels(&cModels, RING_WAYS);
+	AddSwingModels(&cModels, SWING_WAYS);
 	cFileUtil.TouchDir(PICTURES_FOLDER "Turning");
 	bResult = DrawWays(&cModels, "mesh dish", TURNING_WAYS, 1, TURNING_ACROSS);
 	bResult = DrawWays(&cModels, "bar scanner", TURNING_WAYS, 1, TURNING_ACROSS) && bResult;
 	bResult = DrawWays(&cModels, "brass rings", RING_WAYS, MODEL_TURNS, RING_ACROSS) && bResult;
+	bResult = DrawWays(&cModels, "swings", SWING_WAYS, MODEL_TURNS, SWING_WAYS) && bResult;
 	cModels.Kill();
 	printf("what turns is drawn\n");
 	return bResult;
@@ -445,7 +449,7 @@ static bool InitPlainPaintings(CPropPaintings* pcPaintings)
 //////////////////////////////////////////////////////////////////////////
 static bool SavePlainPage(CDrawnModels* pcDrawn, const char* szFile)
 {
-	SSheetPlan	asPlans[MODEL_TURNS];
+	SSheetPlan	asPlans[PLAIN_PROPS];
 	SSheetTurn*	psTurn;
 	CModelView*	pcView;
 	CSheet		cPage;
@@ -538,8 +542,6 @@ static bool FinishPlain(CDrawnModels* pcDrawn)
 //////////////////////////////////////////////////////////////////////////
 static bool RunPlain(int iArguments, char** aszArguments)
 {
-	char			aszNames[4][20] = {"swivel chair:0123", "mainframe:0123", "tape drive:03", "billboard:0123"};
-	char*			apszNames[4] = {aszNames[0], aszNames[1], aszNames[2], aszNames[3]};
 	CModels			cModels;
 	CDrawnModels	cDrawn;
 	bool			bResult;
@@ -551,9 +553,9 @@ static bool RunPlain(int iArguments, char** aszArguments)
 	{
 		bResult = LookPlain(&cDrawn, aszArguments[1]);
 	}
-	else if ((iArguments == 2) && (strcmp(aszArguments[0], "guides") == 0))
+	else if ((iArguments >= 4) && (strcmp(aszArguments[0], "guides") == 0))
 	{
-		bResult = DrawPropGuides(&cDrawn, "again plain", aszArguments[1], 4, apszNames);
+		bResult = DrawPropGuides(&cDrawn, aszArguments[1], aszArguments[2], iArguments - 3, &aszArguments[3]);
 	}
 	else if (strcmp(aszArguments[0], "finish") == 0)
 	{
@@ -561,7 +563,7 @@ static bool RunPlain(int iArguments, char** aszArguments)
 	}
 	else
 	{
-		printf("PaintCity props plain look <out.png>, guides <strip.png> or finish\n");
+		printf("PaintCity props plain look <out.png>, guides <tag> <strip.png> <names...> or finish\n");
 		bResult = false;
 	}
 	cDrawn.Kill();
@@ -580,7 +582,7 @@ static const SCommand	gasPropCommands[] =
 	{"backs",	1,	FindPlainBacks,	"<out.png> [names...]",			"a page of those whose backs are still plain, or all that are named, in their four turns"},
 	{"turning",	0,	DrawTurning,	"",								"Pictures/Turning, what turns, each way round"},
 	{"moves",	1,	LookAtMoves,	"<out.png>",					"What turns or changes in a room, each frame as the city draws it"},
-	{"plain",	1,	RunPlain,		"look <out.png> | guides <strip.png> | finish",	"the first street light, swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
+	{"plain",	1,	RunPlain,		"look <out.png> | guides <tag> <strip.png> <names...> | finish",	"the first street light, swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
 	{"look",	1,	Look,			"<out.png> [names...]",			"a page of models: those whose names start so"},
 	{"save",	1,	SaveProps,		"<file> [names...]",			"their cells and pixels as text, to compare with another's"},
 };

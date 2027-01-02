@@ -63,6 +63,7 @@ enum EPictureChange
 	PC_Pinball,			//As it is, which is never shown, and then PINBALL_FRAMES.
 	PC_Booth,			//A toilet in an alley: as it is, which is shut with nobody in it, and then the rest of EBoothDoor.
 	PC_Vending,			//A vending machine: as it is, and sold out.
+	PC_Lamp,			//A light out of doors: as it is, and out.
 	PC_Drum,			//A washer or a dryer: as it is, which is never shown, and then the rest of DRUM_FRAMES (GetDrumFrame).
 };
 
@@ -146,6 +147,7 @@ protected:
 	void				MakeProgramme(CColourPicture* pacFrames);
 	void				MakeShow(CColourPicture* pacFrames, SPropPicture* psProp);
 	void				MakeBeacon(CColourPicture* pacFrames);
+	void				MakeLamp(CColourPicture* pacFrames);
 	void				MakeTrafficLight(CColourPicture* pacFrames);
 	void				MakeRailSignal(CColourPicture* pacFrames);
 	void				MakeMoss(CColourPicture* pacFrames);

@@ -98,3 +98,20 @@ void AddFullBinModels(CModels* pcModels)
 	AddBag(pcModel, 1.4, 4.3, 1);
 	AddBag(pcModel, 5.4, 4.4, .9, Rgb(44, 48, 46));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one in a home's kitchen.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddFullRoomBin(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	MakeRubbishBin(pcModels, "full rubbish bin");
+	pcModel = pcModels->Get("full rubbish bin");
+	pcModel->TakeCellsOf(pcModels->Get("rubbish bin"));
+	AddHeap(pcModel, 1, 1, 3.3, .7);
+}
+

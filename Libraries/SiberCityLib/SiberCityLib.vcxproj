@@ -303,6 +303,7 @@
     <ClCompile Include="DebugCard.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
     <ClCompile Include="StreetFittings.cpp" />
+    <ClCompile Include="SwingSeats.cpp" />
     <ClCompile Include="TurningPictures.cpp" />
     <ClCompile Include="LiftPictures.cpp" />
     <ClCompile Include="WorkPictures.cpp" />
@@ -718,6 +719,7 @@
     <ClInclude Include="StreetBuilder.h" />
     <ClInclude Include="StreetFittings.h" />
     <ClInclude Include="TableRows.h" />
+    <ClInclude Include="SwingSeats.h" />
     <ClInclude Include="TurningPictures.h" />
     <ClInclude Include="LiftPictures.h" />
     <ClInclude Include="WorkPictures.h" />
