@@ -97,7 +97,8 @@ enum ECityClose
 //
 //The map's pane shows about a third of it each way, round where the area is, and more if it's made larger.  A press on the map
 //chooses the area, and dragging there takes it along.  Beside the map in its pane is a gauge of the city's levels, which is
-//pressed or dragged to show more or fewer of them, as Page Up and Page Down and the mouse's wheel do.  Dragging the area with
+//pressed or dragged to show more or fewer of them, as Page Up and Page Down and the mouse's wheel do, down to what's under the
+//ground.  Dragging the area with
 //the middle button moves the city under the pointer.  The cursor keys move the area, Z goes between that and showing as
 //little of it as the boards' screens do, M goes between the map's colours, whose name is its pane's title, and N makes the
 //next seed's city.  W shows the wind, and what the traffic stirs of it, as arrows (CWindArrows), and C the edges of its fine cells and which can be stood at (CCellLines).  B shows how near

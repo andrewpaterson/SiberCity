@@ -34,11 +34,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // Lit bars are the colour of the city's lit windows.
 //
 //////////////////////////////////////////////////////////////////////////
-void CLevelsCanvasDraw::Init(int32 iAll, ARGB32 sBackground, ARGB32 sDark, ARGB32 sMark)
+void CLevelsCanvasDraw::Init(int32 iLowest, int32 iAll, ARGB32 sBackground, ARGB32 sDark, ARGB32 sMark)
 {
 	PreInit();
 
 	CCanvasDraw::Init();
+	miLowest = iLowest;
 	miAll = iAll;
 	miShown = iAll;
 	msBackground = sBackground;
@@ -59,6 +60,7 @@ void CLevelsCanvasDraw::Class(void)
 {
 	CCanvasDraw::Class();
 
+	U_Int32(miLowest);
 	U_Int32(miAll);
 	U_Int32(miShown);
 	U_UInt32(msBackground);
@@ -71,7 +73,8 @@ void CLevelsCanvasDraw::Class(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A storey's two levels have a row of pixels between them, and storeys two.
+// A storey's two levels have a row of pixels between them, and storeys two.  The ground has a line under it all the way across.  Those under
+// the ground are only lit while the lowest that's shown is down there, and then nothing over it is.
 // DrawBox includes its rectangle's right and bottom.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -82,6 +85,7 @@ bool CLevelsCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	int32		iLevel;
 	int32		iTop;
 	int32		iBottom;
+	bool		bLit;
 
 	if (!pCanvas->IsValid())
 	{
@@ -94,19 +98,26 @@ bool CLevelsCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	}
 	cRect.Init(0, 0, sSize.x - 1, sSize.y - 1);
 	pCanvas->DrawBox(&cRect, true, msBackground);
-	for (iLevel = 0; iLevel < miAll; iLevel++)
+	for (iLevel = miLowest; iLevel < miAll; iLevel++)
 	{
-		GetGaugeLevel(iLevel, miAll, sSize.y, &iTop, &iBottom);
+		GetGaugeLevel(iLevel, miLowest, miAll, sSize.y, &iTop, &iBottom);
 		if ((iLevel != 0) && (iLevel % LEVELS_IN_FIVE_STOREYS == 0))
 		{
 			cRect.Init(0, iBottom - 1, LEVELS_MARK_WIDTH - 1, iBottom - 1);
 			pCanvas->DrawBox(&cRect, true, msMark);
 		}
-		iTop += 1 + iLevel % LEVELS_IN_STOREY;
+		if (iLevel == 0)
+		{
+			cRect.Init(0, iBottom - 1, sSize.x - 1, iBottom - 1);
+			pCanvas->DrawBox(&cRect, true, msMark);
+			iBottom--;
+		}
+		iTop += 1 + (iLevel & (LEVELS_IN_STOREY - 1));
+		bLit = (iLevel < miShown) && ((iLevel >= 0) || (miShown < 1));
 		if (iTop < iBottom)
 		{
 			cRect.Init(LEVELS_MARK_WIDTH + 2, iTop, sSize.x - 1, iBottom - 1);
-			pCanvas->DrawBox(&cRect, true, (iLevel == miShown - 1) ? msTop : ((iLevel < miShown) ? msLit : msDark));
+			pCanvas->DrawBox(&cRect, true, (iLevel == miShown - 1) ? msTop : (bLit ? msLit : msDark));
 		}
 	}
 	return true;

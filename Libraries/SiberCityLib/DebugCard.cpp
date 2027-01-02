@@ -333,7 +333,8 @@ void CDebugCard::AddView(const SDebugAsked* psAsked)
 	AppendCell(&szValue, pcArea->GetMiddle().x, pcArea->GetMiddle().y);
 	szValue.Append(" and ");
 	AppendCell(&szValue, pcArea->GetOffset().x, pcArea->GetOffset().y);
-	szValue.Append(" pixels, ")->Append(pcArea->GetLevels())->Append((pcArea->GetLevels() == 1) ? " level" : " levels");
+	szValue.Append(" pixels, ");
+	AppendLevelsShown(&szValue, pcArea->GetLevels());
 	Add("View", &szValue);
 	if (psAsked->bPressed)
 	{

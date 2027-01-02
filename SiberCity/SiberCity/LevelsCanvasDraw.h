@@ -30,6 +30,7 @@ class CLevelsCanvasDraw : public CCanvasDraw
 CONSTRUCTABLE(CLevelsCanvasDraw);
 DESTRUCTABLE(CLevelsCanvasDraw);
 protected:
+	int32	miLowest;
 	int32	miAll;
 	int32	miShown;
 	ARGB32	msBackground;
@@ -39,7 +40,7 @@ protected:
 	ARGB32	msMark;
 
 public:
-	void	Init(int32 iAll, ARGB32 sBackground, ARGB32 sDark, ARGB32 sMark);
+	void	Init(int32 iLowest, int32 iAll, ARGB32 sBackground, ARGB32 sDark, ARGB32 sMark);
 	void	Class(void) override;
 
 	bool	Draw(Ptr<CCanvas> pCanvas) override;

@@ -60,7 +60,7 @@ int32 GetStoreyShown(CCityGrid* pcGrid, const SAreaPicture* psShown)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What was drawn at a pixel of the area, or the room whose wall or floor it is.  Out of doors the ground's nothing.  False for that.
+// What was drawn at a pixel of the area, or the room whose wall or floor it is.  Out of doors the ground's nothing, and so is what's under it.  False for that.
 //
 //////////////////////////////////////////////////////////////////////////
 bool FindThingAt(CCityArea* pcArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint, SChosenThing* psDest)
@@ -82,6 +82,10 @@ bool FindThingAt(CCityArea* pcArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint,
 		psDest->bAny = true;
 		psDest->sProp = *psProp;
 		return true;
+	}
+	if (pcArea->IsUnderGround())
+	{
+		return false;
 	}
 	iStorey = GetStoreyShown(pcPeople->GetParts()->pcCity->GetGrid(), psShown);
 	if (iStorey >= CITY_PLACE_INSIDE)

@@ -94,6 +94,12 @@ static void TestCardText(void)
 	AppendCapital(&szText, "");
 	AssertString("DetectiveArchivistJewellery", szText.Text());
 	szText.Set("");
+	AppendLevelsShown(&szText, 15);
+	AppendLevelsShown(&szText, 1);
+	AppendLevelsShown(&szText, -1);
+	AppendLevelsShown(&szText, -15);
+	AssertString("15 levels1 levelstorey -1storey -8", szText.Text());
+	szText.Set("");
 	AppendRands(&szText, 132);
 	AppendRands(&szText, 0);
 	AppendRands(&szText, -5);

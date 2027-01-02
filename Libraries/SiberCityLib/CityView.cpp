@@ -44,7 +44,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 	miPastLevels = iLevels;
 	miLevels = iLevels;
 	miGround = CITY_AREA_OWN_GROUND;
-	miStorey = -1;
+	miStorey = CITY_VIEW_NO_STOREY;
 	miLevelsOutside = iLevels;
 	miMiddleStorey = 0;
 	miMovedFor = 0;
@@ -100,6 +100,7 @@ int32 CCityView::GetGround(void) const { return miGround; }
 int32 CCityView::GetStorey(void) const { return miStorey; }
 int32 CCityView::GetMiddleStorey(void) const { return miMiddleStorey; }
 bool CCityView::IsMoved(void) const { return mbMoved; }
+bool CCityView::IsUnderGround(void) const { return miLevels < 1; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -110,7 +111,7 @@ bool CCityView::IsMoved(void) const { return mbMoved; }
 void CCityView::SetDrawn(CCityGrid* pcGrid)
 {
 	msMiddle.Init(Greater(0, Lesser(msMiddle.x, pcGrid->GetWidth() - 1)), Greater(0, Lesser(msMiddle.y, pcGrid->GetDepth() - 1)));
-	miLevels = Greater(1, Lesser(miLevels, CITY_VIEW_ALL_LEVELS));
+	miLevels = Greater(CITY_AREA_DEEPEST, Lesser(miLevels, CITY_VIEW_ALL_LEVELS));
 	mbMoved = false;
 }
 
@@ -254,48 +255,66 @@ void CCityView::SetGround(int32 iGround)
 //
 // By hand, a storey at a time and always looked down into.  They're then kept, unless someone who's followed (bFollows) goes in,
 // up, down or out.  Once there's only the ground floor of what's in the middle, fewer is a storey fewer of what's behind it, until the
-// ground that's in the middle has its ground floor too.
+// ground that's in the middle has its ground floor too.  After that it's under the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
 {
-	miStorey = bFollows ? miStorey : -1;
-	if (!bFollows && (iLevels < miLevels) && (miLevels == 1) && (miMiddleStorey > 0))
+	miStorey = bFollows ? miStorey : CITY_VIEW_NO_STOREY;
+	if (!bFollows && (iLevels == 0) && (miLevels == 1) && (miMiddleStorey > 0))
 	{
 		miMiddleStorey--;
 		mbMoved = true;
+		return;
 	}
 	if (iLevels % LEVELS_IN_STOREY == 0)
 	{
 		iLevels += (iLevels > miLevels) ? 1 : -1;
 	}
-	SetLevels(Greater(1, Lesser(iLevels, CITY_VIEW_ALL_LEVELS)));
+	SetLevels(Greater(CITY_AREA_DEEPEST, Lesser(iLevels, CITY_VIEW_ALL_LEVELS)));
+	miMiddleStorey = (IsUnderGround() && !bFollows) ? 0 : miMiddleStorey;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Looked down into, for someone or somewhere on it, or -1 for as many levels as there were before one was.  Nothing changes
-// while it's the same one, so the levels can be changed by hand meanwhile.  iGround is the height of its building's ground.
+// To the ground storey, if it's under the ground.  Whatever storey down there was shown for someone isn't any more.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::ComeUp(void)
+{
+	if (IsUnderGround())
+	{
+		ShowStorey(CITY_VIEW_NO_STOREY);
+		SetLevels(Greater(1, miLevels));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Looked down into, for someone or somewhere on it, or CITY_VIEW_NO_STOREY for as many levels as there were before one was, which are
+// over the ground.  Nothing changes while it's the same one, so the levels can be changed by hand meanwhile.  iGround is the height of its
+// building's ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::ShowStorey(int32 iStorey, int32 iGround, SInt32Vec2 sOpened)
 {
 	if (iStorey != miStorey)
 	{
-		miLevelsOutside = (miStorey < 0) ? miLevels : miLevelsOutside;
-		SetLevels((iStorey < 0) ? miLevelsOutside : iStorey * LEVELS_IN_STOREY + 1);
+		miLevelsOutside = (miStorey == CITY_VIEW_NO_STOREY) ? Greater(1, miLevels) : miLevelsOutside;
+		SetLevels((iStorey == CITY_VIEW_NO_STOREY) ? miLevelsOutside : iStorey * LEVELS_IN_STOREY + 1);
 		miStorey = iStorey;
 		miMiddleStorey = 0;
 		miMovedFor = 0;
 	}
-	if ((iStorey >= 0) && (iStorey != miMiddleStorey))
+	if ((iStorey != CITY_VIEW_NO_STOREY) && (Greater(0, iStorey) != miMiddleStorey))
 	{
-		miMiddleStorey = iStorey;
+		miMiddleStorey = Greater(0, iStorey);
 		miMovedFor = 0;
 		mbMoved = true;
 	}
-	SetGround((iStorey < 0) ? CITY_AREA_OWN_GROUND : iGround);
+	SetGround((iStorey == CITY_VIEW_NO_STOREY) ? CITY_AREA_OWN_GROUND : iGround);
 	msOpened = sOpened;
 }
 
@@ -328,7 +347,7 @@ bool CCityView::ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool b
 	}
 	else
 	{
-		iStorey = ((bCut && !sPerson.bRaised) || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1;
+		iStorey = ((bCut && !sPerson.bRaised) || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : CITY_VIEW_NO_STOREY;
 	}
 	ShowStorey(iStorey, iGround, SInt32Vec2(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT));
 	*psDest = sPerson.sPlace;
@@ -339,7 +358,7 @@ bool CCityView::ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool b
 //////////////////////////////////////////////////////////////////////////
 //
 // To someone.  While they can't be seen, in a lift or in a building that isn't gone into, it's where they are and shows as
-// many levels as it did, and unless bAlways it's only moved if that's far.  With bCut their storey's looked down into in the
+// many levels as it did, and unless bAlways it's only moved if that's far.  It comes up from under the ground for bAlways.  With bCut their storey's looked down into in the
 // street too, so that no building's in the way.  Whoever's on a train or a platform is over whatever's under the railway.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -349,6 +368,10 @@ void CCityView::GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, 
 	SInt32Vec3		sPlace;
 	SInt32Vec2		sMiddle;
 
+	if (bAlways)
+	{
+		ComeUp();
+	}
 	if (ShowStoreyOf(pcSimulation, uiWho, bCut, &sPlace))
 	{
 		GoToPoint(pArea, sPlace);
@@ -377,7 +400,8 @@ void CCityView::GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, S
 	iStorey = GetPlaceStorey(sPlace);
 	if ((iStorey == CITY_PLACE_INSIDE) || (pcSimulation->GetWays()->GetRoomAt(sPlace) == CITY_NONE))
 	{
-		ShowStorey(-1);
+		ShowStorey(CITY_VIEW_NO_STOREY);
+		ComeUp();
 		MoveTo(GetPlaceCell(sPlace), SInt32Vec2(0, 0));
 		return;
 	}

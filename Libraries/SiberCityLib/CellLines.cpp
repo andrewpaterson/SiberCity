@@ -89,7 +89,7 @@ void CCellLines::Forget(void) { mbFound = false; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every line that's on the area, unless they've been found already.
+// Every line that's on the area, unless they've been found already.  There are none under the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCellLines::Find(CCityArea* pcArea, CAreaOver* pcUnder)
@@ -118,7 +118,7 @@ void CCellLines::Find(CCityArea* pcArea, CAreaOver* pcUnder)
 	masFound.ReInit();
 	mauiFloors.Resize((size)miSide * miSide);
 	mauiFloors.Zero();
-	for (sCell.y = Greater(0, msCorner.y); sCell.y < Lesser(mpcGrid->GetDepth(), msCorner.y + miSide); sCell.y++)
+	for (sCell.y = Greater(0, msCorner.y); !pcArea->IsUnderGround() && (sCell.y < Lesser(mpcGrid->GetDepth(), msCorner.y + miSide)); sCell.y++)
 	{
 		for (sCell.x = Greater(0, msCorner.x); sCell.x < Lesser(mpcGrid->GetWidth(), msCorner.x + miSide); sCell.x++)
 		{

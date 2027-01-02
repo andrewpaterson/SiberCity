@@ -736,7 +736,7 @@ void CCityWindow::GetPictures(void)
 	mcChoice.Choose(uiWho);
 	mcChoice.Follow(uiWho);
 	mbDebugDue = true;
-	mcView.ShowStorey(-1);
+	mcView.ShowStorey(CITY_VIEW_NO_STOREY);
 	mcView.ComeBack();
 	mcView.SetMoved();
 	if (mbLoad)
@@ -1040,6 +1040,7 @@ void CCityWindow::ShowStatus(void)
 	CCityBehaviour*	pcPeople;
 	CChars			szTitle;
 	CChars			szStatus;
+	CChars			szLevels;
 	SInt32Vec2		sMiddle;
 
 	szTitle.Init("City ");
@@ -1073,7 +1074,12 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("street");
 	}
-	szStatus.Append("\n")->Append(mcView.GetLevels())->Append((mcView.GetLevels() == 1) ? " level shown\n" : " levels shown\n");
+	szStatus.Append("\n");
+	szLevels.Init();
+	AppendLevelsShown(&szLevels, mcView.GetLevels());
+	AppendCapital(&szStatus, szLevels.Text());
+	szLevels.Kill();
+	szStatus.Append(" shown\n");
 	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way,\n");
 	szStatus.Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep\n");
 	if (mcChoice.IsAtSight())
@@ -1320,6 +1326,10 @@ void CCityWindow::FollowPointed(void)
 void CCityWindow::FollowOrStop(uint16 uiWho)
 {
 	mcChoice.Follow((uiWho != mcChoice.GetFollowed()) ? uiWho : (uint16)BEHAVIOUR_NONE);
+	if (mcChoice.IsFollowing())
+	{
+		mcView.ComeUp();
+	}
 	Follow();
 	DrawArea(true);
 	ShowStatus();
@@ -1361,7 +1371,7 @@ bool CCityWindow::GoToSight(void)
 			mcView.SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
 			mcView.GoToPoint(mpArea, sSight.sPoint);
 		}
-		else if (mcView.GetStorey() < 0)
+		else if (mcView.GetStorey() == CITY_VIEW_NO_STOREY)
 		{
 			mcView.ShowStorey(0);
 		}

@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "CardText.h"
 #include "PersonDescription.h"
+#include "CityUnits.h"
 
 
 #define SENTENCE_BETWEEN	". "
@@ -275,6 +276,22 @@ void AppendWithoutArticle(CChars* pszDest, const char* szText)
 
 
 void AppendRands(CChars* pszDest, int32 iRands) { pszDest->Append((iRands < 0) ? "-R" : "R")->Append((iRands < 0) ? -iRands : iRands); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of an area's levels are shown, or the storey that is under the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendLevelsShown(CChars* pszDest, int32 iLevels)
+{
+	if (iLevels < 1)
+	{
+		pszDest->Append("storey ")->Append((iLevels - 1) / LEVELS_IN_STOREY);
+		return;
+	}
+	pszDest->Append(iLevels)->Append((iLevels == 1) ? " level" : " levels");
+}
 
 
 //////////////////////////////////////////////////////////////////////////

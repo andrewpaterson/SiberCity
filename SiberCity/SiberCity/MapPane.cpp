@@ -114,7 +114,7 @@ void CMapPane::AddMap(Ptr<CWindowTheme> pTheme)
 //////////////////////////////////////////////////////////////////////////
 void CMapPane::AddLevels(Ptr<CWindowTheme> pTheme)
 {
-	mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_VIEW_ALL_LEVELS, pTheme->GetColour(TC_DockIsland), pTheme->GetColour(TC_Panel), pTheme->GetColour(TC_DimText));
+	mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_VIEW_LOWEST_LEVEL, CITY_VIEW_ALL_LEVELS, pTheme->GetColour(TC_DockIsland), pTheme->GetColour(TC_Panel), pTheme->GetColour(TC_DimText));
 	mpLevels = OTMalloc<CCanvas>(mpWindow, mpLevelsDraw);
 	mpLevels->SetDesiredSize(MAP_PANE_LEVELS_WIDTH, -1);
 	mpLevels->SetAlignment(CSH_Left, CSV_Stretch);
@@ -288,7 +288,7 @@ void CMapPane::MapReleased(int x, int y) { mpMap->SetCursor(NC_Arrow); }
 void CMapPane::LevelsPressed(int x, int y)
 {
 	StartDrag(mpLevels, x, y);
-	mpcView->ChooseLevels(GetGaugeLevelsAt(y, CITY_VIEW_ALL_LEVELS, mpLevels->GetActualSize().y), mpcChoice->IsFollowing());
+	mpcView->ChooseLevels(GetGaugeLevelsAt(y, CITY_VIEW_LOWEST_LEVEL, CITY_VIEW_ALL_LEVELS, mpLevels->GetActualSize().y), mpcChoice->IsFollowing());
 }
 
 
@@ -300,7 +300,7 @@ void CMapPane::LevelsDragged(int x, int y)
 {
 	if (mbDragging)
 	{
-		mpcView->ChooseLevels(GetGaugeLevelsAt(y, CITY_VIEW_ALL_LEVELS, mpLevels->GetActualSize().y), mpcChoice->IsFollowing());
+		mpcView->ChooseLevels(GetGaugeLevelsAt(y, CITY_VIEW_LOWEST_LEVEL, CITY_VIEW_ALL_LEVELS, mpLevels->GetActualSize().y), mpcChoice->IsFollowing());
 	}
 }
 

@@ -55,6 +55,7 @@ void	AppendCapital(CChars* pszDest, const char* szText);
 void	AppendWithoutArticle(CChars* pszDest, const char* szText);
 void	AppendRands(CChars* pszDest, int32 iRands);
 void	AppendMade(CChars* pszDest, int32 iRands);
+void	AppendLevelsShown(CChars* pszDest, int32 iLevels);
 void	AppendMinuteOfDay(CChars* pszDest, int32 iMinute);
 
 

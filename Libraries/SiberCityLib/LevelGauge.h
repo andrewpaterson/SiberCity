@@ -23,13 +23,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/PrimitiveTypes.h"
 
 
-//Where the levels of a city are on a gauge that stands beside its map, the ground's at the bottom and each an equal share
+//Where the levels of a city are on a gauge that stands beside its map, the lowest at the bottom and each an equal share
 //of the gauge's height, and how many are shown when it's pressed.  Two levels are a storey, and the top one is the roof
-//of the tallest building.
+//of the tallest building.  The ground's is level 0, those under it are less, and iAll is how many there are from the ground's up.  As
+//many are shown as are over the ground with the top one that is, so that -1 is the storey under it.
 
 
-void	GetGaugeLevel(int32 iLevel, int32 iAll, int32 iHeight, int32* piTop, int32* piBottom);
-int32	GetGaugeLevelsAt(int32 y, int32 iAll, int32 iHeight);
+void	GetGaugeLevel(int32 iLevel, int32 iLowest, int32 iAll, int32 iHeight, int32* piTop, int32* piBottom);
+int32	GetGaugeLevelsAt(int32 y, int32 iLowest, int32 iAll, int32 iHeight);
 
 
 #endif // __LEVEL_GAUGE_H__

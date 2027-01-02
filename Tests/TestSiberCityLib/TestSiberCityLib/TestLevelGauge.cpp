@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TEST_GAUGE_LEVELS	41
+#define TEST_GAUGE_LOWEST	(-16)
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -42,14 +43,14 @@ void TestLevelGaugeRows(int32 iHeight)
 
 	iLast = iHeight;
 	iWrong = 0;
-	for (iLevel = 0; iLevel < TEST_GAUGE_LEVELS; iLevel++)
+	for (iLevel = TEST_GAUGE_LOWEST; iLevel < TEST_GAUGE_LEVELS; iLevel++)
 	{
-		GetGaugeLevel(iLevel, TEST_GAUGE_LEVELS, iHeight, &iTop, &iBottom);
+		GetGaugeLevel(iLevel, TEST_GAUGE_LOWEST, TEST_GAUGE_LEVELS, iHeight, &iTop, &iBottom);
 		AssertInt(iLast, iBottom);
 		AssertTrue(iTop < iBottom);
 		for (y = iTop; y < iBottom; y++)
 		{
-			iWrong += (GetGaugeLevelsAt(y, TEST_GAUGE_LEVELS, iHeight) == iLevel + 1) ? 0 : 1;
+			iWrong += (GetGaugeLevelsAt(y, TEST_GAUGE_LOWEST, TEST_GAUGE_LEVELS, iHeight) == iLevel + 1) ? 0 : 1;
 		}
 		iLast = iTop;
 	}
@@ -65,10 +66,10 @@ void TestLevelGaugeRows(int32 iHeight)
 //////////////////////////////////////////////////////////////////////////
 void TestLevelGaugeEnds(void)
 {
-	AssertInt(TEST_GAUGE_LEVELS, GetGaugeLevelsAt(-100, TEST_GAUGE_LEVELS, 574));
-	AssertInt(TEST_GAUGE_LEVELS, GetGaugeLevelsAt(0, TEST_GAUGE_LEVELS, 574));
-	AssertInt(1, GetGaugeLevelsAt(573, TEST_GAUGE_LEVELS, 574));
-	AssertInt(1, GetGaugeLevelsAt(5000, TEST_GAUGE_LEVELS, 574));
+	AssertInt(TEST_GAUGE_LEVELS, GetGaugeLevelsAt(-100, TEST_GAUGE_LOWEST, TEST_GAUGE_LEVELS, 574));
+	AssertInt(TEST_GAUGE_LEVELS, GetGaugeLevelsAt(0, TEST_GAUGE_LOWEST, TEST_GAUGE_LEVELS, 574));
+	AssertInt(TEST_GAUGE_LOWEST + 1, GetGaugeLevelsAt(573, TEST_GAUGE_LOWEST, TEST_GAUGE_LEVELS, 574));
+	AssertInt(TEST_GAUGE_LOWEST + 1, GetGaugeLevelsAt(5000, TEST_GAUGE_LOWEST, TEST_GAUGE_LEVELS, 574));
 }
 
 
@@ -82,7 +83,7 @@ void TestLevelGauge(void)
 
 	TestLevelGaugeRows(574);
 	TestLevelGaugeRows(600);
-	TestLevelGaugeRows(41);
+	TestLevelGaugeRows(57);
 	TestLevelGaugeEnds();
 
 	TestStatistics();

@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_SAVED_ASIDE	" refused"		//After a folder's name, that of the last one that couldn't be used.
 #define CITY_SAVED_NAME		"City"			//The record's.
 #define CITY_SAVED_SCHEMA	"SiberCity"
-#define CITY_SAVED_VERSION	5				//One more whenever what a Save writes changes: what another version saved isn't loaded.
+#define CITY_SAVED_VERSION	6				//One more whenever what a Save writes changes: what another version saved isn't loaded.
 
 
 enum ESavedOpen
